@@ -52,6 +52,12 @@ class BootPolicyTests(unittest.TestCase):
         self.assertTrue(links.is_file(), "nothing creates the /efi link")
         self.assertRegex(links.read_text(encoding="utf-8"), r"(?m)^L /efi - - - - boot$")
 
+    def test_starts_from_every_kind_of_usb_drive(self):
+        """Many USB 3 drives use uas, and usb-storage leaves those drives to it."""
+        config = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
+        drivers = config.split("KernelModulesInitrdInclude=\n")[1].split("\n\n")[0].split()
+        self.assertIn("uas", drivers)
+
     def test_no_model_server_starts_by_itself(self):
         """Its package enables a web server for every account, open to any web page.
 
