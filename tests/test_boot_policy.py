@@ -46,6 +46,9 @@ class BootPolicyTests(unittest.TestCase):
         self.assertEqual(uki["Target"]["Type"], "regular-file")
         self.assertEqual(uki["Target"]["PathRelativeTo"], "boot")
         self.assertEqual(uki["Target"]["Path"], "/EFI/Linux")
+        # The boot loader counts attempts by renaming this file, and the
+        # firmware refuses to rename one that is read-only.
+        self.assertTrue(int(uki["Target"]["Mode"], 8) & 0o200, "the boot file is read-only")
 
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.

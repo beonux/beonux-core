@@ -368,7 +368,9 @@ def case_signin(machine, _release):
     if machine.try_run("pgrep -u ana")[0] == 0:
         raise Failure("The account was signed in without a password")
     machine.type("wronghorse")
-    time.sleep(8 * PATIENCE)
+    time.sleep(PATIENCE)
+    machine.screenshot("wrong")
+    time.sleep(7 * PATIENCE)
     if machine.try_run("pgrep -u ana")[0] == 0:
         raise Failure("A wrong password was accepted")
     machine.screenshot("refused")
