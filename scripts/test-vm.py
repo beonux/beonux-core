@@ -293,7 +293,7 @@ def expect_trial(machine, passes):
 
 def on_trial(machine):
     """Tell whether the running version still has to prove itself: its boot entry carries a counter."""
-    entry = machine.run(f"ls /efi/EFI/Linux /boot/EFI/Linux 2>/dev/null | grep _{version(machine)} | sort -u")
+    entry = machine.run(f"ls /efi/EFI/Linux /boot/EFI/Linux 2>/dev/null | grep _{version(machine)}")
     return "+" in entry
 
 

@@ -24,6 +24,20 @@ class BootPolicyTests(unittest.TestCase):
             for kind in ("usr", "usr-verity", "usr-verity-sig")
         })
 
+    def test_spare_slots_are_not_hidden_from_systemd(self):
+        """systemd-sysupdate 263 leaves NoAuto set on the slot it fills.
+
+        systemd then cannot find the running /usr: the disk stays read-only
+        and the boot partition is not mounted. An empty slot needs no mark,
+        because its _empty label already makes systemd skip it.
+        """
+        spare = [path for path in sorted((ROOT / "mkosi.repart").glob("*.conf"))
+                 if "Label=_empty" in path.read_text(encoding="utf-8")]
+        self.assertEqual(len(spare), 3)
+        for path in spare:
+            with self.subTest(path=path.name):
+                self.assertNotIn("NoAuto=yes", path.read_text(encoding="utf-8"))
+
     def test_update_exposes_boot_entry_after_partitions(self):
         """Run `test_update_exposes_boot_entry_after_partitions`."""
         transfers = sorted((ROOT / "mkosi.extra/usr/lib/sysupdate.d").glob("*.transfer"))

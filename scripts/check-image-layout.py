@@ -30,6 +30,8 @@ def check_layout(table, stem, version, suffix="raw.zst"):
             raise ValueError(f"Expected one populated and one empty {kind} partition")
         if any(p["size"] * sector != size for p in slots):
             raise ValueError(f"Unexpected {kind} slot size")
+        if any("63" in p.get("attrs", "").removeprefix("GUID:").split(",") for p in slots):
+            raise ValueError(f"A {kind} slot is hidden from systemd (NoAuto)")
         active = next(p for p in slots if p["name"] != "_empty")
         uuid = UUID(active["uuid"]).hex
         payload = stem.parent / f"{stem.name}.{kind}.{uuid}.{suffix}"
