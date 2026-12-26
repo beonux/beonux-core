@@ -160,7 +160,6 @@ The critical findings of plan version 2 (default root password, default user, au
 | README and AGENTS.md: zero listening ports | `beonux-ai.service`, when enabled, listens on 127.0.0.1:11434 | P0.21 |
 | `offline_only: true` in the assistant's policy | the value is never read | P0.21 |
 | `make iso` builds an ISO | `scripts/buildiso.sh` needs an `archiso/` directory that moved to beonux-iso | P1.25 |
-| CI job "Container Smoke" | no container runs | P0.11 |
 | znver4 is the default | CI has never built it | P0.22 |
 | `scripts/check.sh` requires `uutils-coreutils` as a Rust-first rule | installed beside GNU coreutils; no file in this repository calls it | P2.6 |
 | Six interface languages | one keyboard layout, `us`, written into niri's configuration | P0.10 |
@@ -427,7 +426,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F88 | Medium | Performance and Resources | Developer and AI tools take 462 MB in 23 packages; mise alone is 201 MB | same closure | Inferred | Open | P1.24 |
 | F89 | Medium | Performance and Resources | The UKI grew from 174.2 MiB (2026-12-20) to 205.7 MiB (2026-12-26), 18% | BENCHMARKS.md; CI artefact | Verified | Open | P1.10 |
 | F90 | Medium | Product, DX and Observability | `make iso` cannot work: `scripts/buildiso.sh` uses a directory that is not here | `scripts/buildiso.sh` | Read | Open | P1.25 |
-| F91 | Medium | Verification and Reliability | `test-container.sh` exits 0 without podman and looks for an old path; the "Container Smoke" workflow runs no container | `ci.yml`; `scripts/test-container.sh` | Read | Open | P0.11 |
+| F91 | Medium | Verification and Reliability | `test-container.sh` exits 0 without podman and looks for an old path; the "Container Smoke" workflow runs no container | `ci.yml`; `scripts/test-container.sh` | Verified | Done | P0.11 |
 | F92 | Medium | Architecture and Features | `lib.rs` is 1,618 lines (ceiling 500); `execute_cli` is 226 lines and `parse_owned` 83 (ceiling 60) | line count script | Verified | Open | P0.20 |
 | F93 | Medium | Architecture and Features | 1,523 lines of first-party shell and Python here and 313 in beonux-recovery, many run as root; two `beonux-search` functions exceed the complexity ceiling (12 and 15, limit 10) | `wc -l`; `ruff` C901 | Verified | Open | P1.17 |
 | F94 | Medium | Security and Supply Chain | `reuse lint` fails: 58 of 2,319 files carry copyright information | `reuse lint` | Verified | Open | P1.8 |
@@ -451,6 +450,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F112 | High | Architecture and Features | The first boot entry was named `beonux_<version>.efi`, because mkosi expands `%i` in `mkosi.conf` before a profile sets its own `ImageId`. Updates and rollback only count `beonux-v3_<version>.efi`, so the installed version could never be the one to go back to | the boot partition of the same image; `mkosi summary` before and after | Verified | Partial | P0.11 |
 | F113 | Medium | Architecture and Features | `Profiles=znver4` in `mkosi.conf` is added to every build instead of being a default. The other processor profiles override its repositories; the installer does not, so its packages come from the Zen 4 repositories and may not run on other processors | `mkosi --profile installer summary` lists both profiles, 2026-12-26 | Verified | Open | P0.11 |
 | F114 | High | Security and Supply Chain | llama.cpp's package starts `llama-server` for every account at sign-in. It listens on `127.0.0.1:9931` with no key and accepts requests from any web origin, against the zero-ports rule | `ss -tlnp` and the program's own log in the image of CI run 51982432509, 2026-12-26 | Verified | Partial | P0.11 |
+| F115 | High | Product, DX and Observability | Neither our login screen nor the desktop shell loaded: both import `Qt5Compat.GraphicalEffects`, which the image does not install. Nobody could sign in to an image that held our greeter | the interface's own log in the image of CI run 51993071275, 2026-12-26; with `QtQuick.Effects` instead, both appear | Verified | Partial | P0.11 |
+| F116 | High | Architecture and Features | The first start can restart itself: systemd checks the root partition's entry while systemd-repart rewrites the partition table, and reboots if that fails | one of five starts in CI run 51993071275; its serial log. The overlap is seen in every log, the cause of the failure is inferred | Inferred | Partial | P0.11 |
 
 ## 7. The Plan
 
@@ -757,8 +758,8 @@ systemd-cryptenroll --recovery-key <partition>
 
 #### P0.11. Virtual Machine Tests
 
-- **Problem:** F35, F73, F91. The first runs of the harness found F110 to F114. F110, F111, F112 and F114 are fixed in the source and wait for the jobs to pass on an image.
-- **Change:** One QEMU harness with OVMF and swtpm, driven over a serial console and QMP instead of OCR. Five independent jobs: sign-in and shell; install; update; rollback; tamper. The sign-in job also locks the screen, quits niri and expects the greeter (F106). Remove `|| true` from `mkosi.postinst`. Delete the container script or run it for real.
+- **Problem:** F35, F73, F91. The first runs of the harness found F110 to F116. All but F113 are fixed in the source and wait for the jobs to pass on an image.
+- **Change:** One QEMU harness with OVMF and swtpm, driven over a serial console and QMP instead of OCR. Five independent jobs: sign-in and shell; install; update; rollback; tamper. The sign-in job also locks the screen, quits niri and expects the greeter (F106). Remove `|| true` from `mkosi.postinst`. The container script and the OCR check are deleted.
 - **Files:** `scripts/test-vm.py`, `.github/workflows/build-release.yml`, `mkosi.postinst`.
 - **Interface:** `make test-vm CASE=<signin|install|update|rollback|tamper>`.
 - **Test first:** Each case is first run against an image broken on purpose and must fail.
@@ -1646,6 +1647,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F114, P0.19 to P0.24, P1.17 to P1.32, P2.6 to P2.8, D23 to D41; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F116, P0.19 to P0.24, P1.17 to P1.32, P2.6 to P2.8, D23 to D41; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

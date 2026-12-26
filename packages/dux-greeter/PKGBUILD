@@ -16,7 +16,7 @@ source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=$
         "beonux-fonts.patch"
         "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json")
 sha256sums=('SKIP'
-            '72ec4a232b903584de415089eadf83d048093d2f2f8eba90df9d8c9961caaad1'
+            '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
             '441e447a89e1d38ca034f860ae50c6287c69da74ae6025138dc7a931fc93228f')
 
 prepare() {

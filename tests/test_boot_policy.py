@@ -53,9 +53,29 @@ class BootPolicyTests(unittest.TestCase):
         self.assertRegex(links.read_text(encoding="utf-8"), r"(?m)^L /efi - - - - boot$")
 
     def test_no_model_server_starts_by_itself(self):
-        """Its package enables a web server for every account, open to any web page."""
-        script = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
-        self.assertRegex(script, r'(?m)^systemctl --root="\$\{ROOT\}" --global disable llama-server\.service$')
+        """Its package enables a web server for every account, open to any web page.
+
+        mkosi applies presets after mkosi.postinst, so only a preset can keep it off.
+        """
+        preset = ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset"
+        self.assertTrue(preset.is_file(), "no preset for user services")
+        self.assertRegex(preset.read_text(encoding="utf-8"), r"(?m)^disable llama-server\.service$")
+
+    def test_root_is_checked_after_the_disk_has_grown(self):
+        """systemd restarts the computer if it checks root while the partition table changes."""
+        folder = "usr/lib/systemd/system/systemd-validatefs@sysroot.service.d"
+        rule = ROOT / "mkosi.extra" / folder / "after-repart.conf"
+        self.assertTrue(rule.is_file(), "nothing orders the check")
+        self.assertRegex(rule.read_text(encoding="utf-8"), r"(?m)^After=systemd-repart\.service$")
+        initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
+        self.assertIn(f"mkosi.extra/{folder}:/{folder}", initrd)
+
+    def test_login_screen_uses_only_installed_qt_modules(self):
+        """One import of a module the image lacks stops the whole login screen."""
+        patch = (ROOT / "packages/dux-greeter/beonux-fonts.patch").read_text(encoding="utf-8")
+        packages = (ROOT / "mkosi.conf").read_text(encoding="utf-8").split()
+        if "qt6-5compat" not in packages:
+            self.assertNotIn("+import Qt5Compat", patch)
 
     def test_boot_approval_waits_for_the_trial(self):
         """Approve a boot only through `beonux-upgrade health`, which may take a minute."""

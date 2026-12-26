@@ -46,6 +46,8 @@ Restart=always
 RestartSec=200ms
 ExecStart=/usr/bin/bash -c 'exec /usr/bin/bash <>/dev/virtio-ports/{PORT} >&0 2>&1'
 """
+# The login screen and the desktop write why they did or did not load here.
+INTERFACE_LOG = "/run/user/*/quickshell/by-id/*/*.log"
 SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service\n"
 
 
@@ -285,7 +287,8 @@ def expect_trial(machine, passes):
     status, _ = machine.try_run("systemctl start beonux-health.service", 180)
     if (status == 0) != passes:
         raise Failure(f"The boot check ended with status {status}:\n" + machine.try_run(
-            "systemctl --failed --no-legend; journalctl -b -o cat -u beonux-health.service -u greetd.service")[1])
+            "systemctl --failed --no-legend; journalctl -b -o cat -u beonux-health.service -u greetd.service | tail -20; "
+            f"grep -h ERROR {INTERFACE_LOG}")[1])
 
 
 def on_trial(machine):
@@ -368,7 +371,8 @@ def case_signin(machine, _release):
         raise Failure("A wrong password was accepted")
     machine.screenshot("refused")
     machine.type("correcthorse")
-    machine.wait_for("the desktop", "pgrep -u ana -x niri && pgrep -u ana -f 'dms|quickshell'", 90)
+    machine.wait_for("the desktop", "pgrep -u ana -x niri && "
+                     f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u ana)/\"", 90)
     time.sleep(5 * PATIENCE)
     machine.picture("desktop")
     # Only systemd-resolved, which answers this computer's own programs, may listen.

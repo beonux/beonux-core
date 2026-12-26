@@ -1,0 +1,3 @@
+# llama.cpp's package starts a web server for every account, without a key and
+# open to any web page. beonux-ai.service is the one we offer.
+disable llama-server.service
