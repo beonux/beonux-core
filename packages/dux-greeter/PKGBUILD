@@ -32,6 +32,7 @@ prepare() {
         printf ';\nfunction path(name) { return Object.prototype.hasOwnProperty.call(symbols, name)'
         printf ' ? "file:///usr/share/icons/beonux/" + symbols[name] : ""; }\n'
     } > dux-qml-common/DCommon/Widgets/Symbols.js
+    fetch_go core
 }
 
 build() {

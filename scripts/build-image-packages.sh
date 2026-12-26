@@ -2,6 +2,7 @@
 # Build the packages consumed by both local mkosi builds and GitHub Actions.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/scripts/fetch-go.sh"
 export PKGDEST="$root/mkosi.localrepo"
 mkdir -p "$PKGDEST"
 packages=()

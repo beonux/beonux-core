@@ -2,6 +2,7 @@
 """Every package we build must come from one fixed commit."""
 
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -36,6 +37,23 @@ class TestPackageSources(unittest.TestCase):
                 text = config.read_text(encoding="utf-8")
                 first = re.search(r"(?m)^(?:Include = (\S+)|\[(?!options\]).*\])$", text)
                 self.assertEqual(first[1], "/etc/mkosi-local.conf")
+
+    def test_go_downloads_are_tried_again(self) -> None:
+        """One slow answer from Go's servers must not end an image build."""
+        fetch = (ROOT / "scripts/fetch-go.sh").read_text(encoding="utf-8")
+        for name in ("build-image-packages.sh", "build-dux-greeter.sh"):
+            self.assertIn('/scripts/fetch-go.sh"\n', (ROOT / "scripts" / name).read_text(encoding="utf-8"))
+        for failures, status, calls in ((0, 0, 1), (2, 0, 3), (9, 1, 5)):
+            with self.subTest(failures=failures):
+                fake = f"n=0; go() {{ n=$((n + 1)); ((n > {failures})); }}; sleep() {{ :; }}\n"
+                done = subprocess.run(["bash", "-c", f"{fake}{fetch}\nfetch_go core; echo $? $n"],
+                                      capture_output=True, text=True, check=True)
+                self.assertEqual(done.stdout.split(), [str(status), str(calls)])
+        for recipe in ROOT.glob("packages/*/PKGBUILD"):
+            text = recipe.read_text(encoding="utf-8")
+            if re.search(r"makedepends=.*'go'", text):
+                with self.subTest(recipe=recipe.parent.name):
+                    self.assertIn("    fetch_go core\n", text)
 
     def test_image_leaves_out_claude_squad(self) -> None:
         """The owner removed it from the image (decision D38)."""

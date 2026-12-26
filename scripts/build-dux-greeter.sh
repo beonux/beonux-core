@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="${ROOT_DIR}/mkosi.localrepo"
+source "${ROOT_DIR}/scripts/fetch-go.sh"
 
 if [ "$(uname -s)" != "Linux" ]; then
     echo "build-dux-greeter.sh must run on Linux (Arch/CachyOS or Linux VM)." >&2

@@ -29,6 +29,7 @@ for icon in json.loads(Path("overlay/symbols.json").read_text()).values():
         sys.exit(f"Shell symbol missing from the pinned icon theme: {icon}")
 PYTHON
     git submodule update --init --depth 1 -- dux-qml-common
+    fetch_go core
 }
 
 build() {
