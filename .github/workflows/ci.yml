@@ -1,4 +1,4 @@
-name: CI — Tests, Lint, Benchmarks & Container Smoke
+name: CI — Tests, Lint & Benchmarks
 
 on:
   push:

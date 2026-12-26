@@ -44,7 +44,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             arch-install-scripts btrfs-progs cpio cryptsetup dosfstools \
             erofs-utils golang-go libarchive-tools makepkg mtools openssl ovmf pacman-package-manager \
-            python3 qemu-system-x86 sbsigntool squashfs-tools systemd-boot tesseract-ocr \
+            python3 qemu-system-x86 sbsigntool squashfs-tools systemd-boot \
             systemd-container systemd-repart systemd-ukify tpm2-tools zstd
           # mkosi lives in its own venv and is called by absolute path:
           # under sudo, root's python never sees the runner's ~/.local
@@ -87,7 +87,7 @@ jobs:
             --force \
             build
 
-      - name: Verify the disk layout, first boot and checksums
+      - name: Verify the disk layout and checksums
         run: |
           set -o pipefail
           # mkosi ran as root, so its output (and its own SHA256SUMS)
@@ -108,7 +108,6 @@ jobs:
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
           sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
           sha256sum -c SHA256SUMS
-          timeout -k 15s 10m python3 ../scripts/check-first-boot.py "$disk" ../build/boot-check
           {
             echo '### Image artefacts'
             echo 'Sizes in bytes for this profile and version'
@@ -117,11 +116,23 @@ jobs:
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload the boot screen and serial log
-        if: always()
+      # test-images below starts the x86-64-v3 image. Hosted runners cannot run
+      # the others, so they start here, on the runner that built them.
+      - name: Start the image
+        if: matrix.profile != 'x86-64-v3'
+        run: |
+          disk=$(mktemp "$RUNNER_TEMP/beonux-start.XXXXXX")
+          trap 'rm -f "$disk"' EXIT
+          for file in mkosi.output/*.raw.zst; do
+            [[ $file == *.usr* ]] || zstd -q -df --sparse "$file" -o "$disk"
+          done
+          TMPDIR="$RUNNER_TEMP" timeout -k 15s 10m python3 scripts/test-vm.py tamper "$disk" build/boot-check
+
+      - name: Upload the boot logs
+        if: always() && matrix.profile != 'x86-64-v3'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: boot-${{ matrix.profile }}${{ matrix.build == 'next' && '-next' || '' }}
+          name: boot-${{ matrix.profile }}
           path: build/boot-check/
           if-no-files-found: ignore
           retention-days: 14

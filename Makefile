@@ -1,14 +1,13 @@
 PROFILE ?= znver4
 VERSION ?= 0.0.1
 
-.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter iso test-vm test-container clean
+.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter iso test-vm clean
 
 help:
 	@echo "Beonux Engineering & Build Targets:"
 	@echo "  make check              Validate shell scripts, PKGBUILD, and security invariants"
 	@echo "  make test               Run full Rust + Python unit & regression test suites"
 	@echo "  make bench              Run performance & generator latency benchmarks"
-	@echo "  make test-container     Run fast OCI container smoke tests (Podman)"
 	@echo "  make test-vm            Boot Beonux in QEMU + OVMF + swtpm (PROFILE=$(PROFILE))"
 	@echo "  make test-vm CASE=...   Test signin, update, rollback or tamper on IMAGE=disk.raw (NEXT=folder)"
 	@echo "  make build              Build mkosi image (PROFILE=$(PROFILE), VERSION=$(VERSION))"
@@ -36,9 +35,6 @@ docs:
 
 bench:
 	@bash scripts/bench.sh
-
-test-container:
-	@bash scripts/test-container.sh
 
 # With CASE, test one promise of the disk image IMAGE; NEXT is the folder of a newer build.
 test-vm:

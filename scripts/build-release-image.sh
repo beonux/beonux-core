@@ -37,4 +37,4 @@ disk="$stage/disk.raw"
 zstd -q -d --sparse "$out/$stem.raw.zst" -o "$disk"
 sfdisk --json "$disk" > "$out/$stem.gpt.json"
 (cd "$out" && python3 "$root/scripts/check-image-layout.py" "$stem.manifest" "$stem.gpt.json")
-python3 "$root/scripts/check-first-boot.py" "$disk" "$out/boot-evidence"
+TMPDIR="$stage" python3 "$root/scripts/test-vm.py" signin "$disk" "$out/boot-evidence"
