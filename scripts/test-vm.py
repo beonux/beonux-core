@@ -320,7 +320,9 @@ class Release:
         """Sign the list of files with a throwaway key and return the public key."""
         home = self.work / name
         home.mkdir(mode=0o700)
-        gpg = ["gpg", "--homedir", str(home), "--batch", "--quiet", "--yes"]
+        # Dated yesterday: gpg ignores a key from the future, and the guest's clock can be a second behind.
+        yesterday = str(int(time.time()) - 86400)
+        gpg = ["gpg", "--homedir", str(home), "--batch", "--quiet", "--yes", "--faked-system-time", yesterday]
         subprocess.run([*gpg, "--passphrase", "", "--quick-gen-key", name, "ed25519", "sign"], check=True)
         subprocess.run([*gpg, "--detach-sign", "--output", str(self.site / "SHA256SUMS.gpg"),
                         str(self.site / "SHA256SUMS")], check=True)
@@ -393,6 +395,8 @@ def case_update(machine, release):
     status, output = machine.try_run("beonux-update --try-once", 600)
     if status == 0 or slots(machine) != ["_empty", f"usr_{old}"]:
         raise Failure(f"An update signed by a stranger was not refused:\n{output}")
+    if "No public key" not in output or "in the future" in output:
+        raise Failure(f"The update was refused, but not for its signature:\n{output}")
     print("Refused an update signed by a stranger")
 
     release.offer(machine, release.sign("trusted-again"))
