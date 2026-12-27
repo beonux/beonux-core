@@ -90,7 +90,6 @@ The critical findings of plan version 2 (default root password, default user, au
 | D27 | Which tools leave the base image? | keep all; move mise, chezmoi, fish, podman, distrobox and llama-cpp to signed extensions; drop cachy-update and the CachyOS keyring and mirrorlists | move the first group (23 packages, 462 MB) and drop the second. claude-squad is already decided (D38) | P1.24, P1.9 |
 | D30 | Lean in the sibling repositories | keep the template proofs in 10 repositories; keep Lean only where it models shipped code | the second. D35 asks for validated code, and a copied proof about version strings in a website repository validates none. A member that gains code with decisions gains proofs of that code | P1.18 |
 | D31 | Screencast portal | xdg-desktop-portal-gnome as now; xdg-desktop-portal-wlr with the gtk portal (new package) | trial wlr. The GNOME portal pulls Nautilus and, with it, 141 packages and 516 MB. niri's documentation recommends the GNOME one for screencasting, so test screen sharing before switching | P1.24 |
-| D45 | Which toolkit does System Settings use? | GTK4 through `gtk4` (62 packages in the lockfile, none with an advisory for the version used); Iced (382); Slint (542); own drawing code on Wayland | `gtk4`. GTK4 is already in the image for Files, and it brings screen reader support, input methods and right-to-left text, which our own drawing code would have to rebuild | P1.34 |
 | D46 | Which program runs the network? | iwd with systemd-networkd, as now; NetworkManager with iwd (a new package, `networkmanager`) | compare first: memory, start time, size, and a cable and Wi-Fi that work in the sign-in test. The shell offers VPN and mobile data only with NetworkManager. Move only if the comparison goes well | P1.34 |
 | D32 | Create `beonux-workspace`, an own version of niri? | no fork, configuration only; a small patch series on upstream; a hard fork or rewrite | not yet, then a patch series. Everything the design system asks of the compositor is an upstream setting today. Create the repository with its first patch, when a need is written down that configuration cannot meet. Never a rewrite: about 91,000 lines outside tests | P1.29 |
 | D5 | Kernel scheduler | BORE; EEVDF | benchmark both on the certified hardware; no evidence yet | P0.5 |
@@ -124,7 +123,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D33 | petitcarnets is the terminal interface of every beonux tool, and the one third-party crate allowed | 2026-12-26 | P1.28; exact version, never in `core` |
 | D34 | 0.0.1 is a preview, and it has disk encryption and tested rollback | 2026-12-26 | P0.6, P0.8, P0.9 and P0.11 move into 0.0.1 |
 | D35 | First-party Rust is validated in Lean and must be green in [google/anneal](https://github.com/google/anneal) | 2026-12-26 | P1.31; approves `cargo-anneal` as a check tool, not a dependency of any program |
-| D28 | The product name is "beonux", in lower case, everywhere | 2026-12-26 | P1.14, moved into 0.0.1 so that no release carries the other spelling |
+| D28 | The product name is written as on the website: "Beonux" in text, and the lower-case drawing as the wordmark. Commands, packages, repositories and the account name stay `beonux` | 2026-12-27 | P1.14; changes the decision of 2026-12-26, which had lower case everywhere |
 | D24 | The Rust core lives in its own repository, `beonux-decisions` | 2026-12-26 | P0.24, P0.20, P1.17. Programs pin it by commit, so a change to the core needs one more commit in each repository that uses it (P1.21) |
 | D16 | Security problems are reported through GitHub's private form | 2026-12-26 | P0.16; on for all 15 repositories; SECURITY.md here names only the form |
 | D26 | The local model listens on a private Unix socket, never a port | 2026-12-26 | P0.21; whether the packaged `llama-server` supports one is its first test |
@@ -135,6 +134,16 @@ The critical findings of plan version 2 (default root password, default user, au
 | D42 | People add applications with Bazaar, from Flathub. `flatpak`, `bazaar`, `gnome-disk-utility`, `papers`, `neovim` and `nano` join the image. Brave does not, as Chrome is the browser | 2026-12-27 | P1.24; about 65 packages and 357 MB more, estimated on the A9, in a slot with 844 MB left; of that, Bazaar's web engine takes 143 MB. Chrome itself is not in the image: it comes from Flathub, on request |
 | D43 | System Settings has red, yellow and green window buttons, and no other window does | 2026-12-27 | P1.34; an exception to the design rule against them |
 | D44 | System Settings becomes a program of its own, written in Rust, in beonux-settings. It replaces the Settings in the shell, so there is one. It opens wide, with the list beside the page; 520 x 841 is the narrow layout; the colours are ours | 2026-12-27 | P1.34; the Settings in the shell stay until nothing is missing from the new one |
+| D47 | The desktop uses less than 500 MB at rest. The top bar is built in Rust first and measured; a wider rewrite waits for that figure | 2026-12-27 | P1.10, P1.24; "used" from `free -m`, 4 GB virtual machine, 20 seconds after sign-in, three runs. No protection is removed to reach it without asking the owner |
+| D48 | Every app has a beonux icon in one style that reads in light and dark. No letter stands in for a missing icon. Small symbols have one colour that follows the theme | 2026-12-27 | P1.32; the image build checks that each visible entry has a file in our own theme |
+| D49 | System Settings leads with Ask Beonux: people ask in their own words, get the control itself or a checked repair, and choose what changes. It runs on the computer, sends nothing, and ordinary search works without it | 2026-12-27 | P1.34, P0.21; the model is loaded for a question and then leaves memory, so D47 holds at rest. The model can only name settings and checks from a fixed list; code, not the model, makes the change |
+| D45 | System Settings and the test of the top bar use GTK 4 through the `gtk4` crate, alone | 2026-12-27 | P1.34, P1.24; 62 packages in the lockfile, none with an advisory. This is an exception to D33 for these two programs only: an exact version, a committed lockfile, a count that may only go down, and never in a core |
+| D50 | The model for Ask Beonux comes with the installer image and goes on the data partition | 2026-12-27 | P0.21, P1.34; 1.12 GB (Qwen2.5 1.5B, Apache-2.0). It does not fit in the 4 GiB `/usr` slot, which has 854 MB left |
+| D51 | Every image has the account `beonux` with the password `beonux` and the b logo, and starts at the login screen. The first sign-in asks for a new password and does not go on without one | 2026-12-27 | P0.13, F17; this replaces the page that asks for a name first. The password is public, so it must stop working at the first sign-in, and nothing listens on the network before then |
+| D52 | The login picture shows less than 10 seconds after power-on. Closer to 1 second stays the direction | 2026-12-27 | P1.24; told to the A9 session. The firmware and the boot menu count too |
+| D53 | All text follows one voice: short, calm and plain, saying what happened and what to do next, in the manner of macOS and in our own words. No internal name and no raw error reaches people | 2026-12-27 | P1.32, P1.14; told to the A9 session. One voice guide, and a review of every message for success and for errors |
+| D54 | The offline assistant gets its own repository, `beonux-ai`, and its own page in System Settings, arranged the way Siri's is. It is off until the person says yes, in the setup or when trying the live system | 2026-12-27 | P0.21, P1.34; told to the A9 session. This narrows D50: the model may be on the installer, and nothing is copied or started before the yes. It loads for a question and unloads after it, or D47 cannot hold |
+| D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
 
@@ -484,6 +493,15 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F138 | Medium | Security and Supply Chain | Weather starts at New York, and finding the place asks ip-api.com without encryption | `WeatherService.qml:970` in beonux-shell | Read | Open | P1.34 |
 | F139 | Low | Product, DX and Observability | Bazaar, Papers, Neovim and Chrome have no icon of ours, so they show their own | file search in beonux-icons, 2026-12-27 | Verified | Open | P1.32 |
 | F140 | Low | Product, DX and Observability | The logo in the bar is too small to read: the letter is 5 to 6 px high in a 26 px button, as the round logo has a wide margin | measured on 0.0.1-dev.67 on the A9; the bar now shows the letter alone, 17 px high, checked in both modes at scale 1 and 1.25 | Verified | Done | P1.32 |
+| F141 | High | Performance and Resources | The base system alone uses 413 MB, so the 500 MB target (D47) needs work there as well as in the shell, which uses 206 MB | layers stopped one by one on 0.0.1-dev.67 on the A9, one run: desktop 826, without X11 776, without the shell 570, without helpers 524, without niri 451, without optional services 413 | Verified | Open | P1.24 |
+| F142 | Medium | Product, DX and Observability | Descriptions in light mode and white text on the selected colour do not reach AAA contrast: 5.5 and 5.9 to 1, where 7 is asked | computed from `theme/tokens.json` in beonux-shell, 2026-12-27 | Verified | Open | P1.32 |
+| F143 | High | Verification and Reliability | Mouse, touchpad, keyboard and display choices show as saved and have no effect, because the shipped `config.kdl` loads none of the files the shell writes | the A9 tour of 0.0.1-dev.70, 2026-12-27: speed 0.4 is in `dms/input.kdl` and in Settings after a new sign-in, and no line loads the file | Verified | Open | P1.34 |
+| F144 | Medium | Product, DX and Observability | Files, Software Update and five programs of the shell do not have our app icons; Software Update also says "for CachyOS", and System Monitor shows letters | the A9 tour of 0.0.1-dev.70, dock and launcher in both themes | Verified | Open | P1.32 |
+| F145 | Medium | Product, DX and Observability | Seven weather symbols are missing, so a clear night shows a plug, on the login screen too | the A9 tour of 0.0.1-dev.70: `DIcon.qml` falls back to `extension` for a name that `Symbols.js` lacks | Verified | Open | P1.32 |
+| F146 | Medium | Performance and Resources | At rest the desktop uses about 865 MB. Podman still runs for each person, with its socket, its restart service and `catatonit` | the A9, three starts of 0.0.1-dev.70 with 4 GB: 875, 860 and 860 MB used, 20 seconds after sign-in | Verified | Open | P1.24 |
+| F147 | High | Performance and Resources | From power-on to the login picture takes 12.7 to 16.1 seconds, where D52 asks for less than 10. systemd accounts for 7.4 to 10.9 of them | the A9, six starts of 0.0.1-dev.70 in a virtual machine, firmware and boot menu included | Verified | Open | P1.24 |
+| F148 | Medium | Product, DX and Observability | Software Update says "Up to date" when nobody has checked, when a check in the background failed, and when no version has been released | the A9 tour of 0.0.1-dev.70; `SoftwareUpdatesTab.qml`, and `manager.go` in beonux-shell, which reports only checks that a person starts | Verified | Open | P1.34 |
+| F149 | High | Product, DX and Observability | Nobody has done a trademark search for the name Beonux. Bang & Olufsen holds marks with BEO | raised by the A9 session after a web search, which is not a trademark search | Unverified | Open | P1.14 |
 
 ## 7. The Plan
 
@@ -535,7 +553,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.11 Certified hardware | Modified | Next | first machine | install, boot, update and health pass |
 | P1.12 Icons as a package | Modified | Partial | delete the 900-line generator | one source of icons |
 | P1.13 Repository layout | Modified | Partial | the split exists; restore beonux-shell's upstream history | upstream changes can be merged |
-| P1.14 One product name | Modified | Next | lower case everywhere (D28), with a lint | the lint finds no other spelling |
+| P1.14 One product name | Modified | Next | "Beonux" in text, as on the website (D28), with a lint | the lint finds no other spelling |
 | P1.15 beonux-shell CI and protected main | Modified | Partial | CI exists; add the ruleset and fix the failures on main | main green and protected |
 | P1.16 beonux-icons to 9 | Kept | Partial | package, coverage, REUSE | Scorecard at its ceiling |
 | P1.17 Rust workspace for all first-party tools | Added | Next | port the 10 programs, delete them one by one | no first-party shell or Python program in the image |
@@ -1421,6 +1439,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** F134, F135, F136, F137, F138.
 - **Change:** Build System Settings in beonux-settings (D44). The first pages are the ones only niri has: Windows, Displays, Keyboard, and Mouse and touchpad. The shell pages follow, and then the Settings in the shell go. Until then one entry shows. The program that writes a niri file is the only one that does. A display change goes back after 15 seconds unless it is kept, even if the window closes. Group its pages as in the [mock-up](https://claude.ai/artifact/J1Z3QbY4k55fi2mk7f9szq): connections; General and appearance; notifications, sound and focus; lock screen, privacy and users; keyboard, mouse and printers; plugins and windows. General holds About, Software update, Storage, Date and time, Language and region, Default apps and Login items. The icons, colours and font are ours. Every page works on a new account, with a lock after 10 minutes. Errors say what happened and what to do. Weather asks for a place, over an encrypted connection.
+- **State:** Partial. Windows, Displays, Keyboard, and Mouse and touchpad work in `src/` of beonux-settings, with search, both themes and the narrow layout. niri 26.04 accepts its files. Next: the pages of the shell, Ask Beonux, and the app in the image.
 - **Files:** `quickshell/Common/SettingsTabs.qml`, `quickshell/Modules/Settings/`, `quickshell/translations/`, `core/internal/server/network/` in beonux-shell; `src/` in beonux-settings.
 - **Interface:** `dms ipc call settings openWith <page>`; old page names keep working.
 - **Test first:** A test that lists the pages in order fails today; so does one that looks for `First Time Setup` on a new account.
@@ -1428,7 +1447,7 @@ petitcarnets = "=0.0.12"
 - **Gate:** QML tests in beonux-shell; the sign-in image test here.
 - **Breaking:** pages move; search finds them under their old names.
 - **Rollback:** revert.
-- **Effort:** L · **Depends on:** D45 · **Owner:** Sebastien Rousseau
+- **Effort:** L · **Depends on:** D45, D49, D50 · **Owner:** Sebastien Rousseau
 
 #### P1.26. Tune and Measure
 
@@ -1707,6 +1726,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F140, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D46; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F149, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D55; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
