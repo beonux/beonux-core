@@ -90,8 +90,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D27 | Which tools leave the base image? | keep all; move mise, chezmoi, fish, podman, distrobox and llama-cpp to signed extensions; drop cachy-update and the CachyOS keyring and mirrorlists | move the first group (23 packages, 462 MB) and drop the second. claude-squad is already decided (D38) | P1.24, P1.9 |
 | D30 | Lean in the sibling repositories | keep the template proofs in 10 repositories; keep Lean only where it models shipped code | the second. D35 asks for validated code, and a copied proof about version strings in a website repository validates none. A member that gains code with decisions gains proofs of that code | P1.18 |
 | D31 | Screencast portal | xdg-desktop-portal-gnome as now; xdg-desktop-portal-wlr with the gtk portal (new package) | trial wlr. The GNOME portal pulls Nautilus and, with it, 141 packages and 516 MB. niri's documentation recommends the GNOME one for screencasting, so test screen sharing before switching | P1.24 |
+| D45 | Which toolkit does System Settings use? | GTK4 through `gtk4` (62 packages in the lockfile, none with an advisory for the version used); Iced (382); Slint (542); own drawing code on Wayland | `gtk4`. GTK4 is already in the image for Files, and it brings screen reader support, input methods and right-to-left text, which our own drawing code would have to rebuild | P1.34 |
+| D46 | Which program runs the network? | iwd with systemd-networkd, as now; NetworkManager with iwd (a new package, `networkmanager`) | compare first: memory, start time, size, and a cable and Wi-Fi that work in the sign-in test. The shell offers VPN and mobile data only with NetworkManager. Move only if the comparison goes well | P1.34 |
 | D32 | Create `beonux-workspace`, an own version of niri? | no fork, configuration only; a small patch series on upstream; a hard fork or rewrite | not yet, then a patch series. Everything the design system asks of the compositor is an upstream setting today. Create the repository with its first patch, when a need is written down that configuration cannot meet. Never a rewrite: about 91,000 lines outside tests | P1.29 |
-| D42 | How do people add applications? | Flatpak (a new dependency, needs approval by name); distrobox, already in the image, from a terminal; signed extensions only | Flatpak. The image has no browser and no simple way to get one, the shell already supports Flatpak, and it writes only to `/var` and `/home` | P1.24 |
 | D5 | Kernel scheduler | BORE; EEVDF | benchmark both on the certified hardware; no evidence yet | P0.5 |
 | D12 | Domain, mail and update host | beonux.org (null MX, no `updates` record); beonux.com (has mail) | use one domain in every file; update from GitHub Releases until a host exists | P0.8, P0.16 |
 | D13 | Repository layout | one repository; split | record the split as made: 15 repositories exist. What remains is removing the copies (P1.20) | P1.13, P1.2, P1.6, P1.7 |
@@ -131,6 +132,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D39 | A rollback never moves to a newer version | 2026-12-26 | P0.24; done in beonux-upgrade `0d32a0d` (F109) |
 | D40 | Each release series is named after a band, in alphabetical order from Prodigy: `beonux-core 0.0.1 (Prodigy)`. No adjective. Tags and branches keep the version number | 2026-12-26 | the rule is in `AGENTS.md`; the name changes with each minor or major version, so 0.0.1 to 0.0.999 are all Prodigy |
 | D41 | The image repository is called `beonux-core`, and the library of proved decisions `beonux-decisions` | 2026-12-26 | renamed from `beonux-src` and `beonux-core` on that day, before any release; commit hashes are unchanged. This plan uses the new names throughout |
+| D42 | People add applications with Bazaar, from Flathub. `flatpak`, `bazaar`, `gnome-disk-utility`, `papers`, `neovim` and `nano` join the image. Brave does not, as Chrome is the browser | 2026-12-27 | P1.24; about 65 packages and 357 MB more, estimated on the A9, in a slot with 844 MB left; of that, Bazaar's web engine takes 143 MB. Chrome itself is not in the image: it comes from Flathub, on request |
+| D43 | System Settings has red, yellow and green window buttons, and no other window does | 2026-12-27 | P1.34; an exception to the design rule against them |
+| D44 | System Settings becomes a program of its own, written in Rust, in beonux-settings. It replaces the Settings in the shell, so there is one. It opens wide, with the list beside the page; 520 x 841 is the narrow layout; the colours are ours | 2026-12-27 | P1.34; the Settings in the shell stay until nothing is missing from the new one |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
 
@@ -478,6 +482,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F136 | Medium | Product, DX and Observability | On a new account the screen never locks, the computer never sleeps and no default app is set | tour of 0.0.1-dev.67 in a virtual machine on the A9, 2026-12-27 | Verified | Open | P1.34 |
 | F137 | Medium | Product, DX and Observability | Errors and technical names reach people: raw errors in Settings, kernel threads in System Monitor, `Setup Offline AI` as the launcher's first result, and no message after a wrong password | tour of 0.0.1-dev.67 in a virtual machine on the A9, 2026-12-27; `refused.png` of the sign-in test | Verified | Open | P1.34 |
 | F138 | Medium | Security and Supply Chain | Weather starts at New York, and finding the place asks ip-api.com without encryption | `WeatherService.qml:970` in beonux-shell | Read | Open | P1.34 |
+| F139 | Low | Product, DX and Observability | Bazaar, Papers, Neovim and Chrome have no icon of ours, so they show their own | file search in beonux-icons, 2026-12-27 | Verified | Open | P1.32 |
+| F140 | Low | Product, DX and Observability | The logo in the bar is too small to read: the letter is 5 to 6 px high in a 26 px button, as the round logo has a wide margin | measured on 0.0.1-dev.67 on the A9; the bar now shows the letter alone, 17 px high, checked in both modes at scale 1 and 1.25 | Verified | Done | P1.32 |
 
 ## 7. The Plan
 
@@ -1287,7 +1293,7 @@ beonux-upgrade <40-character commit>
 - **Files:** `mkosi.conf`, `niri-portals.conf`, `sysext/`.
 - **Interface:** none.
 - **Test first:** The denied-package check extended with `nautilus` and `mise`.
-- **Done when:** The base has 420 packages or fewer, and the sign-in, file chooser and screen sharing checks pass.
+- **Done when:** The base has 420 packages or fewer, not counting the 65 of D42, and the sign-in, file chooser and screen sharing checks pass.
 - **Gate:** P1.10's package budget; denied list.
 - **Breaking:** moved tools need their extension; no file manager window unless one is chosen.
 - **Rollback:** put a package back.
@@ -1414,15 +1420,15 @@ petitcarnets = "=0.0.12"
 #### P1.34. System Settings
 
 - **Problem:** F134, F135, F136, F137, F138.
-- **Change:** Rename Settings to System Settings. Group its pages as in the [mock-up](https://claude.ai/artifact/J1Z3QbY4k55fi2mk7f9szq): connections; General and appearance; notifications, sound and focus; lock screen, privacy and users; keyboard, mouse and printers; plugins and window manager. General holds About, Software update, Storage, Date and time, Language and region, Default apps and Login items. The icons, colours and font are ours. Every page works on a new account, with a lock after 10 minutes. Errors say what happened and what to do. Weather asks for a place, over an encrypted connection.
-- **Files:** `quickshell/Common/SettingsTabs.qml`, `quickshell/Modules/Settings/`, `quickshell/translations/`, `core/internal/server/network/` in beonux-shell.
+- **Change:** Build System Settings in beonux-settings (D44). The first pages are the ones only niri has: Windows, Displays, Keyboard, and Mouse and touchpad. The shell pages follow, and then the Settings in the shell go. Until then one entry shows. The program that writes a niri file is the only one that does. A display change goes back after 15 seconds unless it is kept, even if the window closes. Group its pages as in the [mock-up](https://claude.ai/artifact/J1Z3QbY4k55fi2mk7f9szq): connections; General and appearance; notifications, sound and focus; lock screen, privacy and users; keyboard, mouse and printers; plugins and windows. General holds About, Software update, Storage, Date and time, Language and region, Default apps and Login items. The icons, colours and font are ours. Every page works on a new account, with a lock after 10 minutes. Errors say what happened and what to do. Weather asks for a place, over an encrypted connection.
+- **Files:** `quickshell/Common/SettingsTabs.qml`, `quickshell/Modules/Settings/`, `quickshell/translations/`, `core/internal/server/network/` in beonux-shell; `src/` in beonux-settings.
 - **Interface:** `dms ipc call settings openWith <page>`; old page names keep working.
 - **Test first:** A test that lists the pages in order fails today; so does one that looks for `First Time Setup` on a new account.
 - **Done when:** The maintainer has approved the mock-up; the sign-in test opens every page of a new account and finds no raw error; each page is checked in Dusk and Porcelain.
 - **Gate:** QML tests in beonux-shell; the sign-in image test here.
 - **Breaking:** pages move; search finds them under their old names.
 - **Rollback:** revert.
-- **Effort:** L · **Depends on:** none · **Owner:** Sebastien Rousseau
+- **Effort:** L · **Depends on:** D45 · **Owner:** Sebastien Rousseau
 
 #### P1.26. Tune and Measure
 
@@ -1701,6 +1707,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F138, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D42; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F140, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D46; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
