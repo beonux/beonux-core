@@ -1,6 +1,7 @@
 """Check that the image takes all its text fonts from the beonux-fonts package."""
 
 import hashlib
+import json
 import re
 import unittest
 import xml.etree.ElementTree as ET
@@ -26,6 +27,16 @@ class TestFonts(unittest.TestCase):
         named = {item.text for group in lists for item in group}
         self.assertIn("Beonux Sans Arabic", named)
         self.assertEqual({name for name in named if not re.match(FAMILY, name)}, set())
+
+    def test_large_titles_use_the_brand_lettering(self):
+        """The shell and the design tokens name it, and the login screen draws our symbol bare."""
+        share = ROOT / "mkosi.extra/usr/share/beonux"
+        self.assertEqual(json.loads((share / "dms/settings.json").read_text(encoding="utf-8"))["displayFontFamily"], "Beonux Edition")
+        self.assertEqual(json.loads((share / "theme/tokens.json").read_text(encoding="utf-8"))["typography"]["display"], "Beonux Edition")
+        recipe = (ROOT / "packages/dux-greeter/PKGBUILD").read_text(encoding="utf-8")
+        patch = (ROOT / "packages/dux-greeter/symbol.patch").read_bytes()
+        self.assertIn(hashlib.sha256(patch).hexdigest(), recipe)
+        self.assertIn(b'color: showsSymbol ? "transparent"', patch)
 
     def test_the_image_installs_no_other_text_font(self):
         """Every other text font is replaced by the Beonux fonts package."""

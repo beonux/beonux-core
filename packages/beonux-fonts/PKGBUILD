@@ -10,7 +10,7 @@ license=('OFL-1.1')
 provides=('ttf-font' 'emoji-font' 'adwaita-fonts')
 conflicts=('adwaita-fonts')
 makedepends=('git' 'make')
-_fonts=ad3216e74958889ef588dd7522894449d8c0e78a
+_fonts=994e71faa6fd239d2101a05d033fcbf0c8c90242
 source=("fonts::git+https://github.com/beonux/beonux-fonts.git#commit=${_fonts}")
 sha256sums=('SKIP')
 

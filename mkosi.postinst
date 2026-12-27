@@ -63,7 +63,7 @@ systemctl --root="${ROOT}" enable \
     systemd-sysupdate.timer \
     systemd-repart.service || true
 
-for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/dux-greeter usr/bin/dms usr/bin/niri-session usr/lib/systemd/user/{dms,beonux-ai}.service \
+for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/niri-session usr/lib/systemd/user/{dms,beonux-ai}.service \
     usr/lib/beonux-shell/{shell.qml,DCommon/Widgets/Symbols.js,PLUGINS/BeonuxAI/plugin.json} \
     usr/share/icons/{beonux,beonux-dark}/index.theme; do
     test -s "${ROOT}/$file" || { echo "Missing desktop component: $file" >&2; exit 1; }
@@ -105,10 +105,11 @@ LOGO=distributor-logo-symbolic
 EOF
 
 # 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
-# packages, and no test tools of hwloc and v4l-utils among the apps.
+# packages, no test tools of hwloc and v4l-utils among the apps, and not the
+# web page of CUPS: System Settings has the printers.
 chroot "${ROOT}" /usr/bin/glib-compile-schemas --strict /usr/share/glib-2.0/schemas
 rm -f "${ROOT}/etc/xdg/autostart/arch-update-tray.desktop"
-for app in lstopo qv4l2 qvidcap; do
+for app in cups lstopo qv4l2 qvidcap; do
     if [ -f "${ROOT}/usr/share/applications/$app.desktop" ]; then
         sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${ROOT}/usr/share/applications/$app.desktop"
     fi

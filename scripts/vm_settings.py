@@ -1,0 +1,109 @@
+"""Test System Settings on the running image: the app itself, and the helper that acts as administrator."""
+import json
+import time
+
+from vm_machine import PATIENCE, Failure
+
+SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
+APP = "beonux-system-settings"
+HELPER = "/usr/libexec/beonux-settings-helper"
+# Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
+SHORTCUTS = """binds {
+    Mod+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
+    Mod+Shift+F9 hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
+}
+"""
+VPN = """[Interface]
+PrivateKey = yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=
+Address = 10.99.0.2/24
+[Peer]
+PublicKey = xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=
+AllowedIPs = 0.0.0.0/0
+Endpoint = 192.0.2.1:51820
+"""
+
+
+def windows(machine):
+    """Return the windows that niri has."""
+    return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
+
+
+def screen(machine, mode):
+    """Give the screen another size. At its first size the window shows its narrow layout, without the list."""
+    machine.run(f"{SESSION} niri msg output Virtual-1 mode {mode}")
+    time.sleep(2 * PATIENCE)
+
+
+def expect_app(machine):
+    """Every setting has a control, the launcher gets the list, and a place in the shell opens its page."""
+    for word in ("pages", "size"):
+        (machine.results / f"settings-{word}").write_text(machine.run(f"{APP} {word}") + "\n", encoding="utf-8")
+    found = json.loads(machine.run(f"{APP} catalogue"))
+    if len(found) < 100:
+        raise Failure(f"The launcher would find only {len(found)} settings")
+    told = machine.run(f"{SESSION} dms ipc call settings values use24HourClock,appearance,weatherPlace")
+    if json.loads(told or "{}") != {"use24HourClock": True, "appearance": "dark", "weatherPlace": "London"}:
+        raise Failure(f"The desktop does not tell the values of its settings: {told!r}")
+    machine.run(f"{SESSION} {APP} check", 60)
+    before = len(windows(machine))
+    machine.run(f"{SESSION} dms ipc call settings openWith wallpaper_folders")
+    machine.wait_for("System Settings", f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings", 30)
+    machine.picture("settings")
+    # It keeps one window, also when it is asked for another page.
+    machine.run(f"{SESSION} dms ipc call settings openWith users")
+    machine.picture("settings-users")
+    screen(machine, "1920x1080")
+    machine.picture("settings-wide")
+    machine.run(f"{SESSION} dms ipc call theme light")
+    time.sleep(2 * PATIENCE)
+    machine.picture("settings-light")
+    machine.run(f"{SESSION} dms ipc call theme dark")
+    own = [window for window in windows(machine) if window["app_id"] == "org.beonux.Settings"]
+    if len(own) != 1 or len(windows(machine)) != before + 1:
+        raise Failure(f"System Settings has {len(own)} windows")
+    wide = machine.run(f"{APP} size").split()[0]
+    if str(own[0]["layout"]["window_size"][0]) != wide:
+        raise Failure(f"System Settings should be {wide} wide on a wide screen: {own[0]['layout']}")
+    machine.run(f"{SESSION} niri msg action close-window --id {own[0]['id']}")
+    screen(machine, "auto")
+
+
+def expect_shortcuts(machine):
+    """niri accepts a changed shortcut, together with everything else that it reads."""
+    folder = "/home/beonux/.config/niri"
+    machine.run(f"runuser -u beonux -- mkdir -p {folder}/beonux && "
+                f"runuser -u beonux -- tee {folder}/beonux/shortcuts.kdl >/dev/null <<'EOF'\n{SHORTCUTS}EOF")
+    machine.run(f"runuser -u beonux -- niri validate -c {folder}/config.kdl")
+    machine.run(f"grep -q beonux/shortcuts.kdl {folder}/config.kdl && rm {folder}/beonux/shortcuts.kdl")
+
+
+def expect_people(machine):
+    """An administrator can add and remove people. A new person must choose a password of their own."""
+    machine.run(f"printf welcome1 | {HELPER} people add dora 'Dora Test' person", 60)
+    machine.run("passwd -S dora | grep -q 1970-01-01 && ! id -nG dora | grep -qw wheel && test -d /home/dora")
+    machine.run(f"printf welcome1 | {HELPER} people add nadia 'Nadia Test' administrator", 60)
+    machine.run("id -nG nadia | grep -qw wheel")
+    machine.run(f"! printf welcome1 | {HELPER} people add ../x Bad person")
+    machine.run(f"{HELPER} people remove dora erase && {HELPER} people remove nadia erase", 60)
+    machine.run("! getent passwd dora nadia && ! test -e /home/dora && ! test -e /home/nadia")
+    # Nobody may do this without the password of an administrator.
+    machine.run("pkaction --verbose --action-id org.beonux.settings.people | grep -q 'implicit active: *auth_admin_keep'")
+    machine.run(f"! runuser -u nobody -- pkexec --disable-internal-agent {HELPER} people add eve Eve administrator")
+    machine.run("! getent passwd eve")
+
+
+def expect_vpn(machine):
+    """A VPN from a file connects, takes all traffic but its own, and leaves nothing behind."""
+    machine.run(f"{HELPER} vpn add 'Test office' >/dev/null <<'EOF'\n{VPN}EOF")
+    machine.run(f"{HELPER} vpn-switch vpn-testoffice up")
+    machine.wait_for("the VPN", "ip route get 1.1.1.1 | grep -q 'dev vpn-testoffice'", 15)
+    machine.run("! ip route get 1.1.1.1 mark 36591 | grep -q vpn-testoffice")
+    machine.run(f"{HELPER} vpn-switch vpn-testoffice down && {HELPER} vpn remove vpn-testoffice")
+    machine.wait_for("the end of the VPN", "! test -e /sys/class/net/vpn-testoffice", 5 * PATIENCE)
+    machine.run("! ls /etc/systemd/network | grep beonux-vpn")
+
+
+def expect_settings(machine):
+    """Everything above, one after the other."""
+    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn):
+        check(machine)

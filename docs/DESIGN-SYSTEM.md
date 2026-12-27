@@ -8,7 +8,7 @@
 
 - **Icon System Name:** **Beonux Symbols** (monoline symbolic icons) and **Beonux Ceramic** (dimensional app icons). Every drawing is our own. Copyright and terms are in the `LICENSE` of beonux-icons.
 - **Typography:** [**Beonux Sans**](TYPOGRAPHY.md) for editorial headings (tracking `-0.02em`), **Beonux Sans** for UI chrome (`9.75pt`, 13px, tabular numerals in the bar), and **Beonux Sans Mono** for terminals and editors.
-- **Window Chrome:** `niri` runs with `prefer-no-csd`. Only System Settings has red, yellow and green window buttons (close, put away, fill the screen); no other window does. Window focus is communicated through a clean `1.5px` translucent focus ring, `13px` corners, and soft elevation shadows.
+- **Window Chrome:** `niri` runs with `prefer-no-csd`. Every window with a title bar is to have red, yellow and green buttons at the top left (close, put away, fill the screen), as D43 of the plan says; so far only System Settings has them. Window focus is communicated through a clean `1.5px` translucent focus ring, `13px` corners, and soft elevation shadows.
 
 ---
 

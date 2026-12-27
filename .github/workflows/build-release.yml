@@ -43,7 +43,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             arch-install-scripts btrfs-progs cpio cryptsetup dosfstools \
-            erofs-utils golang-go libarchive-tools makepkg mtools openssl ovmf pacman-package-manager \
+            erofs-utils golang-go libarchive-tools libgtk-4-dev makepkg mtools openssl ovmf pacman-package-manager \
             python3 qemu-system-x86 sbsigntool squashfs-tools systemd-boot \
             systemd-container systemd-repart systemd-ukify tpm2-tools zstd
           # mkosi lives in its own venv and is called by absolute path:
@@ -272,7 +272,8 @@ jobs:
           read -r width height < window-size
           python3 "$GITHUB_WORKSPACE/scripts/measure-desktop.py" empty.png window.png "$width" "$height" > "$RUNNER_TEMP/screen" || true
           cd "$GITHUB_WORKSPACE"
-          python3 scripts/image-facts.py "$RUNNER_TEMP/usr" facts.lean "run $GITHUB_RUN_NUMBER, $GITHUB_SHA" --screen "$RUNNER_TEMP/screen"
+          python3 scripts/image-facts.py "$RUNNER_TEMP/usr" facts.lean "run $GITHUB_RUN_NUMBER, $GITHUB_SHA" --screen "$RUNNER_TEMP/screen" \
+            --pages "$RUNNER_TEMP/test-signin/settings-pages" --window "$RUNNER_TEMP/test-signin/settings-size"
           cat facts.lean
 
       - name: Install Lean

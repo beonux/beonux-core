@@ -169,7 +169,7 @@ A/B recovery is a design goal for this preview. The boot entry allows three trie
 
 Open a terminal with **Super + Enter** and your files with **Super + E**. Niri places Kitty and Yazi in neighbouring columns. Open another app and the strip extends sideways. Your first two windows keep their width. Move left with **Super + H**, right with **Super + L**, or take in the whole workspace with **Super + Tab**.
 
-Use **Super + A** for the control centre. In **Settings → Appearance → Theme & colors**, choose Dusk for a dark room or Porcelain for daylight. Contrast, transparency and motion have separate switches.
+Use **Super + A** for the control centre. In **System Settings → Appearance**, choose dark for a dark room or light for daylight. Contrast and motion have separate switches under **Accessibility**.
 
 ### Keep the tools you like
 

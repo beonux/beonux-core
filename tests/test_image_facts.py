@@ -29,6 +29,16 @@ class TestImageFacts(unittest.TestCase):
                     self.assertEqual(FACTS.app(usr, "Files", icon, "Find files")[1:4], facts)
 
 
+    def test_technical_words_are_found(self) -> None:
+        """The launcher offered "Manage Printing", the "CUPS Web Interface", and the gate was green."""
+        self.assertFalse(FACTS.words("CUPS Web Interface"))
+        self.assertTrue(FACTS.words("Find and open your files"))
+
+    def test_the_settings_window_has_the_size_it_says(self) -> None:
+        """Without an answer the size is 0 by 0, which no rule accepts."""
+        self.assertEqual(FACTS.settings_window("1165 720\n"), (1165, 720))
+        self.assertEqual(FACTS.settings_window(""), (0, 0))
+
     def test_sizes_written_by_hand_and_corners_are_read(self) -> None:
         """Both were on the screen and no rule saw them. A missing table is a fact that no rule accepts."""
         with tempfile.TemporaryDirectory() as folder:

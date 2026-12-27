@@ -9,20 +9,11 @@ set -euo pipefail
 
 NAME=beonux
 STATE="${BEONUX_STATE_DIR:-/var/lib}"
-PICTURE="${BEONUX_PICTURE:-/usr/share/beonux/brand/account.png}"
 # It exists while the account is being made, so a power cut cannot leave half of one.
 PENDING="$STATE/beonux/account-pending"
 
 person_exists() {
     getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { found = 1 } END { exit !found }'
-}
-
-add_picture() {
-    local folder="$STATE/AccountsService"
-    install -d "$folder/icons"
-    install -d -m0700 "$folder/users"
-    install -m0644 "$PICTURE" "$folder/icons/$NAME"
-    printf '[User]\nIcon=%s\nSystemAccount=false\n' "/var/lib/AccountsService/icons/$NAME" > "$folder/users/$NAME"
 }
 
 if person_exists && [ ! -e "$PENDING" ]; then
@@ -34,7 +25,6 @@ sync "$STATE/beonux"
 if ! getent passwd "$NAME" >/dev/null; then
     useradd --create-home --comment Beonux --groups wheel,video --shell /usr/bin/zsh "$NAME"
 fi
-add_picture
 printf '%s:%s\n' "$NAME" "$NAME" | chpasswd
 chage --lastday 0 "$NAME"
 sync

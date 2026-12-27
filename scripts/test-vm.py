@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
+from vm_settings import expect_settings
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -156,7 +157,8 @@ def sign_in(machine):
     machine.start()
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
     machine.run("test \"$(passwd -S beonux | cut -d' ' -f2,3)\" = 'P 1970-01-01' && passwd -S root | grep -q ' L '")
-    machine.run("cmp /usr/share/beonux/brand/account.png /var/lib/AccountsService/icons/beonux")
+    machine.run("test ! -e /var/lib/AccountsService/icons/beonux")
+    machine.run("for font in 'Beonux Edition' 'beonux Display'; do fc-match -f '%{family}\\n' \"$font\" | grep -qx \"$font\"; done")
     expect_closed_network(machine)
     expect_trial(machine, passes=True)
     machine.picture("greeter")
@@ -205,9 +207,9 @@ def show_a_window(machine):
     machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
                 f"do {ask} niri msg action close-window --id $id; done")
     machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
-    # It was seen, so it does not come back. What's New waits for the next version.
+    # It was seen, so it does not come back. What's New waits for the next version, and a test build is none.
     machine.wait_for("the note that it was seen", "cd /home/beonux/.config/dms && test -e .firstlaunch && "
-                     f"test -e .changelog-{version(machine)}", 20)
+                     f"test -e .changelog-{version(machine).partition('-')[0]}", 20)
     time.sleep(2 * PATIENCE)
     machine.picture("empty")
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
@@ -245,6 +247,8 @@ def case_signin(machine, _release):
     expect_hidden_system(machine)
     expect_printing(machine)
     show_a_window(machine)
+    expect_settings(machine)
+    expect_closed_network(machine)
     keep_the_store(machine)
 
 

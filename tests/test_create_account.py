@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "mkosi.extra/usr/libexec/beonux-create-account"
-PICTURE = ROOT / "mkosi.extra/usr/share/beonux/brand/account.png"
 SYSTEM = "root:x:0:0::/root:/bin/bash\nnobody:x:65534:65534::/:/usr/bin/nologin\n"
 STUBS = {
     "getent": 'if [ -n "${2:-}" ]; then grep "^$2:" "$STUBS/passwd"; else cat "$STUBS/passwd"; fi',
@@ -44,7 +43,7 @@ class TestCreateAccount(unittest.TestCase):
     def start(self, **extra):
         """Run the script as a start of the computer would, without a keyboard."""
         env = {**os.environ, "PATH": f"{self.dir}{os.pathsep}{os.environ['PATH']}", "STUBS": str(self.dir),
-               "BEONUX_STATE_DIR": str(self.dir / "state"), "BEONUX_PICTURE": str(PICTURE), **extra}
+               "BEONUX_STATE_DIR": str(self.dir / "state"), **extra}
         return subprocess.run(["bash", str(SCRIPT)], stdin=subprocess.DEVNULL, capture_output=True, text=True,
                               env=env, timeout=30, check=False)
 
@@ -59,12 +58,10 @@ class TestCreateAccount(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
         self.assertEqual(self.log(), MADE)
 
-    def test_the_account_has_the_logo(self):
-        """The login screen and the desktop find the picture."""
+    def test_the_account_has_no_picture(self):
+        """The screens then draw our bare symbol. A picture would be cut into a circle."""
         self.start()
-        folder = self.dir / "state/AccountsService"
-        self.assertEqual((folder / "icons/beonux").read_bytes(), PICTURE.read_bytes())
-        self.assertIn("Icon=/var/lib/AccountsService/icons/beonux\n", (folder / "users/beonux").read_text(encoding="utf-8"))
+        self.assertFalse((self.dir / "state/AccountsService").exists())
 
     def test_leaves_a_computer_with_an_account_alone(self):
         """A second start, or a person's own account, changes nothing."""

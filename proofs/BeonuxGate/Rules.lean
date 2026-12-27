@@ -92,7 +92,7 @@ def pageOrder : List String := [
   "wifi", "bluetooth", "network", "power",
   "general", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
   "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users",
-  "keyboard", "mouse", "printers", "plugins", "windows"]
+  "keyboard", "mouse", "printers", "ai", "plugins", "windows"]
 
 structure Box where
   x : Nat

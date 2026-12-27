@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Read the facts from the /usr of a Beonux image and write them as Lean data.
 
-usage: image-facts.py <usr folder> <out.lean> <label> [--screen LINE] [--pages FILE]
+usage: image-facts.py <usr folder> <out.lean> <label> [--screen LINE] [--pages FILE] [--window FILE]
 
-LINE is what measure-desktop.py printed. FILE holds what "beonux-system-settings
-pages" printed. A fact that cannot be read is written as missing, which no rule
+LINE is what measure-desktop.py printed. The two FILEs hold what
+"beonux-system-settings pages" and "... size" printed. A fact that cannot be read is written as missing, which no rule
 in proofs/BeonuxGate/Rules.lean accepts.
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 TILE = "2abc63e2b4"  # the outline that every approved tile shares
 THEMES = ("beonux", "beonux-dark")
 LIGHT_ONLY = "/-- Apps whose light drawing also serves the dark theme. No rule: a person looks at them on dark. -/\n"
-NOT_OURS = re.compile(r"\bbeonux\b|CachyOS|cachy|flatpak|SHA-|Qwen|GPU|\bdms\b|\bDMS\b|spawn")
+NOT_OURS = re.compile(r"\bbeonux\b|CachyOS|cachy|flatpak|SHA-|CUPS|Web Interface|Qwen|GPU|\bdms\b|\bDMS\b|spawn")
 
 
 def drawing(usr: Path, theme: str, name: str) -> Path | None:
@@ -62,13 +62,10 @@ def installed_apps(usr: Path) -> list[tuple]:
 def shell_apps(usr: Path, shell: Path) -> list[tuple]:
     """The apps that are part of the shell, under the names that it shows."""
     source = (shell / "Services/AppSearchService.qml").read_text(encoding="utf-8")
-    titled = 'return "System Settings"' in (shell / "Common/Beonux.js").read_text(encoding="utf-8")
     entry = r'name: I18n\.tr\("([^"]+)"[^\n]*\n\s*icon: _builtInIcon\("(\w+)"\),?\n[^\n]*\n\s*comment: (?:I18n\.tr\()?"([^"]*)"'
     apps = []
     for name, icon, comment in re.findall(entry, source):
-        shown = "System Settings" if titled and icon == "settings" else name
-        found = app(usr, shown, f"dev.duxlabs.shell.{icon}", comment)
-        apps.append(found if shown != "Settings" else (*found[:-1], False))
+        apps.append(app(usr, name, f"dev.duxlabs.shell.{icon}", comment))
     return apps
 
 
@@ -117,13 +114,10 @@ def token_sizes(tokens: dict) -> tuple[list, list]:
     return text, space
 
 
-def settings_window(shell: Path) -> tuple[int, int]:
-    """The size of the System Settings window."""
-    for file in sorted(shell.rglob("SettingsMetrics.qml")):
-        found = re.findall(r"window(?:Width|Height): (\d+)", file.read_text(encoding="utf-8"))
-        if len(found) == 2:
-            return int(found[0]), int(found[1])
-    return 0, 0
+def settings_window(said: str) -> tuple[int, int]:
+    """The size of the System Settings window, from what the app printed. No size is a fact that no rule accepts."""
+    found = re.fullmatch(r"(\d+) (\d+)", said.strip())
+    return (int(found[1]), int(found[2])) if found else (0, 0)
 
 
 def text_pairs(tokens: dict) -> list[tuple[str, str, str]]:
@@ -147,7 +141,7 @@ def rows(name: str, kind: str, items: list[str]) -> str:
     return f"def {name} : List {kind} := [\n  " + ",\n  ".join(items) + "]\n"
 
 
-def lean(usr: Path, label: str, screen: str, pages: list[str]) -> str:
+def lean(usr: Path, label: str, screen: str, pages: list[str], window: str) -> str:
     """The whole file of facts."""
     shell = usr / "lib/beonux-shell"
     tokens = json.loads((usr / "share/beonux/theme/tokens.json").read_text(encoding="utf-8"))
@@ -157,7 +151,7 @@ def lean(usr: Path, label: str, screen: str, pages: list[str]) -> str:
     found = installed_apps(usr) + shell_apps(usr, shell)
     apps = [f"⟨{quote(name)}, {', '.join(str(fact).lower() for fact in facts)}⟩" for name, _, *facts in found]
     pairs = [f"⟨{quote(name)}, 0x{front[1:]}, 0x{back[1:]}, 70⟩" for name, front, back in text_pairs(tokens)]
-    width, height = settings_window(shell)
+    width, height = settings_window(window)
     return "".join((
         f"/- Written by scripts/image-facts.py from {label}. Do not edit. -/\n",
         "import BeonuxGate.Rules\n\nnamespace BeonuxGate.Facts\n",
@@ -183,10 +177,12 @@ def main() -> None:
     parser.add_argument("label")
     parser.add_argument("--screen", type=Path, help="a file with the line that measure-desktop.py printed")
     parser.add_argument("--pages", type=Path, help="a file with the page names of System Settings, one on each line")
+    parser.add_argument("--window", type=Path, help="a file with the width and height of its window")
     given = parser.parse_args()
     screen = given.screen.read_text().strip() if given.screen and given.screen.exists() else ""
     pages = given.pages.read_text().split() if given.pages and given.pages.exists() else []
-    given.out.write_text(lean(given.usr, given.label, screen or "none", pages), encoding="utf-8")
+    window = given.window.read_text() if given.window and given.window.exists() else ""
+    given.out.write_text(lean(given.usr, given.label, screen or "none", pages, window), encoding="utf-8")
 
 
 if __name__ == "__main__":

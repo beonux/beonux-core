@@ -1,0 +1,28 @@
+# Maintainer: Beonux
+pkgname=beonux-system-settings
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="System Settings, the app that changes how Beonux looks and works"
+arch=('x86_64')
+url="https://github.com/beonux/beonux-settings"
+license=('MIT')
+depends=('beonux-shell' 'gtk4' 'niri' 'polkit' 'shadow' 'systemd')
+makedepends=('cargo' 'git' 'make')
+# The programs are stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_settings=6725eab131b9e33c72fa48d4a1d24814bc27a1c8
+source=("settings::git+https://github.com/beonux/beonux-settings.git#commit=${_settings}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/settings" rev-parse HEAD)" = "$_settings"
+}
+
+build() {
+    make -C "$srcdir/settings" app
+}
+
+package() {
+    make -C "$srcdir/settings" app-install DESTDIR="$pkgdir"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/settings/LICENSE"
+}

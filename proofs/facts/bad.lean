@@ -104,7 +104,7 @@ def order : List String := [
   "bluetooth", "wifi", "network", "power",
   "general", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
   "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users",
-  "keyboard", "mouse", "printers", "plugins", "windows"]
+  "keyboard", "mouse", "printers", "ai", "plugins", "windows"]
 /-- Measured on the running image; none until that has been done. -/
 def screen : Option Screen :=
   some ⟨(1280, 800), ⟨5, 5, 1270, 34⟩, ⟨12, 50, 622, 678⟩, ⟨506, 745, 268, 55⟩⟩

@@ -73,11 +73,14 @@ class DefaultAppsTests(unittest.TestCase):
     def test_dock_holds_only_installed_apps(self):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))
-        self.assertEqual(session["dockPins"]["dock"], ["org.gnome.Nautilus", "kitty", "io.github.kolunmi.Bazaar", "dms_settings"])
+        self.assertEqual(session["dockPins"]["dock"], ["org.gnome.Nautilus", "kitty", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
 
     def test_one_settings_entry(self):
-        """The shell adds its own Settings to the launcher, and the dock pins that one."""
+        """System Settings is the app of beonux-settings, from its own package. The shell offers none of its own."""
         self.assertFalse((SHARE / "applications/beonux-ctl.desktop").exists())
+        self.assertIn("beonux-system-settings", packages())
+        recipe = (ROOT / "packages/beonux-system-settings/PKGBUILD").read_text(encoding="utf-8")
+        self.assertRegex(recipe, r"(?m)^_settings=(?!0{40})[0-9a-f]{40}$")
 
     def test_choices_in_settings_are_loaded(self):
         """A choice that is saved and never loaded looks as if it worked."""
@@ -86,7 +89,7 @@ class DefaultAppsTests(unittest.TestCase):
         files = [line.split('"')[1] for line in lines]
         for name in ("input", "cursor", "binds", "outputs"):
             self.assertIn(f"dms/{name}.kdl", files)
-        for name in ("windows", "input", "displays"):
+        for name in ("windows", "input", "displays", "shortcuts"):
             self.assertIn(f"beonux/{name}.kdl", files)
         self.assertLess(files.index("dms/input.kdl"), files.index("beonux/input.kdl"), "the later one wins")
         self.assertLess(files.index("beonux/displays.kdl"), files.index("dms/outputs.kdl"), "the first one wins")
