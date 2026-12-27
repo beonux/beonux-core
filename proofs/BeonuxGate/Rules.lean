@@ -109,6 +109,11 @@ structure Screen where
 
 def onSpace (n : Nat) : Bool := spaceScale.contains n
 
+/-- As central as whole pixels allow: both sides are equal, or one pixel apart when an odd width makes that the closest. -/
+def centred (whole x w : Nat) : Bool :=
+  let right := whole - (x + w)
+  x + w ≤ whole && (x - right) + (right - x) == (whole + w) % 2
+
 /-- Arrangement as on macOS: bar on top, dock centred below, windows between them. Sizes are golden. -/
 def Screen.rules (s : Screen) : List (String × Bool) :=
   let gap := s.window.x
@@ -117,7 +122,7 @@ def Screen.rules (s : Screen) : List (String × Bool) :=
    ("the space around the bar", onSpace s.bar.y && s.bar.x == s.bar.y),
    ("the bar is centred", 2 * s.bar.x + s.bar.w == s.size.1),
    ("the dock's height", onSpace s.dock.h),
-   ("the dock is centred", 2 * s.dock.x + s.dock.w == s.size.1),
+   ("the dock is centred", centred s.size.1 s.dock.x s.dock.w),
    ("the dock is at the bottom", s.dock.y + s.dock.h == s.size.2),
    ("the gap around a window", onSpace gap),
    ("the same gap below the bar and above the dock",
@@ -128,7 +133,23 @@ def Screen.rules (s : Screen) : List (String × Bool) :=
 /-- Something had to be measured, and all of it is right. -/
 def measured (list : List α) (ok : α → Bool) : Bool := !list.isEmpty && list.all ok
 
+/-- For every size: no other whole-pixel place is nearer to the middle. -/
+theorem centred_is_best (whole x w : Nat) : centred whole x w = true ↔
+    x + w ≤ whole ∧ ∀ y, y + w ≤ whole →
+      (x - (whole - (x + w))) + ((whole - (x + w)) - x) ≤ (y - (whole - (y + w))) + ((whole - (y + w)) - y) := by
+  simp only [centred, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
+  constructor
+  · rintro ⟨h, e⟩
+    exact ⟨h, fun y hy => by omega⟩
+  · rintro ⟨h, best⟩
+    refine ⟨h, ?_⟩
+    have := best ((whole - w) / 2) (by omega)
+    omega
+
 /-! ## The rules refuse what is wrong -/
+
+theorem centred_is_exact : centred 1280 506 268 = true ∧ centred 1280 519 243 = true ∧ centred 1280 518 243 = true ∧
+    centred 1280 507 268 = false ∧ centred 1280 520 243 = false ∧ centred 1280 1200 243 = false := by decide +kernel
 
 theorem accepts_good : Size.on textScale ⟨"13", 130⟩ = true ∧ Window.golden ⟨"narrow", 520, 841⟩ = true ∧
     contrast 209 0xFFFFFF 0x000000 = true ∧ contrast 45 0x767676 0xFFFFFF = true := by decide +kernel

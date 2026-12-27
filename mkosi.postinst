@@ -120,6 +120,10 @@ if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
     sed -i -e 's/^Name=kitty$/Name=Terminal/' -e 's/^Comment=.*/Comment=Type commands/' \
         -e '/^\(Name\|Comment\|GenericName\)\[/d' "${ROOT}/usr/share/applications/kitty.desktop"
 fi
+if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
+    sed -i -e 's/^Comment=.*/Comment=Find and install apps/' -e '/^\(Comment\|GenericName\)\[/d' \
+        "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop"
+fi
 python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"
 
 # 8. Look names up through systemd-resolved. The filesystem package ships an

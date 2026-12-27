@@ -99,6 +99,13 @@ def corners(shell: Path) -> list[tuple[str, float]]:
     return [(f"corner {name}", float(value)) for name, value in found] or [("corners were not found", 0.0)]
 
 
+def app_sizes(theme: Path) -> list[tuple[str, float]]:
+    """The sizes that GTK apps get for their sidebars. A line of 1 is not a size."""
+    sheet = (theme / "gtk-4.0/gtk.css").read_text(encoding="utf-8")
+    found = re.findall(r"([\w-]+): (?:solid )?-?([\d.]+)px", sheet)
+    return [(f"apps {name}", float(value)) for name, value in found if value != "1"] or [("app sizes were not found", 0.0)]
+
+
 def token_sizes(tokens: dict) -> tuple[list, list]:
     """The text sizes and the spaces that the tokens give."""
     given = tokens.get("sizes", {})
@@ -158,7 +165,7 @@ def lean(usr: Path, label: str, screen: str, pages: list[str]) -> str:
         rows("apps", "App", apps),
         LIGHT_ONLY + rows("lightOnly", "String", [quote(name) for name, same, *_ in found if same]),
         rows("text", "Size", [size(item) for item in text + sizes(shell, "fontSize") + hand_sizes(shell)]),
-        rows("spaces", "Size", [size(item) for item in space + sizes(shell, "spacing") + corners(shell)]),
+        rows("spaces", "Size", [size(item) for item in space + sizes(shell, "spacing") + corners(shell) + app_sizes(usr / "share/beonux/theme")]),
         rows("pairs", "Pair", pairs),
         f"def windows : List Window := [⟨\"System Settings\", {width}, {height}⟩]\n",
         "/-- The pages that System Settings shows, in order; empty when it is not in the image. -/\n",

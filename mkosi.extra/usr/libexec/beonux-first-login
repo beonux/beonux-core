@@ -40,8 +40,13 @@ mkdir -p \
 [ -f "${HOME}/.config/fontconfig/conf.d/60-beonux.conf" ] || \
     install -Dm0644 /etc/fonts/conf.d/60-beonux.conf "${HOME}/.config/fontconfig/conf.d/60-beonux.conf"
 
+# Without a file of their own, a person's first Terminal opens with a questionnaire of zsh.
+[ -e "${HOME}/.zshrc" ] || \
+    echo '# Your own settings for the terminal. Beonux has set up the rest in /etc/zsh/zshrc.' > "${HOME}/.zshrc"
+
+# One line that names our file, so that an update of the image reaches it.
 [ -f "${HOME}/.config/gtk-4.0/gtk.css" ] || \
-    install -Dm0644 /usr/share/beonux/theme/gtk-4.0/gtk.css "${HOME}/.config/gtk-4.0/gtk.css"
+    echo '@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");' > "${HOME}/.config/gtk-4.0/gtk.css"
 
 [ -f "${HOME}/.config/gtk-4.0/settings.ini" ] || \
     install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-4.0/settings.ini"

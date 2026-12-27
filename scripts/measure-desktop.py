@@ -58,21 +58,24 @@ class Picture:
         return max(abs(i - j) for i, j in zip(first, second, strict=True)) > by
 
 
+def sides(bare: Picture, rows: list[int]) -> tuple[int, int] | None:
+    """The first and last edge across the screen, if all of these rows have the same."""
+    found = set()
+    for y in rows:
+        edge = [x for x in range(1, bare.width) if bare.differ((x, y), (x - 1, y), 9)]
+        found.add((edge[0], edge[-1]) if edge else None)
+    return found.pop() if len(found) == 1 else None
+
+
 def dock(bare: Picture) -> tuple[int, int, int, int]:
     """The dock: the highest edge in the middle column, below which three rows have the same ends."""
     middle, height = bare.width // 2, bare.height
 
-    def ends(y: int) -> tuple[int, int] | None:
-        """The first and last edge in this row."""
-        edge = [x for x in range(1, bare.width) if bare.differ((x, y), (x - 1, y), 9)]
-        return (edge[0], edge[-1]) if edge else None
-
     for top in range(height * 3 // 4, height - 20):
         if bare.differ((middle, top), (middle, top - 1), 12):
-            found = {ends((top + height) // 2 + k) for k in (-4, 0, 4)}
-            if len(found) == 1 and None not in found:
-                left, right = found.pop()
-                return left, top, right - left, height - top
+            found = sides(bare, [(top + height) // 2 + k for k in (-4, 0, 4)])
+            if found:
+                return found[0], top, found[1] - found[0], height - top
     sys.exit("The dock was not found.")
 
 
@@ -84,11 +87,10 @@ def bar(bare: Picture) -> tuple[int, int, int, int]:
     if len(edges) < 2:
         sys.exit("The bar was not found.")
     top, end = edges[0], edges[-1]
-    row = (top + end) // 2
-    left = next((x for x in range(1, 60) if bare.differ((x, row), (x - 1, row), 12)), None)
-    if left is None:
-        sys.exit("The side of the bar was not found.")
-    return left, top, bare.width - 2 * left, end - top
+    found = sides(bare, [(top + end) // 2 + k for k in (-1, 0, 1)])
+    if not found:
+        sys.exit("The sides of the bar were not found.")
+    return found[0], top, found[1] - found[0], end - top
 
 
 def window(full: Picture, width: int, height: int, below: int) -> tuple[int, int, int, int]:

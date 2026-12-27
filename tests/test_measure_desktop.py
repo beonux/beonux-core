@@ -59,6 +59,22 @@ class MeasureDesktop(unittest.TestCase):
         boxes = ", ".join(f"⟨{', '.join(map(str, box))}⟩" for box in (BAR, WINDOW, DOCK))
         self.assertEqual(found.stdout.strip(), f"some ⟨(320, 240), {boxes}⟩", found.stderr)
 
+    def test_a_bar_that_is_not_centred_is_measured_as_drawn(self):
+        """Its right side was once taken from its left side, so it always looked centred."""
+        for name in ("desktop.png", "window.png"):
+            x, y, width, height = WINDOW
+            more = [((x - 1, y - 1, width + 2, height + 2), (200, 200, 255)), (WINDOW, (22, 23, 42))]
+            draw(self.folder / name, [((5, 5, 305, 21), (60, 60, 90)), (DOCK, (60, 60, 90)), *(more if name[0] == "w" else [])])
+        self.assertIn("⟨5, 5, 305, 21⟩", self.measure(WINDOW[2], WINDOW[3]).stdout)
+
+    def test_the_bar_ends_outside_its_outline(self):
+        """On a wallpaper almost as light as the outline, the inner side of the outline is the stronger edge."""
+        x, y, width, height = BAR
+        light, line = ((SCREEN[0] - 40, 0, 40, 60), (56, 53, 88)), (67, 65, 86)
+        inner = ((x + 1, y + 1, width - 2, height - 2), (33, 31, 53))
+        draw(self.folder / "desktop.png", [light, (BAR, line), inner, (DOCK, (60, 60, 90))])
+        self.assertEqual(measure_desktop.bar(measure_desktop.Picture(self.folder / "desktop.png")), BAR)
+
     def test_a_wrong_window_size_is_refused(self):
         """niri and the picture must agree."""
         self.assertNotEqual(self.measure(WINDOW[2] - 9, WINDOW[3]).returncode, 0)

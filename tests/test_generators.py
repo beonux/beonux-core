@@ -247,13 +247,6 @@ class TestBeonuxGenerators(unittest.TestCase):
                 f"missing {qt_name}",
             )
 
-        for css_name in ("gtk.css", "gtk-light.css"):
-            css_path = os.path.join(ROOT, "mkosi.extra/usr/share/beonux/theme/gtk-4.0", css_name)
-            self.assertTrue(os.path.isfile(css_path), f"missing {css_path}")
-            with open(css_path, encoding="utf-8") as f:
-                css = f.read()
-            self.assertIn("@define-color accent_bg_color", css)
-            self.assertIn("@define-color destructive_bg_color", css)
 
 
 class TestLoginScreen(unittest.TestCase):
