@@ -57,6 +57,14 @@ class DefaultAppsTests(unittest.TestCase):
         steps = [patch.index(step) for step in ("+    function signInAgain", "+        Greetd.cancelSession();", "+        startAuthSession(true);")]
         self.assertEqual(steps, sorted(steps))
 
+    def test_a_slip_asks_for_the_new_password_again(self):
+        """PAM ends the change after two different passwords, and the runtime then ends the session once more."""
+        patch = (ROOT / "packages/dux-greeter/sign-in.patch").read_text(encoding="utf-8")
+        self.assertEqual(patch.count("+            if (root.resumePasswordChange())"), 2, "a refusal and an error")
+        again = patch[patch.index("+    function resumePasswordChange() {"):]
+        steps = [again.index(step) for step in ('GreeterState.newPassword === ""', "Greetd.cancelSession();", "Qt.callLater(", "startAuthSession(true);")]
+        self.assertEqual(steps, sorted(steps))
+
     def test_common_wifi_cards_have_their_firmware(self):
         """Without it the card is there and no network ever shows (D60)."""
         cards = {f"linux-firmware-{maker}" for maker in ("atheros", "broadcom", "mediatek", "realtek")}

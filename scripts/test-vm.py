@@ -116,6 +116,16 @@ def expect_closed_network(machine):
         raise Failure(f"Something listens on the network:\n{ports}")
 
 
+def expect_hidden_system(machine):
+    """Files must not offer the six system partitions, nor the /usr that is made of them, as disks to open."""
+    # lsblk names /dev/mapper/usr under each of its two partitions, so every path is taken once.
+    found = machine.run("for part in $(lsblk -rno PATH,PARTTYPENAME /dev/vda | grep /usr | cut -d' ' -f1 | sort -u); do "
+                        "echo $part=$(udevadm info --query=property --property=UDISKS_IGNORE --value $part); done").split()
+    shown = [part for part in found if not part.endswith("=1")]
+    if shown or len(found) != 7:
+        raise Failure(f"Files would show partitions of the system: {shown or found}")
+
+
 def refuse(machine, answers, name):
     """Give answers at the login screen that must not open the desktop."""
     for answer in answers:
@@ -137,13 +147,14 @@ def sign_in(machine):
     expect_trial(machine, passes=True)
     machine.picture("greeter")
     refuse(machine, ["wronghorse"], "wrong")
-    refuse(machine, ["beonux"], "new-password")
-    refuse(machine, ["correcthorse", "correcthouse"], "slip")
     refuse(machine, ["beonux", "beonux", "beonux"], "same-again")
     # The same password again leaves the question open. A person who gives up starts over.
     machine.run("systemctl restart greetd")
     machine.picture("greeter-again")
-    for answer in ("beonux", "correcthorse", "correcthorse"):
+    refuse(machine, ["beonux"], "new-password")
+    refuse(machine, ["correcthorse", "correcthouse"], "slip")
+    # After a slip the screen asks for the new password again, not for the old one.
+    for answer in ("correcthorse", "correcthorse"):
         machine.type(answer)
         time.sleep(4 * PATIENCE)
     machine.wait_for("the desktop", "pgrep -u beonux -x niri && "
@@ -174,10 +185,15 @@ def keep_the_store(machine):
 def show_a_window(machine):
     """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
     ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
-    # A new account starts with the tour open.
+    # A new account starts with the welcome open, and with nothing else.
+    machine.wait_for("the welcome", f"test \"$({ask} niri msg --json windows | grep -oE '\"title\":\"[^\"]*\"')\" = "
+                     "'\"title\":\"Welcome\"'", 30)
     machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
                 f"do {ask} niri msg action close-window --id $id; done")
     machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
+    # It was seen, so it does not come back. What's New waits for the next version.
+    machine.wait_for("the note that it was seen", "cd /home/beonux/.config/dms && test -e .firstlaunch && "
+                     f"test -e .changelog-{version(machine)}", 20)
     time.sleep(2 * PATIENCE)
     machine.picture("empty")
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
@@ -212,10 +228,7 @@ def case_signin(machine, _release):
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     expect_closed_network(machine)
-    hidden = machine.run("for part in $(lsblk -rno PATH,PARTTYPENAME /dev/vda | grep /usr | cut -d' ' -f1); do "
-                         "udevadm info --query=property --property=UDISKS_IGNORE --value $part; done | sort | uniq -c")
-    if hidden.split() != ["6", "1"]:
-        raise Failure(f"Files would show the partitions of the system: {hidden}")
+    expect_hidden_system(machine)
     show_a_window(machine)
     keep_the_store(machine)
 

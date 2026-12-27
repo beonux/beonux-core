@@ -14,7 +14,7 @@ index f94b79b..c54c878 100644
          horizontalAlignment: Text.AlignHCenter
          wrapMode: Text.WordWrap
 diff --git a/quickshell/Modules/Greetd/GreeterContent.qml b/quickshell/Modules/Greetd/GreeterContent.qml
-index 064cad3..bedf8be 100644
+index 064cad3..a3b539d 100644
 --- a/quickshell/Modules/Greetd/GreeterContent.qml
 +++ b/quickshell/Modules/Greetd/GreeterContent.qml
 @@ -319,6 +319,8 @@ Item {
@@ -50,7 +50,7 @@ index 064cad3..bedf8be 100644
          GreeterState.passwordBuffer = "";
          root.clearInput();
          return true;
-@@ -662,6 +668,15 @@ Item {
+@@ -662,6 +668,32 @@ Item {
          Greetd.createSession(GreeterState.username);
      }
  
@@ -63,10 +63,27 @@ index 064cad3..bedf8be 100644
 +        startAuthSession(true);
 +    }
 +
++    // Ask for a new password again after PAM has ended the change, and keep what was typed meanwhile.
++    // Only after an answer, so that a change that can never work ends with a message.
++    function resumePasswordChange() {
++        if (!GreeterState.changingPassword || GreeterState.newPassword === "")
++            return false;
++        const old = GreeterState.oldPassword;
++        const hint = GreeterState.changeHint || I18n.tr("The new password was not saved. Choose another one");
++        const submit = GreeterState.passwordSubmitRequested;
++        Greetd.cancelSession();
++        // The runtime ends the session once more after it has told of a failure.
++        Qt.callLater(() => {
++            startAuthSession(true);
++            GreeterState.resumePasswordChange(old, hint, submit);
++        });
++        return true;
++    }
++
      function maybeAutoStartExternalAuth() {
          if (!GreeterState.showPasswordInput || !GreeterState.username)
              return;
-@@ -772,8 +787,10 @@ Item {
+@@ -772,8 +804,10 @@ Item {
      Connections {
          target: GreeterUsersService
          function onLoadedChanged() {
@@ -78,7 +95,7 @@ index 064cad3..bedf8be 100644
          }
          function onSyncedThemePathsChanged() {
              if (!isPrimaryScreen)
-@@ -1122,6 +1139,8 @@ Item {
+@@ -1122,11 +1156,13 @@ Item {
              if (Greetd.state === GreetdState.Inactive)
                  return;
              GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
@@ -87,7 +104,13 @@ index 064cad3..bedf8be 100644
              if (responseRequired) {
                  GreeterState.awaitingExternalAuth = false;
                  GreeterState.pendingPasswordResponse = true;
-@@ -1143,15 +1162,22 @@ Item {
+                 const hasPasswordBuffer = GreeterState.passwordBuffer && GreeterState.passwordBuffer.length > 0;
+-                if (!GreeterState.passwordSubmitRequested && hasPasswordBuffer)
++                if (!GreeterState.passwordSubmitRequested && hasPasswordBuffer && !GreeterState.changingPassword)
+                     GreeterState.passwordSubmitRequested = true;
+                 if (GreeterState.passwordSubmitRequested && !root.submitBufferedPassword())
+                     GreeterState.passwordSubmitRequested = false;
+@@ -1143,15 +1179,22 @@ Item {
                  GreeterState.pendingPasswordResponse = false;
                  GreeterState.authPromptText = "";
                  GreeterState.passwordSubmitRequested = false;
@@ -110,6 +133,24 @@ index 064cad3..bedf8be 100644
              const sessionCmd = GreeterState.selectedSession || GreeterState.sessionExecs[GreeterState.currentSessionIndex];
              const sessionPath = GreeterState.selectedSessionPath || GreeterState.sessionPaths[GreeterState.currentSessionIndex];
              const sessionDesktopId = GreeterState.selectedSessionDesktopId || GreeterState.sessionDesktopIds[GreeterState.currentSessionIndex] || desktopIdFromPath(sessionPath);
+@@ -1189,6 +1232,8 @@ Item {
+         function onAuthFailure(message) {
+             if (Greetd.state === GreetdState.Inactive)
+                 return;
++            if (root.resumePasswordChange())
++                return;
+             GreeterState.awaitingExternalAuth = false;
+             GreeterState.pendingPasswordResponse = false;
+             GreeterState.passwordSubmitRequested = false;
+@@ -1210,6 +1255,8 @@ Item {
+         function onError(error) {
+             if (Greetd.state === GreetdState.Inactive)
+                 return;
++            if (root.resumePasswordChange())
++                return;
+             GreeterState.awaitingExternalAuth = false;
+             GreeterState.pendingPasswordResponse = false;
+             GreeterState.passwordSubmitRequested = false;
 diff --git a/quickshell/Modules/Greetd/GreeterSessionWidget.qml b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
 index 0e4dbc1..428ef5d 100644
 --- a/quickshell/Modules/Greetd/GreeterSessionWidget.qml
@@ -124,7 +165,7 @@ index 0e4dbc1..428ef5d 100644
      readonly property real minHeight: implicitHeight
      readonly property string currentSessionName: lockHost?.currentSessionName ?? ""
 diff --git a/quickshell/Modules/Greetd/GreeterState.qml b/quickshell/Modules/Greetd/GreeterState.qml
-index 6f3c443..c98b63a 100644
+index 6f3c443..4cad547 100644
 --- a/quickshell/Modules/Greetd/GreeterState.qml
 +++ b/quickshell/Modules/Greetd/GreeterState.qml
 @@ -2,6 +2,8 @@ pragma Singleton
@@ -136,7 +177,7 @@ index 6f3c443..c98b63a 100644
  
  Singleton {
      id: root
-@@ -21,6 +23,12 @@ Singleton {
+@@ -21,6 +23,16 @@ Singleton {
      property bool passwordSubmitRequested: false
      property string authPromptText: ""
      property string authFeedbackMessage: ""
@@ -146,10 +187,14 @@ index 6f3c443..c98b63a 100644
 +    property string newPassword: ""
 +    property bool messageSincePassword: false
 +    property bool changingPassword: false
++    // PAM ends the change after two different passwords. These let it go on without a new sign-in by hand.
++    property string oldPassword: ""
++    property string changeHint: ""
++    property bool resuming: false
  
      property var sessionList: []
      property var sessionExecs: []
-@@ -30,6 +38,39 @@ Singleton {
+@@ -30,6 +42,74 @@ Singleton {
      property int currentSessionIndex: 0
      property bool sessionManuallySelected: false
  
@@ -164,32 +209,67 @@ index 6f3c443..c98b63a 100644
 +    function answerPasswordChange(message, responseRequired) {
 +        if (!responseRequired) {
 +            messageSincePassword = sentPassword !== "";
-+            if (changingPassword)
-+                authFeedbackMessage = /unchanged/i.test(message) ? I18n.tr("Choose a password other than the current one") : message;
++            if (changingPassword) {
++                changeHint = passwordChangeHint(message);
++                authFeedbackMessage = changeHint;
++                authPromptText = I18n.tr("New password");
++            }
 +            return changingPassword;
++        }
++        if (resuming && sentPassword === "") {
++            sentPassword = oldPassword;
++            authPromptText = I18n.tr("New password");
++            Greetd.respond(oldPassword);
++            return true;
 +        }
 +        if (changingPassword || !messageSincePassword)
 +            return false;
-+        const old = sentPassword;
++        oldPassword = sentPassword;
 +        sentPassword = "";
 +        changingPassword = true;
-+        passwordSubmitRequested = false;
-+        authFeedbackMessage = I18n.tr("Choose a new password to continue");
-+        Greetd.respond(old);
++        // An answer given while PAM paused is for the new password.
++        if (!resuming)
++            passwordSubmitRequested = false;
++        authFeedbackMessage = changeHint || I18n.tr("Choose a new password to continue");
++        authPromptText = I18n.tr("New password");
++        resuming = false;
++        changeHint = "";
++        Greetd.respond(oldPassword);
 +        return true;
++    }
++
++    function passwordChangeHint(message) {
++        if (/not match/i.test(message))
++            return I18n.tr("The two passwords are not the same. Choose the new password again");
++        // The passwords are compared here, because the words of PAM differ from system to system.
++        if (newPassword !== "" && newPassword === oldPassword)
++            return I18n.tr("Choose a password other than the current one");
++        return message;
++    }
++
++    function resumePasswordChange(old, hint, submit) {
++        oldPassword = old;
++        changeHint = hint;
++        resuming = true;
++        passwordSubmitRequested = submit;
++        authFeedbackMessage = hint;
++        authPromptText = I18n.tr("New password");
 +    }
 +
 +    function endPasswordChange() {
 +        sentPassword = "";
 +        newPassword = "";
++        oldPassword = "";
++        changeHint = "";
 +        messageSincePassword = false;
 +        changingPassword = false;
++        resuming = false;
 +    }
 +
      function reset() {
          showPasswordInput = false;
          username = "";
-@@ -41,5 +82,6 @@ Singleton {
+@@ -41,5 +121,6 @@ Singleton {
          passwordSubmitRequested = false;
          authPromptText = "";
          authFeedbackMessage = "";
