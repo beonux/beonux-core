@@ -455,13 +455,14 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F114 | High | Security and Supply Chain | llama.cpp's package starts `llama-server` for every account at sign-in. It listens on `127.0.0.1:9931` with no key and accepts requests from any web origin, against the zero-ports rule | `ss -tlnp` and the program's own log in the image of CI run 51982432509, 2026-12-26; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F115 | High | Product, DX and Observability | Neither our login screen nor the desktop shell loaded: both import `Qt5Compat.GraphicalEffects`, which the image does not install. Nobody could sign in to an image that held our greeter | the interface's own log in the image of CI run 51993071275, 2026-12-26; with `QtQuick.Effects` instead, both appear; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F116 | High | Architecture and Features | The first start can restart itself: systemd checks the root partition's entry while systemd-repart rewrites the partition table, and reboots if that fails | one of five starts in CI run 51993071275; its serial log. The overlap is seen in every log, the cause of the failure is inferred; not seen again in the first starts of CI run 52018691105 and five on the A9, which does not prove it gone | Inferred | Partial | P0.11 |
-| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key | Verified | Partial | P1.11 |
+| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key; the driver finds the disk in a virtual machine there, a start on the PC itself is still to come | Verified | Partial | P1.11 |
 | F118 | Critical | Architecture and Features | After any update the disk was read-only, the boot partition missing and the login screen crashed. systemd-sysupdate 263 leaves the NoAuto flag on the slot it fills, because it skips the flag while the slot has its "pending" type | CI run 52006744540; the same error made by setting the flag in a running image; `sysupdate-partition.c` at v263 | Verified | Done | P0.8 |
 | F119 | Critical | Verification and Reliability | A broken update would have started for ever and a good one was never approved: the boot file was written read-only, and the firmware cannot rename it to count attempts | CI run 52014383273; reproduced with `Mode=0444` and gone with `0644` | Verified | Done | P0.9 |
 | F120 | High | Security and Supply Chain | The signature on `/usr` is not enforced: the kernel lacks our certificate and systemd opens the volume without it. A changed `/usr` is still refused, because its hash is in the boot file, so trust rests on a signed boot file and Secure Boot | `-ENOKEY` in every serial log; `veritysetup.c` at v263 | Verified | Open | P0.7 |
 | F121 | Low | Product, DX and Observability | At 1280 by 800 the dock covers the lower part of the What's New window | sign-in pictures, 2026-12-26 | Verified | Open | P1.1 |
 | F122 | Low | Product, DX and Observability | The dock pins Google Chrome, which is not in the image, and shows the letter G | `session.json` in beonux-shell; the same pictures | Read | Open | P1.1 |
 | F123 | Medium | Product, DX and Observability | The shell's screenshots and tour come from a session without the image and predate the current shell. The website, wiki and press kit also hold a local `screenshot.png`, against the cloudcdn.pro rule | `docs/DEMO.md` in beonux-shell; file search, 2026-12-26 | Verified | Open | P1.33 |
+| F124 | High | Architecture and Features | When its root partition was not found, the system went on in memory and asked for a new root password, instead of stopping | the 0.0.1-dev.67 image started without a boot loader on the A9, 2026-12-27; with `root=gpt-auto` the same start ends in emergency mode after 90 seconds and an ordinary start still works | Verified | Partial | P0.11 |
 
 ## 7. The Plan
 
@@ -769,7 +770,7 @@ systemd-cryptenroll --recovery-key <partition>
 
 #### P0.11. Virtual Machine Tests
 
-- **Problem:** F35, F73, F91. The harness found F110 to F116, F118 and F119. Four of its five jobs pass (CI run 52018691105). Left: the install job, the lock screen, F35 and F113.
+- **Problem:** F35, F73, F91. The harness found F110 to F116, F118 and F119. F124 is fixed in the source and waits for an image. Four of its five jobs pass (CI run 52018691105). Left: the install job, the lock screen, F35 and F113.
 - **Change:** One QEMU harness with OVMF and swtpm, driven over a serial console and QMP instead of OCR. Five independent jobs: sign-in and shell; install; update; rollback; tamper. The sign-in job also locks the screen, quits niri and expects the greeter (F106). Remove `|| true` from `mkosi.postinst`. The container script and the OCR check are deleted.
 - **Files:** `scripts/test-vm.py`, `.github/workflows/build-release.yml`, `mkosi.postinst`.
 - **Interface:** `make test-vm CASE=<signin|install|update|rollback|tamper>`.
@@ -1671,6 +1672,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F123, P0.19 to P0.24, P1.17 to P1.33, P2.6 to P2.8, D23 to D41; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F124, P0.19 to P0.24, P1.17 to P1.33, P2.6 to P2.8, D23 to D41; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

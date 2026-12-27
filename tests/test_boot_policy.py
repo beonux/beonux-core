@@ -50,6 +50,13 @@ class BootPolicyTests(unittest.TestCase):
         # firmware refuses to rename one that is read-only.
         self.assertTrue(int(uki["Target"]["Mode"], 8) & 0o200, "the boot file is read-only")
 
+    def test_start_needs_the_root_partition(self):
+        """Without its disk the system stops, instead of going on in memory."""
+        settings = configparser.ConfigParser(interpolation=None, strict=False)
+        settings.optionxform = str
+        settings.read(ROOT / "mkosi.conf")
+        self.assertIn("root=gpt-auto", settings["Content"]["KernelCommandLine"].split())
+
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.
 
