@@ -50,6 +50,11 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
         self.assertIn("disable gcr-ssh-agent.socket", preset)
 
+    def test_common_wifi_cards_have_their_firmware(self):
+        """Without it the card is there and no network ever shows (D60)."""
+        cards = {f"linux-firmware-{maker}" for maker in ("atheros", "broadcom", "mediatek", "realtek")}
+        self.assertLessEqual(cards, packages())
+
     def test_dock_holds_only_installed_apps(self):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))
