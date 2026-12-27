@@ -9,3 +9,6 @@ disable arch-update.timer
 disable podman.service
 disable podman-auto-update.service
 disable podman-auto-update.timer
+
+# The app store starts when it is opened, so signing in contacts nobody.
+disable io.github.kolunmi.Bazaar.service

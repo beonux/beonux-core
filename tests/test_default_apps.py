@@ -36,11 +36,30 @@ class DefaultAppsTests(unittest.TestCase):
     def test_dock_holds_only_installed_apps(self):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))
-        self.assertEqual(session["dockPins"]["dock"], ["org.gnome.Nautilus", "kitty", "dms_settings"])
+        self.assertEqual(session["dockPins"]["dock"], ["org.gnome.Nautilus", "kitty", "io.github.kolunmi.Bazaar", "dms_settings"])
 
     def test_one_settings_entry(self):
         """The shell adds its own Settings to the launcher, and the dock pins that one."""
         self.assertFalse((SHARE / "applications/beonux-ctl.desktop").exists())
+
+    def test_apps_the_owner_asked_for(self):
+        """An app store, disks, documents and two editors. Chrome comes from the store, so no second browser."""
+        self.assertLessEqual({"flatpak", "bazaar", "gnome-disk-utility", "papers", "neovim", "nano"}, packages())
+        self.assertFalse({"brave-bin", "chromium", "firefox"} & packages())
+
+    def test_documents_and_text_open_in_an_installed_app(self):
+        """GTK cannot start a terminal program itself, so Neovim's entry opens kitty."""
+        defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
+        self.assertIn("application/pdf=org.gnome.Papers.desktop;", defaults)
+        self.assertIn("text/plain=org.neovim.nvim.desktop;", defaults)
+        entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
+        self.assertIn("Exec=kitty -e nvim %F", entry)
+        self.assertIn("Terminal=false", entry)
+
+    def test_the_store_waits_to_be_opened(self):
+        """Nothing goes to the network at the first sign-in."""
+        preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
+        self.assertIn("disable io.github.kolunmi.Bazaar.service", preset)
 
     def test_no_x11_and_no_second_wallpaper(self):
         """The shell draws the wallpaper, and X11 programs are not supported."""

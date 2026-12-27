@@ -11,6 +11,7 @@
     "dock": [
       "org.gnome.Nautilus",
       "kitty",
+      "io.github.kolunmi.Bazaar",
       "dms_settings"
     ]
   }

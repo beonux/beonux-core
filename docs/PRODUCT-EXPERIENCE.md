@@ -40,8 +40,9 @@ promise a first-time user can verify directly.
 - **About this build (`beonux-update --about` / `beonux-ctl status`):** exposes
   build ID, CPU tier, verified `/usr` dm-verity state, and available recovery
   version wherever a user makes an install or update decision.
-- **Privacy by Default:** First login makes third-party Flathub app installs
-  (`com.google.Chrome`, `io.github.kolunmi.Bazaar`) strictly opt-in via
+- **Privacy by Default:** Bazaar, the app store, is in the image and contacts
+  Flathub only when it is opened. Installing `com.google.Chrome` at first login is
+  strictly opt-in via
   `BEONUX_INSTALL_DEFAULT_FLATPAKS=1` or `~/.config/beonux/enable-flathub-apps`,
   ensuring zero unsolicited outbound traffic on first sign-in.
 - **Precise SSH Post-Quantum Policy:** OpenSSH client configuration prefers

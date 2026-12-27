@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Neovim
+GenericName=Text Editor
+Comment=Edit text files
+# GTK cannot start a terminal program in kitty by itself.
+Exec=kitty -e nvim %F
+Icon=nvim
+Terminal=false
+Categories=Utility;TextEditor;
+Keywords=Text;editor;vim;
+MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/json;application/toml;application/yaml;

@@ -198,7 +198,8 @@ class TestBeonuxGenerators(unittest.TestCase):
 
         with open(os.path.join(ROOT, "mkosi.extra/usr/libexec/beonux-first-login"), encoding="utf-8") as f:
             first_login = f.read()
-        self.assertIn("io.github.kolunmi.Bazaar", first_login)
+        # The image holds the store, so it is not installed a second time.
+        self.assertNotIn("io.github.kolunmi.Bazaar", first_login)
         self.assertIn("com.google.Chrome", first_login)
 
         with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Common/IconFolders.js"), encoding="utf-8") as f:
