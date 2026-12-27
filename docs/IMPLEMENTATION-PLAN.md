@@ -12,7 +12,7 @@ This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of t
 | Status | Draft |
 | As of | 2026-12-26 |
 | Baseline | `beonux/beonux-core` at `498263d` (feat/v0.0.1, PR #8; main `48fdd03`, empty), no release |
-| Family | beonux-core (lead) and 14 members, section 12 |
+| Family | beonux-core (lead) and 15 members, section 12 |
 | Owner | Sebastien Rousseau |
 | Next review | 2027-01-25 |
 | Plan version | 3 (history in section 14) |
@@ -94,7 +94,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D32 | Create `beonux-workspace`, an own version of niri? | no fork, configuration only; a small patch series on upstream; a hard fork or rewrite | not yet, then a patch series. Everything the design system asks of the compositor is an upstream setting today. Create the repository with its first patch, when a need is written down that configuration cannot meet. Never a rewrite: about 91,000 lines outside tests | P1.29 |
 | D5 | Kernel scheduler | BORE; EEVDF | benchmark both on the certified hardware; no evidence yet | P0.5 |
 | D12 | Domain, mail and update host | beonux.org (null MX, no `updates` record); beonux.com (has mail) | use one domain in every file; update from GitHub Releases until a host exists | P0.8, P0.16 |
-| D13 | Repository layout | one repository; split | record the split as made: 15 repositories exist. What remains is removing the copies (P1.20) | P1.13, P1.2, P1.6, P1.7 |
+| D13 | Repository layout | one repository; split | record the split as made: 16 repositories exist. What remains is removing the copies (P1.20) | P1.13, P1.2, P1.6, P1.7 |
 | D14 | beonux-builder | archive; delete; keep | archive | P0.18 |
 | D17 | Criticality | core; standard | core, in `.compliance.yml`; every decision made then needs its own ADR | P0.1 |
 
@@ -125,7 +125,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D35 | First-party Rust is validated in Lean and must be green in [google/anneal](https://github.com/google/anneal) | 2026-12-26 | P1.31; approves `cargo-anneal` as a check tool, not a dependency of any program |
 | D28 | The product name is written as on the website: "Beonux" in text, and the lower-case drawing as the wordmark. Commands, packages, repositories and the account name stay `beonux` | 2026-12-27 | P1.14; changes the decision of 2026-12-26, which had lower case everywhere |
 | D24 | The Rust core lives in its own repository, `beonux-decisions` | 2026-12-26 | P0.24, P0.20, P1.17. Programs pin it by commit, so a change to the core needs one more commit in each repository that uses it (P1.21) |
-| D16 | Security problems are reported through GitHub's private form | 2026-12-26 | P0.16; on for all 15 repositories; SECURITY.md here names only the form |
+| D16 | Security problems are reported through GitHub's private form | 2026-12-26 | P0.16; on for all 16 repositories; SECURITY.md here names only the form |
 | D26 | The local model listens on a private Unix socket, never a port | 2026-12-26 | P0.21; whether the packaged `llama-server` supports one is its first test |
 | D38 | claude-squad leaves the image | 2026-12-26 | done under P0.3: the package and its line in `mkosi.conf` are gone |
 | D39 | A rollback never moves to a newer version | 2026-12-26 | P0.24; done in beonux-upgrade `0d32a0d` (F109) |
@@ -136,13 +136,14 @@ The critical findings of plan version 2 (default root password, default user, au
 | D44 | System Settings becomes a program of its own, written in Rust, in beonux-settings. It replaces the Settings in the shell, so there is one. It opens wide, with the list beside the page; 520 x 841 is the narrow layout; the colours are ours | 2026-12-27 | P1.34; the Settings in the shell stay until nothing is missing from the new one |
 | D47 | The desktop uses less than 500 MB at rest. The top bar is built in Rust first and measured; a wider rewrite waits for that figure | 2026-12-27 | P1.10, P1.24; "used" from `free -m`, 4 GB virtual machine, 20 seconds after sign-in, three runs. No protection is removed to reach it without asking the owner |
 | D48 | Every app has a beonux icon in one style that reads in light and dark. No letter stands in for a missing icon. Small symbols have one colour that follows the theme | 2026-12-27 | P1.32; the image build checks that each visible entry has a file in our own theme |
-| D49 | System Settings leads with Ask Beonux: people ask in their own words, get the control itself or a checked repair, and choose what changes. It runs on the computer, sends nothing, and ordinary search works without it | 2026-12-27 | P1.34, P0.21; the model is loaded for a question and then leaves memory, so D47 holds at rest. The model can only name settings and checks from a fixed list; code, not the model, makes the change |
+| D49 | System Settings leads with the assistant: people ask in their own words, get the control itself or a checked repair, and choose what changes. It runs on the computer, sends nothing, and ordinary search works without it | 2026-12-27 | P1.34, P0.21; the model is loaded for a question and then leaves memory, so D47 holds at rest. The model can only name settings and checks from a fixed list; code, not the model, makes the change |
 | D45 | System Settings and the test of the top bar use GTK 4 through the `gtk4` crate, alone | 2026-12-27 | P1.34, P1.24; 62 packages in the lockfile, none with an advisory. This is an exception to D33 for these two programs only: an exact version, a committed lockfile, a count that may only go down, and never in a core |
-| D50 | The model for Ask Beonux comes with the installer image and goes on the data partition | 2026-12-27 | P0.21, P1.34; 1.12 GB (Qwen2.5 1.5B, Apache-2.0). It does not fit in the 4 GiB `/usr` slot, which has 854 MB left |
+| D50 | The model for the assistant comes with the installer image and goes on the data partition | 2026-12-27 | P0.21, P1.34; 1.12 GB (Qwen2.5 1.5B, Apache-2.0). It does not fit in the 4 GiB `/usr` slot, which has 854 MB left |
 | D51 | Every image has the account `beonux` with the password `beonux` and the b logo, and starts at the login screen. The first sign-in asks for a new password and does not go on without one | 2026-12-27 | P0.13, F17; this replaces the page that asks for a name first. The password is public, so it must stop working at the first sign-in, and nothing listens on the network before then |
 | D52 | The login picture shows less than 10 seconds after power-on. Closer to 1 second stays the direction | 2026-12-27 | P1.24; told to the A9 session. The firmware and the boot menu count too |
 | D53 | All text follows one voice: short, calm and plain, saying what happened and what to do next, in the manner of macOS and in our own words. No internal name and no raw error reaches people | 2026-12-27 | P1.32, P1.14; told to the A9 session. One voice guide, and a review of every message for success and for errors |
-| D54 | The offline assistant gets its own repository, `beonux-ai`, and its own page in System Settings, arranged the way Siri's is. It is off until the person says yes, in the setup or when trying the live system | 2026-12-27 | P0.21, P1.34; told to the A9 session. This narrows D50: the model may be on the installer, and nothing is copied or started before the yes. It loads for a question and unloads after it, or D47 cannot hold |
+| D54 | The offline assistant gets its own repository, `beonux-ai`, and its own page in System Settings, arranged the way Siri's is. It is off until the person says yes, in the setup or when trying the live system | 2026-12-27 | P0.21, P1.34; told to the A9 session. This narrows D50: the model may be on the installer, and nothing is copied or started before the yes. It loads for a question and unloads after it, or D47 cannot hold. The repository exists since 2026-12-27 and holds the assistant as it was; its page in System Settings is not built |
+| D56 | The assistant becomes something people can talk to, fully offline, with tools for developers that work with niri and tmux. "Ask Beonux" is not its name; a short one, like Siri, is still to be chosen | 2026-12-27 | P0.21, P1.34; told to the A9 session. A direction, not yet a plan item: the size of the model and whether a microphone may listen all the time are open. The shown name stays in one place until it is chosen |
 | D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
@@ -171,7 +172,7 @@ The critical findings of plan version 2 (default root password, default user, au
 
 | Plan or Document Says | Code or Repository Says | Action |
 | --- | --- | --- |
-| Plan 2: lead is `sebastienrousseau/beonux`, four repositories | `beonux/beonux-core`, 15 repositories | Resolved by this plan |
+| Plan 2: lead is `sebastienrousseau/beonux`, four repositories | `beonux/beonux-core`, 16 repositories | Resolved by this plan |
 | THREAT_MODEL.md names five Lean theorems as evidence | none is in this repository; all five are in 10 siblings | P1.18 |
 | README and AGENTS.md: zero listening ports | `beonux-ai.service`, when enabled, listens on 127.0.0.1:11434 | P0.21 |
 | `offline_only: true` in the assistant's policy | the value is never read | P0.21 |
@@ -419,7 +420,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F64 | High | Architecture and Features | The image ships a bash `beonux-ctl`; the tested Rust one is packaged by no recipe. Rust `update`, `check-update` and `dotfiles` only print "ready", and `power-mode` prints a mode without setting it, all with exit status 0 | ran the Rust binary, 2026-12-26; `mkosi.extra/usr/bin/beonux-ctl` | Verified | Open | P0.20 |
 | F65 | High | Security and Supply Chain | Rust `doctor` reports `listening_sockets: 0` when `ss` cannot run; the bash version and beonux-upgrade fail closed | `env PATH=/nonexistent beonux-ctl doctor --json` | Verified | Open | P0.20 |
 | F66 | High | Security and Supply Chain | A malformed `ai-policy.json` is ignored and defaults apply, including `allow_file_read: true`. With a policy that said false plus a trailing comma, `beonux-search` still indexed and returned a private file | reproduced 2026-12-26 | Verified | Open | P0.21 |
-| F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124` | Read | Open | P0.21 |
+| F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124`, now in beonux-ai | Read | Open | P0.21 |
 | F68 | Medium | Security and Supply Chain | The search index keeps up to 4,096 bytes of each text file, in a database created with mode 0644 under the usual umask | `beonux-search`; `ls -l search.db` | Verified | Open | P0.21 |
 | F69 | High | Security and Supply Chain | claude-squad is in the image from an unpinned source with `SKIP`, under a "Pinned-source" comment | `packages/claude-squad/PKGBUILD` and `mkosi.conf:191` at `546cce3`; removed, and `tests/test_package_sources.py` now rejects a source without a commit | Verified | Done | P0.3 |
 | F70 | High | Security and Supply Chain | Dependabot alerts and secret scanning were off on 10 of 13 repositories (only beonux-iso since 2026-12-26); 12 have no ruleset | `gh api repos/beonux/<repo>` | Verified | Partial | P0.19 |
@@ -922,7 +923,7 @@ enum Probe<T> { Known(T), Unavailable(String) }
 
 - **Problem:** F66, F67, F68, F97.
 - **Change:** If a policy file exists and cannot be read in full, stop with a message naming the file and line. Refuse any endpoint that is not loopback or a Unix socket when `offline_only` is set. Create storage as 0600 inside a 0700 directory. Never store the contents of files that look like credentials. Open files without following links. Run the model server with `IPAddressDeny=any`, so systemd enforces offline whatever the program does. Move the model server to a Unix socket (D26). Fix the Python now; P1.17 ports the fixed behaviour.
-- **Files:** `usr/bin/beonux-search`, `usr/bin/beonux-assist`, `beonux-ai.service`, the same files in beonux-settings.
+- **Files:** `usr/bin/beonux-search` here and in beonux-settings; `usr/bin/beonux-assist` and `beonux-ai.service` in beonux-ai.
 - **Interface:** exit status 3: policy unreadable.
 - **Test first:** The malformed policy from F66: today the private file is returned.
 - **Done when:** That run exits 3 and reads nothing; an outside endpoint is refused; `ss -tuln` stays empty with the model running.
@@ -1439,7 +1440,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** F134, F135, F136, F137, F138.
 - **Change:** Build System Settings in beonux-settings (D44). The first pages are the ones only niri has: Windows, Displays, Keyboard, and Mouse and touchpad. The shell pages follow, and then the Settings in the shell go. Until then one entry shows. The program that writes a niri file is the only one that does. A display change goes back after 15 seconds unless it is kept, even if the window closes. Group its pages as in the [mock-up](https://claude.ai/artifact/J1Z3QbY4k55fi2mk7f9szq): connections; General and appearance; notifications, sound and focus; lock screen, privacy and users; keyboard, mouse and printers; plugins and windows. General holds About, Software update, Storage, Date and time, Language and region, Default apps and Login items. The icons, colours and font are ours. Every page works on a new account, with a lock after 10 minutes. Errors say what happened and what to do. Weather asks for a place, over an encrypted connection.
-- **State:** Partial. Windows, Displays, Keyboard, and Mouse and touchpad work in `src/` of beonux-settings, with search, both themes and the narrow layout. niri 26.04 accepts its files. Next: the pages of the shell, Ask Beonux, and the app in the image.
+- **State:** Partial. Windows, Displays, Keyboard, and Mouse and touchpad work in `src/` of beonux-settings, with search, both themes and the narrow layout. niri 26.04 accepts its files. Next: the pages of the shell, the assistant and its own page (D54), and the app in the image.
 - **Files:** `quickshell/Common/SettingsTabs.qml`, `quickshell/Modules/Settings/`, `quickshell/translations/`, `core/internal/server/network/` in beonux-shell; `src/` in beonux-settings.
 - **Interface:** `dms ipc call settings openWith <page>`; old page names keep working.
 - **Test first:** A test that lists the pages in order fails today; so does one that looks for `First Time Setup` on a new account.
@@ -1673,7 +1674,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 
 ## 12. Family Members
 
-`beonux-fonts` and `beonux-decisions` were created on 2026-12-26, during this audit, and are not scored yet. No member has a release. "Behind" counts commits between the pin in beonux-core and the member's `feat/v0.0.1`.
+`beonux-fonts` and `beonux-decisions` were created on 2026-12-26, during this audit, and `beonux-ai` a day later; none is scored yet. No member has a release. "Behind" counts commits between the pin in beonux-core and the member's `feat/v0.0.1`.
 
 | Repository | Role | How beonux-core Uses It | Problem Found | Action |
 | --- | --- | --- | --- | --- |
@@ -1685,6 +1686,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux-upgrade` | update tool, Rust, 2,691 lines, no dependencies | package at `5dfb88c`, 8 behind, not on main | overlaps beonux-ctl; duplicates transfers and the health unit | P1.17, P1.21 |
 | `beonux-recovery` | recovery tool, bash | package at `b72c56a`, 5 behind | 313 lines of untyped shell for the worst moment | P1.17 |
 | `beonux-settings` | system configuration | not used | duplicated files, three drifted | P1.20 |
+| `beonux-ai` | offline assistant, off until turned on; Python | package, by commit | the gaps of P0.21; created on 2026-12-27, not audited | P0.21, P1.34 |
 | `beonux-plymouth` | boot splash | not used; a theme is kept here | two themes | P1.7 |
 | `beonux-iso` | live and installer ISO | none; it reads this and four siblings from disk | no pins; a copy of `beonux-install` | P1.5, P1.21 |
 | `beonux-calamares` | graphical installer | none | installs a different system | P1.22 |
@@ -1693,7 +1695,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux.github.io` | website | none | template proofs and fuzzing | P1.18, P1.19 |
 | `.github` | organisation defaults | none | no settings file | P0.19 |
 
-**Order of dependency:** beonux-decisions feeds beonux-upgrade. beonux-fonts, beonux-icons, beonux-shell, beonux-settings, beonux-plymouth, beonux-upgrade and beonux-recovery feed beonux-core; beonux-core feeds beonux-iso; the wiki, press kit and website describe the result. Release in that order.
+**Order of dependency:** beonux-decisions feeds beonux-upgrade. beonux-fonts, beonux-icons, beonux-shell, beonux-settings, beonux-ai, beonux-plymouth, beonux-upgrade and beonux-recovery feed beonux-core; beonux-core feeds beonux-iso; the wiki, press kit and website describe the result. Release in that order.
 
 ## 13. Sources
 
@@ -1726,6 +1728,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F149, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D55; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F149, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D56; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
