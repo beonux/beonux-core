@@ -41,8 +41,8 @@ def expect_app(machine):
     found = json.loads(machine.run(f"{APP} catalogue"))
     if len(found) < 100:
         raise Failure(f"The launcher would find only {len(found)} settings")
-    told = machine.run(f"{SESSION} dms ipc call settings values use24HourClock,appearance,weatherPlace")
-    if json.loads(told or "{}") != {"use24HourClock": True, "appearance": "dark", "weatherPlace": "London"}:
+    told = machine.run(f"{SESSION} dms ipc call settings values clockFormat,appearance,weatherPlace")
+    if json.loads(told or "{}") != {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}:
         raise Failure(f"The desktop does not tell the values of its settings: {told!r}")
     machine.run(f"{SESSION} {APP} check", 60)
     before = len(windows(machine))

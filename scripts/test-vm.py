@@ -180,8 +180,9 @@ def sign_in(machine):
 
 def sign_in_again(machine, password):
     """Sign out, and in with this password. The programs of the old session must be gone, with the store they opened."""
-    machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
-                "niri msg action quit --skip-confirmation")
+    # niri may be gone before it answers, so the end of the session decides.
+    machine.try_run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
+                    "niri msg action quit --skip-confirmation")
     machine.wait_for("the end of the session", "! pgrep -u beonux")
     machine.picture("signed-out")
     machine.type(password)

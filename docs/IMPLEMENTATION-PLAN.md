@@ -156,6 +156,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D66 | The Beonux symbol stands bare, black on light and white on dark, never on a tile or in a circle | 2026-12-27 | P1.34; the rule of the brand kit in beonux-icons. A person without a picture gets this symbol |
 | D67 | The golden ratio sets the text sizes, the widths, and the curves and the x of the title font. Reading text keeps the heights and spaces of Inter | 2026-12-27 | P1.34, P1.21; the owner, told to the A9 session. A test in beonux-fonts holds the heights, and Lean checks the curves and the x in the finished files |
 | D68 | Normal text has a whole x. The four-armed x is for titles only | 2026-12-27 | P1.34, P1.21; the owner, told to the A9 session. It changes Beonux Sans, Caption, Compact and Mono in beonux-fonts `1e24a32`, and no width |
+| D69 | Beonux builds its own niri: upstream's release with a short series of patches, so that windows can be minimised to the dock and niri's own screens follow our design | 2026-12-27 | P1.29, F188, F189; answers D32. The patches are kept in beonux-core, `packages/`, until they need a repository of their own. niri refuses code written with an LLM, so we carry them ourselves |
 | D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
@@ -545,7 +546,17 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F177 | Medium | Product, DX and Observability | No title used the brand lettering, because the fonts package left it out | the owner, 2026-12-27; `make install` of beonux-fonts; the sign-in test now asks for both families | Verified | Partial | P1.34 |
 | F178 | Medium | Product, DX and Observability | The shell drew large text with the small drawing of Beonux Sans, so it was too wide: 282 px in place of 267 for the title of the welcome | the A9 session, measured on Linux, 2026-12-27; a test in beonux-shell that fails without the fix. It costs up to 4.2 MB of memory | Verified | Partial | P1.34 |
 | F179 | Low | Verification and Reliability | Three checks of beonux-shell failed after a push, because its `make check` does not run the logic tests and the pre-commit hooks | beonux-shell CI runs 52148742862 and 52148742884, 2026-12-27 | Verified | Partial | P1.34 |
-| F180 | High | Product, DX and Observability | The search for printers did not start, because AppArmor does not let avahi read a settings file outside `/etc/avahi` | the sign-in test of CI run 52148776623 and the A9 session on its image, 2026-12-27. With one more rule it starts, opens the firewall and closes it again. That it finds a printer is not shown yet | Verified | Partial | P1.34 |
+| F180 | High | Product, DX and Observability | The search for printers did not start, because AppArmor does not let avahi read a settings file outside `/etc/avahi` | the sign-in test of CI run 52148776623 and the A9 session on its image, 2026-12-27. With one more rule it starts, opens the firewall and closes it again. It finds a test printer on the network and lists it with an Add button. System Settings added a real printer, a Brother HL-L2400DW, and it printed a sheet | Verified | Partial | P1.34 |
+| F181 | High | Security and Supply Chain | A new account never locked: not before sleep and not after a time without use. A laptop woke up open | the A9 session on CI run 52148776623, 2026-12-27; a test in beonux-shell. Now it locks before sleep, after 5 minutes on battery and 15 when plugged in | Verified | Partial | P1.34 |
+| F182 | Low | Product, DX and Observability | System Settings said "Other" for the size of the dock, listed Terminal and Launcher twice without a word, and the low battery warning was off | the A9 session on CI run 52148776623, 2026-12-27; a test in beonux-shell and beonux-settings | Verified | Partial | P1.34 |
+| F183 | Low | Product, DX and Observability | The Beonux symbol stood on a rounded patch in the top bar, against D66 | the A9 session on CI run 52148776623, 2026-12-27; a test in beonux-shell | Verified | Partial | P1.34 |
+| F184 | Medium | Verification and Reliability | The build of beonux-shell failed, because `make check` now runs the logic tests and the computer of that job had no `lua` | beonux-shell CI run 52156465255, 2026-12-27 | Verified | Partial | P1.34 |
+| F185 | Medium | Product, DX and Observability | Letters printed with visible steps: the usual quality of the print service is 300 dots to an inch on a printer that can do 1200 | the A9 session on a Brother HL-L2400DW, 2026-12-27; the same values from a pretend printer here. System Settings now takes the high quality where the usual one is below 600; a test in beonux-settings | Verified | Partial | P1.34 |
+| F186 | Low | Verification and Reliability | The sign-in test of the image asked the desktop for `use24HourClock`, a name that the shell no longer keeps, and failed on signing out when niri left before it answered | CI run 52156502500, 2026-12-27; the A9 session ran the test on that image with both lines changed: `PASS signin`. With tamper, update and rollback in CI, all four cases have passed on it | Verified | Partial | P1.34 |
+| F187 | Medium | Product, DX and Observability | Bold text in the shell was drawn bold twice, and the opening in the x closed. Qt adds a bold of its own to a variable font from weight 700 on | the A9 session with Qt 6.12.1, 2026-12-27: 3727 pixels of ink at 700, 2843 at 699, for the same words. The shell and the login screen now stop at 699; a test in beonux-shell | Verified | Partial | P1.34 |
+| F188 | Medium | Product, DX and Observability | No window can be put away. niri answers a request to minimise with nothing, so the yellow button of a window could not work | niri 26.04, `src/protocols/foreign_toplevel.rs:589`: `SetMinimized => ()` | Verified | Next | P1.29 |
+| F189 | Medium | Product, DX and Observability | niri's own screens look foreign and speak to experts: the list of shortcuts, the switcher between windows, pictures of the screen, the question on signing out and the message for a faulty configuration | the A9 session on CI run 52156502500, dark, 1920 by 1080, 2026-12-27 | Verified | Next | P1.29 |
+| F190 | High | Product, DX and Observability | A new account has no web browser. Chrome comes only after a person switches it on in a hidden file | the A9 session on CI run 52156502500, 2026-12-27; `beonux-first-login` | Verified | Open | P1.24 |
 
 ## 7. The Plan
 
@@ -611,7 +622,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.25 Working tools and tidy CI | Added | Next | targets, formatting, permissions, complexity | every `make` target runs |
 | P1.27 Defaults that updates can change | Added | Next | include system files instead of copying them; report drift in `/etc` | a new default reaches an existing account |
 | P1.28 petitcarnets for every terminal screen | Added | Next | one look for first run, installer, updates and recovery (D33) | each screen has a golden test |
-| P1.29 `beonux-workspace` | Added | Blocked | a patch series on niri, if a need appears (D32) | a patch exists that configuration cannot replace |
+| P1.29 Our own niri | Modified | Next | a short patch series on niri (D32, D69) | a patch exists that configuration cannot replace |
 | P1.30 Offline manual in six languages | Added | Next | ship the user manual in the image | `beonux-ctl help` opens it with no network |
 | P1.31 Lean and Anneal on every decision | Added | Partial | put all decisions in one crate Anneal can check (D35) | the whole crate verifies with a clean receipt |
 | P1.32 One design, one language | Added | Next | one glossary, one token file, Rust for our programs (D36) | one check fails on any other colour, term or language |
@@ -694,9 +705,9 @@ Read from source on 2026-12-26. Ideas are taken, not code, unless a row says oth
 | [niri](https://github.com/niri-wm/niri) at `d6754e6`, GPL-3.0 | the compositor; 26.04 is in the image | layout from the system, includes, built-in Xwayland start, the filtered socket for sandboxed programs in its next release (P0.10, P1.27) | a fork or rewrite now (D32) |
 | [petitcarnets](https://github.com/sebastienrousseau/petitcarnets) at `229b97e`, 0.0.12, MIT or Apache-2.0 | your terminal interface library: no dependencies, plain-line mode for screen readers, tests on a virtual clock | the interface of every beonux terminal screen (P1.28) | its own release may break the API at 0.0.x, so pin an exact version |
 
-**Why not fork niri now.** Beonux sets blur, corners, shadow, focus ring, springs, overview and key binds, and all of them are niri settings. A fork would take on about 91,000 lines outside tests, 461 locked packages and every upstream fix, for no change a person would see. It would be GPL-3.0, and niri's contribution rules refuse code written with an LLM, so patches made with one could never go upstream and would have to be carried for good. A faster build for one processor needs only a PKGBUILD, not a fork.
+**Patches, not a fork (D69).** Beonux sets blur, corners, shadow, focus ring, springs, overview and key binds, and all of them are niri settings. A fork would take on about 91,000 lines outside tests, 461 locked packages and every upstream fix. The patches are GPL-3.0-or-later, and niri's contribution rules refuse code written with an LLM, so patches made with one could never go upstream and would have to be carried for good. A faster build for one processor needs only a PKGBUILD, not a fork.
 
-**What would justify `beonux-workspace`:** a written need that settings, the IPC socket, a layer-shell client and an upstream request have each failed to meet. Then it holds `upstream.lock`, a `patches/` folder and a package, at most ten patches and 1,000 changed lines, and rebases on each niri release. The repository has not been created.
+**What justifies a patch:** a written need that settings, the IPC socket, a layer-shell client and an upstream request have each failed to meet. Then it holds `upstream.lock`, a `patches/` folder and a package, at most ten patches and 1,000 changed lines, and rebases on each niri release. They live in beonux-core until they need a repository.
 
 ### Size and Package Plan
 
@@ -1414,12 +1425,12 @@ petitcarnets = "=0.0.12"
 - **Rollback:** plain prompts, kept as the fallback.
 - **Effort:** M · **Depends on:** D33, P1.17 · **Owner:** Sebastien Rousseau
 
-#### P1.29. beonux-workspace
+#### P1.29. Our Own niri
 
-- **Problem:** No finding needs it today; this item sets the bar.
-- **Change:** When a need meets the bar in External Projects: create the repository with `upstream.lock`, `patches/`, a PKGBUILD, niri's own test suite in CI and GPL-3.0-or-later. Name every patch after the need it meets, and drop it when upstream provides the same.
-- **Files:** new repository; `packages/`, `family.lock`.
-- **Interface:** `patches/0001-<need>.patch`.
+- **Problem:** F188 and F189. niri cannot minimise a window, and draws its own screens in a style and in words that are not ours.
+- **Change:** Build niri's release with our patches, and run niri's own tests on the result. What the shell can draw, the shell draws; a patch is for the rest. Name every patch after the need it meets, and drop it when upstream provides the same.
+- **Files:** `packages/beonux-niri/`.
+- **Interface:** `packages/beonux-niri/0001-<need>.patch`.
 - **Test first:** A screen or behaviour test that fails on unpatched niri with any configuration.
 - **Done when:** That test passes, upstream's tests pass, and a new niri release is taken within 14 days.
 - **Gate:** its CI, required; a weekly rebase check.
@@ -1612,14 +1623,14 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25, P1.34 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25, P1.29, P1.34 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
 | 0.0.2 | P0 | P0.1, P0.12, P0.13, P0.15, P0.18, P1.15, P1.33 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2, P0.7, P0.23 | No | Security and Supply Chain; C4 | 2027-03 |
 | 0.0.5 | P1 | P1.17, P1.18, P1.19, P1.27, P1.28, P1.32, P1.2, P1.8 | No | Architecture and Features; Verification and Reliability; C7 | 2027-04 to 2027-05 |
 | 0.0.6 | P1 | P1.5, P1.22 | No | Security and Supply Chain; Product, DX and Observability | 2027-06 |
 | 0.0.7 | P1 | P1.9, P1.10, P1.24, P1.26, P0.5 | Yes (tools move) | Performance and Resources | 2027-07 to 2027-08 |
-| 0.0.8 | P1 | P1.29, P1.30, P1.1, P1.3, P1.4, P1.6, P1.7, P1.13, P1.16 | No | Product, DX and Observability; C1 | 2027-09 to 2027-10 |
+| 0.0.8 | P1 | P1.30, P1.1, P1.3, P1.4, P1.6, P1.7, P1.13, P1.16 | No | Product, DX and Observability; C1 | 2027-09 to 2027-10 |
 | 0.0.9 | P1 | P1.11 | No | Performance and Resources | 2027-11 to 2027-12 |
 | 2028 | P2 | P2.1, P2.2, P2.3, P2.4, P2.5, P2.6, P2.8 | No | all | 2028 |
 
