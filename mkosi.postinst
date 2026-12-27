@@ -34,7 +34,9 @@ chmod 0440 "${ROOT}/etc/sudoers.d/10-wheel"
 
 mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
 if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
-    sed -i -e 's/^Name=.*/Name=Software Update/' -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' "${ROOT}/usr/share/applications/arch-update.desktop"
+    sed -i -e 's/^Name=.*/Name=Software Update/' -e 's/^Comment=.*/Comment=Keep Beonux up to date/' \
+        -e 's/^Icon=.*/Icon=beonux-updates/' -e '/^\(Name\|Comment\|GenericName\)\[/d' \
+        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' "${ROOT}/usr/share/applications/arch-update.desktop"
 fi
 
 # 3b. The image ships no account and a locked root. The first account is made
@@ -111,6 +113,14 @@ for app in lstopo qv4l2 qvidcap; do
         sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${ROOT}/usr/share/applications/$app.desktop"
     fi
 done
+
+# 7c. Every app that the launcher shows is in our words and on our tile. Another
+# company's logo goes on the tile unchanged.
+if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
+    sed -i -e 's/^Name=kitty$/Name=Terminal/' -e 's/^Comment=.*/Comment=Type commands/' \
+        -e '/^\(Name\|Comment\|GenericName\)\[/d' "${ROOT}/usr/share/applications/kitty.desktop"
+fi
+python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"
 
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.

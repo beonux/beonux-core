@@ -63,7 +63,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P0.4 Partition layout | Done | ESP 1 GiB, two 4 GiB usr slots, verity and signature partitions; `check-image-layout.py` runs in CI | none |
-| P0.13 No default credentials | Partial | the first start makes the account `beonux` with an expired password (D51); unit tests pass | the sign-in test on an image: the public password opens only the question for a new one |
+| P0.13 No default credentials | Partial | the first start makes the account `beonux` with an expired password (D51); unit tests pass; the sign-in test failed on an image because of greetd (F155), which is patched | the sign-in test on an image: the public password opens only the question for a new one |
 | P0.14 No personal dotfiles | Done | `make check` asserts it | none |
 | P0.15 Green CI, protected main | Partial | PR #8 green | the ruleset |
 | P0.8 Updates | Partial | a signed update installs, starts, is approved and stays; a stranger's signature is refused (CI run 52018691105) | the update host (D12) |
@@ -145,6 +145,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D54 | The offline assistant gets its own repository, `beonux-ai`, and its own page in System Settings, arranged the way Siri's is. It is off until the person says yes, in the setup or when trying the live system | 2026-12-27 | P0.21, P1.34; told to the A9 session. This narrows D50: the model may be on the installer, and nothing is copied or started before the yes. It loads for a question and unloads after it, or D47 cannot hold. The repository exists since 2026-12-27 and holds the assistant as it was; its page in System Settings is not built |
 | D56 | The assistant becomes something people can talk to, fully offline, with tools for developers that work with niri and tmux. Its name is Beonux: people say "Hey Beonux", and read "Beonux AI" where it could be confused with the system. The repository and package stay `beonux-ai` | 2026-12-27 | P0.21, P1.34; told to the A9 session. A direction, not yet a plan item: the size of the model and whether a microphone may listen all the time are open. One name then carries everything, so F149 matters more |
 | D57 | Apps keep saved passwords in `gnome-keyring`, which the login password opens | 2026-12-27 | F150, P1.34; one new package, 3.5 MB installed without what it needs. The sign-in test checks that it is open after signing in. Its memory is still to be measured |
+| D58 | macOS decides the arrangement and the order; the golden ratio decides every size: text, spacing, corners and windows. No image goes to the owner for testing before a Lean gate proves the icons, colours, sizes, placement and order, and someone has looked at a picture of every screen | 2026-12-27 | P1.32, P1.34; told to the A9 session. `proofs/BeonuxGate` reads its facts from the finished image and from pictures of it |
+| D59 | Every app has the same tile. An installed app keeps its own logo on it. Every sidebar in Beonux is arranged as on macOS, in our colours, icons and fonts | 2026-12-27 | P1.32, P1.34, F151; told to the A9 session |
 | D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
@@ -509,6 +511,11 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F152 | Medium | Performance and Resources | The login screen waits for the network, through `systemd-user-sessions.service`, and AppArmor takes 1.42 seconds | the A9 tour of run 52085398383, 2026-12-27: greetd starts 4.2 seconds into userspace; on 0.0.1-dev.72 the network wait costs about 0.33 seconds and AppArmor 1.47, with no profile cache; power-on to the login picture took 14.5, 14.5 and 17.5 seconds | Verified | Open | P1.24 |
 | F153 | Medium | Product, DX and Observability | The yellow button makes Settings vanish: no window is left and the dock shows no running mark | the A9 tour of 0.0.1-dev.72, 2026-12-27 | Verified | Open | P1.34 |
 | F154 | Medium | Product, DX and Observability | The shortcuts page shows raw commands, and the Settings window calls itself `dev.duxlabs.shell` | the A9 tour of 0.0.1-dev.72, 2026-12-27 | Verified | Open | P1.34 |
+| F155 | Critical | Security and Supply Chain | The first account cannot sign in: greetd 0.10.3, the newest release, refuses an expired password instead of asking for a new one | CI run 52101707184, 2026-12-27: the sign-in test fails; the released and the patched greetd were run against real PAM. Upstream commit `43832c2a` changes it and is in no release | Verified | Partial | P0.13 |
+| F156 | Medium | Product, DX and Observability | "What's New" opens at the first sign-in on top of the bar and the dock | the picture `desktop.png` of CI run 52099557849, 2026-12-27 | Verified | Open | P1.34 |
+| F157 | Low | Product, DX and Observability | The icons inside the shell are 16, 20, 24 and 32 pixels, which are not golden steps | `Theme.qml` in beonux-shell | Read | Open | P1.32 |
+| F158 | Medium | Product, DX and Observability | White on the accent fill was 5.9:1 and the status colours 5.5:1 to 6.9:1, below the 7:1 the owner asks for | WCAG 2 contrast worked out from `tokens.json`, 2026-12-27; every pair is now 7.1:1 or more | Verified | Partial | P1.32 |
+| F159 | Medium | Product, DX and Observability | An app installed later, such as a Flatpak, keeps its own icon shape, because the tiles are made when the image is built | `scripts/plate-icons.py` | Read | Open | P1.32 |
 
 ## 7. The Plan
 
@@ -845,7 +852,7 @@ systemd-cryptenroll --recovery-key <partition>
 
 - **Problem:** F16, F17 and F18 are fixed in the code; the final step is untested.
 - **Change:** Make the account of D51 at the first start, with a password that has already expired. The login screen selects it and asks for a new password.
-- **Files:** `beonux-create-account`, `etc/pam.d/greetd`, `packages/dux-greeter/sign-in.patch`, `scripts/test-vm.py`.
+- **Files:** `beonux-create-account`, `etc/pam.d/greetd`, `packages/dux-greeter/sign-in.patch`, `packages/beonux-greetd`, `scripts/test-vm.py`.
 - **Interface:** none.
 - **Test first:** Sign in with a wrong password, with the public one, with two different new ones and with the public one again: no desktop opens.
 - **Done when:** Only a new password, typed twice, opens the desktop.
