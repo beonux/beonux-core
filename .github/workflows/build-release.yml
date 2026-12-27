@@ -142,8 +142,10 @@ jobs:
         if: matrix.profile == 'x86-64-v3' && matrix.build != 'next'
         run: |
           set -o pipefail
-          usr=(mkosi.output/*.usr*.raw.zst)
-          [[ ${#usr[@]} -eq 1 ]]
+          # The dot keeps out .usr-verity and .usr-verity-sig.
+          usr=(mkosi.output/*.usr.*.raw.zst)
+          [[ ${#usr[@]} -eq 1 ]] || { echo "FAIL: expected one /usr image: ${usr[*]}" >&2; exit 1; }
+          df -h "$RUNNER_TEMP"
           zstd -q -d --sparse "${usr[0]}" -o "$RUNNER_TEMP/usr.raw"
           fsck.erofs --extract="$RUNNER_TEMP/usr" --no-preserve "$RUNNER_TEMP/usr.raw"
           mkdir -p build
