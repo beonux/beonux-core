@@ -91,7 +91,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D30 | Lean in the sibling repositories | keep the template proofs in 10 repositories; keep Lean only where it models shipped code | the second. D35 asks for validated code, and a copied proof about version strings in a website repository validates none. A member that gains code with decisions gains proofs of that code | P1.18 |
 | D31 | Screencast portal | xdg-desktop-portal-gnome as now; xdg-desktop-portal-wlr with the gtk portal (new package) | trial wlr. The GNOME portal pulls Nautilus and, with it, 141 packages and 516 MB. niri's documentation recommends the GNOME one for screencasting, so test screen sharing before switching | P1.24 |
 | D46 | Which program runs the network? | iwd with systemd-networkd, as now; NetworkManager with iwd (a new package, `networkmanager`) | compare first: memory, start time, size, and a cable and Wi-Fi that work in the sign-in test. The shell offers VPN and mobile data only with NetworkManager. Move only if the comparison goes well | P1.34 |
-| D32 | Create `beonux-workspace`, an own version of niri? | no fork, configuration only; a small patch series on upstream; a hard fork or rewrite | not yet, then a patch series. Everything the design system asks of the compositor is an upstream setting today. Create the repository with its first patch, when a need is written down that configuration cannot meet. Never a rewrite: about 91,000 lines outside tests | P1.29 |
+| D72 | Which window manager does the first image have, when ours is not ready on 1 January 2027? | the image waits for ours; the first image has niri unchanged and ours follows | the image waits. The owner does not want to ship niri, and on moving the date said "no let's push it, no date change" (both told to the A9 session, 2026-12-27; to be confirmed here). The gates still decide whether an image is safe to give out, and the release map already separates the source on 1 January from the image, which comes when its gates are green | P1.35 |
+| D73 | What does our window manager stand on? | Smithay (Rust, MIT; a new dependency with its own packages); our own code for Wayland, graphics and input | decided: Smithay (the owner, 2026-12-27: "Yes only if it is absolutely necessary and the best"). Both were checked in ADR 0003 of beonux-makiniri: 111 packages at its commit `907cdaa774f9`, against 77 for the thin bindings alone; the Rust bindings of wlroots are archived. The commit niri uses is not taken, because it brings `cgmath`, which has two advisories | P1.35 |
+| D74 | Build Mesa ourselves, without LLVM? | Arch's Mesa, as now; our own build of the same release without LLVM | after the launch: our own build, if a test on real cards confirms it. The launch uses Arch's, with a limit of 80 MB. Arch's loads LLVM into every program that draws with OpenGL, 24.5 MB in the window manager; 50 MB in total is out of reach with it. The price: Mesa becomes a package to keep up, and a computer without a usable graphics card draws much more slowly. Nothing is built or tested yet | P1.35 |
 | D5 | Kernel scheduler | BORE; EEVDF | benchmark both on the certified hardware; no evidence yet | P0.5 |
 | D12 | Domain, mail and update host | beonux.org (null MX, no `updates` record); beonux.com (has mail) | use one domain in every file; update from GitHub Releases until a host exists | P0.8, P0.16 |
 | D13 | Repository layout | one repository; split | record the split as made: 16 repositories exist. What remains is removing the copies (P1.20) | P1.13, P1.2, P1.6, P1.7 |
@@ -156,7 +158,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D66 | The Beonux symbol stands bare, black on light and white on dark, never on a tile or in a circle | 2026-12-27 | P1.34; the rule of the brand kit in beonux-icons. A person without a picture gets this symbol |
 | D67 | The golden ratio sets the text sizes, the widths, and the curves and the x of the title font. Reading text keeps the heights and spaces of Inter | 2026-12-27 | P1.34, P1.21; the owner, told to the A9 session. A test in beonux-fonts holds the heights, and Lean checks the curves and the x in the finished files |
 | D68 | Normal text has a whole x. The four-armed x is for titles only | 2026-12-27 | P1.34, P1.21; the owner, told to the A9 session. It changes Beonux Sans, Caption, Compact and Mono in beonux-fonts `1e24a32`, and no width |
-| D69 | Beonux builds its own niri: upstream's release with a short series of patches, so that windows can be minimised to the dock and niri's own screens follow our design | 2026-12-27 | P1.29, F188, F189; answers D32. The patches are kept in beonux-core, `packages/`, until they need a repository of their own. niri refuses code written with an LLM, so we carry them ourselves |
+| D70 | Beonux gets a window manager of its own, built on the layout core of makiniri. The owner's rules hold for it from the first line: every function tested, benchmarks for all of it, proofs with Lean and Anneal. It may use 50 MB of memory in total (RSS), the graphics driver included | 2026-12-27 | P1.35; supersedes D69, answers D32. "yes build the next beonux window manager on makiniri", "beonux one MUST be 50 MB in total". Within that, 25 MB of memory that it writes itself is a firm limit, agreed with the A9 session |
+| D71 | makiniri belongs to the Beonux family, as `beonux/beonux-makiniri` | 2026-12-27 | moved from `sebastienrousseau/makiniri` with its branches, pull requests and rules; every member's README lists it. It keeps its Mac app and its own plan |
+| D69 | Superseded by D70. Beonux builds its own niri: upstream's release with a short series of patches, so that windows can be minimised to the dock and niri's own screens follow our design | 2026-12-27 | P1.29, F188, F189; answers D32. The patches are kept in beonux-core, `packages/`, until they need a repository of their own. niri's author does not want pull requests that are mostly written by an LLM, so we carry them ourselves |
 | D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
@@ -554,8 +558,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F185 | Medium | Product, DX and Observability | Letters printed with visible steps: the usual quality of the print service is 300 dots to an inch on a printer that can do 1200 | the A9 session on a Brother HL-L2400DW, 2026-12-27; the same values from a pretend printer here. System Settings now takes the high quality where the usual one is below 600; a test in beonux-settings | Verified | Partial | P1.34 |
 | F186 | Low | Verification and Reliability | The sign-in test of the image asked the desktop for `use24HourClock`, a name that the shell no longer keeps, and failed on signing out when niri left before it answered | CI run 52156502500, 2026-12-27; the A9 session ran the test on that image with both lines changed: `PASS signin`. With tamper, update and rollback in CI, all four cases have passed on it | Verified | Partial | P1.34 |
 | F187 | Medium | Product, DX and Observability | Bold text in the shell was drawn bold twice, and the opening in the x closed. Qt adds a bold of its own to a variable font from weight 700 on | the A9 session with Qt 6.12.1, 2026-12-27: 3727 pixels of ink at 700, 2843 at 699, for the same words. The shell and the login screen now stop at 699; a test in beonux-shell | Verified | Partial | P1.34 |
-| F188 | Medium | Product, DX and Observability | No window can be put away. niri answers a request to minimise with nothing, so the yellow button of a window could not work | niri 26.04, `src/protocols/foreign_toplevel.rs:589`: `SetMinimized => ()` | Verified | Next | P1.29 |
-| F189 | Medium | Product, DX and Observability | niri's own screens look foreign and speak to experts: the list of shortcuts, the switcher between windows, pictures of the screen, the question on signing out and the message for a faulty configuration | the A9 session on CI run 52156502500, dark, 1920 by 1080, 2026-12-27 | Verified | Next | P1.29 |
+| F188 | Medium | Product, DX and Observability | No window can be put away. niri answers a request to minimise with nothing, so the yellow button of a window could not work | niri 26.04, `src/protocols/foreign_toplevel.rs:589`: `SetMinimized => ()` | Verified | Next | P1.35 |
+| F189 | Medium | Product, DX and Observability | niri's own screens look foreign and speak to experts: the list of shortcuts, the switcher between windows, pictures of the screen, the question on signing out and the message for a faulty configuration | the A9 session on CI run 52156502500, dark, 1920 by 1080, 2026-12-27 | Verified | Next | P1.35 |
 | F190 | High | Product, DX and Observability | A new account has no web browser. Chrome comes only after a person switches it on in a hidden file | the A9 session on CI run 52156502500, 2026-12-27; `beonux-first-login` | Verified | Open | P1.24 |
 
 ## 7. The Plan
@@ -622,12 +626,13 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.25 Working tools and tidy CI | Added | Next | targets, formatting, permissions, complexity | every `make` target runs |
 | P1.27 Defaults that updates can change | Added | Next | include system files instead of copying them; report drift in `/etc` | a new default reaches an existing account |
 | P1.28 petitcarnets for every terminal screen | Added | Next | one look for first run, installer, updates and recovery (D33) | each screen has a golden test |
-| P1.29 Our own niri | Modified | Next | a short patch series on niri (D32, D69) | a patch exists that configuration cannot replace |
+| P1.29 Our own niri | Cut | Dropped | replaced by P1.35 (D70) | none |
 | P1.30 Offline manual in six languages | Added | Next | ship the user manual in the image | `beonux-ctl help` opens it with no network |
 | P1.31 Lean and Anneal on every decision | Added | Partial | put all decisions in one crate Anneal can check (D35) | the whole crate verifies with a clean receipt |
 | P1.32 One design, one language | Added | Next | one glossary, one token file, Rust for our programs (D36) | one check fails on any other colour, term or language |
 | P1.33 Screenshots and video | Added | Open | one scripted capture of the installed system for every repository and the website | every published picture names the image it shows |
 | P1.34 System Settings | Added | Next | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
+| P1.35 Our own window manager | Added | Next | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -705,7 +710,7 @@ Read from source on 2026-12-26. Ideas are taken, not code, unless a row says oth
 | [niri](https://github.com/niri-wm/niri) at `d6754e6`, GPL-3.0 | the compositor; 26.04 is in the image | layout from the system, includes, built-in Xwayland start, the filtered socket for sandboxed programs in its next release (P0.10, P1.27) | a fork or rewrite now (D32) |
 | [petitcarnets](https://github.com/sebastienrousseau/petitcarnets) at `229b97e`, 0.0.12, MIT or Apache-2.0 | your terminal interface library: no dependencies, plain-line mode for screen readers, tests on a virtual clock | the interface of every beonux terminal screen (P1.28) | its own release may break the API at 0.0.x, so pin an exact version |
 
-**Patches, not a fork (D69).** Beonux sets blur, corners, shadow, focus ring, springs, overview and key binds, and all of them are niri settings. A fork would take on about 91,000 lines outside tests, 461 locked packages and every upstream fix. The patches are GPL-3.0-or-later, and niri's contribution rules refuse code written with an LLM, so patches made with one could never go upstream and would have to be carried for good. A faster build for one processor needs only a PKGBUILD, not a fork.
+**Our own, not a fork (D70).** A fork of niri would take on about 77,000 lines outside tests, 461 locked packages and every upstream fix, and none of it could be proven. The layout core of beonux-makiniri has 305 functions and no dependencies. It is written from niri's behaviour, not from its code. What it lacks is everything that draws, reads input and speaks to programs. Anneal 0.2.0-alpha.19 refuses the core as it is (597 items outside what it supports: text, closures, generic functions, lists and decimal numbers), so what is to be proven is written with whole numbers, fixed arrays and plain loops. The parts that touch the graphics card and input devices cannot be proven with it; they are tested.
 
 **What justifies a patch:** a written need that settings, the IPC socket, a layer-shell client and an upstream request have each failed to meet. Then it holds `upstream.lock`, a `patches/` folder and a package, at most ten patches and 1,000 changed lines, and rebases on each niri release. They live in beonux-core until they need a repository.
 
@@ -1425,19 +1430,6 @@ petitcarnets = "=0.0.12"
 - **Rollback:** plain prompts, kept as the fallback.
 - **Effort:** M · **Depends on:** D33, P1.17 · **Owner:** Sebastien Rousseau
 
-#### P1.29. Our Own niri
-
-- **Problem:** F188 and F189. niri cannot minimise a window, and draws its own screens in a style and in words that are not ours.
-- **Change:** Build niri's release with our patches, and run niri's own tests on the result. What the shell can draw, the shell draws; a patch is for the rest. Name every patch after the need it meets, and drop it when upstream provides the same.
-- **Files:** `packages/beonux-niri/`.
-- **Interface:** `packages/beonux-niri/0001-<need>.patch`.
-- **Test first:** A screen or behaviour test that fails on unpatched niri with any configuration.
-- **Done when:** That test passes, upstream's tests pass, and a new niri release is taken within 14 days.
-- **Gate:** its CI, required; a weekly rebase check.
-- **Breaking:** none: same configuration format.
-- **Rollback:** install the distribution's niri.
-- **Effort:** L · **Depends on:** D32, P1.21 · **Owner:** Sebastien Rousseau
-
 #### P1.30. Offline Manual in Six Languages
 
 - **Problem:** The manual is a file in the repository; a person whose network or update fails cannot read it.
@@ -1503,6 +1495,20 @@ petitcarnets = "=0.0.12"
 - **Breaking:** pages move; search finds them under their old names.
 - **Rollback:** revert.
 - **Effort:** L · **Depends on:** D45, D49, D50 · **Owner:** Sebastien Rousseau
+
+#### P1.35. Our Own Window Manager
+
+- **Problem:** F188 and F189. niri cannot put a window away, draws its own screens in a style and in words that are not ours, and uses 100 MB.
+- **Change:** Five steps, each useful alone. (1) The core gets floating windows, full screen, put away, and positions in whole numbers of 1/256 pixel, with proofs from the first function. (2) A trial that is thrown away starts on a virtual graphics card and shows our bar and dock. It says what the real one needs. (3) The window manager answers the messages our shell already uses and reads the same configuration file, so that the shell, Settings and the tests stay as they are. (4) It passes every test that niri passes, side by side. (5) It replaces niri in the image. The three buttons, the switcher, the list of shortcuts, sign-out and messages are drawn by the shell.
+- **State:** Step 1 is partial, in the working copy of beonux-makiniri: put away and back, floating windows and dialogs, and the free space of a screen are written, every line is tested, and 600 random sequences of 200 actions lose no window. Full screen over the bar and the columns in whole numbers are missing, and nothing is proven. A first trial, nested in niri, showed System Settings and two terminals, 19 to 36 microseconds for a command in the core, and used 74.4 MB, of which 24.5 were LLVM (the A9 session, image `0.0.1-dev.82`, 2026-12-27). A second trial the same day ran on the virtual graphics card without niri: the shell drew its bar, dock and wallpaper, and Terminal and System Settings sat between them. It used 59.7 MB with no window and 66.4 MB with those two. The same day the shell, unchanged, took it for its window manager: the bar showed the desktops, a click opened the launcher, and typed text arrived. It has no dots in the dock, lock screen, screen sharing, borders or blur, and wakes the processor 60 times a second, which ours must not. No real graphics card was tried.
+- **Files:** `crates/` in beonux-makiniri; `docs/benchmarks/niri-26.04.json` here for the comparison.
+- **Interface:** the messages on `NIRI_SOCKET`, the configuration file, and the Wayland protocols that the shell uses. Step 3 begins with their list.
+- **Test first:** For each rule of the core, a test that fails without it: a window that is put away is on no desktop, its dialogs go and return with it, and it returns to the desktop in use.
+- **Done when:** The sign-in test passes with it; memory at the launch is at most 80 MB in total with Arch's Mesa and 25 MB written by itself (the owner, 2026-12-27, through the A9 session: "Ok launch with 80 MB limit and the standard driver"); 50 MB in total stays the goal after it, with D74; no time is above niri's in `docs/BENCHMARKS.md`; every function has a test and a benchmark; each decision of the core is proven or named as not proven.
+- **Gate:** the checks of beonux-makiniri; the sign-in image test and `scripts/measure-niri.py` here.
+- **Breaking:** none: same configuration file.
+- **Rollback:** install the distribution's niri.
+- **Effort:** L · **Depends on:** D70, D72, D73, D74 · **Owner:** Sebastien Rousseau
 
 #### P1.26. Tune and Measure
 
@@ -1623,7 +1629,7 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25, P1.29, P1.34 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25, P1.34, P1.35 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
 | 0.0.2 | P0 | P0.1, P0.12, P0.13, P0.15, P0.18, P1.15, P1.33 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2, P0.7, P0.23 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -1670,7 +1676,7 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 - **Cut** the bash `beonux-ctl` (P0.20) and every other first-party shell program in the image (P1.17).
 - **Cut** the icon generator (P1.12) and the vendored shell (P1.20) in this repository.
 - **Cut** Lean and fuzzing templates in repositories that parse nothing (P1.18, P1.19).
-- **Not a Rust rewrite of** niri (already Rust; D32), the shell's Go core, the QML, mkosi scripts, systemd, cryptography or the kernel.
+- **Not a Rust rewrite of** the shell's Go core, the QML, mkosi scripts, systemd, cryptography or the kernel.
 - **Not a new** search engine, JSON library or TLS client: scan on demand, read one small policy format, let systemd-sysupdate download.
 
 **Unchanged and still out of scope:** CPUs below x86-64-v3; host changes with `pacman -Syu`; a bundled browser, office suite or IDE; Xorg, GNOME or KDE sessions; dual boot in the installer; gaming-specific tuning; telemetry beyond opt-in update counts.
@@ -1728,12 +1734,13 @@ Budgets. The first three rows have measurements; the others are goals from versi
 
 ## 12. Family Members
 
-`beonux-fonts` and `beonux-decisions` were created on 2026-12-26, during this audit, and `beonux-ai` a day later; none is scored yet. No member has a release. "Behind" counts commits between the pin in beonux-core and the member's `feat/v0.0.1`.
+`beonux-fonts` and `beonux-decisions` were created on 2026-12-26, during this audit, and `beonux-ai` a day later; `beonux-makiniri` joined the same day; none is scored here yet. No member has a release. "Behind" counts commits between the pin in beonux-core and the member's `feat/v0.0.1`.
 
 | Repository | Role | How beonux-core Uses It | Problem Found | Action |
 | --- | --- | --- | --- | --- |
 | `beonux-core` | lead: the image | itself | sections 5 and 6 | this plan |
 | `beonux-shell` | desktop shell, fork of DankMaterialShell | package at `e2c4522`, 6 behind; plus a vendored copy | two copies; 2 of the last 8 main runs failed | P1.13, P1.15, P1.20 |
+| `beonux-makiniri` | window manager: a Mac app, and the core of our own for Linux | not used yet | joined on 2026-12-27, not audited; its plan has its own scores | P1.35 |
 | `beonux-icons` | icon themes | package at `3fd23ae`, 3 behind | old generator still here | P1.12, P1.16 |
 | `beonux-decisions` | every decision, in Rust, with proofs | beonux-upgrade, by commit | holds version order, rollback choice and the trial decision | P0.24, P1.31 |
 | `beonux-fonts` | all fonts | the image takes its fonts from it since `a2f7f71` | not audited | P1.21 |
