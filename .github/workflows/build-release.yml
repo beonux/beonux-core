@@ -137,6 +137,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # What the gate reads: icons, app entries, tokens and the shell's own files.
+      - name: Keep what a person would see
+        if: matrix.profile == 'x86-64-v3' && matrix.build != 'next'
+        run: |
+          set -o pipefail
+          usr=(mkosi.output/*.usr*.raw.zst)
+          [[ ${#usr[@]} -eq 1 ]]
+          zstd -q -d --sparse "${usr[0]}" -o "$RUNNER_TEMP/usr.raw"
+          fsck.erofs --extract="$RUNNER_TEMP/usr" --no-preserve "$RUNNER_TEMP/usr.raw"
+          mkdir -p build
+          tar -C "$RUNNER_TEMP/usr" --zstd -cf build/seen.tar.zst \
+            share/icons/beonux share/icons/beonux-dark share/applications share/beonux/theme lib/beonux-shell
+          rm -rf "${RUNNER_TEMP:?}/usr" "$RUNNER_TEMP/usr.raw"
+
+      - name: Upload what a person would see
+        if: matrix.profile == 'x86-64-v3' && matrix.build != 'next'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seen
+          path: build/seen.tar.zst
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -219,3 +242,42 @@ jobs:
           path: build/test-vm/
           if-no-files-found: ignore
           retention-days: 14
+
+  # The owner's rule: nobody is asked to try an image until every rule in
+  # proofs/BeonuxGate/Rules.lean holds for it.
+  ready-for-a-person:
+    needs: [build-images, test-images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # to fetch what this run built and measured
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the facts from the image and its pictures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for name in seen test-signin; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$RUNNER_TEMP/$name"
+          done
+          mkdir "$RUNNER_TEMP/usr"
+          tar -C "$RUNNER_TEMP/usr" -xf "$RUNNER_TEMP/seen/seen.tar.zst"
+          cd "$RUNNER_TEMP/test-signin"
+          read -r width height < window-size
+          python3 "$GITHUB_WORKSPACE/scripts/measure-desktop.py" empty.png window.png "$width" "$height" > "$RUNNER_TEMP/screen" || true
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/image-facts.py "$RUNNER_TEMP/usr" facts.lean "run $GITHUB_RUN_NUMBER, $GITHUB_SHA" --screen "$RUNNER_TEMP/screen"
+          cat facts.lean
+
+      - name: Install Lean
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: proofs
+          use-github-cache: true
+
+      - name: Every rule must hold
+        run: scripts/image-ready.sh facts.lean

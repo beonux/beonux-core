@@ -151,6 +151,25 @@ def sign_in(machine):
     machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
 
 
+def show_a_window(machine):
+    """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
+    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
+    # A new account starts with the tour open.
+    machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
+                f"do {ask} niri msg action close-window --id $id; done")
+    machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
+    time.sleep(2 * PATIENCE)
+    machine.picture("empty")
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
+    machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
+    machine.picture("window")
+    windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
+    if len(windows) != 1:
+        raise Failure(f"One window was opened, but niri has {len(windows)}")
+    size = windows[0]["layout"]["window_size"]
+    (machine.results / "window-size").write_text(f"{size[0]} {size[1]}\n", encoding="utf-8")
+
+
 def case_signin(machine, _release):
     """The image has one account with a public password, which opens nothing until a person replaces it."""
     if not RENDER:
@@ -174,6 +193,7 @@ def case_signin(machine, _release):
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     expect_closed_network(machine)
+    show_a_window(machine)
 
 
 def case_update(machine, release):

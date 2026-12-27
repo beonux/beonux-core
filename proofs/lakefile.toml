@@ -4,3 +4,12 @@ defaultTargets = ["BeonuxProofs"]
 
 [[lean_lib]]
 name = "BeonuxProofs"
+
+# Whether an image may be given to a person to test. BeonuxGate/Facts.lean holds
+# what scripts/image-facts.py read from it; scripts/image-ready.sh puts it there.
+[[lean_lib]]
+name = "BeonuxGate"
+
+[[lean_exe]]
+name = "image-report"
+root = "ImageReport"

@@ -20,7 +20,7 @@ jobs:
 
       - name: Ensure zero sorry or custom axiom escapes
         run: |
-          if grep -rnE '\b(sorry|admit|axiom)\b' proofs/BeonuxProofs.lean proofs/BeonuxProofs/; then
+          if grep -rnE '\b(sorry|admit|axiom)\b' proofs --include='*.lean' --exclude-dir=.lake; then
             echo "FAIL: Lean proof files must not contain sorry, admit, or custom axiom." >&2
             exit 1
           fi
@@ -30,3 +30,15 @@ jobs:
         with:
           lake-package-directory: proofs
           use-github-cache: true
+
+      # The gate that an image must pass before a person is asked to test it.
+      - name: The image gate accepts a good image and refuses a bad one
+        run: |
+          scripts/image-ready.sh proofs/facts/good.lean
+          if scripts/image-ready.sh proofs/facts/bad.lean > bad.log 2>&1; then
+            echo "FAIL: the gate accepted an image that breaks every rule." >&2
+            exit 1
+          fi
+          cat bad.log
+          test "$(grep -c '^RED' bad.log)" -eq 8
+          if grep -q '^GREEN' bad.log; then exit 1; fi
