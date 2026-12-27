@@ -5,7 +5,7 @@
 
 **The image builds, verifies its own `/usr` and boots to the account prompt, but the Rust `beonux-ctl` that is tested, fuzzed and modelled in Lean never ships: users get a bash one, among 1,836 lines of first-party shell and Python.**
 
-This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of the beonux organisation. The lead repository averages 4.2 on Engineering and 5.1 on the Repository Standard, up from 2.2 on both on 2026-12-19. The route to 10 has four parts: ship one tested Rust code path (P0.20, P1.17), close the security gaps (P0.6, P0.7, P0.19, P0.21), prove update and rollback in a virtual machine (P0.11), and cut the package set (P1.24), where 978 MB of 3,229 MB installed is a candidate to leave the base image. It also covers five outside projects reviewed for ideas: Herizon Linux, PureDarwin, uutils, niri and petitcarnets (section 7, External Projects).
+This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of the beonux organisation. The lead repository averages 4.4 on Engineering and 5.2 on the Repository Standard, up from 2.2 on both on 2026-12-19. The route to 10 has four parts: ship one tested Rust code path (P0.20, P1.17), close the security gaps (P0.6, P0.7, P0.19, P0.21), prove update and rollback in a virtual machine (P0.11), and cut the package set (P1.24), where 978 MB of 3,229 MB installed is a candidate to leave the base image. It also covers five outside projects reviewed for ideas: Herizon Linux, PureDarwin, uutils, niri and petitcarnets (section 7, External Projects).
 
 | Field | Value |
 | --- | --- |
@@ -22,8 +22,8 @@ This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of t
 
 | Figure | Value | Source |
 | --- | --- | --- |
-| Engineering average (lead) | 4.2 / 10, up from 2.2 | section 5, scored 2026-12-26 |
-| Repository Standard average (lead) | 5.1 / 10, up from 2.2 | section 5, scored 2026-12-26 |
+| Engineering average (lead) | 4.4 / 10, up from 2.2 | section 5, scored 2026-12-26 |
+| Repository Standard average (lead) | 5.2 / 10, up from 2.2 | section 5, scored 2026-12-26 |
 | Packages in the image | 584 (574 with a known size: 3,229 MB installed) | CI run 51947762946 manifest; Arch package databases, 2026-12-26 |
 | Download, x86-64-v3 | 1,717,519,607 bytes (`raw.zst`) | same CI run |
 | First-party shell and Python that ships | 1,836 lines, 11 programs (1,523 here, 313 in beonux-recovery) | `wc -l`, 2026-12-26 |
@@ -36,17 +36,17 @@ This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of t
 | Architecture and Features | 5 | 5 |
 | Performance and Resources | 3 | 7 |
 | Security and Supply Chain | 4 | 6 |
-| Verification and Reliability | 5 | 5 |
+| Verification and Reliability | 6 | 4 |
 | Product, DX and Observability | 4 | 6 |
-| **Average** | **4.2** | |
+| **Average** | **4.4** | |
 
-Scored by Claude on 2026-12-26 for `beonux/beonux-core` at `498263d`; not re-scored by the maintainer.
+Scored by Claude on 2026-12-26 for `beonux/beonux-core` at `498263d`; Verification and Reliability and C6 re-scored the same day at `7efc189`. Not re-scored by the maintainer.
 
 ## 1. Status
 
 ### Status on 2026-12-26
 
-The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. No image has been shown to install, update, roll back or reach the desktop in an automated test, and nothing is released. Six days remain before the 2027-01-01 launch merge set in `AGENTS.md`; the release map separates what fits before it from what does not.
+The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs beonux to a disk yet, it has not started on a physical machine, and nothing is released. Six days remain before the 2027-01-01 launch merge set in `AGENTS.md`; the release map separates what fits before it from what does not.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
@@ -63,15 +63,17 @@ The critical findings of plan version 2 (default root password, default user, au
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P0.4 Partition layout | Done | ESP 1 GiB, two 4 GiB usr slots, verity and signature partitions; `check-image-layout.py` runs in CI | none |
-| P0.13 No default credentials | Partial | CI boots the image to the first-account prompt | the greeter asking that account for a password |
+| P0.13 No default credentials | Partial | the sign-in test makes the account, is refused with a wrong password and enters with the right one | whether a message appears after a wrong password |
 | P0.14 No personal dotfiles | Done | `make check` asserts it | none |
 | P0.15 Green CI, protected main | Partial | PR #8 green | the ruleset |
-| P0.8 Updates | Partial | transfers now name usr, usr-verity and usr-verity-sig | an update that has been run |
+| P0.8 Updates | Partial | a signed update installs, starts, is approved and stays; a stranger's signature is refused (CI run 52018691105) | the update host (D12) |
+| P0.9 Health check | Partial | a crashed login screen is refused approval three times, then the old version returns with files in `/home` unchanged (same run) | report a shell crash loop; name the failed version |
+| P0.11 Virtual machine tests | Partial | four of five jobs pass on every image | the install job; the lock screen; required on main |
 | P0.7 Signing | Partial | `build-release-image.sh` and `sign-release-bundle.sh` exist, run by hand | a tag-triggered release; Secure Boot enrolment |
 | P0.24 Rust core | Partial | `beonux-decisions` at `66e9335` holds version order, rollback choice and the trial decision; beonux-upgrade calls all three | image match, disk and policy decisions |
 | P1.31 Anneal | Partial | Anneal reports `CRATE VERIFIED (3/3)` for `beonux-decisions` ([CI run](https://github.com/beonux/beonux-decisions/actions/runs/51966291233), 2026-12-26) | the same for each new decision |
 
-**Next:** two lines of work that do not wait for each other: the rest of the Rust core (P0.24), each decision proved as it is added (P1.31); and the virtual machine (P0.11), then encryption (P0.6), updates (P0.8) and rollback (P0.9). P0.19, P0.21, P0.16, P0.22 and P0.10 are small and run beside it.
+**Next:** two lines of work that do not wait for each other: the rest of the Rust core (P0.24), each decision proved as it is added (P1.31); and the encrypted install (P0.6) with its test, the last job of P0.11. P0.19, P0.21, P0.16, P0.22 and P0.10 are small and run beside it.
 
 ### Earlier Status
 
@@ -215,7 +217,7 @@ Adoption was not measured.
 | Architecture and Features | 5/10 | two implementations of every tool; no encryption; two installers | P0.6, P0.20, P1.17, P1.20, P1.22, P1.32 |
 | Performance and Resources | 3/10 | one profile built; no budget; no size attribution | P0.22, P1.10, P1.24, P1.26 |
 | Security and Supply Chain | 4/10 | policy fails open; inputs not frozen; releases not signed by a pipeline | P0.3, P0.7, P0.19, P0.21 |
-| Verification and Reliability | 5/10 | tests stop at the account prompt; proofs and fuzzing miss shipped code | P0.11, P1.18, P1.19, P1.31 |
+| Verification and Reliability | 6/10 | sign-in, update, rollback and tampering tested on every image; no install test; proofs and fuzzing miss shipped code | P0.11, P1.18, P1.19, P1.31 |
 | Product, DX and Observability | 4/10 | no proven install, first run or accessible control centre | P0.10, P1.4, P1.5, P1.6, P1.25, P1.28 |
 
 #### Architecture and Features: 5 to 10
@@ -263,13 +265,13 @@ Adoption was not measured.
 
 **The 10/10 bar.** 1. Every security decision fails closed, with a test. 2. All inputs come from a dated snapshot and hashes. 3. Images, UKI and verity are signed with keys CI cannot read. 4. Scorecard 9, or the ceiling recorded below. **Gate:** `make check`, the release preflight and an organisation settings audit (P0.19).
 
-#### Verification and Reliability: 5 to 10
+#### Verification and Reliability: 6 to 10
 
 **Strong.** CI is green: Rust, Python, Lean, CodeQL, fuzzing and an image build with a boot test. `prove-fonts.py` ties a Lean statement to measured font files, the pattern the other proofs should follow.
 
 **Blockers.**
 
-- F73: no test signs in, updates, rolls back or checks the shell.
+- F21: nothing installs beonux to a disk in a test yet; sign-in, update, rollback and tampering are covered since 2026-12-26 (F73).
 - F75, F76: Lean proves facts about hand-written models that no test compares with the code.
 - F78, F79: fuzzing covers unshipped functions and keeps no corpus.
 - F35: `|| true` still hides failures in `mkosi.postinst`.
@@ -302,10 +304,10 @@ Adoption was not measured.
 | C3 | Build and Install UX | 5 | `make check` and `make test` pass; `make iso` broken; no man page or completions | P1.25, P1.17 | none for targets |
 | C4 | Releases and Pre-built Binaries | 3 | signing scripts exist; no release, CHANGELOG or tag workflow | P0.2, P0.7 | none |
 | C5 | Packaging and Distribution | 3 | five local packages; inputs not frozen; build not reproducible | P0.3, P1.21 | none |
-| C6 | Quality Gates in CI | 6 | broad and green, none required; boot test ends early | P0.11, P0.15 | none required |
+| C6 | Quality Gates in CI | 7 | broad and green, with four tests of the built image; none required | P0.11, P0.15 | none required |
 | C7 | Supply Chain and Security | 4 | scanners off until this audit; `reuse lint` fails (58 of 2,319 files with copyright information) | P0.19, P1.8, P1.23 | Scorecard, not required |
 | C8 | Community and Governance | 7 | governance files and templates present; no CITATION.cff, KEYS.asc, devcontainer or `.compliance.yml` | P0.1 | none |
-| | **Average** | **5.1** | | | |
+| | **Average** | **5.2** | | | |
 
 The 12 other members were checked for dependencies, duplication, proofs, fuzzing and settings (section 12). They were not re-scored in all thirteen categories, so version 2's member scores are withdrawn, not repeated.
 
@@ -313,6 +315,7 @@ The 12 other members were checked for dependencies, duplication, proofs, fuzzing
 
 | Date | Engineering | Repository | Change and Reason |
 | --- | --- | --- | --- |
+| 2026-12-26 (evening) | 4.4 | 5.2 | the built image signs in, updates, rolls back and refuses a changed `/usr` in CI run 52018691105 |
 | 2026-12-26 | 4.2 | 5.1 | critical credential findings fixed, CI green, two-slot layout; Rust, Lean and fuzzing found not to cover shipped code |
 | 2026-12-19 | 2.2 | 2.2 | first audit of code |
 | 2026-12-18 | 1.5 | 0.0 | plan 1, inferred from designs |
@@ -408,7 +411,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F70 | High | Security and Supply Chain | Dependabot alerts and secret scanning were off on 10 of 13 repositories (only beonux-iso since 2026-12-26); 12 have no ruleset | `gh api repos/beonux/<repo>` | Verified | Partial | P0.19 |
 | F71 | High | Security and Supply Chain | Private vulnerability reporting is off on beonux-core and beonux-iso, though their SECURITY.md sends reporters there | `gh api .../private-vulnerability-reporting`; on for all 15 repositories since 2026-12-26; some SECURITY.md files still name a mailbox | Verified | Partial | P0.16 |
 | F72 | High | Performance and Resources | The default profile is znver4, which no CI run has built; 0 runners are registered | `gh run list`; runners API | Verified | Open | P0.22 |
-| F73 | High | Verification and Reliability | The boot test ends at the account prompt, read by OCR; no sign-in, shell, update or rollback is tested | `build-release.yml` | Read | Open | P0.11 |
+| F73 | High | Verification and Reliability | The boot test ends at the account prompt, read by OCR; no sign-in, shell, update or rollback is tested | `build-release.yml`; fixed, seen in CI run 52018691105 | Read | Done | P0.11 |
 | F74 | Medium | Verification and Reliability | Lean `BootHealth.isHealthy` requires the shell; the real unit checks greetd and failed units only | `beonux-health.service`; `Security.lean` | Read | Open | P1.18 |
 | F75 | High | Verification and Reliability | No extraction or differential test links any Lean model to the Rust or shell code, except the font proof. Version ordering proves reflexivity and examples, not antisymmetry or transitivity | `proofs/BeonuxProofs/` | Read | Open | P1.18 |
 | F76 | High | Verification and Reliability | THREAT_MODEL.md cites five theorems this repository does not contain | `grep` in `proofs`: 0 of 5 here, all five in 10 siblings | Verified | Open | P1.18 |
@@ -445,13 +448,20 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F107 | Medium | Verification and Reliability | The Rust that makes decisions cannot be checked by Anneal as written: it uses `String`, maps, closures and formatted errors, which Anneal's documents do not list as supported | `beonux-upgrade/src/version.rs`, `cli/beonux-ctl/src/lib.rs`; Anneal alpha guide | Read | Open | P1.31 |
 | F108 | Low | Product, DX and Observability | The installer holds six colours typed by hand instead of taken from `tokens.json`, and no glossary fixes the words used across six languages | `beonux-install:29`; repository search | Verified | Open | P1.32 |
 | F109 | High | Verification and Reliability | A second rollback moved forward to the version just left, because beonux-upgrade took any other good copy | `src/slots.rs` at `6f2834f`; four tests failed on that code and pass at `0d32a0d` | Verified | Done | P0.24 |
-| F110 | High | Security and Supply Chain | CachyOS's `dux-greeter` 2.2.1 replaced our pinned one, because every profile listed the local repository last and pacman takes the first match. It has no `dux-greeter` command, so the image also fell back to greetd's text login | `pacman -Q` and a screenshot in the image of CI run 51982432509, 2026-12-26; `tests/test_package_sources.py` failed on all three profiles before the fix | Verified | Partial | P0.3 |
-| F111 | High | Architecture and Features | Update pinning, rollback, status and recovery found no boot entry on a real image: systemd mounts the EFI partition at `/boot`, and the tools look in `/efi`, which was an empty folder | `beonux-upgrade status` said `Boot Slots: 0` in the image of CI run 51982432509; with `/efi` linked to `/boot` it listed the entry | Verified | Partial | P0.11 |
-| F112 | High | Architecture and Features | The first boot entry was named `beonux_<version>.efi`, because mkosi expands `%i` in `mkosi.conf` before a profile sets its own `ImageId`. Updates and rollback only count `beonux-v3_<version>.efi`, so the installed version could never be the one to go back to | the boot partition of the same image; `mkosi summary` before and after | Verified | Partial | P0.11 |
+| F110 | High | Security and Supply Chain | CachyOS's `dux-greeter` 2.2.1 replaced our pinned one, because every profile listed the local repository last and pacman takes the first match. It has no `dux-greeter` command, so the image also fell back to greetd's text login | `pacman -Q` and a screenshot in the image of CI run 51982432509, 2026-12-26; `tests/test_package_sources.py` failed on all three profiles before the fix; fixed, seen in CI run 52018691105 | Verified | Done | P0.3 |
+| F111 | High | Architecture and Features | Update pinning, rollback, status and recovery found no boot entry on a real image: systemd mounts the EFI partition at `/boot`, and the tools look in `/efi`, which was an empty folder | `beonux-upgrade status` said `Boot Slots: 0` in the image of CI run 51982432509; with `/efi` linked to `/boot` it listed the entry; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
+| F112 | High | Architecture and Features | The first boot entry was named `beonux_<version>.efi`, because mkosi expands `%i` in `mkosi.conf` before a profile sets its own `ImageId`. Updates and rollback only count `beonux-v3_<version>.efi`, so the installed version could never be the one to go back to | the boot partition of the same image; `mkosi summary` before and after; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F113 | Medium | Architecture and Features | `Profiles=znver4` in `mkosi.conf` is added to every build instead of being a default. The other processor profiles override its repositories; the installer does not, so its packages come from the Zen 4 repositories and may not run on other processors | `mkosi --profile installer summary` lists both profiles, 2026-12-26 | Verified | Open | P0.11 |
-| F114 | High | Security and Supply Chain | llama.cpp's package starts `llama-server` for every account at sign-in. It listens on `127.0.0.1:9931` with no key and accepts requests from any web origin, against the zero-ports rule | `ss -tlnp` and the program's own log in the image of CI run 51982432509, 2026-12-26 | Verified | Partial | P0.11 |
-| F115 | High | Product, DX and Observability | Neither our login screen nor the desktop shell loaded: both import `Qt5Compat.GraphicalEffects`, which the image does not install. Nobody could sign in to an image that held our greeter | the interface's own log in the image of CI run 51993071275, 2026-12-26; with `QtQuick.Effects` instead, both appear | Verified | Partial | P0.11 |
-| F116 | High | Architecture and Features | The first start can restart itself: systemd checks the root partition's entry while systemd-repart rewrites the partition table, and reboots if that fails | one of five starts in CI run 51993071275; its serial log. The overlap is seen in every log, the cause of the failure is inferred | Inferred | Partial | P0.11 |
+| F114 | High | Security and Supply Chain | llama.cpp's package starts `llama-server` for every account at sign-in. It listens on `127.0.0.1:9931` with no key and accepts requests from any web origin, against the zero-ports rule | `ss -tlnp` and the program's own log in the image of CI run 51982432509, 2026-12-26; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
+| F115 | High | Product, DX and Observability | Neither our login screen nor the desktop shell loaded: both import `Qt5Compat.GraphicalEffects`, which the image does not install. Nobody could sign in to an image that held our greeter | the interface's own log in the image of CI run 51993071275, 2026-12-26; with `QtQuick.Effects` instead, both appear; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
+| F116 | High | Architecture and Features | The first start can restart itself: systemd checks the root partition's entry while systemd-repart rewrites the partition table, and reboots if that fails | one of five starts in CI run 51993071275; its serial log. The overlap is seen in every log, the cause of the failure is inferred; not seen again in the first starts of CI run 52018691105 and five on the A9, which does not prove it gone | Inferred | Partial | P0.11 |
+| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key | Verified | Partial | P1.11 |
+| F118 | Critical | Architecture and Features | After any update the disk was read-only, the boot partition missing and the login screen crashed. systemd-sysupdate 263 leaves the NoAuto flag on the slot it fills, because it skips the flag while the slot has its "pending" type | CI run 52006744540; the same error made by setting the flag in a running image; `sysupdate-partition.c` at v263 | Verified | Done | P0.8 |
+| F119 | Critical | Verification and Reliability | A broken update would have started for ever and a good one was never approved: the boot file was written read-only, and the firmware cannot rename it to count attempts | CI run 52014383273; reproduced with `Mode=0444` and gone with `0644` | Verified | Done | P0.9 |
+| F120 | High | Security and Supply Chain | The signature on `/usr` is not enforced: the kernel lacks our certificate and systemd opens the volume without it. A changed `/usr` is still refused, because its hash is in the boot file, so trust rests on a signed boot file and Secure Boot | `-ENOKEY` in every serial log; `veritysetup.c` at v263 | Verified | Open | P0.7 |
+| F121 | Low | Product, DX and Observability | At 1280 by 800 the dock covers the lower part of the What's New window | sign-in pictures, 2026-12-26 | Verified | Open | P1.1 |
+| F122 | Low | Product, DX and Observability | The dock pins Google Chrome, which is not in the image, and shows the letter G | `session.json` in beonux-shell; the same pictures | Read | Open | P1.1 |
+| F123 | Medium | Product, DX and Observability | The shell's screenshots and tour come from a session without the image and predate the current shell. The website, wiki and press kit also hold a local `screenshot.png`, against the cloudcdn.pro rule | `docs/DEMO.md` in beonux-shell; file search, 2026-12-26 | Verified | Open | P1.33 |
 
 ## 7. The Plan
 
@@ -468,10 +478,10 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P0.5 Kernel command line and scheduler | Kept | Partial | benchmark for D5 | D5 recorded with numbers |
 | P0.6 Disk encryption and recovery key | Modified | Next | LUKS2 with a passphrase and a recovery key, made by the installer (D34) | the installed disk opens with either and with nothing else |
 | P0.7 Signing and Secure Boot | Modified | Partial | keys outside CI; enrolment | the released UKI verifies against the release certificate |
-| P0.8 Updates | Modified | Partial | run a real A to B update; settle the host | the new version boots from the idle slot |
-| P0.9 Health check and blessing | Modified | Partial | the virtual machine test; report a shell crash loop; name the failed version | a crashed greeter leaves the slot unblessed |
+| P0.8 Updates | Modified | Partial | settle the host; the A to B update passes in CI | the new version boots from the idle slot |
+| P0.9 Health check and blessing | Modified | Partial | report a shell crash loop; name the failed version; the virtual machine test passes | a crashed greeter leaves the slot unblessed |
 | P0.10 Session defaults and keyboard | Modified | Partial | the person's own keyboard layout, everywhere; binds per the Workbook | a French layout works at the console, greeter and desktop |
-| P0.11 Virtual machine tests | Modified | Partial | sign-in, shell, update, rollback, tampering | five jobs required on main |
+| P0.11 Virtual machine tests | Modified | Partial | the install job and the lock screen; sign-in, update, rollback and tampering pass | five jobs required on main |
 | P0.12 Hardening | Modified | Partial | drop package front ends; per-profile pacman.conf | the denied-package list is empty |
 | P0.13 No default credentials | Kept | Partial | the last test | the greeter asks the new account for its password |
 | P0.14 No personal dotfiles | Kept | Done | none | asserted by `make check` |
@@ -500,7 +510,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.8 Licences and notices | Modified | Partial | REUSE for all files | `reuse lint` passes |
 | P1.9 Extensions | Modified | Next | NVIDIA, developer and AI sets as signed sysexts | each loads on the base image |
 | P1.10 Budget gate | Modified | Next | size, boot, memory, processes, sockets, UKI | a regression fails the build |
-| P1.11 Certified hardware | Kept | Open | first machine | install, boot, update and health pass |
+| P1.11 Certified hardware | Modified | Next | first machine | install, boot, update and health pass |
 | P1.12 Icons as a package | Modified | Partial | delete the 900-line generator | one source of icons |
 | P1.13 Repository layout | Modified | Partial | the split exists; restore beonux-shell's upstream history | upstream changes can be merged |
 | P1.14 One product name | Modified | Next | lower case everywhere (D28), with a lint | the lint finds no other spelling |
@@ -521,6 +531,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.30 Offline manual in six languages | Added | Next | ship the user manual in the image | `beonux-ctl help` opens it with no network |
 | P1.31 Lean and Anneal on every decision | Added | Partial | put all decisions in one crate Anneal can check (D35) | the whole crate verifies with a clean receipt |
 | P1.32 One design, one language | Added | Next | one glossary, one token file, Rust for our programs (D36) | one check fails on any other colour, term or language |
+| P1.33 Screenshots and video | Added | Open | one scripted capture of the installed system for every repository and the website | every published picture names the image it shows |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -758,7 +769,7 @@ systemd-cryptenroll --recovery-key <partition>
 
 #### P0.11. Virtual Machine Tests
 
-- **Problem:** F35, F73, F91. The first runs of the harness found F110 to F116. All but F113 are fixed in the source and wait for the jobs to pass on an image.
+- **Problem:** F35, F73, F91. The harness found F110 to F116, F118 and F119. Four of its five jobs pass (CI run 52018691105). Left: the install job, the lock screen, F35 and F113.
 - **Change:** One QEMU harness with OVMF and swtpm, driven over a serial console and QMP instead of OCR. Five independent jobs: sign-in and shell; install; update; rollback; tamper. The sign-in job also locks the screen, quits niri and expects the greeter (F106). Remove `|| true` from `mkosi.postinst`. The container script and the OCR check are deleted.
 - **Files:** `scripts/test-vm.py`, `.github/workflows/build-release.yml`, `mkosi.postinst`.
 - **Interface:** `make test-vm CASE=<signin|install|update|rollback|tamper>`.
@@ -1064,11 +1075,11 @@ max_mib = 210
 
 #### P1.11. Certified Hardware
 
-- **Problem:** no hardware run.
-- **Change:** a test rack starting with the Geekom A9.
+- **Problem:** no hardware run; F117.
+- **Change:** a test rack starting with the GEEKOM A9 Max (Ryzen AI 9 HX 370, Radeon 890M). It starts from a USB key first, which leaves the PC's own disk alone. The wiki calls this machine Zen 4; it is Zen 5.
 - **Files:** `docs/`, hardware runner.
 - **Interface:** none.
-- **Test first:** none possible before the rack exists.
+- **Test first:** The first start from the key: graphics, Wi-Fi, Bluetooth, sound, sleep.
 - **Done when:** install, boot and health pass on each certified machine per release.
 - **Gate:** release preflight.
 - **Breaking:** none.
@@ -1370,6 +1381,19 @@ petitcarnets = "=0.0.12"
 - **Rollback:** revert.
 - **Effort:** M · **Depends on:** P1.2, P1.14, P1.17 · **Owner:** Sebastien Rousseau
 
+#### P1.33. Screenshots and Video
+
+- **Problem:** F123.
+- **Change:** One script drives an installed image through start-up, account, installer, desktop, launcher, controls, settings, update and recovery, in Dusk and Porcelain. Stills are 5120 by 2880. The tour is recorded on the GEEKOM A9 Max, because a virtual machine drops frames. Files go to cloudcdn.pro under new names, such as `desktop-0.0.1-2.webp`, since published files are never replaced.
+- **Files:** a capture script in `scripts/`; READMEs, website, wiki and press kit; `clients/beonux*/` in cloudcdn.pro.
+- **Interface:** `make capture`.
+- **Test first:** The virtual screen at 5120 by 2880, which is untried.
+- **Done when:** Every picture and video comes from one named image, loads from cloudcdn.pro, and holds no personal data; no repository serves its own.
+- **Gate:** a check in each member that images come from cloudcdn.pro.
+- **Breaking:** none.
+- **Rollback:** the old names stay online.
+- **Effort:** M · **Depends on:** P0.6, P1.11 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1490,7 +1514,7 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
 | 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
-| 0.0.2 | P0 | P0.1, P0.12, P0.13, P0.15, P0.18, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
+| 0.0.2 | P0 | P0.1, P0.12, P0.13, P0.15, P0.18, P1.15, P1.33 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2, P0.7, P0.23 | No | Security and Supply Chain; C4 | 2027-03 |
 | 0.0.5 | P1 | P1.17, P1.18, P1.19, P1.27, P1.28, P1.32, P1.2, P1.8 | No | Architecture and Features; Verification and Reliability; C7 | 2027-04 to 2027-05 |
@@ -1509,9 +1533,9 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 5. Tamper: a changed byte in `/usr` stops the start or is refused on reading.
 6. Core: Anneal verifies the whole `core` crate, with no taint and nothing excluded, at the commit the image was built from.
 
-**If a gate is red on 2027-01-01,** launch the source that day and publish the image when the gate is green. Do not weaken a gate to meet the date. None of the six passes today, the core holds three decisions of six and six days remain, so plan for the image to follow the source. Anneal has now verified one real function, but a simple one: choosing a slot and permitting a disk to be erased will take more. No image date is given until those are proved and one update has been undone in a virtual machine. The preview's bundle is signed by hand with the existing script; the signing pipeline and Secure Boot follow in 0.0.4, and the release page says so.
+**If a gate is red on 2027-01-01,** launch the source that day and publish the image when the gate is green. Do not weaken a gate to meet the date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds three decisions of six and six days remain, so plan for the image to follow the source. Anneal has now verified one real function, but a simple one: choosing a slot and permitting a disk to be erased will take more. No image date is given until those are proved and the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; the signing pipeline and Secure Boot follow in 0.0.4, and the release page says so.
 
-**This week:** version order, rollback choice and the trial decision are done and in use; next in P0.24, image match and permission to erase a disk; P0.11, then P0.6, P0.8 and P0.9 on top of it; beside them P0.22, P1.14, P0.10's keyboard fix, P0.21, P0.16, P0.19 and P1.25. No answer is needed from the owner for these.
+**This week:** version order, rollback choice and the trial decision are done and in use; next in P0.24, image match and permission to erase a disk; P0.6 and its install test, now that P0.8 and P0.9 pass in a virtual machine; beside them P0.22, P1.14, P0.10's keyboard fix, P0.21, P0.16, P0.19 and P1.25. No answer is needed from the owner for these.
 
 ## 8. Risks and Trade-offs
 
@@ -1647,6 +1671,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F116, P0.19 to P0.24, P1.17 to P1.32, P2.6 to P2.8, D23 to D41; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F123, P0.19 to P0.24, P1.17 to P1.33, P2.6 to P2.8, D23 to D41; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
