@@ -1,0 +1,157 @@
+The login screen selects the only account, and lets a person replace an expired password.
+
+diff --git a/quickshell/Modules/Greetd/GreeterAuthWidget.qml b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
+index f94b79b..c54c878 100644
+--- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
+@@ -806,7 +806,7 @@ Item {
+         anchors.left: parent.left
+         anchors.right: parent.right
+         text: root.host?.authDisplayMessage ?? ""
+-        color: GreeterState.authFeedbackMessage !== "" ? Theme.error : Theme.lockScreenContentColor
++        color: GreeterState.pamState !== "" ? Theme.error : Theme.lockScreenContentColor
+         font.pixelSize: Theme.fontSizeSmall
+         horizontalAlignment: Text.AlignHCenter
+         wrapMode: Text.WordWrap
+diff --git a/quickshell/Modules/Greetd/GreeterContent.qml b/quickshell/Modules/Greetd/GreeterContent.qml
+index 064cad3..f57ce38 100644
+--- a/quickshell/Modules/Greetd/GreeterContent.qml
++++ b/quickshell/Modules/Greetd/GreeterContent.qml
+@@ -319,6 +319,8 @@ Item {
+     }
+ 
+     function currentAuthMessage() {
++        if (GreeterState.changingPassword)
++            return I18n.tr("The new password was not saved. Sign in and try again");
+         if (GreeterState.pamState === "error")
+             return I18n.tr("Authentication error - try again");
+         if (GreeterState.pamState === "max")
+@@ -546,8 +548,10 @@ Item {
+         if (!GreetdSettings.settingsLoaded || !GreetdSettings.rememberLastUser)
+             return;
+         const lastUser = GreetdMemory.lastSuccessfulUser;
+-        if (lastUser && !GreeterState.showPasswordInput && !GreeterState.username) {
+-            selectUser(lastUser);
++        const onlyUser = GreeterUsersService.users.length === 1 ? GreeterUsersService.users[0].username : "";
++        const user = lastUser || onlyUser;
++        if (user && !GreeterState.showPasswordInput && !GreeterState.username) {
++            selectUser(user);
+         }
+     }
+ 
+@@ -631,7 +635,9 @@ Item {
+         GreeterState.passwordSubmitRequested = false;
+         GreeterState.awaitingExternalAuth = false;
+         // Some PAM stacks expect an explicit empty response to advance U2F/fprint or fail normally.
+-        Greetd.respond(GreeterState.passwordBuffer || "");
++        const password = GreeterState.passwordBuffer || "";
++        GreeterState.rememberSent(password);
++        Greetd.respond(password);
+         GreeterState.passwordBuffer = "";
+         root.clearInput();
+         return true;
+@@ -772,8 +778,10 @@ Item {
+     Connections {
+         target: GreeterUsersService
+         function onLoadedChanged() {
+-            if (GreeterUsersService.loaded && isPrimaryScreen)
++            if (GreeterUsersService.loaded && isPrimaryScreen) {
+                 applyPickerPreviewTheme();
++                applyLastSuccessfulUser();
++            }
+         }
+         function onSyncedThemePathsChanged() {
+             if (!isPrimaryScreen)
+@@ -1122,6 +1130,8 @@ Item {
+             if (Greetd.state === GreetdState.Inactive)
+                 return;
+             GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
++            if (GreeterState.answerPasswordChange(message, responseRequired))
++                return;
+             if (responseRequired) {
+                 GreeterState.awaitingExternalAuth = false;
+                 GreeterState.pendingPasswordResponse = true;
+@@ -1143,6 +1153,7 @@ Item {
+                 GreeterState.pendingPasswordResponse = false;
+                 GreeterState.authPromptText = "";
+                 GreeterState.passwordSubmitRequested = false;
++                GreeterState.endPasswordChange();
+             }
+         }
+ 
+@@ -1152,6 +1163,7 @@ Item {
+             GreeterState.passwordSubmitRequested = false;
+             passwordFailureCount = 0;
+             clearAuthFeedback();
++            GreeterState.endPasswordChange();
+             const sessionCmd = GreeterState.selectedSession || GreeterState.sessionExecs[GreeterState.currentSessionIndex];
+             const sessionPath = GreeterState.selectedSessionPath || GreeterState.sessionPaths[GreeterState.currentSessionIndex];
+             const sessionDesktopId = GreeterState.selectedSessionDesktopId || GreeterState.sessionDesktopIds[GreeterState.currentSessionIndex] || desktopIdFromPath(sessionPath);
+diff --git a/quickshell/Modules/Greetd/GreeterState.qml b/quickshell/Modules/Greetd/GreeterState.qml
+index 6f3c443..9dd8c4d 100644
+--- a/quickshell/Modules/Greetd/GreeterState.qml
++++ b/quickshell/Modules/Greetd/GreeterState.qml
+@@ -2,6 +2,8 @@ pragma Singleton
+ pragma ComponentBehavior: Bound
+ import QtQuick
+ import Quickshell
++import Quickshell.Services.Greetd
++import qs.Common
+ 
+ Singleton {
+     id: root
+@@ -21,6 +23,10 @@ Singleton {
+     property bool passwordSubmitRequested: false
+     property string authPromptText: ""
+     property string authFeedbackMessage: ""
++    // The password that opened this sign-in. If it has expired, it answers PAM's question for the old one, once.
++    property string sentPassword: ""
++    property bool messageSincePassword: false
++    property bool changingPassword: false
+ 
+     property var sessionList: []
+     property var sessionExecs: []
+@@ -30,6 +36,36 @@ Singleton {
+     property int currentSessionIndex: 0
+     property bool sessionManuallySelected: false
+ 
++    function rememberSent(password) {
++        if (!changingPassword)
++            sentPassword = password;
++    }
++
++    // An expired password: PAM says so, asks for the old one, then twice for a new one. Returns true when answered here.
++    function answerPasswordChange(message, responseRequired) {
++        if (!responseRequired) {
++            messageSincePassword = sentPassword !== "";
++            if (changingPassword)
++                authFeedbackMessage = message;
++            return changingPassword;
++        }
++        if (changingPassword || !messageSincePassword)
++            return false;
++        const old = sentPassword;
++        sentPassword = "";
++        changingPassword = true;
++        passwordSubmitRequested = false;
++        authFeedbackMessage = I18n.tr("Choose a new password to continue");
++        Greetd.respond(old);
++        return true;
++    }
++
++    function endPasswordChange() {
++        sentPassword = "";
++        messageSincePassword = false;
++        changingPassword = false;
++    }
++
+     function reset() {
+         showPasswordInput = false;
+         username = "";
+@@ -41,5 +77,6 @@ Singleton {
+         passwordSubmitRequested = false;
+         authPromptText = "";
+         authFeedbackMessage = "";
++        endPasswordChange();
+     }
+ }

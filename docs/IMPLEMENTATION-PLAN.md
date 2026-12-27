@@ -63,7 +63,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P0.4 Partition layout | Done | ESP 1 GiB, two 4 GiB usr slots, verity and signature partitions; `check-image-layout.py` runs in CI | none |
-| P0.13 No default credentials | Partial | the sign-in test makes the account, is refused with a wrong password and enters with the right one | whether a message appears after a wrong password |
+| P0.13 No default credentials | Partial | the first start makes the account `beonux` with an expired password (D51); unit tests pass | the sign-in test on an image: the public password opens only the question for a new one |
 | P0.14 No personal dotfiles | Done | `make check` asserts it | none |
 | P0.15 Green CI, protected main | Partial | PR #8 green | the ruleset |
 | P0.8 Updates | Partial | a signed update installs, starts, is approved and stays; a stranger's signature is refused (CI run 52018691105) | the update host (D12) |
@@ -143,7 +143,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D52 | The login picture shows less than 10 seconds after power-on. Closer to 1 second stays the direction | 2026-12-27 | P1.24; told to the A9 session. The firmware and the boot menu count too |
 | D53 | All text follows one voice: short, calm and plain, saying what happened and what to do next, in the manner of macOS and in our own words. No internal name and no raw error reaches people | 2026-12-27 | P1.32, P1.14; told to the A9 session. One voice guide, and a review of every message for success and for errors |
 | D54 | The offline assistant gets its own repository, `beonux-ai`, and its own page in System Settings, arranged the way Siri's is. It is off until the person says yes, in the setup or when trying the live system | 2026-12-27 | P0.21, P1.34; told to the A9 session. This narrows D50: the model may be on the installer, and nothing is copied or started before the yes. It loads for a question and unloads after it, or D47 cannot hold. The repository exists since 2026-12-27 and holds the assistant as it was; its page in System Settings is not built |
-| D56 | The assistant becomes something people can talk to, fully offline, with tools for developers that work with niri and tmux. A short name of its own, like Siri, is still to be chosen; the repository and package stay `beonux-ai` | 2026-12-27 | P0.21, P1.34; told to the A9 session. A direction, not yet a plan item: the size of the model and whether a microphone may listen all the time are open. The shown name stays in one place in the code until it is chosen and a trademark search is done |
+| D56 | The assistant becomes something people can talk to, fully offline, with tools for developers that work with niri and tmux. Its name is Beonux: people say "Hey Beonux", and read "Beonux AI" where it could be confused with the system. The repository and package stay `beonux-ai` | 2026-12-27 | P0.21, P1.34; told to the A9 session. A direction, not yet a plan item: the size of the model and whether a microphone may listen all the time are open. One name then carries everything, so F149 matters more |
 | D57 | Apps keep saved passwords in `gnome-keyring`, which the login password opens | 2026-12-27 | F150, P1.34; one new package, 3.5 MB installed without what it needs. The sign-in test checks that it is open after signing in. Its memory is still to be measured |
 | D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
@@ -164,7 +164,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | Applying updates | `beonux-update` (bash), which calls the Rust `beonux-upgrade` | beonux-upgrade has its own tests; the wrapper has unit tests only | Partly |
 | System status, power mode | `usr/bin/beonux-ctl`, 61 lines of bash | Rust `beonux-ctl`: 100% coverage, fuzzed, Lean models | No |
 | Version comparison | systemd-sysupdate and shell | Rust `compare_versions`, Lean `Version` | No |
-| Account names | `beonux-create-account`, 209 lines of bash | Rust `derive_account_name`, fuzzed | No |
+| First account | `beonux-create-account`, bash, asks nothing | five unit tests and the sign-in test | Yes |
 | Installer image selection | awk inside `beonux-install`, 455 lines | Rust `select_installer_image`, fuzzed | No, and the rules differ |
 | Health check | a systemd unit: greetd active, no failed unit | Lean `BootHealth`, which also requires the shell | No |
 | Search and assistant policy | Python, 211 and 265 lines | unit tests only | Not fuzzed |
@@ -435,9 +435,9 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F78 | High | Verification and Reliability | All 7 fuzz targets exercise the unshipped Rust crate; the installer, account, update and policy parsers that ship have none | `fuzz/fuzz_targets`, `.clusterfuzzlite` | Read | Open | P1.19 |
 | F79 | Medium | Verification and Reliability | ClusterFuzzLite has no storage repository, prune or coverage job; one seed per target; no corpus replay in `make check`; `fuzz/Cargo.lock` is not committed and `libfuzzer-sys` floats | workflows; `fuzz/` | Read | Open | P1.19 |
 | F80 | Medium | Verification and Reliability | 10 siblings fuzz the same helper scripts with one copied Atheris harness, not their own parsers | sibling `.clusterfuzzlite` | Read | Open | P1.19 |
-| F81 | Medium | Product, DX and Observability | Suggested account names can be invalid or empty: "3D Ana" gives `3d`; a Chinese name gives nothing | `derive_account_name` run from the shipped script | Verified | Open | P1.17 |
+| F81 | Medium | Product, DX and Observability | Suggested account names can be invalid or empty: "3D Ana" gives `3d`; a Chinese name gives nothing | `derive_account_name` run from the shipped script; the image no longer suggests a name (D51), the Rust function still does | Verified | Partial | P1.17 |
 | F82 | Medium | Architecture and Features | `/usr/share/beonux/shell` holds a second copy of the shell: 2,064 files, 51.6 MB. The session uses `/usr/lib/beonux-shell` | file count; `DMS_SHELL_DIR` | Verified | Open | P1.20 |
-| F83 | Medium | Architecture and Features | beonux-settings duplicates at least 11 files of beonux-core; `beonux-create-account`, its unit and the preset have drifted (209 lines here, 115 there). The image does not use the package | `diff` | Verified | Open | P1.20 |
+| F83 | Medium | Architecture and Features | beonux-settings duplicates at least 11 files of beonux-core; `beonux-create-account` and its unit had drifted and are now only here. The image does not use the package | `diff` | Verified | Partial | P1.20 |
 | F84 | High | Architecture and Features | Pins trail their branches by 3 to 8 commits; the beonux-upgrade pin is only on a feature branch; beonux-iso builds from whatever sibling checkouts are on disk | PKGBUILDs; `stage-desktop.sh` | Verified | Open | P1.21 |
 | F85 | High | Architecture and Features | beonux-calamares installs a mutable system with pacstrap, a 2 GiB ESP and no verity or slots | its configuration | Read | Open | P1.22 |
 | F86 | Medium | Performance and Resources | Manifest package sizes are all 0, and the CycloneDX SBOM has no package URLs, licences or hashes | CI artefacts, run 51947762946 | Verified | Open | P1.23 |
@@ -457,7 +457,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F100 | Low | Verification and Reliability | Four build scripts have functions above the complexity ceiling, up to 17 | `ruff` C901 | Verified | Open | P1.25 |
 | F101 | Medium | Verification and Reliability | The Rust installer selector takes the first match; the shipped shell requires exactly one | `lib.rs`; `beonux-install` | Read | Open | P1.5 |
 | F102 | Low | Performance and Resources | `uutils-coreutils` (17 MB) is installed beside GNU coreutils and nothing in this repository calls it, so the Rust tools people are told about are not the ones that run | `mkosi.conf:173`; repository search. Whether the package's names are prefixed was not checked in a running image | Inferred | Open | P2.6 |
-| F103 | High | Product, DX and Observability | The keyboard layout is fixed to `us` in niri's configuration, and nothing sets one for the console, where the first account's password is typed. niri would read the system's layout if the line were absent | `usr/share/beonux/niri/config.kdl`; repository search; niri, Integrating niri | Verified | Open | P0.10 |
+| F103 | High | Product, DX and Observability | The keyboard layout is fixed to `us` in niri's configuration, and nothing sets one for the login screen, where the first new password is typed. niri would read the system's layout if the line were absent | `usr/share/beonux/niri/config.kdl`; repository search; niri, Integrating niri | Verified | Open | P0.10 |
 | F104 | High | Architecture and Features | First login copies ten default files into the home folder. Later images cannot change them, so a fix to niri's or the shell's defaults never reaches an existing account. `/etc` has no way to show what an update changed | `usr/libexec/beonux-first-login` | Read | Open | P1.27 |
 | F105 | Low | Architecture and Features | niri's configuration starts `xwayland-satellite` by hand; niri has started it itself since 25.08 and asks for such lines to be removed | `config.kdl`; niri, Integrating niri; X11 support removed at the owner's wish, 2026-12-27 | Read | Partial | P0.10 |
 | F106 | Medium | Verification and Reliability | In the installed niri 26.04 the quit action works while the screen is locked, and the image binds it to Mod+Shift+E. That is safe only if greetd then shows its greeter; no test proves it | niri, Security Model; `config.kdl` | Read | Open | P0.11 |
@@ -530,7 +530,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P0.10 Session defaults and keyboard | Modified | Partial | the person's own keyboard layout, everywhere; binds per the Workbook | a French layout works at the console, greeter and desktop |
 | P0.11 Virtual machine tests | Modified | Partial | the install job and the lock screen; sign-in, update, rollback and tampering pass | five jobs required on main |
 | P0.12 Hardening | Modified | Partial | drop package front ends; per-profile pacman.conf | the denied-package list is empty |
-| P0.13 No default credentials | Kept | Partial | the last test | the greeter asks the new account for its password |
+| P0.13 No default credentials | Modified | Partial | the sign-in test on an image | the public password opens nothing but the question for a new one |
 | P0.14 No personal dotfiles | Kept | Done | none | asserted by `make check` |
 | P0.15 Protected main | Modified | Partial | the ruleset | main refuses a PR with a red check |
 | P0.16 Security contact | Modified | Next | turn on private reporting; one domain | every advertised channel accepts a report |
@@ -606,7 +606,7 @@ What Rust buys here is one tested code path, typed errors and no interpreter sta
 | `beonux-ctl` (bash) | 61 | `beonux-ctl` | the tested version exists | none |
 | `beonux-search`, `beonux-assist` (Python) | 476 | `beonux-ctl search`, `beonux-ctl assist` | fail open today | none if D25 and D26 are accepted; policy needs a small JSON reader |
 | `beonux-update` (bash and inline Python) | 242 | `beonux-upgrade` | the crate exists; one shared parser | none |
-| `beonux-create-account` (bash) | 209 | `beonux-firstrun account` | runs as root on typed input; calls `useradd` and `chpasswd` | none |
+| `beonux-create-account` (bash) | 45 | `beonux-firstrun account` | runs as root, takes no input; calls `useradd`, `chpasswd` and `chage` | none |
 | `beonux-install` (bash, awk, Python) | 455 | `beonux-install` | erases disks; needs P0.11 first. Keeps calling `gpgv`, `zstd`, `systemd-repart` | none |
 | `beonux-first-login`, `beonux-check-failed-units` | 70 | `beonux-firstrun login`, `beonux-upgrade health` | small | none |
 | `dot`, `hostname` shims | 10 | deleted, or a symlink | not worth a binary | none |
@@ -844,11 +844,11 @@ systemd-cryptenroll --recovery-key <partition>
 #### P0.13. No Default Credentials
 
 - **Problem:** F16, F17 and F18 are fixed in the code; the final step is untested.
-- **Change:** Extend the boot test past the account prompt.
-- **Files:** `scripts/test-vm.py`.
+- **Change:** Make the account of D51 at the first start, with a password that has already expired. The login screen selects it and asks for a new password.
+- **Files:** `beonux-create-account`, `etc/pam.d/greetd`, `packages/dux-greeter/sign-in.patch`, `scripts/test-vm.py`.
 - **Interface:** none.
-- **Test first:** Sign in with a wrong password and expect refusal.
-- **Done when:** The greeter refuses the wrong password and accepts the right one.
+- **Test first:** Sign in with a wrong password, with the public one, with two different new ones and with the public one again: no desktop opens.
+- **Done when:** Only a new password, typed twice, opens the desktop.
 - **Gate:** sign-in job, required.
 - **Breaking:** none.
 - **Rollback:** none wanted.

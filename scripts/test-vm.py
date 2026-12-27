@@ -9,14 +9,9 @@ import base64
 import functools
 import hashlib
 import http.server
-import importlib.util
 import json
 import os
-import platform
 import re
-import shlex
-import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -24,244 +19,9 @@ import threading
 import time
 from pathlib import Path
 
-PORT = "beonux.test"
-KVM = platform.machine() == "x86_64" and os.access("/dev/kvm", os.R_OK | os.W_OK)
-# Without KVM the guest is emulated, and everything in it takes far longer.
-PATIENCE = 1 if KVM else 8
-# niri only draws on accelerated graphics. QEMU offers them through a render node
-# of this host; the kernel module vgem makes one where there is no graphics card.
-RENDER = next((path for path in sorted(Path("/dev/dri").glob("renderD*"))
-               if os.access(path, os.R_OK | os.W_OK)), None)
+from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
+
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
-
-# The port reads as closed until QEMU has reported the host's side of it, which
-# ends the shell. So start it again whenever it ends.
-SHELL_UNIT = f"""[Unit]
-ConditionPathExists=!/etc/initrd-release
-DefaultDependencies=no
-After=systemd-remount-fs.service systemd-tmpfiles-setup-dev.service
-StartLimitIntervalSec=0
-[Service]
-Restart=always
-RestartSec=200ms
-ExecStart=/usr/bin/bash -c 'exec /usr/bin/bash <>/dev/virtio-ports/{PORT} >&0 2>&1'
-"""
-# The login screen and the desktop write why they did or did not load here.
-INTERFACE_LOG = "/run/user/*/quickshell/by-id/*/*.log"
-SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service\n"
-
-
-class Failure(Exception):
-    """The image did not do what it promises."""
-
-
-class Silence(Failure):
-    """The system did not answer in time."""
-
-
-def firmware():
-    """Find a paired OVMF firmware image and writable variables template."""
-    for prefix, code, variables in (
-        ("/usr/share/OVMF", "OVMF_CODE_4M.fd", "OVMF_VARS_4M.fd"),
-        ("/usr/share/edk2/x64", "OVMF_CODE.4m.fd", "OVMF_VARS.4m.fd"),
-    ):
-        pair = (Path(prefix, code), Path(prefix, variables))
-        if all(path.is_file() for path in pair):
-            return pair
-    raise FileNotFoundError("Install OVMF with the x86-64 4 MB firmware and variables")
-
-
-def credential(name, text):
-    """Pass one systemd credential to the guest through its firmware tables."""
-    value = base64.b64encode(text.encode()).decode()
-    return ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={value}"]
-
-
-def connect(path):
-    """Connect to a socket that QEMU is about to create."""
-    for _ in range(100):
-        try:
-            link = socket.socket(socket.AF_UNIX)
-            link.connect(str(path))
-            return link
-        except OSError:
-            link.close()
-            time.sleep(0.1)
-    raise Failure("QEMU did not start. See qemu.log.")
-
-
-def vnc_client():
-    """Load the VNC client of the screenshot tour, whose file name cannot be imported."""
-    path = Path(__file__).with_name("capture-vm-screenshots.py")
-    spec = importlib.util.spec_from_file_location("capture", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.VncClient
-
-
-class Machine:
-    """One computer. Its disk and firmware variables last from one start to the next."""
-
-    def __init__(self, image, work, results):
-        self.work, self.results = work, results
-        self.starts = 0
-        self.process = self.shell = self.monitor = None
-        self.disk = work / "disk.raw"
-        subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
-        os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
-        self.code, variables = firmware()
-        self.variables = work / "vars.fd"
-        shutil.copyfile(variables, self.variables)
-
-    def start(self, seconds=180):
-        """Switch the computer on and wait for its root shell."""
-        self.power_on()
-        end = time.monotonic() + seconds * PATIENCE
-        while True:
-            # Whatever is sent before the shell is ready can be lost, so keep asking.
-            try:
-                self.try_run("true", 2)
-                break
-            except Silence:
-                if self.process.poll() is not None or time.monotonic() > end:
-                    raise Failure("The system did not start") from None
-        # The answers to earlier questions come first, and end here.
-        self.run("true")
-
-    def power_on(self):
-        """Switch the computer on."""
-        self.starts += 1
-        log = self.results / f"serial-{self.starts}.log"
-        sockets = {name: self.work / f"{name}-{self.starts}" for name in ("shell", "monitor")}
-        qemu = [
-            "qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if KVM else "tcg,thread=multi",
-            "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
-            "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
-            "-drive", f"if=pflash,format=raw,file={self.variables}",
-            "-drive", f"if=virtio,format=raw,file={self.disk}",
-            "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
-            "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
-            "-vga", "none", "-device", "virtio-vga-gl" if RENDER else "virtio-vga", "-no-reboot",
-            "-serial", f"file:{log}",
-            "-device", "virtio-serial",
-            "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
-            "-device", f"virtserialport,chardev=shell,name={PORT}",
-            "-qmp", f"unix:{sockets['monitor']},server=on,wait=off",
-            # Accelerated pictures can only be read over VNC.
-            *(["-vnc", f"unix:{self.work / 'vnc'}", "-device", "virtio-tablet-pci"] if RENDER else []),
-            *credential("systemd.extra-unit.beonux-test-shell.service", SHELL_UNIT),
-            *credential("systemd.unit-dropin.sysinit.target", SHELL_WANTED),
-        ]
-        with (self.results / "qemu.log").open("a") as errors:
-            self.process = subprocess.Popen(qemu, stdin=subprocess.DEVNULL, stdout=errors, stderr=errors)
-        self.shell = connect(sockets["shell"])
-        self.monitor = connect(sockets["monitor"]).makefile("rw")
-        self.ask("qmp_capabilities")
-
-    def ask(self, name, **arguments):
-        """Send QEMU one command and wait until it is done."""
-        self.monitor.write(json.dumps({"execute": name, "arguments": arguments}) + "\n")
-        self.monitor.flush()
-        for line in self.monitor:
-            answer = json.loads(line)
-            if "error" in answer:
-                raise Failure(f"QEMU refused {name}: {answer['error']}")
-            if "return" in answer:
-                return
-        raise Failure("QEMU closed its monitor. See qemu.log.")
-
-    def screenshot(self, name):
-        """Save what the screen shows."""
-        if RENDER:
-            viewer = vnc_client()(str(self.work / "vnc"))
-            try:
-                viewer.screendump(str(self.results / f"{name}.png"))
-            finally:
-                viewer.close()
-            return
-        self.ask("screendump", filename=str(self.results / f"{name}.png"), format="png")
-
-    def picture(self, name, seconds=60):
-        """Wait until the screen shows more than plain colour and holds still, and save it."""
-        path = self.results / f"{name}.png"
-        end = time.monotonic() + seconds * PATIENCE
-        before = b""
-        while time.monotonic() < end:
-            self.screenshot(name)
-            now = path.read_bytes()
-            # A blank screen, or one with only text, packs into a few kilobytes.
-            if len(now) > 40_000 and now == before:
-                return
-            before = now
-            time.sleep(1)
-        raise Failure(f"Nothing was drawn for: {name}")
-
-    def click(self, x, y):
-        """Click at a place given in thousandths of the screen's width and height."""
-        at = [{"type": "abs", "data": {"axis": axis, "value": value * 32767 // 1000}}
-              for axis, value in (("x", x), ("y", y))]
-        self.ask("input-send-event", events=at)
-        for down in (True, False):
-            time.sleep(0.3)
-            self.ask("input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
-
-    def type(self, text):
-        """Type on the keyboard, then press Enter."""
-        for char in text + "\n":
-            keys = {"\n": ["ret"], " ": ["spc"]}.get(char, [char.lower()])
-            keys = ["shift", *keys] if char.isupper() else keys
-            self.ask("send-key", keys=[{"type": "qcode", "data": key} for key in keys])
-            time.sleep(0.1)
-
-    def try_run(self, command, seconds=30):
-        """Run a command as root and return its exit status and output."""
-        mark = hashlib.sha256(os.urandom(16)).hexdigest()[:16]
-        line = f"bash -c {shlex.quote(command)} </dev/null; printf '\\n{mark} %d\\n' $?\n"
-        self.shell.settimeout(seconds * PATIENCE)
-        text = b""
-        try:
-            self.shell.sendall(line.encode())
-            while not (found := re.search(rf"\n{mark} (\d+)\n".encode(), text)):
-                part = self.shell.recv(65536)
-                if not part:
-                    raise Failure(f"The system stopped during: {command}")
-                text += part
-        except TimeoutError:
-            raise Silence(f"No answer in {seconds * PATIENCE} seconds to: {command}") from None
-        return int(found[1]), text[:found.start()].decode(errors="replace").strip()
-
-    def run(self, command, seconds=30):
-        """Run a command as root that must work, and return its output."""
-        status, output = self.try_run(command, seconds)
-        if status:
-            raise Failure(f"Exit status {status} from: {command}\n{output}")
-        return output
-
-    def wait_for(self, what, command, seconds=60):
-        """Wait until a command works."""
-        end = time.monotonic() + seconds * PATIENCE
-        while time.monotonic() < end:
-            if self.try_run(command)[0] == 0:
-                return
-            time.sleep(1)
-        raise Failure(f"Waited {seconds * PATIENCE} seconds in vain for {what}")
-
-    def restart(self):
-        """Restart the way a person would, and wait for the root shell."""
-        self.shell.sendall(b"systemctl reboot\n")
-        self.process.wait(timeout=120 * PATIENCE)
-        self.close()
-        self.start()
-
-    def close(self):
-        """Switch the computer off."""
-        if self.process:
-            self.process.kill()
-            self.process.wait()
-            for link in (self.shell, self.monitor):
-                if link:
-                    link.close()
-            self.process = None
 
 
 def version(machine):
@@ -269,13 +29,10 @@ def version(machine):
     return machine.run(". /usr/lib/os-release; echo $IMAGE_VERSION")
 
 
-def add_account(machine):
-    """Make the first account without the keyboard, with a file to look for later."""
-    machine.run("useradd --create-home --groups wheel ana && echo ana:correcthorse | chpasswd")
-    machine.run("echo keep > /home/ana/file && sync")
-    machine.run("systemctl kill beonux-create-account.service; "
-                "systemctl reset-failed; systemctl restart beonux-create-account.service", 60)
-    machine.run("systemctl start greetd.service", 60)
+def leave_file(machine):
+    """Put a file in the first account's home, to look for later."""
+    machine.wait_for("the first account", "test -d /home/beonux && systemctl is-active -q beonux-create-account")
+    machine.run("echo keep > /home/beonux/file && sync")
 
 
 def expect_trial(machine, passes):
@@ -343,78 +100,87 @@ def slots(machine):
 
 
 def expect_open_store(machine):
-    """The password typed at sign-in has opened the store for saved passwords, once and for Ana only."""
+    """The password typed at sign-in has opened the store for saved passwords, once and for this account only."""
     login = "org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection"
     machine.wait_for("the store for saved passwords",
-                     "systemd-run --quiet --pipe --wait --collect --user --machine=ana@.host "
+                     "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
                      f"busctl --user get-property {login} Locked | grep -qx 'b false'", 20)
-    machine.run('test "$(pgrep -xc -f ".*gnome-keyring-daemon.*" -u ana)" = 1')
+    machine.run('test "$(pgrep -xc -f ".*gnome-keyring-daemon.*" -u beonux)" = 1')
     machine.run('! pgrep -f gnome-keyring-daemon -u greeter')
 
 
-def case_signin(machine, _release):
-    """The first account is made at the console, and only its password opens the desktop."""
-    if not RENDER:
-        raise Failure("This needs a render node: sudo modprobe vgem, and access to /dev/dri/renderD*")
-    machine.start()
-    machine.wait_for("the account prompt",
-                     "systemctl show beonux-create-account.service -p ActiveState | grep -q =activating")
-    time.sleep(3 * PATIENCE)
-    machine.screenshot("account")
-    for answer in ("Ana Moreno", "", "correcthorse", "correcthorse"):
+def expect_closed_network(machine):
+    """Only systemd-resolved, which answers this computer's own programs, may listen."""
+    ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")
+    if ports:
+        raise Failure(f"Something listens on the network:\n{ports}")
+
+
+def refuse(machine, answers, name):
+    """Give answers at the login screen that must not open the desktop."""
+    for answer in answers:
         machine.type(answer)
-        time.sleep(PATIENCE)
-    machine.wait_for("the account", "getent passwd ana")
-    machine.run("passwd -S ana | grep -q ' P ' && passwd -S root | grep -q ' L '")
+        time.sleep(4 * PATIENCE)
+        machine.screenshot(name)
+    time.sleep(4 * PATIENCE)
+    if machine.try_run("pgrep -u beonux")[0] == 0:
+        raise Failure(f"The desktop opened after: {name}")
+
+
+def sign_in(machine):
+    """The first sign-in: no questions before the login screen, and no desktop before a new password."""
+    machine.start()
+    machine.wait_for("the login screen", "systemctl is-active -q greetd")
+    machine.run("test \"$(passwd -S beonux | cut -d' ' -f2,3)\" = 'P 1970-01-01' && passwd -S root | grep -q ' L '")
+    machine.run("cmp /usr/share/beonux/brand/account.png /var/lib/AccountsService/icons/beonux")
+    expect_closed_network(machine)
     expect_trial(machine, passes=True)
     machine.picture("greeter")
-    # Open the list of accounts, then pick the only one.
-    machine.click(500, 500)
-    time.sleep(PATIENCE)
-    machine.picture("accounts")
-    machine.click(470, 443)
-    time.sleep(PATIENCE)
-    machine.picture("password")
-    if machine.try_run("pgrep -u ana")[0] == 0:
-        raise Failure("The account was signed in without a password")
-    machine.type("wronghorse")
-    time.sleep(PATIENCE)
-    machine.screenshot("wrong")
-    time.sleep(7 * PATIENCE)
-    if machine.try_run("pgrep -u ana")[0] == 0:
-        raise Failure("A wrong password was accepted")
-    machine.screenshot("refused")
-    machine.type("correcthorse")
-    machine.wait_for("the desktop", "pgrep -u ana -x niri && "
-                     f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u ana)/\"", 90)
+    refuse(machine, ["wronghorse"], "wrong")
+    refuse(machine, ["beonux"], "new-password")
+    refuse(machine, ["correcthorse", "correcthouse"], "slip")
+    refuse(machine, ["beonux", "beonux", "beonux"], "same-again")
+    # The same password again leaves the question open. A person who gives up starts over.
+    machine.run("systemctl restart greetd")
+    machine.picture("greeter-again")
+    for answer in ("beonux", "correcthorse", "correcthorse"):
+        machine.type(answer)
+        time.sleep(4 * PATIENCE)
+    machine.wait_for("the desktop", "pgrep -u beonux -x niri && "
+                     f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u beonux)/\"", 90)
+    machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
+
+
+def case_signin(machine, _release):
+    """The image has one account with a public password, which opens nothing until a person replaces it."""
+    if not RENDER:
+        raise Failure("This needs a render node: sudo modprobe vgem, and access to /dev/dri/renderD*")
+    sign_in(machine)
     time.sleep(5 * PATIENCE)
     machine.picture("desktop")
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
     machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep 'beonux-seed-config.*Failed'")
     # GTK apps show our icons, and no X11 server runs.
-    machine.run("test \"$(runuser -u ana -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
+    machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
     expect_open_store(machine)
     print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
-    # Whoever is signed in may look for updates. Ask from Ana's own services, where the shell runs: a plain
+    # Whoever is signed in may look for updates. Ask from the account's own services, where the shell runs: a plain
     # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
-    answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=ana@.host "
+    answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
                          "busctl call org.freedesktop.sysupdate1 /org/freedesktop/sysupdate1/target/host "
                          "org.freedesktop.sysupdate1.Target CheckNew 2>&1 || true")
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
-    # Only systemd-resolved, which answers this computer's own programs, may listen.
-    ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")
-    if ports:
-        raise Failure(f"Something listens on the network after signing in:\n{ports}")
+    expect_closed_network(machine)
 
 
 def case_update(machine, release):
     """An update that is not signed by the trusted key is refused; a signed one starts and stays."""
     machine.start()
     old = version(machine)
-    add_account(machine)
+    leave_file(machine)
     expect_trial(machine, passes=True)
     trusted = release.sign("trusted")
     release.sign("stranger")
@@ -439,14 +205,14 @@ def case_update(machine, release):
     machine.restart()
     if version(machine) != release.version:
         raise Failure("The update did not stay after it was kept")
-    machine.run("grep -qx keep /home/ana/file")
+    machine.run("grep -qx keep /home/beonux/file")
 
 
 def case_rollback(machine, release):
     """An update whose login screen crashes is given up, and the old system returns with all files."""
     machine.start()
     old = version(machine)
-    add_account(machine)
+    leave_file(machine)
     expect_trial(machine, passes=True)
     # The login screen crashes on the new version only.
     machine.run("mkdir -p /etc/systemd/system/greetd.service.d && printf '%s\\n' '[Service]' "
@@ -466,7 +232,7 @@ def case_rollback(machine, release):
     if version(machine) != old:
         raise Failure(f"Expected {old} to return, found {version(machine)}")
     expect_trial(machine, passes=True)
-    machine.run("grep -qx keep /home/ana/file")
+    machine.run("grep -qx keep /home/beonux/file")
 
 
 def case_tamper(machine, _release):

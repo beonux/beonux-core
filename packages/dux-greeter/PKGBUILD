@@ -14,9 +14,11 @@ _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 _shell=21033c24c5317ec5fea681b045ffbb7f25c7aac5
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
+        "sign-in.patch"
         "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json")
 sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
+            '9c0b3212af719cc8c1e90adaa69ee2fb6ad19bdd3ccaa8c731abee78f6e69497'
             '441e447a89e1d38ca034f860ae50c6287c69da74ae6025138dc7a931fc93228f')
 
 prepare() {
@@ -25,6 +27,8 @@ prepare() {
     git submodule update --init --recursive
     # The login screen uses the installed Beonux fonts and icons, so no typeface is bundled.
     patch -p1 -i "${srcdir}/beonux-fonts.patch"
+    # One account is selected by itself, and an expired password is replaced on the login screen.
+    patch -p1 -i "${srcdir}/sign-in.patch"
     rm -r dux-qml-common/DCommon/assets/fonts
     {
         printf '.pragma library\nvar symbols = '

@@ -26,6 +26,12 @@ make test-vm PROFILE=x86-64-v3
 
 Install QEMU with an x86 system emulator, OVMF firmware, Zstandard and Python first. The harness selects the full disk through its manifest. It creates a temporary writable guest disk and firmware state. Work saved in this VM is discarded when the harness exits. Emulation on ARM has different performance from native hardware.
 
+## Sign in for the first time
+
+The computer starts at the login screen with one account, Beonux. Type the password `beonux`. The screen then asks for a new password, twice. The desktop opens once you have chosen one.
+
+Everyone knows the first password, so it works only once and cannot be chosen again. If the two new passwords differ, sign in with `beonux` and try again. The account is the administrator of the computer.
+
 ## Check what started
 
 Run these commands in the guest and save the output with the image checksum.

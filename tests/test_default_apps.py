@@ -38,9 +38,11 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("gnome-keyring", packages())
         rules = ROOT / "mkosi.extra/etc/pam.d"
         login = (rules / "greetd").read_text(encoding="utf-8").splitlines()
-        base = [line for line in login if "keyring" not in line]
+        # The login screen itself never has a password to replace.
+        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired"))]
         self.assertEqual([line.split() for line in login if "keyring" in line],
-                         [["auth", "optional", "pam_gnome_keyring.so"], ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])
+                         [["auth", "optional", "pam_gnome_keyring.so"], ["password", "optional", "pam_gnome_keyring.so"],
+                          ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])
         self.assertEqual((rules / "greetd-greeter").read_text(encoding="utf-8").splitlines()[-5:], base[-5:])
         self.assertRegex((rules / "passwd").read_text(encoding="utf-8"), r"(?m)^password\s+optional\s+pam_gnome_keyring\.so$")
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")

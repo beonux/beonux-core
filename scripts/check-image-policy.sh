@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Image policy: what must never ship in a beonux image.
 #
-# P0.13: no default credentials and no automatic sign-in. The first
-# account is created at first boot by beonux-create-account.
+# P0.13: no password that keeps working, and no automatic sign-in. The first
+# account is made at the first start by beonux-create-account; its public
+# password has already expired, so it only opens the question for a new one.
 # P0.14: nothing personal. The image never fetches or applies anyone's
 # dotfiles and never trusts mise configuration on a person's behalf.
 set -euo pipefail
@@ -36,6 +37,13 @@ done < <(grep -rnE '^[[:space:]]*user[[:space:]]*=' mkosi.extra/etc/greetd mkosi
 grep -q 'root:!\*:' mkosi.postinst || fail "mkosi.postinst does not lock root"
 grep -q 'beonux-create-account.service' mkosi.postinst ||
     fail "mkosi.postinst does not enable beonux-create-account.service"
+grep -qE '^chage --lastday 0 ' mkosi.extra/usr/libexec/beonux-create-account ||
+    fail "the first account's public password does not expire at once"
+grep -qE '^password +include ' mkosi.extra/etc/pam.d/greetd ||
+    fail "the login screen cannot replace an expired password"
+if grep -rnE '^enable (sshd|sshd.*[.]socket)' mkosi.extra/usr/lib/systemd/system-preset; then
+    fail "SSH would accept connections before the first password is replaced"
+fi
 
 echo "[check] Verifying nothing personal is applied (P0.14)..."
 # The one allowed use: `beonux-ctl dotfiles <repository>`, run by the
