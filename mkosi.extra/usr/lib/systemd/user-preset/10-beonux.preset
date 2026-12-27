@@ -12,3 +12,10 @@ disable podman-auto-update.timer
 
 # The app store starts when it is opened, so signing in contacts nobody.
 disable io.github.kolunmi.Bazaar.service
+
+# The store for saved passwords starts when a person signs in, through its
+# socket, and not for the login screen.
+disable gnome-keyring-daemon.service
+
+# Comes with gnome-keyring and would take over SSH_AUTH_SOCK from the person's own agent.
+disable gcr-ssh-agent.socket

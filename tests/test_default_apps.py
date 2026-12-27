@@ -33,6 +33,21 @@ class DefaultAppsTests(unittest.TestCase):
                       (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8"))
         self.assertIn('spawn "nautilus" "--new-window"', niri_config())
 
+    def test_saved_passwords_open_at_sign_in(self):
+        """One password opens the desktop and the store, and the login screen has no store of its own."""
+        self.assertIn("gnome-keyring", packages())
+        rules = ROOT / "mkosi.extra/etc/pam.d"
+        login = (rules / "greetd").read_text(encoding="utf-8").splitlines()
+        base = [line for line in login if "keyring" not in line]
+        self.assertEqual([line.split() for line in login if "keyring" in line],
+                         [["auth", "optional", "pam_gnome_keyring.so"], ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])
+        self.assertEqual((rules / "greetd-greeter").read_text(encoding="utf-8").splitlines()[-5:], base[-5:])
+        self.assertRegex((rules / "passwd").read_text(encoding="utf-8"), r"(?m)^password\s+optional\s+pam_gnome_keyring\.so$")
+        preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
+        self.assertIn("disable gnome-keyring-daemon.service", preset)
+        self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
+        self.assertIn("disable gcr-ssh-agent.socket", preset)
+
     def test_dock_holds_only_installed_apps(self):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))

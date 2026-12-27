@@ -342,6 +342,16 @@ def slots(machine):
     return sorted(machine.run(f"lsblk -rno PARTTYPE,PARTLABEL | sed -n 's/^{SLOT['usr']} //p'").split())
 
 
+def expect_open_store(machine):
+    """The password typed at sign-in has opened the store for saved passwords, once and for Ana only."""
+    login = "org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection"
+    machine.wait_for("the store for saved passwords",
+                     "systemd-run --quiet --pipe --wait --collect --user --machine=ana@.host "
+                     f"busctl --user get-property {login} Locked | grep -qx 'b false'", 20)
+    machine.run('test "$(pgrep -xc -f ".*gnome-keyring-daemon.*" -u ana)" = 1')
+    machine.run('! pgrep -f gnome-keyring-daemon -u greeter')
+
+
 def case_signin(machine, _release):
     """The first account is made at the console, and only its password opens the desktop."""
     if not RENDER:
@@ -385,6 +395,7 @@ def case_signin(machine, _release):
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u ana -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
+    expect_open_store(machine)
     print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
     # Whoever is signed in may look for updates. Ask from Ana's own services, where the shell runs: a plain
     # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
