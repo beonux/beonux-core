@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FAMILY = r"^Beonux Sans( [A-Z0-9]\w*)*$"
+FAMILY = r"^Beonux (?:Sans|Serif)( [A-Z0-9]\w*)*$"
 
 
 class TestFonts(unittest.TestCase):
@@ -26,6 +26,10 @@ class TestFonts(unittest.TestCase):
         lists = [group for tag in ("accept", "prefer") for group in tree.iter(tag)]
         named = {item.text for group in lists for item in group}
         self.assertIn("Beonux Sans Arabic", named)
+        kinds = {group[0].text: [item.text for item in group.find("prefer")]
+                 for group in tree.iter("alias") if group.find("prefer") is not None}
+        self.assertEqual(kinds["serif"], ["Beonux Serif", "Beonux Sans"])
+        self.assertEqual(kinds["sans-serif"][0], "Beonux Sans")
         self.assertEqual({name for name in named if not re.match(FAMILY, name)}, set())
 
     def test_large_titles_use_beonux_display(self):
