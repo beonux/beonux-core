@@ -50,6 +50,18 @@ class BootPolicyTests(unittest.TestCase):
         # firmware refuses to rename one that is read-only.
         self.assertTrue(int(uki["Target"]["Mode"], 8) & 0o200, "the boot file is read-only")
 
+    def test_names_are_looked_up_by_resolved(self):
+        """The filesystem package ships an empty resolv.conf, which breaks curl and Go programs."""
+        steps = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        self.assertIn('ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"', steps)
+
+    def test_first_login_is_for_people(self):
+        """The login screen's own account has no home folder to fill."""
+        unit = configparser.ConfigParser(interpolation=None, strict=False)
+        unit.optionxform = str
+        unit.read(ROOT / "mkosi.extra/usr/lib/systemd/user/beonux-seed-config.service")
+        self.assertEqual(unit["Unit"].get("ConditionUser"), "!@system")
+
     def test_start_needs_the_root_partition(self):
         """Without its disk the system stops, instead of going on in memory."""
         settings = configparser.ConfigParser(interpolation=None, strict=False)

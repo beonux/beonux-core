@@ -101,3 +101,7 @@ IMAGE_ID="${IMAGE_ID:-beonux}"
 IMAGE_VERSION="${IMAGE_VERSION:-0.0.1}"
 LOGO=distributor-logo-symbolic
 EOF
+
+# 8. Look names up through systemd-resolved. The filesystem package ships an
+# empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
+ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"

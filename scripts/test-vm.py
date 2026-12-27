@@ -379,6 +379,15 @@ def case_signin(machine, _release):
                      f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u ana)/\"", 90)
     time.sleep(5 * PATIENCE)
     machine.picture("desktop")
+    # curl and Go programs read this file themselves.
+    machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
+    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep 'beonux-seed-config.*Failed'")
+    # Whoever is signed in may look for updates. Nothing is released yet, so other errors are fine.
+    answer = machine.run("runuser -u ana -- busctl call org.freedesktop.sysupdate1 "
+                         "/org/freedesktop/sysupdate1/target/host org.freedesktop.sysupdate1.Target CheckNew "
+                         "2>&1 || true")
+    if re.search("denied|authentication", answer, re.IGNORECASE):
+        raise Failure(f"Looking for updates needs a password: {answer}")
     # Only systemd-resolved, which answers this computer's own programs, may listen.
     ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")
     if ports:
