@@ -473,6 +473,11 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F131 | Medium | Product, DX and Observability | GTK apps used Adwaita's icons, because on Wayland GTK reads the icon theme from gsettings, not from `settings.ini` | Nautilus on the A9 shows beonux folders once the setting is made | Verified | Partial | P1.32 |
 | F132 | Medium | Performance and Resources | An idle desktop uses 881 to 941 MB. Xwayland ran twice, `swaybg` drew a hidden wallpaper, and the Arch update icon ran for nothing; together about 40 MB. The shell itself takes 195 MB | `free -m` and process sizes in a 4 GB virtual machine on the A9, 2026-12-27 | Verified | Partial | P1.26 |
 | F133 | Medium | Product, DX and Observability | The shell's process is called `dms`, and About names `dux-qt-runtime` | System Monitor on the A9; `AboutTab.qml` | Verified | Open | P1.32 |
+| F134 | High | Architecture and Features | With a cable and no Wi-Fi device, Settings has no Network page. The shell gave up on the whole network when iwd reported no device | the shell's journal on the A9; a test in beonux-shell that failed first | Verified | Partial | P1.34 |
+| F135 | High | Product, DX and Observability | Settings does not follow the order people know: 23 pages in the shell's own order, no Bluetooth page, raw commands in the shortcuts, and `First Time Setup` on Displays, shortcuts and layout | tour of 0.0.1-dev.67 in a virtual machine on the A9, 2026-12-27; `SettingsTabs.qml` | Verified | Open | P1.34 |
+| F136 | Medium | Product, DX and Observability | On a new account the screen never locks, the computer never sleeps and no default app is set | tour of 0.0.1-dev.67 in a virtual machine on the A9, 2026-12-27 | Verified | Open | P1.34 |
+| F137 | Medium | Product, DX and Observability | Errors and technical names reach people: raw errors in Settings, kernel threads in System Monitor, `Setup Offline AI` as the launcher's first result, and no message after a wrong password | tour of 0.0.1-dev.67 in a virtual machine on the A9, 2026-12-27; `refused.png` of the sign-in test | Verified | Open | P1.34 |
+| F138 | Medium | Security and Supply Chain | Weather starts at New York, and finding the place asks ip-api.com without encryption | `WeatherService.qml:970` in beonux-shell | Read | Open | P1.34 |
 
 ## 7. The Plan
 
@@ -543,6 +548,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.31 Lean and Anneal on every decision | Added | Partial | put all decisions in one crate Anneal can check (D35) | the whole crate verifies with a clean receipt |
 | P1.32 One design, one language | Added | Next | one glossary, one token file, Rust for our programs (D36) | one check fails on any other colour, term or language |
 | P1.33 Screenshots and video | Added | Open | one scripted capture of the installed system for every repository and the website | every published picture names the image it shows |
+| P1.34 System Settings | Added | Next | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1405,6 +1411,19 @@ petitcarnets = "=0.0.12"
 - **Rollback:** the old names stay online.
 - **Effort:** M · **Depends on:** P0.6, P1.11 · **Owner:** Sebastien Rousseau
 
+#### P1.34. System Settings
+
+- **Problem:** F134, F135, F136, F137, F138.
+- **Change:** Rename Settings to System Settings. Group its pages as in the [mock-up](https://claude.ai/artifact/J1Z3QbY4k55fi2mk7f9szq): connections; General and appearance; notifications, sound and focus; lock screen, privacy and users; keyboard, mouse and printers; plugins and window manager. General holds About, Software update, Storage, Date and time, Language and region, Default apps and Login items. The icons, colours and font are ours. Every page works on a new account, with a lock after 10 minutes. Errors say what happened and what to do. Weather asks for a place, over an encrypted connection.
+- **Files:** `quickshell/Common/SettingsTabs.qml`, `quickshell/Modules/Settings/`, `quickshell/translations/`, `core/internal/server/network/` in beonux-shell.
+- **Interface:** `dms ipc call settings openWith <page>`; old page names keep working.
+- **Test first:** A test that lists the pages in order fails today; so does one that looks for `First Time Setup` on a new account.
+- **Done when:** The maintainer has approved the mock-up; the sign-in test opens every page of a new account and finds no raw error; each page is checked in Dusk and Porcelain.
+- **Gate:** QML tests in beonux-shell; the sign-in image test here.
+- **Breaking:** pages move; search finds them under their old names.
+- **Rollback:** revert.
+- **Effort:** L · **Depends on:** none · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1524,7 +1543,7 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25, P1.34 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
 | 0.0.2 | P0 | P0.1, P0.12, P0.13, P0.15, P0.18, P1.15, P1.33 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2, P0.7, P0.23 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -1682,6 +1701,6 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F133, P0.19 to P0.24, P1.17 to P1.33, P2.6 to P2.8, D23 to D42; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
+| 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 15 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F138, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D42; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

@@ -386,10 +386,11 @@ def case_signin(machine, _release):
     machine.run("test \"$(runuser -u ana -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
     print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
-    # Whoever is signed in may look for updates. Nothing is released yet, so other errors are fine.
-    answer = machine.run("runuser -u ana -- busctl call org.freedesktop.sysupdate1 "
-                         "/org/freedesktop/sysupdate1/target/host org.freedesktop.sysupdate1.Target CheckNew "
-                         "2>&1 || true")
+    # Whoever is signed in may look for updates. Ask from Ana's own services, where the shell runs: a plain
+    # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
+    answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=ana@.host "
+                         "busctl call org.freedesktop.sysupdate1 /org/freedesktop/sysupdate1/target/host "
+                         "org.freedesktop.sysupdate1.Target CheckNew 2>&1 || true")
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     # Only systemd-resolved, which answers this computer's own programs, may listen.
