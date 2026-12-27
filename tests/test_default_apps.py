@@ -42,6 +42,18 @@ class DefaultAppsTests(unittest.TestCase):
         """The shell adds its own Settings to the launcher, and the dock pins that one."""
         self.assertFalse((SHARE / "applications/beonux-ctl.desktop").exists())
 
+    def test_choices_in_settings_are_loaded(self):
+        """A choice that is saved and never loaded looks as if it worked."""
+        lines = [line for line in niri_config().splitlines() if line.startswith("include ")]
+        self.assertTrue(all("optional=true" in line for line in lines), "niri must start without these files")
+        files = [line.split('"')[1] for line in lines]
+        for name in ("input", "cursor", "binds", "outputs"):
+            self.assertIn(f"dms/{name}.kdl", files)
+        for name in ("windows", "input", "displays"):
+            self.assertIn(f"beonux/{name}.kdl", files)
+        self.assertLess(files.index("dms/input.kdl"), files.index("beonux/input.kdl"), "the later one wins")
+        self.assertLess(files.index("beonux/displays.kdl"), files.index("dms/outputs.kdl"), "the first one wins")
+
     def test_apps_the_owner_asked_for(self):
         """An app store, disks, documents and two editors. Chrome comes from the store, so no second browser."""
         self.assertLessEqual({"flatpak", "bazaar", "gnome-disk-utility", "papers", "neovim", "nano"}, packages())
