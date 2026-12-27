@@ -8,7 +8,7 @@ url="https://github.com/beonux/beonux-shell"
 license=('MIT' 'Apache-2.0 OR MIT' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=49adb4997583e26b5b1a0644758fc8a33dc492fb
+_shell=cdc5fb6a37f3bce2ed26f7653916251aa3099f51
 _icons=69c22eb942ec8a277c81884f1335c1b984a94034
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")
@@ -35,8 +35,6 @@ PYTHON
 build() {
     cd "$srcdir/shell"
     make beonux-shell
-    install -d build/shell/PLUGINS
-    cp -a shell/PLUGINS/BeonuxAI build/shell/PLUGINS/
     make -C core SHELL_SRC=../build/shell VERSION="$pkgver" build-distro
 }
 

@@ -112,6 +112,7 @@ Start with the [Beonux website](https://beonux.github.io/) for a desktop tour, o
 | Desktop | [beonux-icons](https://github.com/beonux/beonux-icons) | Browse the icons for the Dusk and Porcelain themes. |
 | Desktop | [beonux-fonts](https://github.com/beonux/beonux-fonts) | Get Beonux Sans, its terminal cut and the language fonts. |
 | Desktop | [beonux-settings](https://github.com/beonux/beonux-settings) | Find the default shortcuts, terminal settings and session configuration. |
+| Desktop | [beonux-ai](https://github.com/beonux/beonux-ai) | Meet the offline assistant, which is off until you turn it on. |
 | System | [beonux-decisions](https://github.com/beonux/beonux-decisions) | Read the yes-or-no rules for updates and rollback, and their proofs. |
 | Maintenance | [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Check for an update, try it once and choose which system to keep. |
 | Maintenance | [beonux-recovery](https://github.com/beonux/beonux-recovery) | Inspect the EFI recovery tools for boot slots and Btrfs snapshots. |
@@ -186,7 +187,7 @@ When you connect to a compatible server, the SSH client prefers `mlkem768x25519-
 
 ## Configuration
 
-**Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. Review `.aiignore` and your policy before indexing personal documents. In a configured Zsh session, **Shift + Tab** suggests a command. Read it before pressing Enter. The optional `beonux-assist setup` downloads a Qwen2.5 model and checks its SHA-256 digest. Check `systemctl --user status beonux-ai.service` separately to confirm that the local server started.
+**Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. Review `.aiignore` and your policy before indexing personal documents. In a configured Zsh session, **Shift + Tab** suggests a command. Read it before pressing Enter. Suggestions and answers come from [beonux-ai](https://github.com/beonux/beonux-ai), which is off until you turn it on.
 
 Start with [mkosi.conf](mkosi.conf) for the package list, [profiles](mkosi.profiles/) for CPU selection and [partition recipes](mkosi.repart/) for storage. Read the [release checks](docs/RELEASE-CHECKS.md) before building. The installer and update definitions still need matching assets and a recovery test.
 
@@ -244,7 +245,7 @@ Use `make bench` to measure the developer tools. For startup, record firmware, C
 
 ## Security
 
-The optional [AI service](mkosi.extra/usr/lib/systemd/user/beonux-ai.service) looks for a model at `~/.local/share/beonux/models/default.gguf`. When running, it listens on `127.0.0.1:11434`. Check the endpoint in `~/.config/beonux/ai-policy.json` before sharing any text. A loopback listener still appears in a socket inventory.
+The optional AI service of [beonux-ai](https://github.com/beonux/beonux-ai) looks for a model at `~/.local/share/beonux/models/default.gguf`. When running, it listens on `127.0.0.1:11434`. Check the endpoint in `~/.config/beonux/ai-policy.json` before sharing any text. A loopback listener still appears in a socket inventory.
 
 The default firewall drops unsolicited inbound traffic with explicit exceptions. Verify the live sockets and the trusted source of the verity root hash. The [first-login script](mkosi.extra/usr/libexec/beonux-first-login) may fetch Chrome and Bazaar if Flatpak and Flathub are available. See [the SSH preferences](mkosi.extra/etc/ssh/ssh_config.d/10-beonux-pqc.conf).
 
