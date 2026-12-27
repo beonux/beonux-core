@@ -29,5 +29,19 @@ class TestImageFacts(unittest.TestCase):
                     self.assertEqual(FACTS.app(usr, "Files", icon, "Find files")[1:4], facts)
 
 
+    def test_sizes_written_by_hand_and_corners_are_read(self) -> None:
+        """Both were on the screen and no rule saw them. A missing table is a fact that no rule accepts."""
+        with tempfile.TemporaryDirectory() as folder:
+            shell = Path(folder)
+            (shell / "DCommon/Common").mkdir(parents=True)
+            (shell / "Bar.qml").write_text("Text {\n    font.pixelSize: 10\n    font.pixelSize: Theme.small\n}\n", encoding="utf-8")
+            shape = shell / "DCommon/Common/Shape.js"
+            shape.write_text("var corners = {\n    xs: 4,\n    lIncreased: 20\n};\nvar maxFixedRadius = 32;\n", encoding="utf-8")
+            self.assertEqual(FACTS.hand_sizes(shell), [("Bar.qml:2", 10.0)])
+            self.assertEqual(FACTS.corners(shell), [("corner xs", 4.0), ("corner lIncreased", 20.0)])
+            shape.write_text("", encoding="utf-8")
+            self.assertEqual(FACTS.corners(shell), [("corners were not found", 0.0)])
+
+
 if __name__ == "__main__":
     unittest.main()

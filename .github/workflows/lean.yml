@@ -42,3 +42,9 @@ jobs:
           cat bad.log
           test "$(grep -c '^RED' bad.log)" -eq 8
           if grep -q '^GREEN' bad.log; then exit 1; fi
+          if scripts/image-ready.sh proofs/BeonuxGate/Facts.lean > none.log 2>&1; then
+            echo "FAIL: the gate is green although no image was measured." >&2
+            exit 1
+          fi
+          grep -q '^RED' none.log
+          git diff --exit-code -- proofs

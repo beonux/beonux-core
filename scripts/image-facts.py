@@ -81,6 +81,24 @@ def sizes(shell: Path, kind: str) -> list[tuple[str, float]]:
     return [(name, float(value)) for name, value in [*found, *((f"Theme.{name}", value) for name, value in own)]]
 
 
+def hand_sizes(shell: Path) -> list[tuple[str, float]]:
+    """Every text size that is written as a number in the shell, with its place."""
+    found = []
+    for file in sorted(shell.rglob("*.qml")):
+        for line, text in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+            size = re.search(r"font\.pixelSize: *([\d.]+)", text)
+            if size:
+                found.append((f"{file.relative_to(shell)}:{line}", float(size[1])))
+    return found
+
+
+def corners(shell: Path) -> list[tuple[str, float]]:
+    """The table of corners that the shell and the shared widgets draw with."""
+    table = (shell / "DCommon/Common/Shape.js").read_text(encoding="utf-8").partition("var corners = {")[2].partition("}")[0]
+    found = re.findall(r"(\w+): ([\d.]+)", table)
+    return [(f"corner {name}", float(value)) for name, value in found] or [("corners were not found", 0.0)]
+
+
 def token_sizes(tokens: dict) -> tuple[list, list]:
     """The text sizes and the spaces that the tokens give."""
     given = tokens.get("sizes", {})
@@ -139,8 +157,8 @@ def lean(usr: Path, label: str, screen: str, pages: list[str]) -> str:
         f"def image : String := {quote(label)}\n",
         rows("apps", "App", apps),
         LIGHT_ONLY + rows("lightOnly", "String", [quote(name) for name, same, *_ in found if same]),
-        rows("text", "Size", [size(item) for item in text + sizes(shell, "fontSize")]),
-        rows("spaces", "Size", [size(item) for item in space + sizes(shell, "spacing")]),
+        rows("text", "Size", [size(item) for item in text + sizes(shell, "fontSize") + hand_sizes(shell)]),
+        rows("spaces", "Size", [size(item) for item in space + sizes(shell, "spacing") + corners(shell)]),
         rows("pairs", "Pair", pairs),
         f"def windows : List Window := [⟨\"System Settings\", {width}, {height}⟩]\n",
         "/-- The pages that System Settings shows, in order; empty when it is not in the image. -/\n",
