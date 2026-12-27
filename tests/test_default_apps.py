@@ -50,6 +50,13 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
         self.assertIn("disable gcr-ssh-agent.socket", preset)
 
+    def test_the_store_gets_the_new_password(self):
+        """PAM keeps the public password after a forced change, so the login screen signs in again with the new one."""
+        patch = (ROOT / "packages/dux-greeter/sign-in.patch").read_text(encoding="utf-8")
+        self.assertRegex(patch, r"(?s)function onReadyToLaunch.*root\.signInAgain\(newPassword\);")
+        steps = [patch.index(step) for step in ("+    function signInAgain", "+        Greetd.cancelSession();", "+        startAuthSession(true);")]
+        self.assertEqual(steps, sorted(steps))
+
     def test_common_wifi_cards_have_their_firmware(self):
         """Without it the card is there and no network ever shows (D60)."""
         cards = {f"linux-firmware-{maker}" for maker in ("atheros", "broadcom", "mediatek", "realtek")}
@@ -106,6 +113,29 @@ class DefaultAppsTests(unittest.TestCase):
         defaults.read(SHARE / "glib-2.0/schemas/90_beonux.gschema.override")
         self.assertEqual(defaults["org.gnome.desktop.interface"]["icon-theme"], "'beonux-dark'")
         self.assertIn("glib-compile-schemas", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
+
+    def test_gtk_apps_follow_both_appearances(self):
+        """One file holds dark and light, from the tokens. A copy of the dark one stayed dark in the light theme."""
+        theme = SHARE / "beonux/theme"
+        tokens = json.loads((theme / "tokens.json").read_text(encoding="utf-8"))
+        css = (theme / "gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        dark, light = css.split("@media (prefers-color-scheme: light)")
+        light = light.split(".sidebar-pane")[0]
+        for name, part in (("dark", dark), ("light", light)):
+            for variable, token in (("window-bg", "surface_page"), ("sidebar-bg", "surface_card"), ("popover-bg", "surface_raised"),
+                                    ("window-fg", "text_primary"), ("accent-bg", "accent_fill"), ("accent", "accent")):
+                with self.subTest(theme=name, variable=variable):
+                    self.assertIn(f"  --{variable}-color: {tokens[name][token]};", part)
+        self.assertIn(f"min-width: {tokens['sizes']['sidebar_px']}px", css)
+        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
+        self.assertIn('@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");', login)
+
+    def test_terminal_opens_ready(self):
+        """A window of Terminal is no login shell, so it had no prompt of ours, and zsh asked a new person questions."""
+        zshrc = (ROOT / "mkosi.extra/etc/zsh/zshrc").read_text(encoding="utf-8")
+        self.assertIn("[[ -o login ]] || source /etc/profile.d/90-beonux-rust-userland.sh", zshrc)
+        self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
+        self.assertIn("${HOME}/.zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
 
     def test_nothing_checks_arch_packages(self):
         """beonux is updated as a whole image."""

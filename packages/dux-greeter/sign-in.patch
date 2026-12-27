@@ -14,7 +14,7 @@ index f94b79b..c54c878 100644
          horizontalAlignment: Text.AlignHCenter
          wrapMode: Text.WordWrap
 diff --git a/quickshell/Modules/Greetd/GreeterContent.qml b/quickshell/Modules/Greetd/GreeterContent.qml
-index 064cad3..f57ce38 100644
+index 064cad3..bedf8be 100644
 --- a/quickshell/Modules/Greetd/GreeterContent.qml
 +++ b/quickshell/Modules/Greetd/GreeterContent.qml
 @@ -319,6 +319,8 @@ Item {
@@ -50,7 +50,23 @@ index 064cad3..f57ce38 100644
          GreeterState.passwordBuffer = "";
          root.clearInput();
          return true;
-@@ -772,8 +778,10 @@ Item {
+@@ -662,6 +668,15 @@ Item {
+         Greetd.createSession(GreeterState.username);
+     }
+ 
++    // PAM still holds the old password after a change, and would lock the store for saved passwords with it.
++    // Starting again gives it the new one.
++    function signInAgain(password) {
++        clearAuthFeedback();
++        Greetd.cancelSession();
++        GreeterState.passwordBuffer = password;
++        startAuthSession(true);
++    }
++
+     function maybeAutoStartExternalAuth() {
+         if (!GreeterState.showPasswordInput || !GreeterState.username)
+             return;
+@@ -772,8 +787,10 @@ Item {
      Connections {
          target: GreeterUsersService
          function onLoadedChanged() {
@@ -62,7 +78,7 @@ index 064cad3..f57ce38 100644
          }
          function onSyncedThemePathsChanged() {
              if (!isPrimaryScreen)
-@@ -1122,6 +1130,8 @@ Item {
+@@ -1122,6 +1139,8 @@ Item {
              if (Greetd.state === GreetdState.Inactive)
                  return;
              GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
@@ -71,7 +87,7 @@ index 064cad3..f57ce38 100644
              if (responseRequired) {
                  GreeterState.awaitingExternalAuth = false;
                  GreeterState.pendingPasswordResponse = true;
-@@ -1143,6 +1153,7 @@ Item {
+@@ -1143,15 +1162,22 @@ Item {
                  GreeterState.pendingPasswordResponse = false;
                  GreeterState.authPromptText = "";
                  GreeterState.passwordSubmitRequested = false;
@@ -79,7 +95,14 @@ index 064cad3..f57ce38 100644
              }
          }
  
-@@ -1152,6 +1163,7 @@ Item {
+         function onReadyToLaunch() {
++            const newPassword = GreeterState.newPassword;
++            if (newPassword !== "") {
++                root.signInAgain(newPassword);
++                return;
++            }
+             GreeterState.awaitingExternalAuth = false;
+             GreeterState.pendingPasswordResponse = false;
              GreeterState.passwordSubmitRequested = false;
              passwordFailureCount = 0;
              clearAuthFeedback();
@@ -87,8 +110,21 @@ index 064cad3..f57ce38 100644
              const sessionCmd = GreeterState.selectedSession || GreeterState.sessionExecs[GreeterState.currentSessionIndex];
              const sessionPath = GreeterState.selectedSessionPath || GreeterState.sessionPaths[GreeterState.currentSessionIndex];
              const sessionDesktopId = GreeterState.selectedSessionDesktopId || GreeterState.sessionDesktopIds[GreeterState.currentSessionIndex] || desktopIdFromPath(sessionPath);
+diff --git a/quickshell/Modules/Greetd/GreeterSessionWidget.qml b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
+index 0e4dbc1..428ef5d 100644
+--- a/quickshell/Modules/Greetd/GreeterSessionWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
+@@ -9,6 +9,8 @@ Item {
+     property var instanceData: null
+     property var lockHost: null
+     readonly property bool resizable: false
++    // With one desktop there is nothing to choose.
++    visible: GreeterState.sessionList.length > 1
+     readonly property real minWidth: implicitWidth
+     readonly property real minHeight: implicitHeight
+     readonly property string currentSessionName: lockHost?.currentSessionName ?? ""
 diff --git a/quickshell/Modules/Greetd/GreeterState.qml b/quickshell/Modules/Greetd/GreeterState.qml
-index 6f3c443..9dd8c4d 100644
+index 6f3c443..c98b63a 100644
 --- a/quickshell/Modules/Greetd/GreeterState.qml
 +++ b/quickshell/Modules/Greetd/GreeterState.qml
 @@ -2,6 +2,8 @@ pragma Singleton
@@ -100,23 +136,27 @@ index 6f3c443..9dd8c4d 100644
  
  Singleton {
      id: root
-@@ -21,6 +23,10 @@ Singleton {
+@@ -21,6 +23,12 @@ Singleton {
      property bool passwordSubmitRequested: false
      property string authPromptText: ""
      property string authFeedbackMessage: ""
 +    // The password that opened this sign-in. If it has expired, it answers PAM's question for the old one, once.
 +    property string sentPassword: ""
++    // The password that replaces it. The sign-in then starts again with it.
++    property string newPassword: ""
 +    property bool messageSincePassword: false
 +    property bool changingPassword: false
  
      property var sessionList: []
      property var sessionExecs: []
-@@ -30,6 +36,36 @@ Singleton {
+@@ -30,6 +38,39 @@ Singleton {
      property int currentSessionIndex: 0
      property bool sessionManuallySelected: false
  
 +    function rememberSent(password) {
-+        if (!changingPassword)
++        if (changingPassword)
++            newPassword = password;
++        else
 +            sentPassword = password;
 +    }
 +
@@ -125,7 +165,7 @@ index 6f3c443..9dd8c4d 100644
 +        if (!responseRequired) {
 +            messageSincePassword = sentPassword !== "";
 +            if (changingPassword)
-+                authFeedbackMessage = message;
++                authFeedbackMessage = /unchanged/i.test(message) ? I18n.tr("Choose a password other than the current one") : message;
 +            return changingPassword;
 +        }
 +        if (changingPassword || !messageSincePassword)
@@ -141,6 +181,7 @@ index 6f3c443..9dd8c4d 100644
 +
 +    function endPasswordChange() {
 +        sentPassword = "";
++        newPassword = "";
 +        messageSincePassword = false;
 +        changingPassword = false;
 +    }
@@ -148,7 +189,7 @@ index 6f3c443..9dd8c4d 100644
      function reset() {
          showPasswordInput = false;
          username = "";
-@@ -41,5 +77,6 @@ Singleton {
+@@ -41,5 +82,6 @@ Singleton {
          passwordSubmitRequested = false;
          authPromptText = "";
          authFeedbackMessage = "";

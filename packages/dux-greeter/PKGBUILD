@@ -11,15 +11,15 @@ depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 # The shell commit whose icon list the login screen shares; its package installs the drawings.
-_shell=21033c24c5317ec5fea681b045ffbb7f25c7aac5
+_shell=347e1d60d08bbfcbe39cead22e1fea09fed97c7a
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
         "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json")
 sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
-            '9c0b3212af719cc8c1e90adaa69ee2fb6ad19bdd3ccaa8c731abee78f6e69497'
-            '441e447a89e1d38ca034f860ae50c6287c69da74ae6025138dc7a931fc93228f')
+            '308035ed25d8e78b92d3dea744cbc4e168503889d84eeaa1692d7e4d9254b94a'
+            'f48ccb9e81e0b543aae6e7c55886a8c9a1082b49c71e4b1875dea3a443cad29e')
 
 prepare() {
     cd "${srcdir}/${pkgname}"
@@ -29,6 +29,10 @@ prepare() {
     patch -p1 -i "${srcdir}/beonux-fonts.patch"
     # One account is selected by itself, and an expired password is replaced on the login screen.
     patch -p1 -i "${srcdir}/sign-in.patch"
+    # The weather starts in London, as on the desktop.
+    local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
+    grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
+    sed -i -e 's/def: "New York, NY"/def: "London"/' -e 's/def: "40.7128,-74.0060"/def: "51.5074,-0.1278"/' "$spec"
     rm -r dux-qml-common/DCommon/assets/fonts
     {
         printf '.pragma library\nvar symbols = '

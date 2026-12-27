@@ -151,6 +151,26 @@ def sign_in(machine):
     machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
 
 
+def sign_in_again(machine, password):
+    """Sign out, and in with this password. The programs of the old session must be gone, with the store they opened."""
+    machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
+                "niri msg action quit --skip-confirmation")
+    machine.wait_for("the end of the session", "! pgrep -u beonux")
+    machine.picture("signed-out")
+    machine.type(password)
+    machine.wait_for("the desktop", "pgrep -u beonux -x niri", 90)
+    expect_open_store(machine)
+
+
+def keep_the_store(machine):
+    """The store opens with the password the person chose, and follows it when they choose another."""
+    expect_open_store(machine)
+    sign_in_again(machine, "correcthorse")
+    machine.run("printf '%s\\n' correcthorse batterystaple batterystaple | "
+                "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
+    sign_in_again(machine, "batterystaple")
+
+
 def show_a_window(machine):
     """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
     ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
@@ -183,7 +203,6 @@ def case_signin(machine, _release):
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
-    expect_open_store(machine)
     print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
     # Whoever is signed in may look for updates. Ask from the account's own services, where the shell runs: a plain
     # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
@@ -193,7 +212,12 @@ def case_signin(machine, _release):
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     expect_closed_network(machine)
+    hidden = machine.run("for part in $(lsblk -rno PATH,PARTTYPENAME /dev/vda | grep /usr | cut -d' ' -f1); do "
+                         "udevadm info --query=property --property=UDISKS_IGNORE --value $part; done | sort | uniq -c")
+    if hidden.split() != ["6", "1"]:
+        raise Failure(f"Files would show the partitions of the system: {hidden}")
     show_a_window(machine)
+    keep_the_store(machine)
 
 
 def case_update(machine, release):
