@@ -14,8 +14,14 @@ enable systemd-bless-boot.service
 enable beonux-health.service
 enable systemd-sysupdate-update.timer
 enable systemd-repart.service
+enable cups.socket
+enable cups.path
 
 disable getty@tty1.service
 disable systemd-timesyncd.service
 disable systemd-networkd-wait-online.service
 disable sshd.service
+# The socket starts the print service when something is printed.
+disable cups.service
+disable avahi-daemon.service
+disable avahi-daemon.socket

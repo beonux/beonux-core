@@ -1,0 +1,10 @@
+// An administrator at this computer may look for printers without a password.
+// This covers one service and nothing else.
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") === "beonux-find-printers.service" &&
+        ["start", "stop"].indexOf(action.lookup("verb")) !== -1 &&
+        subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});

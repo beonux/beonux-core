@@ -1,0 +1,20 @@
+[Unit]
+Description=Look for printers on the network
+Documentation=https://github.com/beonux/beonux-core/blob/main/docs/IMPLEMENTATION-PLAN.md
+After=nftables.service network.target
+Requires=nftables.service
+
+# System Settings starts it when the Printers page opens and stops it when the
+# page closes. If the app cannot stop it, it ends by itself after five minutes.
+[Service]
+Type=dbus
+BusName=org.freedesktop.Avahi
+ExecStartPre=/usr/bin/nft -f /usr/share/beonux/printing/open.nft
+ExecStart=/usr/bin/timeout 300 /usr/bin/avahi-daemon -s -f /usr/share/beonux/printing/avahi.conf
+ExecStopPost=/usr/bin/nft -f /usr/share/beonux/printing/close.nft
+# 124: the five minutes are over. 143: it was asked to stop.
+SuccessExitStatus=124 143
+ProtectHome=yes
+ProtectSystem=full
+PrivateTmp=yes
+NoNewPrivileges=yes
