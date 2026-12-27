@@ -120,9 +120,7 @@ environment {
     VISUAL "nvim"
 }
 
-// Launch Golden Ratio Beonux wallpaper and rootless XWayland on startup (dms.service starts via graphical-session.target)
-spawn-at-startup "swaybg" "-m" "fill" "-i" "/usr/share/beonux/wallpapers/beonux-dark.png"
-spawn-at-startup "xwayland-satellite"
+// Nothing is started here: dms.service comes with graphical-session.target and draws the wallpaper.
 
 binds {
     Mod+Return { spawn "kitty"; }
@@ -133,7 +131,7 @@ binds {
     Mod+A hotkey-overlay-title="Control centre" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
     Mod+N hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
     Mod+V hotkey-overlay-title="Clipboard" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
-    Mod+E hotkey-overlay-title="Files" { spawn "kitty" "-e" "yazi"; }
+    Mod+E hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
     Mod+Q { close-window; }
 
     Mod+H { focus-column-left; }

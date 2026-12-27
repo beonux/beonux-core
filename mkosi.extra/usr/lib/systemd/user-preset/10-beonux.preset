@@ -1,3 +1,11 @@
 # llama.cpp's package starts a web server for every account, without a key and
 # open to any web page. beonux-ai.service is the one we offer.
 disable llama-server.service
+
+# beonux is updated as a whole image, not by package.
+disable arch-update.timer
+
+# podman starts when it is used, through podman.socket.
+disable podman.service
+disable podman-auto-update.service
+disable podman-auto-update.timer

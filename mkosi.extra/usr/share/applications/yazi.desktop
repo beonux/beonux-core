@@ -1,11 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Files
+Name=yazi
 GenericName=File Manager
 Comment=Browse files and directories in Beonux
 Exec=kitty -e yazi %u
 Icon=yazi
 Terminal=false
+# For the terminal. GNOME Files is the Files app.
+NoDisplay=true
 Categories=System;FileManager;
-MimeType=inode/directory;
 Keywords=files;yazi;folder;directory;

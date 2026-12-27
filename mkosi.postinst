@@ -102,6 +102,16 @@ IMAGE_VERSION="${IMAGE_VERSION:-0.0.1}"
 LOGO=distributor-logo-symbolic
 EOF
 
+# 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
+# packages, and no test tools of hwloc and v4l-utils among the apps.
+chroot "${ROOT}" /usr/bin/glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+rm -f "${ROOT}/etc/xdg/autostart/arch-update-tray.desktop"
+for app in lstopo qv4l2 qvidcap; do
+    if [ -f "${ROOT}/usr/share/applications/$app.desktop" ]; then
+        sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${ROOT}/usr/share/applications/$app.desktop"
+    fi
+done
+
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
 ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"

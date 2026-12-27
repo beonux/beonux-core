@@ -382,6 +382,10 @@ def case_signin(machine, _release):
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
     machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep 'beonux-seed-config.*Failed'")
+    # GTK apps show our icons, and no X11 server runs.
+    machine.run("test \"$(runuser -u ana -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
+    machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
+    print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
     # Whoever is signed in may look for updates. Nothing is released yet, so other errors are fine.
     answer = machine.run("runuser -u ana -- busctl call org.freedesktop.sysupdate1 "
                          "/org/freedesktop/sysupdate1/target/host org.freedesktop.sysupdate1.Target CheckNew "
