@@ -36,7 +36,7 @@ mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
 if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
     sed -i -e 's/^Name=.*/Name=Software Update/' -e 's/^Comment=.*/Comment=Keep Beonux up to date/' \
         -e 's/^Icon=.*/Icon=beonux-updates/' -e '/^\(Name\|Comment\|GenericName\)\[/d' \
-        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' "${ROOT}/usr/share/applications/arch-update.desktop"
+        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
 fi
 
 # 3b. The image ships no account and a locked root. The first account is made

@@ -65,13 +65,17 @@ class TestBeonuxAISearch(unittest.TestCase):
         """No file is read when the person turned that off."""
         policy = self.home / ".config/beonux/ai-policy.json"
         policy.parent.mkdir(parents=True)
-        policy.write_text('{"allow_file_read": false}', encoding="utf-8")
-        out = subprocess.check_output(
-            ["python3", str(SEARCH_BIN), "roadmap", "--scope", "files", "--root", str(self.home), "--json"],
-            text=True,
-            env=self.env(),
-        )
-        self.assertEqual(json.loads(out)["count"], 0)
+        # A comma too many, as a person may type it, must not open the files again.
+        for saved in ('{"allow_file_read": false}', '{"allow_file_read": false,}', '{"allow_file_read": "false"}', "[]"):
+            with self.subTest(saved=saved):
+                policy.write_text(saved, encoding="utf-8")
+                out = subprocess.check_output(
+                    ["python3", str(SEARCH_BIN), "roadmap", "--scope", "files", "--root", str(self.home),
+                     "--reindex", "--json"],
+                    text=True,
+                    env=self.env(),
+                )
+                self.assertEqual(json.loads(out)["count"], 0)
 
     def test_shift_tab_zsh_syntax(self):
         """Run `test_shift_tab_zsh_syntax`."""

@@ -4,6 +4,9 @@
 
 import configparser
 import json
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -155,6 +158,32 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("[[ -o login ]] || source /etc/profile.d/90-beonux-rust-userland.sh", zshrc)
         self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
         self.assertIn("${HOME}/.zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
+
+    def test_terminal_follows_light_and_dark(self):
+        """Terminal stayed dark in light mode: nothing used the light colours."""
+        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
+        block = login[login.index("for theme in"):login.index("\ndone", login.index("for theme in")) + 5]
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home) / ".config/kitty"
+            folder.mkdir(parents=True)
+            (folder / "dark-theme.auto.conf").write_text("mine\n", encoding="utf-8")
+            for _ in range(2):
+                subprocess.run(["bash", "-euc", block], env={"HOME": home, "PATH": os.environ["PATH"]}, check=True)
+            self.assertEqual((folder / "dark-theme.auto.conf").read_text(encoding="utf-8"), "mine\n")
+            for name, theme in (("light", "kitty-beonux-light"), ("no-preference", "kitty-beonux")):
+                target = os.readlink(folder / f"{name}-theme.auto.conf")
+                self.assertEqual(target, f"/usr/share/beonux/theme/{theme}.conf")
+                self.assertTrue((ROOT / "mkosi.extra" / target[1:]).is_file())
+
+    def test_software_update_opens_one_window(self):
+        """Its entry named a terminal and asked for another one, so two opened."""
+        postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        command = postinst[postinst.index("sed -i -e 's/^Name=.*/Name=Software Update/'"):]
+        rules = command[:command.index('"${ROOT}/usr/share/applications/arch-update.desktop"')].removeprefix("sed -i ")
+        entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
+        done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
+        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update",
+                                                    "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
 
     def test_nothing_checks_arch_packages(self):
         """beonux is updated as a whole image."""
