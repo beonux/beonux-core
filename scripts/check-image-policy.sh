@@ -41,6 +41,10 @@ grep -qE '^chage --lastday 0 ' mkosi.extra/usr/libexec/beonux-create-account ||
     fail "the first account's public password does not expire at once"
 grep -qE '^password +include ' mkosi.extra/etc/pam.d/greetd ||
     fail "the login screen cannot replace an expired password"
+grep -qE '^ +beonux-greetd$' mkosi.conf ||
+    fail "the image lacks the greetd that can replace an expired password"
+grep -qx 'ExecStart=/usr/lib/beonux/greetd' packages/beonux-greetd/greetd.conf ||
+    fail "the image starts a greetd that refuses an expired password"
 if grep -rnE '^enable (sshd|sshd.*[.]socket)' mkosi.extra/usr/lib/systemd/system-preset; then
     fail "SSH would accept connections before the first password is replaced"
 fi
