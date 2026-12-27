@@ -33,6 +33,14 @@ class DefaultAppsTests(unittest.TestCase):
                       (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8"))
         self.assertIn('spawn "nautilus" "--new-window"', niri_config())
 
+    def test_windows_follow_light_and_dark(self) -> None:
+        """The shell writes ring and shadow of the mode; its file comes after the fixed dark ones."""
+        config = niri_config()
+        self.assertLess(config.index("active-color"), config.index('include optional=true "dms/colors.kdl"'))
+        tokens = json.loads((SHARE / "beonux/theme/tokens.json").read_text(encoding="utf-8"))
+        self.assertIn(f'active-color "{tokens["dark"]["window_ring"]}"', config)
+        self.assertIn(f'color "{tokens["dark"]["window_shadow"]}"', config)
+
     def test_saved_passwords_open_at_sign_in(self):
         """One password opens the desktop and the store, and the login screen has no store of its own."""
         self.assertIn("gnome-keyring", packages())

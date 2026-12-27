@@ -171,6 +171,7 @@ binds {
 // What you choose in Settings. A missing file is fine.
 // The files in dms/ come from the shell and those in beonux/ from System Settings.
 // For most settings the later file wins. For a display the first one does.
+include optional=true "dms/colors.kdl"
 include optional=true "dms/input.kdl"
 include optional=true "dms/cursor.kdl"
 include optional=true "dms/binds.kdl"
