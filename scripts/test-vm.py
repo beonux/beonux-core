@@ -79,7 +79,8 @@ class Release:
         home = self.work / name
         home.mkdir(mode=0o700)
         # Dated yesterday: gpg ignores a key from the future, and the guest's clock can be a second behind.
-        yesterday = str(int(time.time()) - 86400)
+        # The mark at the end stops that clock, or the key can be a second younger than the signature.
+        yesterday = f"{int(time.time()) - 86400}!"
         gpg = ["gpg", "--homedir", str(home), "--batch", "--quiet", "--yes", "--faked-system-time", yesterday]
         subprocess.run([*gpg, "--passphrase", "", "--quick-gen-key", name, "ed25519", "sign"], check=True)
         subprocess.run([*gpg, "--detach-sign", "--output", str(self.site / "SHA256SUMS.gpg"),

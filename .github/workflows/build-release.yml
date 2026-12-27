@@ -2,7 +2,8 @@ name: Build & Test Beonux Candidates
 
 on:
   push:
-    branches: [main]
+    # Work that waits for its signature is built like a pull request.
+    branches: [main, "night/*"]
   pull_request:
   workflow_dispatch:
 
@@ -29,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(github.event_name == 'pull_request' && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
+        profile: ${{ fromJSON((github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
         build: [candidate]
         # A second, newer version, so the tests below have something to update to.
         include:
