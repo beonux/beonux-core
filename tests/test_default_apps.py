@@ -39,12 +39,12 @@ class DefaultAppsTests(unittest.TestCase):
         rules = ROOT / "mkosi.extra/etc/pam.d"
         login = (rules / "greetd").read_text(encoding="utf-8").splitlines()
         # The login screen itself never has a password to replace.
-        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired"))]
+        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired", "# It only"))]
         self.assertEqual([line.split() for line in login if "keyring" in line],
-                         [["auth", "optional", "pam_gnome_keyring.so"], ["password", "optional", "pam_gnome_keyring.so"],
+                         [["auth", "optional", "pam_gnome_keyring.so"], ["password", "optional", "pam_gnome_keyring.so", "use_authtok"],
                           ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])
         self.assertEqual((rules / "greetd-greeter").read_text(encoding="utf-8").splitlines()[-5:], base[-5:])
-        self.assertRegex((rules / "passwd").read_text(encoding="utf-8"), r"(?m)^password\s+optional\s+pam_gnome_keyring\.so$")
+        self.assertRegex((rules / "passwd").read_text(encoding="utf-8"), r"(?m)^password\s+optional\s+pam_gnome_keyring\.so use_authtok$")
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
         self.assertIn("disable gnome-keyring-daemon.service", preset)
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
