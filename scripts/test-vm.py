@@ -158,7 +158,7 @@ def sign_in(machine):
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
     machine.run("test \"$(passwd -S beonux | cut -d' ' -f2,3)\" = 'P 1970-01-01' && passwd -S root | grep -q ' L '")
     machine.run("test ! -e /var/lib/AccountsService/icons/beonux")
-    machine.run("for font in 'Beonux Edition' 'beonux Display'; do fc-match -f '%{family}\\n' \"$font\" | grep -qx \"$font\"; done")
+    machine.run("for font in 'Beonux Display' 'Beonux Edition'; do fc-match -f '%{family}\\n' \"$font\" | grep -qx \"$font\"; done")
     expect_closed_network(machine)
     expect_trial(machine, passes=True)
     machine.picture("greeter")
@@ -341,6 +341,14 @@ def case_tamper(machine, _release):
     print(f"The changed block was refused: {output}")
 
 
+def log_of(machine):
+    """What the system itself says about a failure, or why it does not answer."""
+    try:
+        return machine.try_run("journalctl -b -o short-monotonic --no-pager | tail -n 400")[1]
+    except (Failure, OSError) as silent:
+        return f"No answer: {silent}\n"
+
+
 CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")}
 
 
@@ -365,6 +373,7 @@ def main():
         except (Failure, subprocess.SubprocessError) as failure:
             if machine.process and machine.process.poll() is None:
                 machine.screenshot("failure")
+                (args.results / "journal.log").write_text(log_of(machine), encoding="utf-8")
             sys.exit(f"FAIL {args.case}: {failure}")
         finally:
             machine.close()

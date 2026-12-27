@@ -1,0 +1,2 @@
+# The search for printers in System Settings has a settings file of its own.
+/usr/share/beonux/printing/avahi.conf r,

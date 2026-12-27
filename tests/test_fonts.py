@@ -28,11 +28,11 @@ class TestFonts(unittest.TestCase):
         self.assertIn("Beonux Sans Arabic", named)
         self.assertEqual({name for name in named if not re.match(FAMILY, name)}, set())
 
-    def test_large_titles_use_the_brand_lettering(self):
+    def test_large_titles_use_beonux_display(self):
         """The shell and the design tokens name it, and the login screen draws our symbol bare."""
         share = ROOT / "mkosi.extra/usr/share/beonux"
-        self.assertEqual(json.loads((share / "dms/settings.json").read_text(encoding="utf-8"))["displayFontFamily"], "Beonux Edition")
-        self.assertEqual(json.loads((share / "theme/tokens.json").read_text(encoding="utf-8"))["typography"]["display"], "Beonux Edition")
+        self.assertEqual(json.loads((share / "dms/settings.json").read_text(encoding="utf-8"))["displayFontFamily"], "Beonux Display")
+        self.assertEqual(json.loads((share / "theme/tokens.json").read_text(encoding="utf-8"))["typography"]["display"], "Beonux Display")
         recipe = (ROOT / "packages/dux-greeter/PKGBUILD").read_text(encoding="utf-8")
         patch = (ROOT / "packages/dux-greeter/symbol.patch").read_bytes()
         self.assertIn(hashlib.sha256(patch).hexdigest(), recipe)

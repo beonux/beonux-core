@@ -50,6 +50,12 @@ class PrintingTests(unittest.TestCase):
         self.assertTrue(any(line.startswith("ExecStart=/usr/bin/timeout 300 ") for line in unit))
         self.assertIn("disable-publishing=yes", settings("usr/share/beonux/printing/avahi.conf"))
 
+    def test_apparmor_lets_the_search_read_its_settings(self):
+        """The profile of avahi allows its own file in /etc and nothing else, so ours needs a rule."""
+        unit = " ".join(settings("usr/lib/systemd/system/beonux-find-printers.service"))
+        used = unit.split("avahi-daemon -s -f ")[1].split()[0]
+        self.assertEqual(settings("etc/apparmor.d/local/usr.sbin.avahi-daemon"), [f"{used} r,"])
+
     def test_the_right_to_search_covers_one_service(self):
         """The rule names its unit, its verbs and the person at the computer."""
         rule = "\n".join(settings("usr/share/polkit-1/rules.d/50-beonux-printers.rules"))
