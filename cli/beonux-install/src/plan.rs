@@ -235,10 +235,7 @@ mod tests {
     #[test]
     fn the_firmware_is_told_of_the_disk_last() {
         let steps = start("/dev/sda1", &system(), "");
-        let [.., list, end] = steps.as_slice() else {
-            panic!("no steps");
-        };
-        let list = list.words.join(" ");
+        let list = steps[steps.len() - 2].words.join(" ");
         assert!(
             list.starts_with("bootctl install --graceful --esp-path=/run/beonux-install/start ")
         );
@@ -246,7 +243,7 @@ mod tests {
             list.contains(" --random-seed=no"),
             "every computer makes its own"
         );
-        assert_eq!(end.words[0], "umount");
+        assert_eq!(steps[steps.len() - 1].words[0], "umount");
     }
 
     #[test]

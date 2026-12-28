@@ -282,7 +282,8 @@ def case_update(machine, release):
     print("Refused an update signed by a stranger")
 
     release.offer(machine, release.sign("trusted-again"))
-    print(machine.run("beonux-update --try-once", 600))
+    # What the button of the update window starts, after the password.
+    machine.run("/usr/libexec/beonux-settings-helper version try", 600)
     machine.restart()
     if version(machine) != release.version:
         raise Failure(f"Expected {release.version} to start, found {version(machine)}")

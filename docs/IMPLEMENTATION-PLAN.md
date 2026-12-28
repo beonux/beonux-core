@@ -1712,11 +1712,11 @@ petitcarnets = "=0.0.12"
 | 2. Files tied to an account | no account online, ordinary folders | nothing known | a new account signs in and saves a file without a network |
 | 3. Ads and tracking | none in the desktop; names go to the router only | the record of the first hour, repeated | one hour of traffic holds only addresses that the privacy page names |
 | 4. An assistant nobody asked for | off until asked, on this computer, files only with permission | a run with a real model on the private socket | before the first yes no model runs; after it, an answer comes with the network off |
-| 5. Updates at a bad time | nothing installs by itself; a notice when one is ready; Keep it and Go back in System Settings | the three seen on an image; installing without the terminal window that opens now | the three are done with the mouse alone, and files in the home folder are unchanged |
-| 6. Constant alerts | Do Not Disturb, rules for each app | silence for one app from its own alert, seen working; calm defaults | one click on an alert silences its app; a new system shows no alert in its first ten minutes that needs nothing from the person |
+| 5. Updates at a bad time | nothing installs by itself; a notice when one is ready; Keep it and Go back in System Settings | the four seen on an image: install (without a terminal since beonux-shell 13397a244), restart, Keep it, Go back | the three are done with the mouse alone, and files in the home folder are unchanged |
+| 6. Constant alerts | Do Not Disturb, rules for each app | the menu of an alert silences its app ("Mute popups for"), to be seen on an image; calm defaults | one click on an alert silences its app; a new system shows no alert in its first ten minutes that needs nothing from the person |
 | 7. Settings nobody finds | one app, its search, and its settings in the launcher | other languages, French first | a French word finds its setting, in the app and in the launcher |
 | 8. A slow computer | 881 to 941 MB without a program open | start, battery and sleep on a laptop; less memory (P1.26) | numbers of one real laptop, against written limits |
-| 9. Files nobody finds | the launcher finds them once "Read your files" is on | the permission within reach where a person searches | the first search offers the switch, and the next one finds the file |
+| 9. Files nobody finds | the launcher finds them once "Read your files" is on | seen on an image: an empty search offers "Find my files too" since beonux-shell 1eadfda9b | the first search offers the switch, and the next one finds the file |
 | 10. Phones and other devices | nothing | screen sharing in calls, a link to phones, Steam from Bazaar | a call shows a screen; a photo comes from a phone; a game starts |
 
 - **State:** Next. The notice of updates is written. Screen sharing waits for the trial of `xdg-desktop-portal-wlr`, and a link to phones for the owner's choice.
