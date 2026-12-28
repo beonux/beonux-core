@@ -213,6 +213,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D109 | People download Beonux from the releases page of beonux-core. The owner, through the website's session: "yes" | 2026-12-28 | P1.25 |
 | D110 | The minimum product is what answers ten everyday problems of other systems "perfectly". The owner, through the website's session: "Tell @beonux-core that beonux MUST find a way to answers perfectly these 10 pain points this is the MVP" | 2026-12-28 | P1.40; the ten are those of the website's page "Everyday problems" |
 | D111 | Updates install only when the person starts them, and a clear message says when one is ready. The owner, through the A9 session, to that recommendation: "yes" | 2026-12-28 | P1.40; the notice is on since beonux-shell 1603848c7 |
+| D112 | The dock always shows a browser, in the order of Apple's: files, launcher, browser, terminal, store, settings. The owner, through the A9 session: "a browser is the minimum to display. Use the same order the way Apple has apps in its dock". Which browser is asked | 2026-12-28 | P1.40; beonux-shell 1ee1afdbb. Until one is installed, its place opens the welcome with the button for Chrome |
 
 ## 3. Snapshot
 

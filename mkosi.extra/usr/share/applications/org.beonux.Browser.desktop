@@ -1,0 +1,10 @@
+[Desktop Entry]
+# The dock keeps this place for a browser. It shows the person's own as soon as there is one.
+Type=Application
+Name=Web Browser
+Name[fr]=Navigateur Web
+Comment=Install a browser
+Comment[fr]=Installer un navigateur
+Exec=dms ipc call welcome open
+Icon=web-browser
+NoDisplay=true

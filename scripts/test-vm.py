@@ -203,20 +203,28 @@ def keep_the_store(machine):
     sign_in_again(machine, "batterystaple")
 
 
-def show_a_window(machine):
-    """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
-    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
-    # A new account starts with the welcome open, and with nothing else.
+def close_welcome(machine, ask):
+    """Wait until the welcome is the only window, and close it."""
     machine.wait_for("the welcome", f"test \"$({ask} niri msg --json windows | grep -oE '\"title\":\"[^\"]*\"')\" = "
                      "'\"title\":\"Welcome\"'", 30)
     machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
                 f"do {ask} niri msg action close-window --id $id; done")
     machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
+
+
+def show_a_window(machine):
+    """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
+    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
+    # A new account starts with the welcome open, and with nothing else.
+    close_welcome(machine, ask)
     # It was seen, so it does not come back. What's New waits for the next version, and a test build is none.
     machine.wait_for("the note that it was seen", "cd /home/beonux/.config/dms && test -e .firstlaunch && "
                      f"test -e .changelog-{version(machine).partition('-')[0]}", 20)
     time.sleep(2 * PATIENCE)
     machine.picture("empty")
+    # The place of the browser in the dock opens the welcome again, which has the button to install one.
+    machine.run(f"{ask} $(sed -n 's/^Exec=//p' /usr/share/applications/org.beonux.Browser.desktop)")
+    close_welcome(machine, ask)
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
     machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
     machine.picture("window")

@@ -86,7 +86,17 @@ class DefaultAppsTests(unittest.TestCase):
     def test_dock_holds_only_installed_apps(self):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))
-        self.assertEqual(session["dockPins"]["dock"], ["org.gnome.Nautilus", "kitty", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
+        pins = session["dockPins"]["dock"]
+        self.assertEqual(pins, ["org.gnome.Nautilus", "org.beonux.Browser", "kitty", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
+
+    def test_dock_keeps_a_place_for_a_browser(self):
+        """The order is the owner's: files, the launcher, the browser. Without a browser, the place opens the welcome."""
+        settings = json.loads((SHARE / "beonux/dms/settings.json").read_text(encoding="utf-8"))
+        order = settings["dockConfigs"][0]["order"]
+        self.assertEqual(order[:3], ["pin:org.gnome.Nautilus", "dock_launcher", "pin:kitty"])
+        entry = (SHARE / "applications/org.beonux.Browser.desktop").read_text(encoding="utf-8")
+        self.assertIn("\nExec=dms ipc call welcome open\n", entry)
+        self.assertIn("\nNoDisplay=true\n", entry)
 
     def test_one_settings_entry(self):
         """System Settings is the app of beonux-settings, from its own package. The shell offers none of its own."""
