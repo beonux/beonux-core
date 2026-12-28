@@ -1,5 +1,3 @@
-The login screen selects the only account, lets a person replace an expired password, and says when an account is locked.
-
 diff --git a/quickshell/Modules/Greetd/GreeterAuthWidget.qml b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
 index f94b79b..c54c878 100644
 --- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
@@ -14,7 +12,7 @@ index f94b79b..c54c878 100644
          horizontalAlignment: Text.AlignHCenter
          wrapMode: Text.WordWrap
 diff --git a/quickshell/Modules/Greetd/GreeterContent.qml b/quickshell/Modules/Greetd/GreeterContent.qml
-index 064cad3..4ced4e3 100644
+index 064cad3..735c2ff 100644
 --- a/quickshell/Modules/Greetd/GreeterContent.qml
 +++ b/quickshell/Modules/Greetd/GreeterContent.qml
 @@ -319,10 +319,12 @@ Item {
@@ -116,10 +114,12 @@ index 064cad3..4ced4e3 100644
          }
          function onSyncedThemePathsChanged() {
              if (!isPrimaryScreen)
-@@ -1122,11 +1159,18 @@ Item {
+@@ -1121,12 +1158,19 @@ Item {
+             // greetd answers a cancelled session's pending request after cancelSession() already went Inactive.
              if (Greetd.state === GreetdState.Inactive)
                  return;
-             GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
+-            GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
++            GreeterState.authPromptText = responseRequired ? I18n.tr((message || "").replace(/:\s*$/, "").trim()) : "";
 +            if (!responseRequired && GreeterState.hearLock(message)) {
 +                GreeterState.pamState = "max";
 +                GreeterState.authFeedbackMessage = currentAuthMessage();
@@ -211,7 +211,7 @@ index 0e4dbc1..428ef5d 100644
      readonly property real minHeight: implicitHeight
      readonly property string currentSessionName: lockHost?.currentSessionName ?? ""
 diff --git a/quickshell/Modules/Greetd/GreeterState.qml b/quickshell/Modules/Greetd/GreeterState.qml
-index 6f3c443..7da8244 100644
+index 6f3c443..e831cdb 100644
 --- a/quickshell/Modules/Greetd/GreeterState.qml
 +++ b/quickshell/Modules/Greetd/GreeterState.qml
 @@ -2,6 +2,8 @@ pragma Singleton
@@ -242,7 +242,7 @@ index 6f3c443..7da8244 100644
  
      property var sessionList: []
      property var sessionExecs: []
-@@ -30,6 +44,86 @@ Singleton {
+@@ -30,6 +44,88 @@ Singleton {
      property int currentSessionIndex: 0
      property bool sessionManuallySelected: false
  
@@ -304,6 +304,8 @@ index 6f3c443..7da8244 100644
 +        // The passwords are compared here, because the words of PAM differ from system to system.
 +        if (newPassword !== "" && newPassword === oldPassword)
 +            return I18n.tr("Choose a password other than the current one");
++        if (/longer password/i.test(message))
++            return I18n.tr("This password is too short. Choose a longer one");
 +        return message;
 +    }
 +
@@ -329,7 +331,7 @@ index 6f3c443..7da8244 100644
      function reset() {
          showPasswordInput = false;
          username = "";
-@@ -41,5 +135,7 @@ Singleton {
+@@ -41,5 +137,7 @@ Singleton {
          passwordSubmitRequested = false;
          authPromptText = "";
          authFeedbackMessage = "";
@@ -338,10 +340,10 @@ index 6f3c443..7da8244 100644
      }
  }
 diff --git a/quickshell/translations/poexports/fr.json b/quickshell/translations/poexports/fr.json
-index b959671..2450c07 100644
+index b959671..8efcfe9 100644
 --- a/quickshell/translations/poexports/fr.json
 +++ b/quickshell/translations/poexports/fr.json
-@@ -1,4 +1,28 @@
+@@ -1,4 +1,34 @@
  {
 +  "Too many wrong passwords. Minutes until you can try again: %1": {
 +    "Too many wrong passwords. Minutes until you can try again: %1": "Trop de mots de passe incorrects. Minutes avant un nouvel essai : %1"
@@ -351,6 +353,12 @@ index b959671..2450c07 100644
 +  },
 +  "New password": {
 +    "New password": "Nouveau mot de passe"
++  },
++  "Retype new password": {
++    "Retype new password": "Nouveau mot de passe, encore une fois"
++  },
++  "This password is too short. Choose a longer one": {
++    "This password is too short. Choose a longer one": "Ce mot de passe est trop court. Choisissez-en un plus long"
 +  },
 +  "Choose a new password to continue": {
 +    "Choose a new password to continue": "Choisissez un nouveau mot de passe pour continuer"

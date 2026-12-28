@@ -65,6 +65,7 @@ class Guest(vm_machine.Machine):
         self.windows = [self.window(1, "welcome")]
         self.alerts = []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
+        self.aside, self.sign_until = False, 0
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -214,7 +215,9 @@ class Guest(vm_machine.Machine):
         if keys == ["meta_l", "tab"]:
             self.overview = True
         if keys == ["esc"]:
-            self.overview = False
+            self.overview = self.aside = False
+        if keys == ["meta_l", "alt", "d"]:
+            self.aside, self.sign_until = True, vm_machine.time.monotonic() + 1
         if keys == ["meta_l"]:
             self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000
 
@@ -222,7 +225,8 @@ class Guest(vm_machine.Machine):
         """A picture that is large enough, and the same as long as nothing changes on the screen."""
         self.shots.append(name)
         held = vm_machine.time.monotonic() < self.held_until
-        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {held} {len(self.typed)};".encode() * 5000)
+        sign = vm_machine.time.monotonic() < self.sign_until
+        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {self.aside} {sign} {held} {len(self.typed)};".encode() * 5000)
 
     def try_run(self, command, seconds=30):
         """A broken promise first, then the model, and otherwise it works."""

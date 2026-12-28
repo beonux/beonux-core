@@ -216,6 +216,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D112 | The dock always shows a browser, in the order of Apple's: files, launcher, browser, terminal, store, settings. The owner, through the A9 session: "a browser is the minimum to display. Use the same order the way Apple has apps in its dock". Which browser is asked | 2026-12-28 | P1.40; beonux-shell 1ee1afdbb. Until one is installed, its place opens the welcome with the button for Chrome |
 | D113 | A window that is moved to another screen glides across: it is seen on both screens on its way. Each screen keeps its own row, and the two rows do not scroll together. The owner, through the website's session, to "Do you want me to tell beonux-core to add the gliding window to 0.0.1, accepting one more image build and a two-screen test": "yes, rewrite the rest of the site the same way but on the hero infinite scrolling is it really the behavious of the window manager?" | 2026-12-28 | P1.36; seen on two virtual screens by `test_a_window_glides_to_the_next_screen` in beonux-makiniri. The row ends at its first and its last window and never goes round |
 | D114 | The dock's browser and the button in the welcome are Chrome. The owner, through the A9 session: "Chrome, and yes accept the terms in the test machine". The second half is for the throwaway test machine of the A9 only | 2026-12-28 | D42 and D112 stay as they are |
+| D115 | Windows and the desktop answer to Super and Alt with a key, on Beonux and as Option and Command in the Mac app. Super with a letter is for apps, as Command is on a Mac. The owner: "My choice Option + Command everywhere Users will stay familliar with ⌘ C for copy etc" | 2026-12-28 | P1.41 |
+| D116 | Corners of the screen: lower left shows all windows, lower right the windows of the app in use, upper right the desktop. The windows leave for the desktop along the four arms of the X. The shortcut that was used is shown for a moment, on at first, with a switch. The owner, to the sketch and to that switch: "this is perfect! and yes" | 2026-12-28 | P1.41 |
 
 ## 3. Snapshot
 
@@ -692,6 +694,10 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F267 | High | Security and Supply Chain | Nothing in the bar said that the screen was shared: the bar asked the window manager for its own recordings, and calls go another way | the A9 session, a real call from Chrome on 0.0.1-dev.142, 2026-12-28. The bar and the lock screen now use the state that keeps alerts quiet meanwhile; not yet seen on an image | Verified | Partial | P1.35 |
 | F268 | Low | Product, DX and Observability | A browser asks for a window twice, and the question said only "Home" for a window of Files and had a letter for Chrome's picture | the same call. The question now says "Files: Home" with the app's picture, and the window chosen in the last minute comes first and says so. Open: Chrome's own notice is in the list, and its preview of a window that stands still is empty | Verified | Partial | P1.35 |
 | F269 | Low | Product, DX and Observability | Two devices at home cannot connect straight to each other by names that end in .local. The firewall has no rule for UDP 5353, probably the cause | the same call; with the address in place of the name it connects. Calls through a server do not need it. A change of the firewall is the owner's | Inferred | Open | P1.35 |
+| F270 | High | Product, DX and Observability | A window that stands still arrives as nothing when it is shared: one picture comes in the first 60 ms, and the next only when the window changes | the A9 session, Chrome on 0.0.1-dev.154, 2026-12-28 | Claimed | Open | P1.35 |
+| F271 | Medium | Product, DX and Observability | The dock shows Chrome twice while it runs, the launcher's search for files never offers itself because a code for a phone answers every word, and the welcome lies over every window that opens after it | the same session | Claimed | Open | P1.40 |
+| F272 | Medium | Security and Supply Chain | Private lookups on a network that blocks port 853 leave the computer without names, and nothing says so | the same session | Claimed | Open | P1.40 |
+| F273 | Low | Product, DX and Observability | In French a key repeated "40 a seconde", and "Every 5 minutes" stayed English: a shorter text with a gap answered before their own | a picture of the page, 2026-12-28; beonux-settings 89e7716cb, whose test tries every such text | Verified | Done | P1.41 |
 
 ## 7. The Plan
 
@@ -769,6 +775,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.38 Drivers for every computer we name | Added | Next | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
 | P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
 | P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
+| P1.41 Keys, corners and the X | Added | Partial | the owner's keys, corners and sign (D115, D116) | the sign-in image test shows the desktop and the sign, and the owner's keyboard proves the keys |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1750,6 +1757,20 @@ petitcarnets = "=0.0.12"
 - **Rollback:** the website names the part that does not work.
 - **Effort:** L · **Depends on:** D79, D107, D108, D110, D111 · **Owner:** Sebastien Rousseau
 
+#### P1.41. Keys, Corners and the X
+
+- **Problem:** The keys followed niri, so Super and C did not copy, and nothing in the system showed why the X in the name of Beonux has four arms (D115, D116).
+- **Change:** Super with a letter is for apps. Super and Alt is for windows. Three corners show all windows, the windows of this app, and the desktop; for the desktop the picture of the windows parts in four and leaves along the arms of the X. The shell shows the shortcut that was used, for a second.
+- **State:** Partial. Written and tested on a virtual screen: beonux-makiniri 84a1b97ca and ded600ba7, beonux-shell 652a8ef96, beonux-settings 89e7716cb. Missing: a run on an image, the keys on an English, a German and a French keyboard, the corners in the Mac app, and a proof in Lean of the four parts.
+- **Files:** `mkosi.extra/usr/share/beonux/niri/config.kdl`, `docs/USER-MANUAL.md`, beonux-makiniri `part.rs`, `spring.rs`, `corners.rs`, beonux-shell `ShortcutOSD.qml`, beonux-settings `corners.rs`.
+- **Interface:** `show-desktop`, `show-app-windows`, `gestures { hot-corners { ... } }`, the event `BeonuxShortcutUsed`, the setting `osdShortcutEnabled`.
+- **Test first:** `parts_test.py` and the sign test in `hand_test.py` of beonux-makiniri; `expect_desktop` in `scripts/vm_settings.py`.
+- **Done when:** the image test passes, and a person copies, moves a window and opens each corner on a real computer.
+- **Gate:** the sign-in image test; the test that every shortcut has a name; the test that the manual lists them all.
+- **Breaking:** the keys of the development builds before it.
+- **Rollback:** the key table of 0.0.1-dev.154.
+- **Effort:** M · **Depends on:** D57, D115, D116 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1891,7 +1912,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |

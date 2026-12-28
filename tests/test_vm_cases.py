@@ -149,10 +149,10 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "yz", "correcthorse", "batterystaple", "spckitty"])
+                                         "correcthorse", "dyz", "correcthorse", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
         self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "slip", "desktop"])
-        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "settings-light", "signed-out"}, set(shots))
+        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out"}, set(shots))
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
         self.assertIn("Memory with an idle desktop", self.said.getvalue())
@@ -224,6 +224,15 @@ class TestSignIn(WithGuest):
         guest = self.guest("pill")
         with (mock.patch.object(guest, "press"), self.assertRaisesRegex(Failure, "nothing was offered for the window")):
             vm_settings.expect_pill(guest)
+
+    def test_the_desktop_must_show_and_so_must_the_shortcut(self):
+        """No key at all, and a window manager that tells nobody of the key, both fail."""
+        guest = self.guest("desktop")
+        with mock.patch.object(guest, "press"), self.assertRaisesRegex(Failure, "did not show the desktop"):
+            vm_settings.expect_desktop(guest)
+        with mock.patch.object(guest, "press", lambda *keys: setattr(guest, "aside", "esc" not in keys)):
+            with self.assertRaisesRegex(Failure, "was not shown"):
+                vm_settings.expect_desktop(guest)
 
 
 class TestUpdates(WithGuest):

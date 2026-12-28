@@ -284,7 +284,7 @@ class TestWholeTour(Tour):
         self.assertEqual(status, 0, said)
         self.check_frames((2, 1))
         typed = "".join(keys[-1] for keys in qmp.keys() if len(keys[-1]) == 1)
-        self.assertEqual(typed, "beonuxdemobeonuxbeonuxbeonuxqne")
+        self.assertEqual(typed, "beonuxdemobeonuxbeonuxbeonuxqie")
         for keys in (["meta_l", "spc"], ["meta_l", "tab"], ["ctrl", "alt", "delete"]):
             self.assertIn(keys, qmp.keys())
 

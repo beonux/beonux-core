@@ -229,12 +229,40 @@ class DefaultAppsTests(unittest.TestCase):
 
     def test_no_key_ends_the_session_at_once(self):
         """Signing out closes every app with what is not saved, so a key only opens the menu that asks."""
-        keys = dict(re.findall(r"(?m)^    (\S+)[^{\n]*\{ (.*); \}$", niri_config()))
+        keys = self.keys()
         self.assertNotIn("quit", keys.values())
-        self.assertEqual(keys["Mod+Shift+E"], keys["Ctrl+Alt+Delete"])
+        self.assertEqual(keys["Mod+Shift+Q"], keys["Ctrl+Alt+Delete"])
         self.assertIn('"lock" "lock"', keys["Mod+Escape"])
         for number in "12345":
-            self.assertEqual(keys[f"Mod+Shift+{number}"], f"move-column-to-workspace {number}")
+            self.assertEqual(keys[f"Mod+Alt+Ctrl+{number}"], f"move-column-to-workspace {number}")
+
+    @staticmethod
+    def keys():
+        """Every key of the desktop and what it does."""
+        return dict(re.findall(r"(?m)^    ((?:\w+\+)*\w+)(?: [a-z-]+=(?:\w+|\"[^\"]*\"))* \{ (.*); \}$", niri_config()))
+
+    def test_super_alone_stays_free_for_apps(self):
+        """Super and a letter is Control and that letter in an app, so only these few are the desktop's."""
+        self.assertIn("super-for-apps", niri_config())
+        alone = {key for key in self.keys() if re.fullmatch(r"Mod\+\w+", key)}
+        self.assertEqual(alone, {"Mod+Space", "Mod+Return", "Mod+Tab", "Mod+Q", "Mod+M", "Mod+H", "Mod+Escape"})
+
+    def test_every_shortcut_has_a_name(self):
+        """The sign on the screen and the page in Settings say what a key does."""
+        binds = niri_config().split("\nbinds {", 1)[1]
+        nameless = [line for line in binds.splitlines() if re.match(r"    \S*\+", line) and "hotkey-overlay-title" not in line]
+        self.assertEqual(nameless, [])
+
+    def test_the_manual_lists_every_shortcut(self):
+        """By the same names, so that a new key is not forgotten there."""
+        manual = (ROOT / "docs/USER-MANUAL.md").read_text(encoding="utf-8")
+        names = set(re.findall(r'(?m)^    \w+\+.*hotkey-overlay-title="([^"]+?)(?: \d)?"', niri_config()))
+        self.assertEqual([name for name in names if not re.search(rf"\| {re.escape(name)}(?:, by its number)? \|", manual)], [])
+
+    def test_the_corners_of_the_screen(self):
+        """All windows, the windows of this app, and the desktop."""
+        corners = re.search(r"hot-corners \{([^}]*)\}", niri_config())[1].split()
+        self.assertEqual(corners, ["bottom-left", '"windows"', "bottom-right", '"app"', "top-right", '"desktop"'])
 
     def test_nothing_checks_arch_packages(self):
         """beonux is updated as a whole image."""

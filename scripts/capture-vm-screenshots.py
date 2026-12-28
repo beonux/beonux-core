@@ -331,10 +331,10 @@ def main() -> int:
         ("03-desktop-dusk.png", None, None, 2.0, None),
         ("04-launcher.png", ["meta_l", "spc"], None, 1.5, ["esc"]),
         ("05-control-centre.png", None, (1152, 22), 1.5, ["esc"]),
-        ("06-notifications.png", ["meta_l", "n"], None, 1.5, ["esc"]),
+        ("06-notifications.png", ["meta_l", "alt", "i"], None, 1.5, ["esc"]),
         ("07-overview.png", ["meta_l", "tab"], None, 1.5, ["meta_l", "tab"]),
         ("08-terminal-kitty.png", ["meta_l", "ret"], None, 2.0, None),
-        ("09-files-yazi.png", ["meta_l", "e"], None, 2.0, None),
+        ("09-files-yazi.png", ["meta_l", "alt", "e"], None, 2.0, None),
         ("10-power-menu.png", ["ctrl", "alt", "delete"], None, 1.5, None),
     ]
 

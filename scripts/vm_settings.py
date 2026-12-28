@@ -9,7 +9,7 @@ APP = "beonux-system-settings"
 HELPER = "/usr/libexec/beonux-settings-helper"
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
 SHORTCUTS = """binds {
-    Mod+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
+    Mod+Alt+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
     Mod+Shift+F9 hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
 }
 """
@@ -49,6 +49,26 @@ def expect_overview(machine):
     if is_open():
         raise Failure("Escape did not leave the overview")
     expect_pill(machine)
+    expect_desktop(machine)
+
+
+def expect_desktop(machine):
+    """A shortcut moves the windows aside and shows its own name for a second. Escape brings them back."""
+    names = ("desktop-before", "shortcut-sign", "desktop", "desktop-after")
+    machine.screenshot(names[0])
+    machine.press("meta_l", "alt", "d")
+    time.sleep(0.2)
+    machine.screenshot(names[1])
+    time.sleep(3 * PATIENCE)
+    machine.screenshot(names[2])
+    machine.press("esc")
+    time.sleep(PATIENCE)
+    machine.screenshot(names[3])
+    before, sign, desktop, after = ((machine.results / f"{name}.png").read_bytes() for name in names)
+    if desktop in (before, after):
+        raise Failure("Super, Alt and D did not show the desktop, or Escape did not bring the windows back")
+    if sign == desktop:
+        raise Failure("The shortcut that was used was not shown")
 
 
 def expect_pill(machine):
