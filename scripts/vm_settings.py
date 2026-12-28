@@ -179,6 +179,19 @@ def expect_names(machine):
     machine.run("pkaction --verbose --action-id org.beonux.settings.names | grep -q 'implicit active: *auth_admin_keep'")
 
 
+def expect_keyboard(machine):
+    """Another layout of the system counts at once. The installer needs this for the passphrase, which the disk hears next."""
+    machine.run("cp -a /etc/vconsole.conf /run/vconsole.conf && echo XKBLAYOUT=de > /etc/vconsole.conf")
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host "
+                "kitty --class typed sh -c 'read -r keys; echo \"$keys\" > ~/typed'")
+    machine.wait_for("the window for the keys", f"{SESSION} niri msg --json windows | grep -q '\"typed\"'", 30)
+    time.sleep(2 * PATIENCE)
+    for key in ("y", "z", "ret"):
+        machine.press(key)
+    machine.wait_for("the letters of a German keyboard", "grep -qx zy /home/beonux/typed", 15)
+    machine.run("cp -a /run/vconsole.conf /etc/vconsole.conf && rm /run/vconsole.conf /home/beonux/typed")
+
+
 def expect_sharing(machine):
     """A call may show a screen or one window, and the pointer in it. The person chooses which one in the launcher."""
     asked = (f"{SESSION} busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop "
@@ -213,5 +226,5 @@ def expect_calm(machine):
 
 def expect_settings(machine):
     """Everything above, one after the other."""
-    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_sharing, expect_calm):
+    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
         check(machine)

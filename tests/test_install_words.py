@@ -37,9 +37,10 @@ class InstallWordsTests(unittest.TestCase):
         """A new text without a French one fails here, and so does one that is gone."""
         said = {text for text in (JOINED.sub("", text) for text in texts()) if FOR_PEOPLE.fullmatch(text)}
         said = {f"{{}} {text}" if text.startswith(("is ", "cannot ")) else text for text in said}
-        # Two rows of numbers, and two sentences that follow others.
+        # Rows of numbers, a sentence with one part or two, and two sentences that follow others.
         said -= {"{} {}."}
-        said |= {"{} GB", "  {}  {} GB  {}", "Write the USB key again.", "Nothing was changed."}
+        said |= {"{} GB", "  {}  {}  {} GB", "  {}  {}  {} GB  {}", "{} is ready for {} ({}, {})."}
+        said |= {"Write the USB key again.", "Nothing was changed."}
         self.assertEqual(sorted(said ^ set(table())), [])
 
     def test_a_gap_stays_a_gap(self):

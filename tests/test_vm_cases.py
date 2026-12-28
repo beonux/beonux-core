@@ -149,7 +149,7 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "correcthorse", "batterystaple"])
+                                         "correcthorse", "yz", "correcthorse", "batterystaple"])
         shots = list(dict.fromkeys(guest.shots))
         self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "slip", "desktop"])
         self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "settings-light", "signed-out"}, set(shots))

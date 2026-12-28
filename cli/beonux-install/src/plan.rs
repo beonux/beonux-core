@@ -52,6 +52,14 @@ pub fn writable(system: &Source, yes: bool) -> [Call; 2] {
     ]
 }
 
+/// Lay the letters of the running system as `layout` says. The desktop reads
+/// this file as soon as it changes. Without it a person would type the
+/// passphrase on other keys than the start screen reads.
+#[must_use]
+pub fn type_with(layout: &str) -> Call {
+    call("tee /etc/vconsole.conf").reads(&Secret::new(layout))
+}
+
 /// Divide `disk` as the image is divided, and copy the running system to it.
 ///
 /// `systemd-repart` finds the system, its hashes, the signature and the start

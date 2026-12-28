@@ -6,6 +6,8 @@ use std::collections::VecDeque;
 const KEY: &str = "vlhkbvtu-cdefghij";
 const HASH: &str = "0123456789abcdef0123456789abcdeffedcba9876543210fedcba9876543210";
 const EMPTY: &str = r#"PATH="/dev/sda" TYPE="disk" SIZE="64000000000" RO="0" MODEL="Fast""#;
+const TWO: &str = "PATH=\"/dev/sda\" TYPE=\"disk\" SIZE=\"64000000000\" RO=\"0\" MODEL=\"Fast\"\n\
+    PATH=\"/dev/vda\" TYPE=\"disk\" SIZE=\"42000000000\" RO=\"0\" MODEL=\"\"";
 const TABLE: &str = "label: gpt\n\n\
     /dev/sda1 : start= 1, size= 2, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=1\n\
     /dev/sda2 : start= 1, size= 2, type=77FF5F63-E7B6-4633-ACF4-1565B864C0E6, uuid=FEDCBA98-7654-3210-FEDC-BA9876543210\n\
@@ -111,16 +113,22 @@ fn want(disk: Option<&str>) -> Options {
 #[test]
 fn a_disk_gets_beonux_and_a_recovery_key() {
     let mut sys = Fake::new(&[
-        "/dev/sda",
+        "sda",
+        " 1 ",
         "german",
+        "us",
+        "yz",
+        "no",
         " de ",
-        "asdf",
+        "yz",
+        "",
         "two words",
         "two words",
         "ERASE",
         "wrong",
         "VLHKBVTU cdefghij",
     ]);
+    sys.disks = [TWO].into();
     let mut asks = want(None);
     asks.keyboard = None;
     assert_eq!(install(&mut sys, &asks), Ok(()));
@@ -132,7 +140,14 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
         sys.ran("mount --options remount,rw /efi"),
         "the key can still count its starts"
     );
-    let tee = sys.ran.iter().find(|c| c.words[0] == "tee").unwrap();
+    let mut tees = sys.ran.iter().filter(|c| c.words[0] == "tee");
+    for layout in ["us", "de"] {
+        let session = tees.next().unwrap();
+        assert_eq!(session.words[1], "/etc/vconsole.conf");
+        let wanted = Secret::new(&format!("XKBLAYOUT={layout}\n"));
+        assert_eq!(session.input, Some(wanted), "before the passphrase");
+    }
+    let tee = tees.next().unwrap();
     assert!(tee.words[1].ends_with("/start/loader/credentials/beonux-keyboard.cred"));
     assert_eq!(tee.input, Some(Secret::new("XKBLAYOUT=de\n")));
     assert!(sys.ran("cryptsetup luksFormat --batch-mode --type luks2 --key-file - /dev/sda8"));
@@ -185,8 +200,9 @@ fn nothing_is_written_unless_all_is_right() {
     assert!(refused(&|s| s.fails = "stty --file=/dev/tty echo", &good, disk).contains("stty"));
     assert!(refused(&|s| s.disks = [""].into(), &good, None).contains("No disk here"));
     assert!(refused(&same, &good, Some("/dev/sdb")).contains("not a disk"));
-    assert!(refused(&same, &["/dev/sdb"], None).contains("not a disk"));
-    assert!(refused(&same, &[], None).contains("Nobody"));
+    let two = |s: &mut Fake| s.disks = [TWO].into();
+    assert!(refused(&two, &["3", "0", "", "/dev/sdb", "x"], None).contains("No disk was chosen"));
+    assert!(refused(&two, &[], None).contains("Nobody"));
     assert!(refused(&same, &["two words"], disk).contains("Nobody"));
     assert!(refused(&same, &[], disk).contains("Nobody"));
     assert!(refused(&same, &["short"; 10], disk).contains("No passphrase"));
@@ -214,6 +230,34 @@ fn a_keyboard_must_be_known() {
     assert!(why(None, &["german"; 5]).contains("No keyboard was chosen"));
     assert!(why(None, &[]).contains("Nobody"));
     assert!(why(None, &["de"]).contains("Nobody"));
+    assert!(why(None, &["de", "yz"]).contains("Nobody"));
+    for name in [Some("de"), None] {
+        let mut sys = Fake::new(&["de"]);
+        sys.fails = "tee /etc/vconsole.conf";
+        let mut want = want(Some("/dev/sda"));
+        want.keyboard = name.map(String::from);
+        assert!(install(&mut sys, &want).is_err() && !sys.written());
+    }
+}
+
+#[test]
+fn a_disk_without_a_name_is_shown_by_its_size() {
+    let mut sys = Fake::new(&["2", "two words", "two words", "EFFACER", KEY]);
+    sys.disks = [TWO].into();
+    let table = TABLE.replace("sda", "vda");
+    sys.table = table.leak();
+    assert_eq!(install(&mut sys, &want(None)), Ok(()));
+    let said = sys.said.join("\n");
+    assert!(said.contains("\n  2  /dev/vda  42 GB\n"), "{said}");
+    assert!(said.contains(" for /dev/vda (42 GB)."), "{said}");
+}
+
+#[test]
+fn a_key_that_stays_read_only_does_not_stop_the_disk() {
+    let mut sys = Fake::new(&["two words", "two words", "ERASE", KEY]);
+    sys.fails = "mount --options remount,rw";
+    assert_eq!(install(&mut sys, &want(Some("/dev/sda"))), Ok(()));
+    assert!(sys.ran("mount --options remount,rw /efi"));
 }
 
 #[test]
@@ -225,7 +269,6 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         "veritysetup",
         "udevadm",
         "mount --options remount,ro",
-        "mount --options remount,rw",
         "cryptsetup luksFormat",
         "systemd-cryptenroll",
         "sync",

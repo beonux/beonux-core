@@ -44,7 +44,15 @@ mod tests {
         let french = of("fr_FR.UTF-8");
         for (english, wanted) in [
             ("Passphrase:", "Phrase secrète\u{a0}:"),
-            ("  /dev/sda  64 GB  Fast", "  /dev/sda  64\u{a0}Go  Fast"),
+            (
+                "  2  /dev/sda  64 GB  Fast",
+                "  2  /dev/sda  64\u{a0}Go  Fast",
+            ),
+            ("  2  /dev/vda  42 GB", "  2  /dev/vda  42\u{a0}Go"),
+            (
+                "beonux-v3_0.0.1 is ready for /dev/vda (42 GB).",
+                "beonux-v3_0.0.1 est prêt pour /dev/vda (42\u{a0}Go).",
+            ),
             (
                 "beonux-v3_0.0.1 is ready for /dev/sda (Fast 1.5, 64 GB).",
                 "beonux-v3_0.0.1 est prêt pour /dev/sda (Fast 1.5, 64\u{a0}Go).",

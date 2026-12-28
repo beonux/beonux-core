@@ -63,7 +63,13 @@ fn start(call: &Call) -> Result<String, String> {
         let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
         match done.status.success() {
             true => Ok(text(&done.stdout)),
-            false => Err(format!("{name}: {}", text(&done.stderr).trim())),
+            false => {
+                // One that was ended by a signal has said nothing.
+                let said = text(&done.stderr);
+                let how = done.status.to_string();
+                let said = Some(said.trim()).filter(|said| !said.is_empty());
+                Err(format!("{name}: {}", said.unwrap_or(&how)))
+            }
         }
     })
 }
@@ -118,6 +124,10 @@ mod tests {
             .run(&call("cat /no/such/file"))
             .unwrap_err()
             .starts_with("cat: "));
+        assert!(host
+            .run(&call("false"))
+            .unwrap_err()
+            .ends_with(": exit status: 1"));
         assert!(host
             .run(&call("no-such-program"))
             .unwrap_err()

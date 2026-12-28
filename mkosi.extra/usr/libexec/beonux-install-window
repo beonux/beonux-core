@@ -5,21 +5,24 @@ set -uo pipefail
 case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
   fr*)
     title='Installer Beonux'
-    erased='Ce programme installe Beonux sur un disque de cet ordinateur. Tout le contenu de ce disque est effacé.'
-    choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez ERASE.'
-    password='Votre mot de passe : '
+    erased='Ce programme installe Beonux sur un disque de cet ordinateur. Tout le contenu de ce disque sera effacé.'
+    choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez EFFACER.'
+    password='Tapez votre mot de passe et appuyez sur Entrée. Il ne s’affiche pas.'
     close='Appuyez sur Entrée pour fermer cette fenêtre. '
     ;;
   *)
     title='Install Beonux'
     erased='This puts Beonux on a disk of this computer. Everything on that disk is erased.'
     choice='You choose the disk, and nothing is written before you type ERASE.'
-    password='Your password: '
+    password='Type your password and press Return. It is not shown.'
     close='Press Return to close this window. '
     ;;
 esac
 
-printf '\e]2;%s\a%s\n%s\n\n' "$title" "$erased" "$choice"
-sudo --prompt="$password" /usr/bin/beonux-install
+# The welcome of a new account lies above every window, and would cover the recovery key.
+dms ipc call welcome close >/dev/null 2>&1
+
+printf '\e]2;%s\a%s\n%s\n\n%s\n' "$title" "$erased" "$choice" "$password"
+sudo /usr/bin/beonux-install
 echo
 read -rp "$close" _

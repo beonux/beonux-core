@@ -44,32 +44,53 @@ fn pick<S: System>(sys: &mut S, want: &Options) -> Result<Disk, String> {
     if usable.is_empty() {
         return Err("No disk here can take Beonux. It needs 30 GB and must not be in use.".into());
     }
+    if let [only] = usable[..] {
+        return Ok(only.clone());
+    }
     sys.say("These disks can take Beonux:");
-    for d in usable {
-        sys.say(&format!(
-            "  {}  {}  {}",
+    for (number, d) in (1..).zip(&usable) {
+        let row = format!(
+            "  {number}  {}  {}  {}",
             d.path,
             disk::size(d.bytes),
             d.model
-        ));
+        );
+        sys.say(row.trim_end());
     }
-    let path = sys.ask("Which one?")?;
-    disk::choose(&all, path.trim()).cloned()
+    for _ in 0..TRIES {
+        let answer = sys.ask("Which one? Type its number:")?;
+        let is = |number: usize, d: &Disk| {
+            answer.trim() == number.to_string() || answer.trim() == d.path
+        };
+        if let Some((_, found)) = (1..).zip(&usable).find(|(number, d)| is(*number, d)) {
+            return Ok((*found).clone());
+        }
+        sys.say("There is no disk of that number.");
+    }
+    Err("No disk was chosen. Nothing was changed.".into())
 }
 
-/// The keyboard, from the options or a person.
+/// The keyboard, from the options or a person. The running system uses it from
+/// here on, so the passphrase is typed on the keys that will open the disk.
 fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<Keyboard, String> {
     if let Some(name) = &want.keyboard {
-        return keyboard::named(name).ok_or_else(|| format!("There is no keyboard {name}."));
+        let found = keyboard::named(name).ok_or_else(|| format!("There is no keyboard {name}."))?;
+        sys.run(&plan::type_with(&found.desktop))?;
+        return Ok(found);
     }
     for _ in 0..TRIES {
         let name =
             sys.ask("Which keyboard do you have? Its short name, such as us, gb, fr or de:")?;
-        if let Some(found) = keyboard::named(name.trim()) {
-            sys.ask("Type some letters to see that they come out right, then press Return:")?;
+        let Some(found) = keyboard::named(name.trim()) else {
+            sys.say("There is no keyboard of that name.");
+            continue;
+        };
+        sys.run(&plan::type_with(&found.desktop))?;
+        sys.ask("Type some letters, also y, z, a and q, then press Return:")?;
+        let wrong = sys.ask("If they came out right, press Return. If not, type no:")?;
+        if wrong.trim().is_empty() {
             return Ok(found);
         }
-        sys.say("There is no keyboard of that name.");
     }
     Err("No keyboard was chosen. Nothing was changed.".into())
 }
@@ -118,7 +139,8 @@ fn keep<S: System>(sys: &mut S, key: &Secret) -> Result<(), String> {
 }
 
 /// Copy the running system to the disk. Nothing writes to the start files of
-/// the key meanwhile, and whatever happens they can be written to afterwards.
+/// the key meanwhile. They can be written to again afterwards, if the key lets
+/// them: that is for its next start and does not matter to the disk.
 fn copy<S: System>(sys: &mut S, system: &Source, target: &str) -> Result<(), String> {
     let fresh = sys.read("/proc/sys/kernel/random/uuid")?;
     for step in plan::writable(system, false) {
@@ -126,7 +148,7 @@ fn copy<S: System>(sys: &mut S, system: &Source, target: &str) -> Result<(), Str
     }
     let copied = sys.run(&plan::divide(target));
     for step in plan::writable(system, true) {
-        sys.run(&step)?;
+        drop(sys.run(&step));
     }
     copied?;
     for step in plan::number(target, &fresh) {
@@ -195,12 +217,13 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     }
     let system = running(sys)?;
     let target = pick(sys, want)?;
+    let size = disk::size(target.bytes);
+    let about = [target.model.as_str(), &size].map(str::trim);
+    let about = about.iter().filter(|word| !word.is_empty());
+    let about = about.copied().collect::<Vec<_>>().join(", ");
     sys.say(&format!(
-        "{} is ready for {} ({}, {}).",
-        system.name,
-        target.path,
-        target.model,
-        disk::size(target.bytes)
+        "{} is ready for {} ({about}).",
+        system.name, target.path
     ));
     if want.dry_run {
         sys.run(&plan::clear())?;
@@ -210,7 +233,9 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     let keys = keyboard(sys, want)?;
     let pass = passphrase(sys)?;
     sys.say(&format!("Everything on {} will be erased.", target.path));
-    if sys.ask("Type ERASE to go on:")? != "ERASE" {
+    // The word is understood in every language that the question has.
+    let word = sys.ask("Type ERASE to go on:")?;
+    if !["ERASE", "EFFACER"].contains(&word.trim()) {
         return Err("Nothing was changed.".into());
     }
     // A disk can come into use, or be another one, while a person reads.
