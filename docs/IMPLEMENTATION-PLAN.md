@@ -469,7 +469,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F79 | Medium | Verification and Reliability | ClusterFuzzLite has no storage repository, prune or coverage job; one seed per target; no corpus replay in `make check`; `fuzz/Cargo.lock` is not committed and `libfuzzer-sys` floats | workflows; `fuzz/` | Read | Open | P1.19 |
 | F80 | Medium | Verification and Reliability | 10 siblings fuzz the same helper scripts with one copied Atheris harness, not their own parsers | sibling `.clusterfuzzlite` | Read | Open | P1.19 |
 | F81 | Medium | Product, DX and Observability | Suggested account names can be invalid or empty: "3D Ana" gives `3d`; a Chinese name gives nothing | `derive_account_name` run from the shipped script; the image no longer suggests a name (D51), the Rust function still does | Verified | Partial | P1.17 |
-| F82 | Medium | Architecture and Features | `/usr/share/beonux/shell` holds a second copy of the shell: 2,064 files, 51.6 MB. The session uses `/usr/lib/beonux-shell` | file count; `DMS_SHELL_DIR` | Verified | Open | P1.20 |
+| F82 | Medium | Architecture and Features | `/usr/share/beonux/shell` holds a second copy of the shell: 2,064 files, 51.6 MB. The session uses `/usr/lib/beonux-shell`. Removed on 2026-12-28; the tests of this repository read that old copy, so they passed for a bar of 42 while the shell that ships has 41, and they moved to beonux-shell | file count; `DMS_SHELL_DIR`; to be confirmed in an image | Verified | Partial | P1.20 |
 | F83 | Medium | Architecture and Features | beonux-settings duplicates at least 11 files of beonux-core; `beonux-create-account` and its unit had drifted and are now only here. The image does not use the package | `diff` | Verified | Partial | P1.20 |
 | F84 | High | Architecture and Features | Pins trail their branches by 3 to 8 commits; the beonux-upgrade pin is only on a feature branch; beonux-iso builds from whatever sibling checkouts are on disk | PKGBUILDs; `stage-desktop.sh` | Verified | Open | P1.21 |
 | F85 | High | Architecture and Features | beonux-calamares installs a mutable system with pacstrap, a 2 GiB ESP and no verity or slots | its configuration | Read | Open | P1.22 |
@@ -646,7 +646,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.17 Rust workspace for all first-party tools | Added | Next | port the 10 programs, delete them one by one | no first-party shell or Python program in the image |
 | P1.18 Lean tied to shipped code | Added | Next | model, differential test, honest threat model; remove templates | every theorem cited exists and names its function |
 | P1.19 ClusterFuzzLite on shipped code | Added | Next | new targets, corpus, prune, coverage, replay | every shipped parser has a target |
-| P1.20 Remove copies | Added | Next | vendored shell, duplicated settings | every first-party file has one owner |
+| P1.20 Remove copies | Added | Partial | vendored shell, duplicated settings | every first-party file has one owner |
 | P1.21 Family lock file | Added | Next | one file pins all members | image and ISO build from the same commits |
 | P1.22 One installer path | Added | Next | apply D23 | one documented way to install |
 | P1.23 Useful SBOM and size report | Added | Next | sizes, licences, package URLs | each megabyte has an owner |
@@ -1339,7 +1339,7 @@ theorem cmp_trans (a b c : Version) :
 #### P1.20. Remove Copies
 
 - **Problem:** F82, F83.
-- **Change:** Delete the vendored shell after moving beonux-iso to the package. Make beonux-settings the owner of shared configuration and install it as a package. Reconcile `beonux-create-account` first: this repository's version is the newer and has the six languages.
+- **Change:** The vendored shell is deleted, and beonux-iso takes the shell only from beonux-shell (2026-12-28). Make beonux-settings the owner of shared configuration and install it as a package. Reconcile `beonux-create-account` first: this repository's version is the newer and has the six languages.
 - **Files:** `mkosi.extra/usr/share/beonux/shell/`, `mkosi.extra/etc/`, beonux-settings, beonux-iso `scripts/stage-desktop.sh`.
 - **Interface:** none.
 - **Test first:** `check-image-origin.py` lists files in the image owned by no package or by two sources; it lists 2,064 shell files today.

@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import tempfile
+import re
 import unittest
 from pathlib import Path
 
@@ -184,6 +185,15 @@ class DefaultAppsTests(unittest.TestCase):
         done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
         self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update",
                                                     "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
+
+    def test_no_key_ends_the_session_at_once(self):
+        """Signing out closes every app with what is not saved, so a key only opens the menu that asks."""
+        keys = dict(re.findall(r"(?m)^    (\S+)[^{\n]*\{ (.*); \}$", niri_config()))
+        self.assertNotIn("quit", keys.values())
+        self.assertEqual(keys["Mod+Shift+E"], keys["Ctrl+Alt+Delete"])
+        self.assertIn('"lock" "lock"', keys["Mod+Escape"])
+        for number in "12345":
+            self.assertEqual(keys[f"Mod+Shift+{number}"], f"move-column-to-workspace {number}")
 
     def test_nothing_checks_arch_packages(self):
         """beonux is updated as a whole image."""

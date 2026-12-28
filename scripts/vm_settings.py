@@ -111,7 +111,9 @@ def expect_shortcuts(machine):
     folder = "/home/beonux/.config/niri"
     machine.run(f"runuser -u beonux -- mkdir -p {folder}/beonux && "
                 f"runuser -u beonux -- tee {folder}/beonux/shortcuts.kdl >/dev/null <<'EOF'\n{SHORTCUTS}EOF")
-    machine.run(f"runuser -u beonux -- niri validate -c {folder}/config.kdl")
+    unknown = machine.run(f"runuser -u beonux -- niri validate -c {folder}/config.kdl").strip()
+    if unknown:
+        raise Failure(f"The window manager does not know this, so a key does nothing:\n{unknown}")
     machine.run(f"grep -q beonux/shortcuts.kdl {folder}/config.kdl && rm {folder}/beonux/shortcuts.kdl")
 
 

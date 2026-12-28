@@ -1,0 +1,352 @@
+"""The cases of test-vm.py pass on a system that keeps every promise, and fail when one is broken."""
+
+import contextlib
+import hashlib
+import http.client
+import http.server
+import io
+import subprocess
+import sys
+import tempfile
+import unittest
+import warnings
+from pathlib import Path
+from unittest import mock
+
+from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
+from stand_in_vm import SCRIPTS, Clock, load
+
+test_vm = load("test-vm")
+vm_settings = sys.modules["vm_settings"]
+Failure = vm_machine.Failure
+# What a case asks although it goes on whatever the answer is.
+ANY_ANSWER = ("niri msg action quit",)
+RUN = subprocess.run
+
+
+class QuickServer(http.server.ThreadingHTTPServer):
+    """The script's server, which stops at once when a test is over."""
+
+    def serve_forever(self, poll_interval=0.01):
+        """Look often whether it should stop."""
+        super().serve_forever(poll_interval)
+
+
+class WithGuest(unittest.TestCase):
+    """One computer with the made-up system, one release for it, and a clock that does not wait."""
+
+    def setUp(self):
+        """Put the stand-ins in place. The host has a graphics card."""
+        # The script leaves the end of the files it sums up to Python, which would say so here each time.
+        self.enterContext(warnings.catch_warnings())
+        warnings.simplefilter("ignore", ResourceWarning)
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.clock = Clock()
+        for module in (test_vm, vm_settings, vm_machine):
+            self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
+        self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
+        self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))
+        self.gpg = []
+        self.enterContext(mock.patch.object(test_vm.subprocess, "run", self.sign))
+        self.enterContext(mock.patch.object(test_vm.subprocess, "check_output", self.sign))
+        self.said = io.StringIO()
+        self.enterContext(contextlib.redirect_stdout(self.said))
+
+    def sign(self, command, **_):
+        """Stands in for gpg: the public key of a folder is its name, and a signature says whose it is."""
+        self.gpg.append(command)
+        name = Path(command[command.index("--homedir") + 1]).name.encode()
+        if "--detach-sign" in command:
+            Path(command[command.index("--output") + 1]).write_bytes(b"signed by " + name)
+        return name
+
+    def guest(self, name="guest", **broken):
+        """A new computer, whose answers to some commands are others."""
+        work = self.folder / name
+        work.mkdir()
+        found = Guest(None, work, work)
+        found.broken = broken
+        return found
+
+    def release(self, name="work"):
+        """Version 0.0.2 in a folder, and the site that offers it."""
+        build, work = self.folder / f"{name}-build", self.folder / name
+        for folder in (build, work):
+            folder.mkdir()
+        for file in ("beonux_0.0.2.efi", "beonux_0.0.2.usr.0a1b.raw.zst", "beonux_0.0.2.usr-verity.0a1b.raw.zst",
+                     "beonux_0.0.2.raw.zst", "beonux_0.0.2.manifest"):
+            (build / file).write_text(file, encoding="utf-8")
+        found = test_vm.Release(build, work)
+        self.addCleanup(found.server.server_close)
+        self.addCleanup(found.server.shutdown)
+        return found
+
+    def run_case(self, case, name="guest", broken=None):
+        """Run a case on a new computer and return that."""
+        guest = self.guest(name)
+        guest.broken = broken or {}
+        guest.write_disk()
+        release = self.release(f"{name}-release") if case in ("update", "rollback") else None
+        if release:
+            guest.site = release.site
+        if case == "rollback":
+            guest.healthy = {"0.0.1"}
+        test_vm.CASES[case](guest, release)
+        return guest
+
+    def fails(self, case, words, broken):
+        """The case fails for the reason that fits the broken promise."""
+        name = f"{case}-{len(list(self.folder.iterdir()))}"
+        with self.subTest(case=case, words=words), self.assertRaisesRegex(Failure, words):
+            self.run_case(case, name, broken)
+
+
+class TestEveryPromise(WithGuest):
+    """No command of a case may fail unnoticed."""
+
+    def check(self, case):
+        """Run the case once, then once for each of its commands with that one failing."""
+        # The site has another port each time, so a command counts up to its address.
+        asked = dict.fromkeys(command.partition("10.0.2.2")[0] for command in self.run_case(case).asked)
+        silent = []
+        for number, command in enumerate(asked):
+            if any(part in command for part in ANY_ANSWER) or command == "pgrep -u beonux":
+                continue
+            try:
+                self.run_case(case, f"{number}", {command: (1, "broken")})
+            except Failure:
+                continue
+            silent.append(command)
+        return asked, silent
+
+    def test_the_first_sign_in_and_the_desktop(self):
+        """Every command that fails there stops the case."""
+        asked, silent = self.check("signin")
+        self.assertGreater(len(asked), 70)
+        self.assertEqual(silent, [])
+
+    def test_the_changed_system(self):
+        """The last command there must fail, so it is not tried here."""
+        _, silent = self.check("tamper")
+        self.assertEqual(silent, [])
+
+    def test_the_update(self):
+        """The first try must be refused, and the second must work."""
+        _, silent = self.check("update")
+        self.assertEqual(silent, [])
+
+    def test_the_way_back(self):
+        """The check of the login screen fails there on purpose, on the new version only."""
+        _, silent = self.check("rollback")
+        self.assertEqual(silent, [])
+
+
+class TestSignIn(WithGuest):
+    """What the first sign-in types, sees and refuses."""
+
+    def test_what_is_typed_and_photographed(self):
+        """The public password opens nothing. The person's own one does, also after a change."""
+        guest = self.run_case("signin")
+        typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
+        self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "correcthorse", "correcthouse", "correcthorse",
+                                         "correcthorse", "correcthorse", "batterystaple"])
+        shots = list(dict.fromkeys(guest.shots))
+        self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "slip", "desktop"])
+        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "settings-light", "signed-out"}, set(shots))
+        self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
+        self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
+        self.assertIn("Memory with an idle desktop", self.said.getvalue())
+
+    def test_it_needs_a_graphics_card(self):
+        """Without one the desktop would never be drawn."""
+        with mock.patch.object(test_vm, "RENDER", None):
+            self.fails("signin", "This needs a render node", {})
+
+    def test_each_wrong_answer_has_its_reason(self):
+        """The system works, but says something it should not."""
+        for words, broken in (
+            ("The desktop opened after: wrong", {"pgrep -u beonux": (0, "42")}),
+            ("Something listens on the network:\ntcp 0.0.0.0:22", {"ss -Htulnp": "tcp 0.0.0.0:22"}),
+            ("Looking for updates needs a password: Access denied", {"CheckNew": "Access denied"}),
+            (r"Files would show partitions of the system: \['/dev/vda3='\]", {"UDISKS_IGNORE": "/dev/vda2=1\n/dev/vda3="}),
+            (r"Files would show partitions of the system: \['/dev/vda2=1'\]", {"UDISKS_IGNORE": "/dev/vda2=1"}),
+            ("The boot check ended with status 1:\ngreetd failed", {
+                "systemctl start beonux-health": (1, ""), "systemctl --failed": "greetd failed"}),
+            ("The launcher would find only 2 settings", {"catalogue": "[1, 2]"}),
+            ("does not tell the values of its settings: ''", {"settings values": ""}),
+            ("System Settings should be 900 wide", {"beonux-system-settings size": "900 556"}),
+        ):
+            self.fails("signin", words, broken)
+
+    def test_a_window_too_many_is_seen(self):
+        """Kitty with two windows, and System Settings with none or two."""
+        two = '[{"id": 1, "layout": {}}, {"id": 2, "layout": {}}]'
+        guest = self.guest("two", **{"niri msg --json windows": two})
+        with self.assertRaisesRegex(Failure, "One window was opened, but the window manager has 2"):
+            test_vm.show_a_window(guest)
+        self.fails("signin", "System Settings has 0 windows", {"settings openWith": ""})
+
+    def test_the_overview_must_open_change_nothing_and_close(self):
+        """And what can be done with a window is offered only while Super is held."""
+        shown, changed = "Super and Tab did not show all windows, or changed them", iter(range(9))
+        for words, broken in (
+            (shown, {"overview-state": '{"is_open": false}'}),
+            (shown, {"niri msg --json windows": lambda _: f'[{{"layout": {next(changed)}}}]'}),
+            ("Escape did not leave the overview", {"overview-state": '{"is_open": true}'}),
+        ):
+            with self.subTest(words=words), self.assertRaisesRegex(Failure, words):
+                vm_settings.expect_overview(self.guest(f"overview-{len(list(self.folder.iterdir()))}", **broken))
+        guest = self.guest("pill")
+        with (mock.patch.object(guest, "press"), self.assertRaisesRegex(Failure, "nothing was offered for the window")):
+            vm_settings.expect_pill(guest)
+
+
+class TestUpdates(WithGuest):
+    """An update, one from a stranger, one that is broken, and a changed disk."""
+
+    def test_the_site_offers_what_an_update_needs(self):
+        """The parts and the boot file with their sums, but not the whole disk. A key is dated yesterday."""
+        release = self.release()
+        names = {"beonux_0.0.2.efi", "beonux_0.0.2.usr.0a1b.raw.zst", "beonux_0.0.2.usr-verity.0a1b.raw.zst"}
+        self.assertEqual(release.version, "0.0.2")
+        link = http.client.HTTPConnection("127.0.0.1", release.server.server_port)
+        self.addCleanup(link.close)
+        with contextlib.redirect_stderr(io.StringIO()):
+            link.request("GET", "/SHA256SUMS")
+            sums = dict(reversed(line.split()) for line in link.getresponse().read().decode().splitlines())
+        self.assertEqual(sums, {name: hashlib.sha256(name.encode()).hexdigest() for name in names})
+        self.assertEqual(release.sign("somebody"), b"somebody")
+        self.assertEqual((release.work / "somebody").stat().st_mode & 0o777, 0o700)
+        self.assertEqual(len(self.gpg), 3)
+        for command in self.gpg:
+            self.assertEqual(command[command.index("--faked-system-time") + 1], f"{int(self.clock.now) - 86400}!")
+
+    def test_the_new_version_starts_and_stays(self):
+        """The one from a stranger is refused first."""
+        guest = self.run_case("update")
+        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.2", 3, b"trusted-again"))
+        self.assertIn("Refused an update signed by a stranger", self.said.getvalue())
+
+    def test_an_update_that_goes_wrong_is_seen(self):
+        """Each step has its own reason."""
+        for words, broken in (
+            ("An update signed by a stranger was not refused", {"beonux-update --try-once": "installed"}),
+            ("An update signed by a stranger was not refused", {"PARTTYPE,PARTLABEL": "usr_0.0.1\nusr_0.0.2"}),
+            ("refused, but not for its signature:\nno room", {"beonux-update --try-once": (1, "no room")}),
+            ("refused, but not for its signature", {"beonux-update --try-once": (1, "No public key, made in the future")}),
+            ("Expected 0.0.2 to start, found 0.0.1", {"echo $IMAGE_VERSION": "0.0.1"}),
+            ("the update is still on trial", {"ls /efi/EFI/Linux": "beonux_0.0.2+2-1.efi"}),
+        ):
+            self.fails("update", words, broken)
+
+    def test_an_update_that_does_not_stay_is_seen(self):
+        """It started once, and the old system is back after it was kept."""
+        found = iter(["0.0.1", "0.0.2", "0.0.2", "0.0.1"])
+        self.fails("update", "The update did not stay after it was kept", {
+            "echo $IMAGE_VERSION": lambda _: next(found)})
+
+    def test_a_broken_update_is_given_up(self):
+        """Three tries, then the old system with its files."""
+        guest = self.run_case("rollback")
+        self.assertEqual((guest.version, guest.starts), ("0.0.1", 5))
+        self.assertEqual(self.said.getvalue().count("the broken update was not approved"), 3)
+        for words, version in (("Attempt 1 of 3 started 0.0.1", "0.0.1"), ("Expected 0.0.1 to return, found 0.0.2", None)):
+            found = iter(["0.0.1"])
+            self.fails("rollback", words, {"echo $IMAGE_VERSION": lambda _, found=found, v=version: next(found, v or "0.0.2")})
+        self.fails("rollback", "The broken update was approved", {"ls /efi/EFI/Linux": "beonux_0.0.2.efi"})
+
+    def test_a_changed_block_is_refused(self):
+        """The whole sector is changed on the disk, and the kernel must refuse it, at the start or when it is read."""
+        guest = self.run_case("tamper")
+        self.assertIn("The changed block was refused: Input/output error", self.said.getvalue())
+        self.assertEqual(guest.shell.sent, [b"systemctl poweroff\n"])
+        with guest.disk.open("rb") as disk:
+            disk.seek(SECTOR)
+            self.assertEqual(disk.read(len(GOOD)), bytes(byte ^ 0xFF for byte in GOOD[:512]) + GOOD[512:])
+        self.fails("tamper", "A changed block was read as if nothing had happened", {"dd if=/dev/mapper/usr": ""})
+
+    def test_a_changed_system_may_also_not_start(self):
+        """That is as good a refusal."""
+        guest = self.guest()
+        guest.write_disk()
+        with mock.patch.object(guest, "start", side_effect=[None, Failure("no root shell")]):
+            guest.process = mock.Mock()
+            test_vm.case_tamper(guest, None)
+        self.assertIn("The changed system did not start: no root shell", self.said.getvalue())
+
+
+class TestProgram(WithGuest):
+    """The program around the cases."""
+
+    def run_main(self, *args, case=None):
+        """Run it with one computer of ours. Returns how it ended and what it printed."""
+        made = []
+
+        def computer(image, work, results):
+            """Remember the computer, to look at it later."""
+            made.append(Guest(image, work, results))
+            return made[-1]
+
+        out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        ended = None
+        with (mock.patch.object(test_vm, "Machine", computer), mock.patch.dict(test_vm.CASES, {"signin": case} if case else {}),
+              mock.patch.object(sys, "argv", ["x", *map(str, args)]), contextlib.redirect_stdout(out),
+              mock.patch.dict("os.environ", {"TMPDIR": str(self.folder)})):
+            try:
+                test_vm.main()
+            except SystemExit as end:
+                ended = end.code
+        out.flush()
+        self.computer = made[0]
+        return ended, out.buffer.getvalue().decode()
+
+    def test_a_case_that_passes_says_how_long_it_took(self):
+        """The computer is off afterwards, and its results are kept."""
+        self.release("next")
+
+        def case(machine, release):
+            """Two starts in twelve seconds."""
+            machine.start()
+            machine.start()
+            self.clock.sleep(12)
+            self.addCleanup(release.server.server_close)
+            self.addCleanup(release.server.shutdown)
+            self.assertEqual(release.version, "0.0.2")
+
+        ended = self.run_main("signin", "disk.raw", self.folder / "a/results", "--next", self.folder / "next-build", case=case)
+        self.assertEqual(ended, (None, "PASS signin in 12s, 2 start(s)\n"))
+        self.assertIsNone(self.computer.process)
+        self.assertEqual((self.computer.image, self.computer.results),
+                         (Path("disk.raw").resolve(), (self.folder / "a/results").resolve()))
+
+    def test_a_case_that_fails_keeps_what_the_system_says(self):
+        """A picture and the journal, or why there is none."""
+        results = self.folder / "results"
+        for answer, kept in (((0, "greetd died"), "greetd died"), (Failure("silence"), "No answer: silence\n")):
+            def case(machine, _release, answer=answer):
+                """Fail while the computer is on."""
+                machine.start()
+                machine.try_run = mock.Mock(side_effect=[answer])
+                raise Failure("no desktop")
+
+            self.assertEqual(self.run_main("signin", "disk.raw", results, case=case), ("FAIL signin: no desktop", ""))
+            self.assertEqual((results / "journal.log").read_text(encoding="utf-8"), kept)
+            self.assertEqual(self.computer.shots, ["failure"])
+            self.assertIsNone(self.computer.process)
+
+    def test_a_computer_that_is_off_is_not_asked(self):
+        """There is no screen and no journal then."""
+        ended, _ = self.run_main("signin", "disk.raw", self.folder / "results", case=mock.Mock(side_effect=Failure("off")))
+        self.assertEqual((ended, self.computer.shots), ("FAIL signin: off", []))
+
+    def test_an_update_needs_a_newer_build(self):
+        """The program says so before it starts anything."""
+        done = RUN([sys.executable, SCRIPTS / "test-vm.py", "rollback", "disk.raw", self.folder / "results"],
+                   capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("rollback needs --next", done.stderr)
+        self.assertFalse((self.folder / "results").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -152,6 +152,12 @@ binds {
     Mod+4 { focus-workspace 4; }
     Mod+5 { focus-workspace 5; }
 
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+
     // The shell takes the pictures, and keeps them in Pictures/Screenshots.
     Print repeat=false hotkey-overlay-title="Take a picture of a part of the screen" { spawn "dms" "screenshot" "region"; }
     Ctrl+Print repeat=false hotkey-overlay-title="Take a picture of the screen" { spawn "dms" "screenshot" "full"; }
@@ -160,11 +166,17 @@ binds {
     XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
     XF86AudioMute repeat=false allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMicMute repeat=false allow-when-locked=true hotkey-overlay-title="Microphone on or off" { spawn "dms" "ipc" "call" "audio" "micmute"; }
+    XF86AudioPlay repeat=false allow-when-locked=true hotkey-overlay-title="Play or pause" { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioNext repeat=false allow-when-locked=true hotkey-overlay-title="Next track" { spawn "dms" "ipc" "call" "mpris" "next"; }
+    XF86AudioPrev repeat=false allow-when-locked=true hotkey-overlay-title="Previous track" { spawn "dms" "ipc" "call" "mpris" "previous"; }
     XF86MonBrightnessUp { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
     XF86MonBrightnessDown { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
 
     Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
-    Mod+Shift+E { quit; }
+    // Signing out ends every app, so a key only opens the menu that asks.
+    Mod+Shift+E repeat=false hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    Mod+Escape repeat=false hotkey-overlay-title="Lock the screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
 }
 
 // What you choose in Settings. A missing file is fine.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zero-dependency coverage verification harness for beonux (Rust LLVM coverage + Python trace).
+# Coverage of the Rust program, measured with LLVM. scripts/coverage.py measures the Python programs.
 # Enforces 100% line/function coverage on cli/beonux-ctl/src/.
 set -euo pipefail
 

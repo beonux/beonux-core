@@ -1,0 +1,189 @@
+"""A stand-in for the system inside the virtual computer, for the cases of test-vm.py and the checks of vm_settings.py.
+
+It answers the few questions that need an answer from a small model of the system. Every other command works. A test
+breaks one promise at a time, and the case must then fail.
+"""
+
+import base64
+import json
+import re
+import sys
+
+from stand_in_vm import SCRIPTS
+
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+import vm_machine  # noqa: E402  the same module that the scripts import
+
+USR = "8484680c-9521-48c6-9c11-b0720656f69e"
+# Where the case for a changed system reads: a block well inside the partition, which starts at sector 16.
+SECTOR, GOOD = 16 * 512 + 20000 * 4096, b"system" * 100
+DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}
+
+
+class Process:
+    """The process of a computer that is on until it is told to go off."""
+
+    code = None
+
+    def poll(self):
+        """The exit status, or nothing."""
+        return self.code
+
+    def wait(self, timeout):
+        """It went off as asked."""
+        self.code = 0
+        return timeout
+
+
+class Shell:
+    """The line to the root shell, for what is sent without waiting for an answer."""
+
+    def __init__(self):
+        """Nothing was sent yet."""
+        self.sent = []
+
+    def sendall(self, text):
+        """Write it down."""
+        self.sent.append(text)
+
+
+class Guest(vm_machine.Machine):
+    """A computer whose own methods are real where they only build on `ask`, `try_run` and `screenshot`."""
+
+    def __init__(self, image, work, results):
+        """The system as it is built: one version, no windows but the welcome, and an unsigned-in person."""
+        self.image, self.work, self.results = image, work, results
+        self.starts, self.asked, self.keys, self.shots, self.broken = 0, [], [], [], {}
+        self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
+        self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
+        self.blessed, self.key, self.site = {"0.0.1"}, b"", None
+        self.windows = [self.window(1, "welcome")]
+        self.overview, self.held_until, self.look = False, 0, 0
+        self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
+
+    @staticmethod
+    def window(number, app):
+        """A window as niri describes it."""
+        return {"id": number, "app_id": app, "layout": {"window_size": [1165, 720]}}
+
+    def model(self):
+        """What a command looks like, and what this system answers: a text, or a function of the command."""
+        return (
+            (r"echo \$IMAGE_VERSION", lambda _: self.version),
+            (r"^ss -Htulnp", ""),
+            (r"^pgrep -u beonux$", (1, "")),
+            (r"^systemctl start beonux-health", lambda _: self.check_health()),
+            (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
+            (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
+            (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
+            (r"base64 -d > /etc/systemd/import-pubring", self.trust),
+            (r"^beonux-(update --try-once|upgrade apply)", lambda _: self.update()),
+            (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
+            (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
+                {"type": USR, "name": "_empty", "start": 1}, {"type": USR.upper(), "name": "usr_0.0.1", "start": 16}]}})),
+            (r"^beonux-system-settings size", "1165 720"),
+            (r"^beonux-system-settings pages", "wifi\nsound"),
+            (r"^beonux-system-settings catalogue", json.dumps(["setting"] * 120)),
+            (r"settings values", json.dumps(DESKTOP)),
+            (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
+            (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
+            (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
+            (r"^for id in .*close-window", lambda _: self.windows.clear()),
+            (r"@.host kitty$", lambda _: self.open_once("kitty")),
+            (r"close-window --id (\d+)$", self.close_window),
+            (r"niri msg --json windows$", lambda _: json.dumps(self.windows)),
+        )
+
+    def write_disk(self):
+        """A disk that is empty but for the one block that is read."""
+        with self.disk.open("wb") as disk:
+            disk.seek(SECTOR)
+            disk.write(GOOD)
+
+    def read_block(self):
+        """The kernel gives a block only when it is the one that was built."""
+        with self.disk.open("rb") as disk:
+            disk.seek(SECTOR)
+            return "" if disk.read(len(GOOD)) == GOOD else (1, "Input/output error")
+
+    def open_once(self, app):
+        """One window for each program."""
+        if app not in [window["app_id"] for window in self.windows]:
+            self.windows.append(self.window(len(self.windows) + 2, app))
+        self.draw()
+
+    def close_window(self, command):
+        """The window with the number at the end of the command."""
+        self.windows = [window for window in self.windows if str(window["id"]) != command.rsplit(" ", 1)[1]]
+
+    def draw(self):
+        """The screen looks different now."""
+        self.look += 1
+
+    def trust(self, command):
+        """Take over the key for updates."""
+        self.key = base64.b64decode(command.split()[1])
+
+    def update(self):
+        """Install what the site offers, if the trusted key signed it."""
+        signed = (self.site / "SHA256SUMS.gpg").read_bytes()
+        if signed != b"signed by " + self.key:
+            return 1, "gpg: Can't check signature: No public key"
+        self.next, self.tries = "0.0.2", 3
+        return "installed"
+
+    def check_health(self):
+        """A healthy version is approved and stays."""
+        if self.version not in self.healthy:
+            return 1, ""
+        self.blessed.add(self.version)
+        return ""
+
+    def start(self, seconds=180):
+        """Start the version whose turn it is: the new one while it has tries left or was approved."""
+        self.starts += 1
+        self.process = Process()
+        if self.next in self.blessed or (self.next and self.tries):
+            self.version, self.tries = self.next, self.tries - 1
+        elif self.next:
+            self.version = "0.0.1"
+
+    def restart(self):
+        """Off and on."""
+        self.start()
+
+    def close(self):
+        """Off."""
+        self.process = None
+
+    def ask(self, name, **arguments):
+        """Take the keys, which show the overview, or what can be done while Super is held."""
+        keys = [key["data"] for key in arguments["keys"]]
+        self.keys.append(keys)
+        if keys == ["meta_l", "tab"]:
+            self.overview = True
+        if keys == ["esc"]:
+            self.overview = False
+        if keys == ["meta_l"]:
+            self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000
+
+    def screenshot(self, name):
+        """A picture that is large enough, and the same as long as nothing changes on the screen."""
+        self.shots.append(name)
+        held = vm_machine.time.monotonic() < self.held_until
+        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {held};".encode() * 5000)
+
+    def try_run(self, command, seconds=30):
+        """A broken promise first, then the model, and otherwise it works."""
+        self.asked.append(command)
+        for part, answer in self.broken.items():
+            if part in command:
+                return self.reply(answer, command)
+        return next((self.reply(answer, command) for pattern, answer in self.answers if pattern.search(command)), (0, ""))
+
+    @staticmethod
+    def reply(answer, command):
+        """An answer as a status and a text."""
+        found = answer(command) if callable(answer) else answer
+        return found if isinstance(found, tuple) else (0, found or "")

@@ -68,6 +68,8 @@ for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist
     usr/share/icons/{beonux,beonux-dark}/index.theme; do
     test -s "${ROOT}/$file" || { echo "Missing desktop component: $file" >&2; exit 1; }
 done
+# The shell and the system carry one code name.
+grep -qx Prodigy "${ROOT}/usr/lib/beonux-shell/CODENAME" || { echo "The shell has another code name" >&2; exit 1; }
 systemctl --root="${ROOT}" --global enable beonux-seed-config.service dms.service
 
 # 5. Explicitly disable insecure, redundant, or tty1-conflicting services

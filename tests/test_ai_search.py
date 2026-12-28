@@ -1,6 +1,8 @@
 """Automated module for `tests/test_ai_search.py`."""
+import contextlib
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -54,6 +56,88 @@ class TestBeonuxAISearch(unittest.TestCase):
             env=self.env(),
         )
         return [item["rel"] for item in json.loads(out)["results"]]
+
+    def run_search(self, *args):
+        """What the program prints for these arguments, with a clipboard program that knows four entries."""
+        cliphist = self.home / ".bin/cliphist"
+        cliphist.parent.mkdir(exist_ok=True)
+        cliphist.write_text("#!/bin/sh\nprintf '1 a walnut\\n2 nothing\\n3 WALNUT\\n4 walnuts\\n'\n", encoding="utf-8")
+        cliphist.chmod(0o755)
+        env = self.env() | {"PATH": f"{cliphist.parent}{os.pathsep}{os.environ['PATH']}"}
+        return subprocess.check_output([sys.executable, SEARCH_BIN, *args, "--root", self.home], text=True, env=env)
+
+    def program(self, name, shown):
+        """Give the person a program with this menu entry."""
+        entry = self.home / f".local/share/applications/{name}.desktop"
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        entry.write_text(f"[Desktop Entry]\nType=Application\nName={shown}\nName[de]=Nuss\n", encoding="utf-8")
+        return entry
+
+    def test_programs_are_found_by_name_and_by_file(self):
+        """The scope leaves the files and the clipboard out. An entry whose program is gone keeps its file name."""
+        self.allow()
+        (self.home / "notes/walnut.md").write_text("walnut", encoding="utf-8")
+        entry = self.program("org.example.nuts", "Walnut Board")
+        self.assertEqual(self.run_search("walnut", "--scope", "apps"), f"[app] Walnut Board \u2014 {entry}\n")
+        gone = entry.with_name("chestnut.desktop")
+        gone.symlink_to("nowhere")
+        self.assertEqual(self.run_search("chestnut", "--scope", "apps"), f"[app] chestnut \u2014 {gone}\n")
+
+    def test_the_clipboard_is_searched_in_any_case_up_to_the_limit(self):
+        """Its entries have no place to show."""
+        self.assertEqual(self.run_search("walnut", "--scope", "clipboard"),
+                         "[clipboard] 1 a walnut\n[clipboard] 3 WALNUT\n[clipboard] 4 walnuts\n")
+        found = json.loads(self.run_search("Walnut", "--json", "--limit", "2"))
+        self.assertEqual([item["title"] for item in found["results"]], ["1 a walnut", "3 WALNUT"])
+
+    def test_the_limit_holds_when_more_files_are_found(self):
+        """The desktop asks for as many as it can show."""
+        self.allow()
+        for number in range(6):
+            (self.home / f"notes/walnut-{number}.md").write_text("walnut", encoding="utf-8")
+        self.assertEqual(json.loads(self.run_search("walnut", "--json", "--limit", "3"))["count"], 3)
+
+    def test_the_index_can_be_made_without_a_question(self):
+        """The program says where it is, for a person and for a program. A question of spaces finds nothing."""
+        index = self.home / ".local/share/beonux/search.db"
+        self.assertEqual(self.run_search("--reindex"), f"Indexed: {index}\n")
+        self.assertEqual(json.loads(self.run_search("--reindex", "--json")), {"indexed": str(index)})
+        self.assertEqual(self.run_search("  "), "")
+
+    def test_a_damaged_index_is_made_again(self):
+        """Search must not stay empty after a full disk or a crash."""
+        self.allow()
+        index = self.home / ".local/share/beonux/search.db"
+        index.parent.mkdir(parents=True)
+        index.write_bytes(b"this is no database, and it is long enough to be refused" * 40)
+        self.assertEqual(self.found("roadmap"), ["notes/roadmap.md"])
+
+    def test_an_index_without_its_table_finds_nothing_until_it_is_made_again(self):
+        """Its mark is right, so only the question shows the damage. Search does not stop with an error."""
+        self.program("nuts", "Walnut Board")
+        self.assertIn("Walnut Board", self.run_search("walnut", "--scope", "apps"))
+        with contextlib.closing(sqlite3.connect(self.home / ".local/share/beonux/search.db")) as index:
+            index.execute("DROP TABLE items_fts")
+        self.assertEqual(self.run_search("walnut", "--scope", "apps"), "")
+        self.assertIn("Walnut Board", self.run_search("walnut", "--scope", "apps", "--reindex"))
+
+    def test_a_home_without_a_list_of_its_own_is_searched(self):
+        """Few people write an .aiignore."""
+        self.allow()
+        (self.home / ".aiignore").unlink()
+        self.assertEqual(sorted(self.found("roadmap")), ["ignored_dir/roadmap_secret.md", "notes/roadmap.md"])
+
+    def test_a_question_that_is_no_search_finds_nothing(self):
+        """A lone quotation mark, as while a person is still typing."""
+        self.program("nuts", "Walnut Board")
+        self.assertEqual(json.loads(self.run_search('"', "--scope", "apps", "--json"))["results"], [])
+
+    def test_a_file_that_may_not_be_read_is_found_by_its_name(self):
+        """Its text stays closed, and search goes on."""
+        self.allow()
+        (self.home / "notes/walnut.md").write_text("chestnut", encoding="utf-8")
+        (self.home / "notes/walnut.md").chmod(0)
+        self.assertEqual((self.found("walnut"), self.found("chestnut")), (["notes/walnut.md"], []))
 
     def test_no_file_is_read_before_a_person_allows_it(self):
         """A new account has no permissions file. Settings shows the switch off then, so search reads nothing."""

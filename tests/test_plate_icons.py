@@ -3,6 +3,8 @@
 import base64
 import importlib.util
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -100,6 +102,26 @@ class PlateIcons(unittest.TestCase):
         self.app("ghost")
         with self.assertRaisesRegex(SystemExit, "ghost"):
             plate_icons.main(self.root)
+
+    def test_a_logo_without_a_view_box_uses_its_size(self):
+        """Some programs give only a width and a height."""
+        self.assertIn("translate(30.6262 47.3131) scale(0.667477)",
+                      plate_icons.drawing('<svg width="100" height="50"><path d="M0 0"/></svg>'))
+
+    def test_a_file_that_is_no_picture_stops_the_build(self):
+        """A damaged logo would leave the app without an icon."""
+        for name, words in (("broken.svg", "a logo is not an SVG drawing"), ("broken.png", "a logo is not a PNG file")):
+            with self.subTest(name=name), self.assertRaisesRegex(SystemExit, words):
+                plate_icons.plate(TILE, self.write(name, b"nothing"))
+
+    def test_the_program_plates_the_image_it_is_given(self):
+        """As the image build calls it. The larger of two pictures is taken."""
+        self.app("editor")
+        self.write("icons/hicolor/16x16/apps/editor.png", PIXEL)
+        self.write("pixmaps/editor.png", PIXEL[:16] + (64).to_bytes(4, "big") * 2 + PIXEL[24:])
+        done = subprocess.run([sys.executable, SCRIPT, self.root], capture_output=True, text=True, check=True)
+        self.assertEqual(done.stdout, "plate-icons: editor from usr/share/pixmaps/editor.png\n")
+        self.assertIn('<image width="64" height="64"', self.plated("editor").read_text())
 
 
 if __name__ == "__main__":
