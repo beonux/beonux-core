@@ -66,6 +66,24 @@ def expect_pill(machine):
         raise Failure("Super was held and nothing was offered for the window")
 
 
+def expect_files(machine):
+    """The launcher finds a file by name, and only once a person lets Beonux read files."""
+    machine.run(f"{SESSION} sh -c 'mkdir -p ~/Documents && echo tree > ~/Documents/walnut.txt'")
+    asked = f"{SESSION} beonux-search --scope files --json --limit 20 -- walnut"
+    if json.loads(machine.run(asked, 60))["files_allowed"]:
+        raise Failure("Files are read before a person allows it")
+    for word, allowed in (("files-closed", "false"), ("files-open", "true")):
+        machine.run(f"{SESSION} beonux-assist policy --allow-read {allowed}")
+        machine.run(f"{SESSION} dms ipc call spotlight openQuery walnut")
+        time.sleep(2 * PATIENCE)
+        machine.picture(word)
+        machine.press("esc")
+        time.sleep(PATIENCE)
+    if not json.loads(machine.run(asked, 60))["results"]:
+        raise Failure("A file was not found after it was allowed")
+    machine.run(f"{SESSION} beonux-assist policy --allow-read false")
+
+
 def expect_app(machine):
     """Every setting has a control, the launcher gets the list, and a place in the shell opens its page."""
     for word in ("pages", "size"):
@@ -102,6 +120,7 @@ def expect_app(machine):
     if len(own) != 1 or len(windows(machine)) != before + 1:
         raise Failure(f"System Settings has {len(own)} windows")
     expect_overview(machine)
+    expect_files(machine)
     # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
     # screen both come to 1165 and a part, which one may round up and the other down.
     wide = machine.run(f"{APP} size").split()[0]

@@ -13,6 +13,8 @@ from vm_machine import PATIENCE, Failure
 PASS, WRONG = "lazy blue river", "another word"
 # The person has a German keyboard, and QEMU presses the keys of a US one: y and z change places, and so on.
 GERMAN = str.maketrans("yz-", "zy/")
+# From these the start files make what only this computer knows, so a disk may not keep those of the key.
+OWN = 'cd "$(bootctl --print-esp-path)/loader" && sha256sum random-seed boot-secret-mixin'
 DISK = 40 * 1024**3
 PART = 8 << 20
 # Types the answers of a person at a terminal, and prints the recovery key at the end.
@@ -57,7 +59,7 @@ sys.exit(status)
 def install(machine):
     """Start from a USB key, run the installer on an empty disk, and leave the computer with only that disk.
 
-    Returns the recovery key.
+    Returns the recovery key, and what the start secrets of the USB key look like.
     """
     target = machine.work / "target.raw"
     target.touch()
@@ -73,9 +75,16 @@ def install(machine):
         raise Failure(f"The installer gave no recovery key:\n{key}")
     machine.run("test ! -e /run/beonux-install")
     machine.run(f"! journalctl -b -q --no-pager -o cat | grep -F -e '{PASS}' -e '{key}'")
+    of_key = machine.run(OWN)
     machine.power_off()
     machine.disk, machine.disks, machine.usb, machine.serial = target, [], False, False
-    return key
+    return key, of_key
+
+
+def expect_own_secrets(machine, of_key):
+    """The disk made its own at its first start."""
+    if set(machine.run(OWN).splitlines()) & set(of_key.splitlines()):
+        raise Failure("The disk starts with a secret of the USB key")
 
 
 def wait_for_question(machine, name, seconds=90):

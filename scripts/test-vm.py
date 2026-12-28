@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from vm_drivers import expect_drivers
-from vm_install import GERMAN, PASS, WRONG, expect_encrypted, install, wait_for_question
+from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_settings import expect_settings
 
@@ -376,7 +376,7 @@ def case_tamper(machine, _release):
 
 def case_install(machine, _release):
     """Our installer, started from a USB key, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
-    key = install(machine)
+    key, of_key = install(machine)
 
     def open_with(name, *secrets, pause=0):
         """Type each secret when the start screen asks. The last one can take a person a while."""
@@ -390,6 +390,7 @@ def case_install(machine, _release):
     # The keyboard of the question is also the one of the installed system.
     machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.run("test ! -e /etc/only-on-the-key")
+    expect_own_secrets(machine, of_key)
     # Here the installer would find no other disk, and is not offered.
     machine.run("install -d -o beonux /run/first && runuser -u beonux -- env HOME=/run/first /usr/libexec/beonux-first-login")
     machine.run("test -d /run/first/.config && test ! -e /run/first/.local/share/applications/org.beonux.Install.desktop")

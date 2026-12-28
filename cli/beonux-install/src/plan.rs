@@ -107,7 +107,9 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
             "find {at}/EFI/Linux -name *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
         )),
         // Every computer makes its own.
-        call(&format!("rm --force {at}/loader/random-seed")),
+        call(&format!(
+            "rm --force {at}/loader/random-seed {at}/loader/boot-secret-mixin"
+        )),
         call(&format!("mkdir --parents {at}/{folder}")),
         call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
         call(&format!("umount {at}")),

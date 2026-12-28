@@ -188,6 +188,16 @@ class TestSignIn(WithGuest):
             test_vm.show_a_window(guest)
         self.fails("signin", "System Settings has 0 windows", {"settings openWith": ""})
 
+    def test_files_are_found_only_after_leave(self):
+        """Files read before that, and a search that finds nothing after it, both fail."""
+        guest = self.guest("files")
+        vm_settings.expect_files(guest)
+        self.assertEqual((guest.files, list(dict.fromkeys(guest.shots))), (False, ["files-closed", "files-open"]))
+        for name, words, files in (("early", "before a person allows it", '{"files_allowed": true}'),
+                                   ("none", "not found after it was allowed", '{"files_allowed": false, "results": []}')):
+            with self.assertRaisesRegex(Failure, words):
+                vm_settings.expect_files(self.guest(f"files-{name}", **{"beonux-search": files}))
+
     def test_the_overview_must_open_change_nothing_and_close(self):
         """And what can be done with a window is offered only while Super is held."""
         shown, changed = "Super and Tab did not show all windows, or changed them", iter(range(9))

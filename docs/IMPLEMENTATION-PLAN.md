@@ -208,6 +208,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D104 | The USB key starts our own signed image, not a separate live system. Same words as D103 | 2026-12-28 | P1.25; replaces the archiso system of beonux-iso and the shell script on the key |
 | D105 | The network's own server looks up names, and nobody else. Cloudflare is a switch in System Settings, off at first. The owner, through the A9 session, to "use only the router's phone book by default, and to add Cloudflare as a switch in System Settings that is off at first?": "A" | 2026-12-28 | P1.34; "Private lookups" under Privacy & security. When on, the router is not asked, and nothing is asked in the clear |
 | D106 | The footer of the typography site names the licences instead of "All rights reserved". The owner, through the A9 session: "1) remove all rights reserved. Use the correct license wording" | 2026-12-28 | beonux-typography only |
+| D107 | Beonux 0.0.1 installs no update by itself. The owner, through the website's session, to "Should Beonux ever install updates by itself? I recommend no for 0.0.1.": "no" | 2026-12-28 | P1.5; built that way since beonux-core ab53bdb55 |
+| D108 | A normal search in the launcher finds files too. The owner, through the website's session, to "Should a normal launcher search find files in 0.0.1, without the ?, if it doesn't delay the image?": "yes" | 2026-12-28 | P0.21; only once "Read your files" is on, which stays off at first |
+| D109 | People download Beonux from the releases page of beonux-core. The owner, through the website's session: "yes" | 2026-12-28 | P1.25 |
 
 ## 3. Snapshot
 
@@ -657,6 +660,9 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F240 | Medium | Architecture and Features | After a second screen went and came back, the first showed an empty workspace although a window was open there | the A9 session, dev.117; mended in beonux-makiniri 34d69bf2b with a test that fails without it | Verified | Done | P1.35 |
 | F241 | Medium | Architecture and Features | A new window opened on the screen of the pointer, and without the keyboard when another screen was in use | the A9 session, dev.117; mended in beonux-makiniri 34d69bf2b with a test on a real screen | Verified | Done | P1.35 |
 | F242 | Low | Product, DX and Observability | No key moved a window to another screen | the A9 session; now Super, Control and the left or right arrow | Verified | Partial | P1.35 |
+| F243 | High | Architecture and Features | The installer could not make a start partition: `systemd-repart` needs `mkfs.vfat`, which the image does not have | CI run 52297819379; the partition is copied by blocks now, tried by the A9 session on dev.117 with exit status 0 at every step | Verified | Partial | P1.25 |
+| F244 | High | Security and Supply Chain | A copied start partition would give every computer made from one key the same `random-seed` and `boot-secret-mixin` | the A9 session, dev.117; both are deleted on the disk, and the image test compares them | Verified | Partial | P1.25 |
+| F245 | Medium | Product, DX and Observability | The launcher asked `dsearch` for files, a program that the image does not have, so it never found one | `quickshell/Services/DSearchService.qml` before beonux-shell 9b33626c0; it asks beonux-search now | Read | Partial | P0.21 |
 
 ## 7. The Plan
 

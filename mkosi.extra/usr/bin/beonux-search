@@ -215,7 +215,10 @@ def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, rein
             sql += " AND kind = 'file'"
         elif scope == "apps":
             sql += " AND kind = 'app'"
-        sql += " ORDER BY rank LIMIT ?"
+        # A file with the words in its name comes before one that only speaks of them.
+        named = "SELECT rowid FROM items_fts WHERE items_fts MATCH ?"
+        sql += f" ORDER BY rowid IN ({named}) DESC, rank LIMIT ?"
+        params.append(f"{{title}} : ({fts_expr})")
         params.append(limit * 2)
 
         for kind, title, path in conn.execute(sql, params):
@@ -260,7 +263,8 @@ def main() -> int:
 
     items = query_fts(args.query, args.scope, root, args.limit, policy, args.reindex)
     if args.json:
-        print(json.dumps({"query": args.query, "db": str(db_path()), "count": len(items), "results": items}, indent=2))
+        allowed = policy["allow_file_read"]
+        print(json.dumps({"query": args.query, "files_allowed": allowed, "db": str(db_path()), "count": len(items), "results": items}, indent=2))
     else:
         for it in items:
             loc = it.get("path", "")

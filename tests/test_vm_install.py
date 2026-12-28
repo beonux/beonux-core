@@ -82,6 +82,10 @@ class TestInstallation(unittest.TestCase):
         self.fails("test ! -e /run/beonux-install", self.guest(**{"test ! -e /run/beonux-install": (1, "")}))
         self.fails("journalctl", self.guest(**{"! journalctl": (1, vm_install.PASS)}))
 
+    def test_a_disk_with_the_secrets_of_the_key_is_seen(self):
+        """Every computer made from one key would have the same ones."""
+        self.fails("with a secret of the USB key", self.guest(**{"sha256sum": "1  random-seed"}))
+
     def test_a_disk_that_can_be_read_is_seen(self):
         """And so is a search that would find nothing on any disk."""
         guest = self.guest()

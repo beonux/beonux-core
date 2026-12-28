@@ -63,7 +63,7 @@ class Guest(vm_machine.Machine):
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site = {"0.0.1"}, b"", None
         self.windows = [self.window(1, "welcome")]
-        self.overview, self.held_until, self.look = False, 0, 0
+        self.overview, self.held_until, self.look, self.files = False, 0, 0, False
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -86,6 +86,9 @@ class Guest(vm_machine.Machine):
             (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
             (r"python3 /run/person.py", lambda command: self.install(command)),
             (r"echo (\w+) > \$esp/plain", self.write_plain),
+            (r"sha256sum random-seed", lambda _: f"{self.disk.name}  random-seed\n{self.disk.name}  boot-secret-mixin"),
+            (r"^.*beonux-assist policy --allow-read (true|false)", self.allow_files),
+            (r"beonux-search --scope files", lambda _: json.dumps({"files_allowed": self.files, "results": ["walnut"] * self.files})),
             (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
                 {"type": USR, "name": "_empty", "start": 1}, {"type": USR.upper(), "name": "usr_0.0.1", "start": 16}]}})),
             (r"^beonux-system-settings size", "1165 720"),
@@ -105,6 +108,10 @@ class Guest(vm_machine.Machine):
         """The disk opens with the passphrase and the recovery key from now on."""
         self.secrets = {re.search(r"person.py '([^']+)' beonux-install", command)[1], RECOVERY}
         return RECOVERY
+
+    def allow_files(self, command):
+        """The switch "Read your files"."""
+        self.files = command.endswith("true")
 
     def write_plain(self, command):
         """The partition that starts the computer is not encrypted."""
