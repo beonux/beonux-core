@@ -48,11 +48,22 @@ def expect_overview(machine):
     time.sleep(PATIENCE)
     if is_open():
         raise Failure("Escape did not leave the overview")
-    # What can be done with the window is offered while Super is held.
-    machine.press("meta_l", hold=3 * PATIENCE)
-    time.sleep(2 * PATIENCE)
-    machine.picture("pill")
-    time.sleep(2 * PATIENCE)
+    expect_pill(machine)
+
+
+def expect_pill(machine):
+    """What can be done with the window is offered while Super is held, and only then."""
+    shots = {}
+    machine.picture("pill-before")
+    machine.press("meta_l", hold=6 * PATIENCE)
+    # One picture, not two that are the same: by the second the key may be up.
+    for name, wait in (("pill", 3), ("pill-after", 5)):
+        time.sleep(wait * PATIENCE)
+        machine.screenshot(name)
+    for name in ("pill-before", "pill", "pill-after"):
+        shots[name] = (machine.results / f"{name}.png").read_bytes()
+    if shots["pill"] in (shots["pill-before"], shots["pill-after"]):
+        raise Failure("Super was held and nothing was offered for the window")
 
 
 def expect_app(machine):
