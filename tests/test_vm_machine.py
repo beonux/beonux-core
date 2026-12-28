@@ -243,6 +243,19 @@ class TestMachineWithGraphics(WithMachine):
         self.machine.screenshot("shot")
         self.assertTrue((self.results / "shot.png").read_bytes().startswith(b"\x89PNG"))
         self.assertNotIn("screendump", [name for name, _ in self.computers[0].monitor.given])
+        self.assertNotIn("head=1", command)
+
+    def test_a_second_screen_has_a_server_of_its_own(self):
+        """That is what makes it connected, and where its pictures come from."""
+        self.machine.screens = 2
+        self.machine.start()
+        command = " ".join(self.computers[0].command)
+        for part in ("max_outputs=2", "vnc,display=gpu,head=0", f"-vnc unix:{self.folder}/vnc1,display=gpu,head=1"):
+            self.assertIn(part, command)
+        screen = Screen(self.folder / "vnc1")
+        self.addCleanup(screen.end)
+        self.machine.screenshot("beside", 1)
+        self.assertTrue((self.results / "beside.png").exists())
 
 
 class TestConnect(unittest.TestCase):

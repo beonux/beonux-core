@@ -191,7 +191,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [signin, update, rollback, tamper, install, trial]
+        case: [signin, screens, update, rollback, tamper, install, trial]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -205,7 +205,7 @@ jobs:
           sudo chmod o+rw /dev/kvm
 
       - name: Make a graphics device for QEMU to draw with
-        if: matrix.case == 'signin'
+        if: matrix.case == 'signin' || matrix.case == 'screens'
         run: |
           sudo modprobe vgem
           sudo udevadm settle

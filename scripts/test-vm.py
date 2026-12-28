@@ -23,6 +23,7 @@ from vm_drivers import expect_drivers
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
+from vm_screens import expect_editor, expect_screens
 from vm_settings import expect_settings
 from vm_times import open_app
 from vm_times import restart as timed_restart
@@ -178,6 +179,11 @@ def sign_in(machine):
     refuse(machine, ["abcdefg"], "too-short")
     refuse(machine, ["correcthorse", "correcthouse"], "slip")
     # After a slip the screen asks for the new password again, not for the old one.
+    choose_password(machine)
+
+
+def choose_password(machine):
+    """Give the new password twice, and wait for the desktop."""
     for answer in ("correcthorse", "correcthorse"):
         machine.type(answer)
         time.sleep(4 * PATIENCE)
@@ -278,10 +284,26 @@ def case_signin(machine, _release):
     expect_printing(machine)
     show_a_window(machine)
     expect_settings(machine)
+    expect_editor(machine)
     expect_closed_network(machine)
     keep_the_store(machine)
     time.sleep(2 * PATIENCE)
     open_app(machine)
+
+
+def case_screens(machine, _release):
+    """A second screen beside the first one: the keys go across, and windows find their place again."""
+    if not RENDER:
+        raise Failure("This needs a render node: sudo modprobe vgem, and access to /dev/dri/renderD*")
+    machine.screens = 2
+    machine.start()
+    machine.wait_for("the login screen", "systemctl is-active -q greetd")
+    machine.picture("greeter")
+    machine.type("beonux")
+    time.sleep(4 * PATIENCE)
+    choose_password(machine)
+    close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
+    expect_screens(machine)
 
 
 def case_update(machine, release):

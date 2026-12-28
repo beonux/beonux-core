@@ -90,12 +90,28 @@ class DefaultAppsTests(unittest.TestCase):
         steps = [again.index(step) for step in ('GreeterState.newPassword === ""', "Greetd.cancelSession();", "Qt.callLater(", "startAuthSession(true);")]
         self.assertEqual(steps, sorted(steps))
 
+    def test_the_group_of_the_wifi_service_exists(self):
+        """Without it a person who is no administrator could not join a network."""
+        self.assertIn("g network - -", (ROOT / "mkosi.extra/usr/lib/sysusers.d/beonux.conf").read_text(encoding="utf-8").splitlines())
+
+    def test_only_an_administrator_is_offered_the_installer(self):
+        """Others were told in the words of sudo that they may not."""
+        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
+        offer = login[login.index("    /dev/*)"):login.index("esac", login.index("    /dev/*)"))]
+        self.assertLess(offer.index("id -nG | grep -qw wheel"), offer.index("install -Dm0644"))
+
+    def test_five_passwords_may_be_wrong(self):
+        """The sign-in screen says how many there are, and reads the number in this file."""
+        rules = [line.split("=") for line in (ROOT / "mkosi.extra/etc/security/faillock.conf").read_text(
+            encoding="utf-8").splitlines() if line and not line.startswith("#")]
+        self.assertEqual([[word.strip() for word in rule] for rule in rules], [["deny", "5"]])
+
     def test_a_locked_account_says_so(self):
-        """After three wrong passwords the right one is refused too. The login screen gave no reason (F265)."""
+        """After five wrong passwords the right one is refused too. The login screen gave no reason (F265)."""
         patch = (ROOT / "packages/dux-greeter/sign-in.patch").read_text(encoding="utf-8")
         left, locked = (re.search(form, patch)[1] for form in (r"const left = /(.+)/i\.exec", r"else if \(/(.+)/i\.test"))
         # The two lines of pam_faillock.
-        self.assertRegex("The account is locked due to 3 failed logins.", locked)
+        self.assertRegex("The account is locked due to 5 failed logins.", locked)
         self.assertEqual(re.search(left, "(10 minutes left to unlock)")[1], "10")
         self.assertEqual(re.search(left, "(1 minute left to unlock)")[1], "1")
         heard = patch[patch.index("+            if (!responseRequired && GreeterState.hearLock(message)) {"):]

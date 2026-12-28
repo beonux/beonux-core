@@ -59,6 +59,7 @@ class Guest(vm_machine.Machine):
         self.image, self.work, self.results = image, work, results
         self.starts, self.asked, self.keys, self.shots, self.broken = 0, [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
+        self.screens = 1
         self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site = {"0.0.1"}, b"", None
@@ -221,7 +222,7 @@ class Guest(vm_machine.Machine):
         if keys == ["meta_l"]:
             self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000
 
-    def screenshot(self, name):
+    def screenshot(self, name, _which=0):
         """A picture that is large enough, and the same as long as nothing changes on the screen."""
         self.shots.append(name)
         held = vm_machine.time.monotonic() < self.held_until

@@ -97,6 +97,7 @@ class Machine:
         self.disk = work / "disk.raw"
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         self.usb = False  # whether the first disk is a USB key
+        self.screens = 1
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
         self.code, variables = firmware()
@@ -136,14 +137,16 @@ class Machine:
               for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
-            "-vga", "none", "-device", "virtio-vga-gl" if RENDER else "virtio-vga", "-no-reboot",
+            "-vga", "none", "-device", f"virtio-vga-gl,id=gpu,max_outputs={self.screens}" if RENDER else "virtio-vga", "-no-reboot",
             "-serial", f"file:{log}" if self.serial else "none",
             "-device", "virtio-serial",
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
             "-device", f"virtserialport,chardev=shell,name={PORT}",
             "-qmp", f"unix:{sockets['monitor']},server=on,wait=off",
-            # Accelerated pictures can only be read over VNC.
-            *(["-vnc", f"unix:{self.work / 'vnc'}", "-device", "virtio-tablet-pci"] if RENDER else []),
+            # Accelerated pictures can only be read over VNC. A screen counts as connected when it has a server.
+            *(["-device", "virtio-tablet-pci"] if RENDER else []),
+            *(word for which in range(self.screens if RENDER else 0)
+              for word in ("-vnc", f"unix:{self.work / 'vnc'}{which or ''},display=gpu,head={which}")),
             *credential("systemd.extra-unit.beonux-test-shell.service", SHELL_UNIT),
             *credential("systemd.unit-dropin.sysinit.target", SHELL_WANTED),
         ]
@@ -165,10 +168,10 @@ class Machine:
                 return
         raise Failure("QEMU closed its monitor. See qemu.log.")
 
-    def screenshot(self, name):
-        """Save what the screen shows."""
+    def screenshot(self, name, which=0):
+        """Save what the screen shows, or another one with accelerated pictures."""
         if RENDER:
-            viewer = vnc_client()(str(self.work / "vnc"))
+            viewer = vnc_client()(f"{self.work / 'vnc'}{which or ''}")
             try:
                 viewer.screendump(str(self.results / f"{name}.png"))
             finally:

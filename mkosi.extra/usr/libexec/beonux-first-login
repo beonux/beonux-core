@@ -68,11 +68,15 @@ done
         > "${HOME}/.config/gtk-3.0/settings.ini"
 
 # On a USB key the launcher and the welcome window offer to install Beonux. An installed system is always encrypted,
-# and a key never is, so that tells them apart.
+# and a key never is, so that tells them apart. Only an administrator may install.
 installer="${HOME}/.local/share/applications/org.beonux.Install.desktop"
 case "$(findmnt --noheadings --output SOURCE / || true)" in
     /dev/mapper/*) rm -f "$installer" ;;
-    /dev/*) install -Dm0644 /usr/share/beonux/install/org.beonux.Install.desktop "$installer" ;;
+    /dev/*)
+        if id -nG | grep -qw wheel; then
+            install -Dm0644 /usr/share/beonux/install/org.beonux.Install.desktop "$installer"
+        fi
+        ;;
 esac
 
 # Optional default Flathub app (Chrome) — strictly opt-in

@@ -167,6 +167,10 @@ def expect_people(machine):
     """An administrator can add and remove people. A new person must choose a password of their own."""
     machine.run(f"printf welcome1 | {HELPER} people add dora 'Dora Test' person", 60)
     machine.run("passwd -S dora | grep -q 1970-01-01 && ! id -nG dora | grep -qw wheel && test -d /home/dora")
+    # Everybody can join a Wi-Fi network, and only an administrator is offered the installer.
+    machine.run("runuser -u dora -- busctl call net.connman.iwd / org.freedesktop.DBus.ObjectManager GetManagedObjects")
+    machine.run("runuser -u dora -- env HOME=/home/dora USER=dora /usr/libexec/beonux-first-login")
+    machine.run("test -d /home/dora/.config && test ! -e /home/dora/.local/share/applications/org.beonux.Install.desktop")
     machine.run(f"printf welcome1 | {HELPER} people add nadia 'Nadia Test' administrator", 60)
     machine.run("id -nG nadia | grep -qw wheel")
     machine.run(f"! printf welcome1 | {HELPER} people add ../x Bad person")
@@ -202,8 +206,13 @@ def expect_names(machine):
 
 
 def expect_keyboard(machine):
-    """Another layout of the system counts at once. The installer needs this for the passphrase, which the disk hears next."""
-    machine.run("cp -a /etc/vconsole.conf /run/vconsole.conf && echo XKBLAYOUT=de > /etc/vconsole.conf")
+    """A layout chosen in System Settings is the one of the sign-in screen too, and counts at once.
+
+    The installer needs this for the passphrase, which the disk hears next.
+    """
+    machine.run("cp -a /etc/vconsole.conf /run/vconsole.conf")
+    machine.run(f"! {HELPER} keyboard german && {HELPER} keyboard ru && grep -qx XKBLAYOUT=us,ru /etc/vconsole.conf")
+    machine.run(f"{HELPER} keyboard de && grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host "
                 "kitty --class typed sh -c 'read -r keys; echo \"$keys\" > ~/typed'")
     machine.wait_for("the window for the keys", f"{SESSION} niri msg --json windows | grep -q '\"typed\"'", 30)
