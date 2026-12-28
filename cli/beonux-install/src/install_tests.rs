@@ -194,7 +194,9 @@ fn a_signed_list_without_our_image_is_refused() {
         images: "/other".into(),
         ..want(Some("/dev/sda"))
     };
-    assert!(install(&mut sys, &want).unwrap_err().contains("exactly one image"));
+    assert!(install(&mut sys, &want)
+        .unwrap_err()
+        .contains("exactly one image"));
 }
 
 #[test]

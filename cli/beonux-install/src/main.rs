@@ -22,6 +22,6 @@ fn main() -> ExitCode {
         Err(why) => {
             eprintln!("{why}");
             ExitCode::FAILURE
-        },
+        }
     }
 }

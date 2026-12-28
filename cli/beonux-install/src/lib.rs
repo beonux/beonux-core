@@ -8,7 +8,7 @@
 //! there is no option to leave the encryption out.
 //!
 //! Everything that is decided is a plain function ([`disk`], [`manifest`],
-//! [`secret`], [`plan`]). [`install`] carries it out through a [`System`],
+//! [`secret`], [`plan`]). [`mod@install`] carries it out through a [`System`],
 //! which the tests replace.
 
 #![forbid(unsafe_code)]
