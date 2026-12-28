@@ -193,7 +193,7 @@ def expect_keyboard(machine):
 
 
 def expect_sharing(machine):
-    """A call may show a screen or one window, and the pointer in it. The person chooses which one in the launcher."""
+    """A call may show a screen or one window. The person chooses in the launcher, where a window comes before everything."""
     asked = (f"{SESSION} busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop "
              "org.freedesktop.portal.ScreenCast AvailableSourceTypes")
     machine.wait_for("the offer of screens and windows to share", f"{asked} | grep -qx 'u 3'", 30)
@@ -204,7 +204,7 @@ def expect_sharing(machine):
     time.sleep(3 * PATIENCE)
     machine.picture("share")
     machine.press("ret")
-    machine.wait_for("the choice", "grep -qx 'Monitor: Virtual-1 Test' /home/beonux/shared", 15)
+    machine.wait_for("the choice", "grep -qx 'Window: Walnut (1)' /home/beonux/shared", 15)
     machine.run("rm /home/beonux/shared")
 
 
