@@ -241,6 +241,20 @@ fn a_keyboard_must_be_known() {
 }
 
 #[test]
+fn the_only_disk_is_not_asked_about_but_named_before_the_erase() {
+    let one = TWO.lines().next().unwrap();
+    for (word, written) in [("no", false), ("ERASE", true)] {
+        let mut sys = Fake::new(&["two words", "two words", word, KEY]);
+        sys.disks = [one].into();
+        assert_eq!(install(&mut sys, &want(None)).is_ok(), written);
+        assert_eq!(sys.written(), written);
+        let said = sys.said.join("\n");
+        assert!(said.contains(" for /dev/sda (Fast, 64 GB)."), "{said}");
+        assert!(!said.contains("These disks"), "{said}");
+    }
+}
+
+#[test]
 fn a_disk_without_a_name_is_shown_by_its_size() {
     let mut sys = Fake::new(&["2", "two words", "two words", "EFFACER", KEY]);
     sys.disks = [TWO].into();
