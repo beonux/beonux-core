@@ -1,0 +1,39 @@
+# Maintainer: Beonux
+pkgname=beonux-makiniri
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="The window manager of Beonux"
+arch=('x86_64')
+url="https://github.com/beonux/beonux-makiniri"
+license=('GPL-3.0-or-later')
+depends=('dbus' 'libinput' 'libxkbcommon' 'mesa' 'seatd' 'systemd' 'wayland')
+makedepends=('cargo' 'git')
+# Programs that need niri talk to its socket, and ours answers the same messages.
+provides=('niri')
+conflicts=('niri')
+# The program is stripped by Cargo's own profile, and its optimiser joins the crates.
+options=('!debug' '!lto')
+_makiniri=44d2550fcc7b5f7d2929e7cde5f89f3c26471d6b
+source=("makiniri::git+https://github.com/beonux/beonux-makiniri.git#commit=${_makiniri}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/makiniri" rev-parse HEAD)" = "$_makiniri"
+    cd "$srcdir/makiniri/linux"
+    cargo fetch --locked
+}
+
+build() {
+    cd "$srcdir/makiniri/linux"
+    cargo build --release --locked --offline --target-dir target
+}
+
+package() {
+    cd "$srcdir/makiniri"
+    install -Dm755 linux/target/release/makiniri -t "$pkgdir/usr/bin/"
+    install -Dm755 linux/session/{makiniri-session,niri} -t "$pkgdir/usr/bin/"
+    install -Dm644 linux/session/makiniri.service -t "$pkgdir/usr/lib/systemd/user/"
+    install -Dm644 linux/session/beonux.desktop -t "$pkgdir/usr/share/wayland-sessions/"
+    install -Dm644 linux/session/beonux-portals.conf -t "$pkgdir/usr/share/xdg-desktop-portal/"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

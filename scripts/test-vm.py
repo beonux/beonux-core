@@ -174,20 +174,20 @@ def sign_in(machine):
     for answer in ("correcthorse", "correcthorse"):
         machine.type(answer)
         time.sleep(4 * PATIENCE)
-    machine.wait_for("the desktop", "pgrep -u beonux -x niri && "
+    machine.wait_for("the desktop", "pgrep -u beonux -x makiniri && "
                      f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u beonux)/\"", 90)
     machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
 
 
 def sign_in_again(machine, password):
     """Sign out, and in with this password. The programs of the old session must be gone, with the store they opened."""
-    # niri may be gone before it answers, so the end of the session decides.
+    # The window manager may be gone before it answers, so the end of the session decides.
     machine.try_run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
                     "niri msg action quit --skip-confirmation")
     machine.wait_for("the end of the session", "! pgrep -u beonux")
     machine.picture("signed-out")
     machine.type(password)
-    machine.wait_for("the desktop", "pgrep -u beonux -x niri", 90)
+    machine.wait_for("the desktop", "pgrep -u beonux -x makiniri", 90)
     expect_open_store(machine)
 
 
@@ -219,7 +219,7 @@ def show_a_window(machine):
     machine.picture("window")
     windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
     if len(windows) != 1:
-        raise Failure(f"One window was opened, but niri has {len(windows)}")
+        raise Failure(f"One window was opened, but the window manager has {len(windows)}")
     size = windows[0]["layout"]["window_size"]
     (machine.results / "window-size").write_text(f"{size[0]} {size[1]}\n", encoding="utf-8")
 
