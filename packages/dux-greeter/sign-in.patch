@@ -242,7 +242,7 @@ index 6f3c443..e831cdb 100644
  
      property var sessionList: []
      property var sessionExecs: []
-@@ -30,6 +44,88 @@ Singleton {
+@@ -30,6 +44,96 @@ Singleton {
      property int currentSessionIndex: 0
      property bool sessionManuallySelected: false
  
@@ -282,6 +282,9 @@ index 6f3c443..e831cdb 100644
 +            Greetd.respond(oldPassword);
 +            return true;
 +        }
++        // The first of the two was taken, so what was wrong with the one before is over.
++        if (changingPassword && /retype/i.test(message))
++            authFeedbackMessage = "";
 +        if (changingPassword || !messageSincePassword)
 +            return false;
 +        oldPassword = sentPassword;
@@ -304,8 +307,13 @@ index 6f3c443..e831cdb 100644
 +        // The passwords are compared here, because the words of PAM differ from system to system.
 +        if (newPassword !== "" && newPassword === oldPassword)
 +            return I18n.tr("Choose a password other than the current one");
-+        if (/longer password/i.test(message))
-+            return I18n.tr("This password is too short. Choose a longer one");
++        const least = /shorter than (\d+)/i.exec(message);
++        if (least)
++            return I18n.tr("This password is too short. Characters it needs at least: %1").arg(least[1]);
++        if (/too simpl|dictionary|palindrome|too similar|case changes|rotated|username|user name|BAD PASSWORD/i.test(message))
++            return I18n.tr("This password is too easy to guess. Several words are harder to guess and easier to remember");
++        if (/no password/i.test(message))
++            return I18n.tr("Type a new password");
 +        return message;
 +    }
 +
@@ -331,7 +339,7 @@ index 6f3c443..e831cdb 100644
      function reset() {
          showPasswordInput = false;
          username = "";
-@@ -41,5 +137,7 @@ Singleton {
+@@ -41,5 +145,7 @@ Singleton {
          passwordSubmitRequested = false;
          authPromptText = "";
          authFeedbackMessage = "";
@@ -343,7 +351,7 @@ diff --git a/quickshell/translations/poexports/fr.json b/quickshell/translations
 index b959671..8efcfe9 100644
 --- a/quickshell/translations/poexports/fr.json
 +++ b/quickshell/translations/poexports/fr.json
-@@ -1,4 +1,34 @@
+@@ -1,4 +1,40 @@
  {
 +  "Too many wrong passwords. Minutes until you can try again: %1": {
 +    "Too many wrong passwords. Minutes until you can try again: %1": "Trop de mots de passe incorrects. Minutes avant un nouvel essai : %1"
@@ -357,8 +365,14 @@ index b959671..8efcfe9 100644
 +  "Retype new password": {
 +    "Retype new password": "Nouveau mot de passe, encore une fois"
 +  },
-+  "This password is too short. Choose a longer one": {
-+    "This password is too short. Choose a longer one": "Ce mot de passe est trop court. Choisissez-en un plus long"
++  "This password is too short. Characters it needs at least: %1": {
++    "This password is too short. Characters it needs at least: %1": "Ce mot de passe est trop court. Nombre minimal de caractères : %1"
++  },
++  "This password is too easy to guess. Several words are harder to guess and easier to remember": {
++    "This password is too easy to guess. Several words are harder to guess and easier to remember": "Ce mot de passe est trop facile à deviner. Plusieurs mots sont plus difficiles à deviner et plus faciles à retenir"
++  },
++  "Type a new password": {
++    "Type a new password": "Saisissez un nouveau mot de passe"
 +  },
 +  "Choose a new password to continue": {
 +    "Choose a new password to continue": "Choisissez un nouveau mot de passe pour continuer"

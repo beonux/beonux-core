@@ -175,6 +175,7 @@ def sign_in(machine):
     machine.run("systemctl restart greetd")
     machine.picture("greeter-again")
     refuse(machine, ["beonux"], "new-password")
+    refuse(machine, ["abcdefg"], "too-short")
     refuse(machine, ["correcthorse", "correcthouse"], "slip")
     # After a slip the screen asks for the new password again, not for the old one.
     for answer in ("correcthorse", "correcthorse"):
@@ -201,6 +202,8 @@ def keep_the_store(machine):
     """The store opens with the password the person chose, and follows it when they choose another."""
     expect_open_store(machine)
     sign_in_again(machine, "correcthorse")
+    machine.run("! printf '%s\\n' correcthorse abcdefg abcdefg | "
+                "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
     machine.run("printf '%s\\n' correcthorse batterystaple batterystaple | "
                 "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
     sign_in_again(machine, "batterystaple")
@@ -227,9 +230,11 @@ def show_a_window(machine):
     machine.picture("empty")
     # The place of the browser in the dock opens the welcome again, which has the button to install one.
     machine.run(f"{ask} $(sed -n 's/^Exec=//p' /usr/share/applications/org.beonux.Browser.desktop)")
-    close_welcome(machine, ask)
+    machine.wait_for("the welcome again", f"{ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 30)
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
     machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
+    # The welcome lies above all windows, so it goes for the first app that is opened.
+    machine.wait_for("the end of the welcome", f"! {ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 20)
     machine.picture("window")
     windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
     if len(windows) != 1:

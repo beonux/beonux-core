@@ -34,8 +34,9 @@ chmod 0440 "${ROOT}/etc/sudoers.d/10-wheel"
 
 mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
 if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
-    sed -i -e 's/^Name=.*/Name=Software Update/' -e 's/^Comment=.*/Comment=Keep Beonux up to date/' \
-        -e 's/^Icon=.*/Icon=beonux-updates/' -e '/^\(Name\|Comment\|GenericName\)\[/d' \
+    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Icon=.*/Icon=beonux-updates/' \
+        -e 's/^Name=.*/Name=Software Update\nName[fr]=Mise à jour logicielle/' \
+        -e 's/^Comment=.*/Comment=Keep Beonux up to date\nComment[fr]=Garder Beonux à jour/' \
         -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
 fi
 
@@ -120,11 +121,12 @@ done
 # 7c. Every app that the launcher shows is in our words and on our tile. Another
 # company's logo goes on the tile unchanged.
 if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
-    sed -i -e 's/^Name=kitty$/Name=Terminal/' -e 's/^Comment=.*/Comment=Type commands/' \
-        -e '/^\(Name\|Comment\|GenericName\)\[/d' "${ROOT}/usr/share/applications/kitty.desktop"
+    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Name=kitty$/Name=Terminal/' \
+        -e 's/^Comment=.*/Comment=Type commands\nComment[fr]=Saisir des commandes/' "${ROOT}/usr/share/applications/kitty.desktop"
 fi
 if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
-    sed -i -e 's/^Comment=.*/Comment=Find and install apps/' -e '/^\(Comment\|GenericName\)\[/d' \
+    sed -i -e '/^\(Comment\|GenericName\)\[/d' \
+        -e 's/^Comment=.*/Comment=Find and install apps\nComment[fr]=Trouver et installer des apps/' \
         "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop"
 fi
 python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"

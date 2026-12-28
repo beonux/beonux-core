@@ -148,10 +148,10 @@ class TestSignIn(WithGuest):
         """The public password opens nothing. The person's own one does, also after a change."""
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
-        self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "correcthorse", "correcthouse", "correcthorse",
+        self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "abcdefg", "correcthorse", "correcthouse", "correcthorse",
                                          "correcthorse", "dyz", "correcthorse", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
-        self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "slip", "desktop"])
+        self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "too-short", "slip"])
         self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out"}, set(shots))
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")

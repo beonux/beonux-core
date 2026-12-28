@@ -52,7 +52,7 @@ class DefaultAppsTests(unittest.TestCase):
         rules = ROOT / "mkosi.extra/etc/pam.d"
         login = (rules / "greetd").read_text(encoding="utf-8").splitlines()
         # The login screen itself never has a password to replace.
-        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired", "# It only"))]
+        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired", "# How long", "# It only"))]
         self.assertEqual([line.split() for line in login if "keyring" in line],
                          [["auth", "optional", "pam_gnome_keyring.so"], ["password", "optional", "pam_gnome_keyring.so", "use_authtok"],
                           ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])
@@ -62,6 +62,18 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("disable gnome-keyring-daemon.service", preset)
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
         self.assertIn("disable gcr-ssh-agent.socket", preset)
+
+    def test_a_new_password_is_long_enough(self):
+        """One letter was accepted (F274). The rule comes before the one that saves, and the factory password goes past it."""
+        etc = ROOT / "mkosi.extra/etc"
+        for name in ("greetd", "passwd"):
+            rules = [line.split()[1:3] for line in (etc / "pam.d" / name).read_text(encoding="utf-8").splitlines() if line.startswith("password")]
+            self.assertEqual([rule[0] for rule in rules], ["requisite", "include", "optional"], name)
+            self.assertEqual(rules[0][1], "pam_pwquality.so", name)
+        rule = (etc / "security/pwquality.conf.d/beonux.conf").read_text(encoding="utf-8")
+        self.assertRegex(rule, r"(?m)^minlen = 8$")
+        self.assertRegex(rule, r"(?m)^enforce_for_root$")
+        self.assertFalse((etc / "pam.d/chpasswd").exists())
 
     def test_the_store_gets_the_new_password(self):
         """PAM keeps the public password after a forced change, so the login screen signs in again with the new one."""
@@ -212,11 +224,11 @@ class DefaultAppsTests(unittest.TestCase):
     def test_software_update_opens_one_window(self):
         """Its entry named a terminal and asked for another one, so two opened."""
         postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
-        command = postinst[postinst.index("sed -i -e 's/^Name=.*/Name=Software Update/'"):]
+        command = postinst[postinst.index("sed -i -e", postinst.index("applications/arch-update.desktop")):]
         rules = command[:command.index('"${ROOT}/usr/share/applications/arch-update.desktop"')].removeprefix("sed -i ")
         entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
         done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
-        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update",
+        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update", "Name[fr]=Mise à jour logicielle",
                                                     "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
 
     def test_headings_of_a_table_can_be_read(self):

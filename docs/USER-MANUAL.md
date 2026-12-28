@@ -28,7 +28,7 @@ Install QEMU with an x86 system emulator, OVMF firmware, Zstandard and Python fi
 
 ## Sign in for the first time
 
-The computer starts at the login screen with one account, Beonux. Type the password `beonux`. The screen then asks for a new password, twice. The desktop opens once you have chosen one.
+The computer starts at the login screen with one account, Beonux. Type the password `beonux`. The screen then asks for a new password, twice. The desktop opens once you have chosen one. It needs at least 8 characters and must not be a single common word: several words are easier to remember and harder to guess.
 
 Everyone knows the first password, so it works only once and cannot be chosen again. If the two new passwords differ, sign in with `beonux` and try again. The account is the administrator of the computer.
 
