@@ -78,6 +78,20 @@ class DefaultAppsTests(unittest.TestCase):
         steps = [again.index(step) for step in ('GreeterState.newPassword === ""', "Greetd.cancelSession();", "Qt.callLater(", "startAuthSession(true);")]
         self.assertEqual(steps, sorted(steps))
 
+    def test_a_locked_account_says_so(self):
+        """After three wrong passwords the right one is refused too. The login screen gave no reason (F265)."""
+        patch = (ROOT / "packages/dux-greeter/sign-in.patch").read_text(encoding="utf-8")
+        left, locked = (re.search(form, patch)[1] for form in (r"const left = /(.+)/i\.exec", r"else if \(/(.+)/i\.test"))
+        # The two lines of pam_faillock.
+        self.assertRegex("The account is locked due to 3 failed logins.", locked)
+        self.assertEqual(re.search(left, "(10 minutes left to unlock)")[1], "10")
+        self.assertEqual(re.search(left, "(1 minute left to unlock)")[1], "1")
+        heard = patch[patch.index("+            if (!responseRequired && GreeterState.hearLock(message)) {"):]
+        self.assertLess(heard.index("currentAuthMessage()"), heard.index("answerPasswordChange(message"))
+        theirs = "Too many failed attempts - account may be locked"  # its French is there already
+        for text in set(re.findall(r'^\+.*I18n\.tr\("([^"]+)"\)', patch, re.MULTILINE)) - {theirs}:
+            self.assertIn(f'+  "{text}": {{', patch, "it has no French text")
+
     def test_common_wifi_cards_have_their_firmware(self):
         """Without it the card is there and no network ever shows (D60)."""
         cards = {f"linux-firmware-{maker}" for maker in ("atheros", "broadcom", "mediatek", "realtek")}
