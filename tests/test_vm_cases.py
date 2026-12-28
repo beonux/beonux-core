@@ -174,6 +174,7 @@ class TestSignIn(WithGuest):
                 "systemctl start beonux-health": (1, ""), "systemctl --failed": "greetd failed"}),
             ("The launcher would find only 2 settings", {"catalogue": "[1, 2]"}),
             ("does not tell the values of its settings: ''", {"settings values": ""}),
+            ("does not know this, so a key does nothing:\nno action of ours", {"niri validate": "no action of ours"}),
             ("System Settings should be 900 wide", {"beonux-system-settings size": "900 556"}),
         ):
             self.fails("signin", words, broken)

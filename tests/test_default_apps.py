@@ -5,9 +5,10 @@
 import configparser
 import json
 import os
+import re
+import shutil
 import subprocess
 import tempfile
-import re
 import unittest
 from pathlib import Path
 
@@ -119,6 +120,14 @@ class DefaultAppsTests(unittest.TestCase):
         entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
         self.assertIn("Exec=kitty -e nvim %F", entry)
         self.assertIn("Terminal=false", entry)
+
+    @unittest.skipUnless(shutil.which("nvim"), "needs Neovim")
+    def test_neovim_shows_the_background_of_the_terminal(self):
+        """In both modes. The colours a person chose stay."""
+        look = ROOT / "mkosi.extra/etc/xdg/nvim/plugin/beonux.lua"
+        done = subprocess.run(["nvim", "--clean", "--headless", "-l", str(ROOT / "tests/neovim_background.lua"), str(look)],
+                              capture_output=True, text=True, timeout=20)
+        self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
 
     def test_the_store_waits_to_be_opened(self):
         """Nothing goes to the network at the first sign-in."""
