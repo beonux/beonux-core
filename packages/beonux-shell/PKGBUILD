@@ -8,8 +8,8 @@ url="https://github.com/beonux/beonux-shell"
 license=('MIT' 'Apache-2.0 OR MIT' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=75044ff5d65a1b6114b7ff15ca0bea3f31f98e46
-_icons=080e22eafc25a88c07d0e692e573da4f5030b9a2
+_shell=6aecf4c3672a9c75e6c747133374404492d3d0bd
+_icons=6dd370ca4831ee56759752ecbe88fd8da554e046
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")
 sha256sums=('SKIP' 'SKIP')

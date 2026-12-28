@@ -238,7 +238,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | --- | --- | --- |
 | Plan 2: lead is `sebastienrousseau/beonux`, four repositories | `beonux/beonux-core`, 16 repositories | Resolved by this plan |
 | THREAT_MODEL.md names five Lean theorems as evidence | none is in this repository; all five are in 10 siblings | P1.18 |
-| README and AGENTS.md: zero listening ports | `beonux-ai.service`, when enabled, listens on 127.0.0.1:11434 | P0.21 |
+| README and AGENTS.md: zero listening ports | `beonux-ai.service` listened on 127.0.0.1:11434 when enabled; a private socket since beonux-ai bffa0745d | P0.21 |
 | `offline_only: true` in the assistant's policy | the value is never read | P0.21 |
 | `make iso` builds an ISO | `scripts/buildiso.sh` needs an `archiso/` directory that moved to beonux-iso | P1.25 |
 | znver4 is the default | CI has never built it | P0.22 |
@@ -484,8 +484,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F64 | High | Architecture and Features | The image ships a bash `beonux-ctl`; the tested Rust one is packaged by no recipe. Rust `update`, `check-update` and `dotfiles` only print "ready", and `power-mode` prints a mode without setting it, all with exit status 0 | ran the Rust binary, 2026-12-26; `mkosi.extra/usr/bin/beonux-ctl` | Verified | Open | P0.20 |
 | F65 | High | Security and Supply Chain | Rust `doctor` reports `listening_sockets: 0` when `ss` cannot run; the bash version and beonux-upgrade fail closed | `env PATH=/nonexistent beonux-ctl doctor --json` | Verified | Open | P0.20 |
 | F66 | High | Security and Supply Chain | A malformed `ai-policy.json` is ignored and defaults apply, including `allow_file_read: true`. With a policy that said false plus a trailing comma, `beonux-search` still indexed and returned a private file | reproduced 2026-12-26; since 2026-12-27 a file that cannot be read keeps all files closed, with a test in both repositories, not in an image yet | Verified | Partial | P0.21 |
-| F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124`, now in beonux-ai | Read | Open | P0.21 |
-| F68 | Medium | Security and Supply Chain | The search index keeps up to 4,096 bytes of each text file, in a database created with mode 0644 under the usual umask | `beonux-search`; `ls -l search.db` | Verified | Open | P0.21 |
+| F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124`, now in beonux-ai; since beonux-ai bffa0745d no address is read from a file, with a test | Read | Partial | P0.21 |
+| F68 | Medium | Security and Supply Chain | The search index keeps up to 4,096 bytes of each text file, in a database created with mode 0644 under the usual umask | `beonux-search`; `ls -l search.db`; the index is 0600 since 2026-12-27, and since 2026-12-28 the text of files named like a password, and of links, is not kept, with a test | Verified | Partial | P0.21 |
 | F69 | High | Security and Supply Chain | claude-squad is in the image from an unpinned source with `SKIP`, under a "Pinned-source" comment | `packages/claude-squad/PKGBUILD` and `mkosi.conf:191` at `546cce3`; removed, and `tests/test_package_sources.py` now rejects a source without a commit | Verified | Done | P0.3 |
 | F70 | High | Security and Supply Chain | Dependabot alerts and secret scanning were off on 10 of 13 repositories (only beonux-iso since 2026-12-26); 12 have no ruleset | `gh api repos/beonux/<repo>` | Verified | Partial | P0.19 |
 | F71 | High | Security and Supply Chain | Private vulnerability reporting is off on beonux-core and beonux-iso, though their SECURITY.md sends reporters there | `gh api .../private-vulnerability-reporting`; on for all 15 repositories since 2026-12-26; some SECURITY.md files still name a mailbox | Verified | Partial | P0.16 |
@@ -514,7 +514,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F94 | Medium | Security and Supply Chain | `reuse lint` fails: 58 of 2,319 files carry copyright information | `reuse lint` | Verified | Open | P1.8 |
 | F95 | Low | Product, DX and Observability | No `rustfmt.toml`, so `cargo fmt --check` fails or passes by the developer's own settings | run with and without a user config | Verified | Open | P1.25 |
 | F96 | Medium | Security and Supply Chain | `build-release.yml` checkouts keep credentials; `ci.yml` installs with pip without hashes; `cflite-pr.yml` grants `security-events: write` to every job | workflows; Scorecard alerts | Verified | Open | P1.25 |
-| F97 | Medium | Security and Supply Chain | `beonux-ai.service` opens a TCP port on loopback when enabled, against the zero-ports rule; any local user can reach it | the unit | Read | Open | P0.21 |
+| F97 | Medium | Security and Supply Chain | `beonux-ai.service` opens a TCP port on loopback when enabled, against the zero-ports rule; any local user can reach it | the unit; since beonux-ai bffa0745d a socket in a 0700 folder, and `RestrictAddressFamilies=AF_UNIX`; not seen running in an image | Read | Partial | P0.21 |
 | F98 | Medium | Architecture and Features | All decisions share one ADR page; a core plan needs one per decision | `docs/adr/README.md` | Verified | Open | P0.1 |
 | F99 | Medium | Architecture and Features | The committed `/etc/pacman.conf` names znver4 repositories in every profile | `mkosi.extra/etc/pacman.conf` | Read | Open | P0.12 |
 | F100 | Low | Verification and Reliability | Four build scripts have functions above the complexity ceiling, up to 17 | `ruff` C901 | Verified | Open | P1.25 |
@@ -692,7 +692,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P0.18 Retire beonux-builder | Kept | Blocked | archive (D14) | archived with a pointer here |
 | P0.19 Organisation settings as code | Added | Partial | scanners, rulesets, reporting on in all 13; a script that checks them | the audit reports 0 differences |
 | P0.20 One `beonux-ctl`, in Rust | Added | Next | finish it, ship it, delete the bash | the image holds one, and every command acts or fails |
-| P0.21 Search and assistant fail closed | Added | Next | strict policy, loopback enforced, private storage | a broken policy stops the program |
+| P0.21 Search and assistant fail closed | Added | Partial | strict policy, loopback enforced, private storage | a broken policy stops the program |
 | P0.22 Publish only what CI boots | Added | Next | default to x86-64-v3 (D29) | the default profile equals a built and booted one |
 | P0.24 Rust core | Added | Partial | one crate with every decision the preview makes, written for Anneal (D37) | the installer and updater call it and decide nothing themselves |
 | P0.23 Unlock with the TPM | Added | Open | TPM2 as a third way to open the disk, once Secure Boot is enrolled | unlock survives a UKI update; an unsigned boot gets the passphrase prompt |
@@ -722,7 +722,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.19 ClusterFuzzLite on shipped code | Added | Next | new targets, corpus, prune, coverage, replay | every shipped parser has a target |
 | P1.20 Remove copies | Added | Partial | vendored shell, duplicated settings | every first-party file has one owner |
 | P1.21 Family lock file | Added | Next | one file pins all members | image and ISO build from the same commits |
-| P1.22 One installer path | Added | Next | apply D23 | one documented way to install |
+| P1.22 One installer path | Added | Partial | apply D23 | one documented way to install |
 | P1.23 Useful SBOM and size report | Added | Next | sizes, licences, package URLs | each megabyte has an owner |
 | P1.24 Package diet | Added | Next | apply D27 and D31 | the base is under its budget |
 | P1.25 Working tools and tidy CI | Added | Next | targets, formatting, permissions, complexity | every `make` target runs |
@@ -1090,13 +1090,14 @@ enum Probe<T> { Known(T), Unavailable(String) }
 #### P0.21. Search and Assistant Fail Closed
 
 - **Problem:** F66, F67, F68, F97.
-- **Change:** If a policy file exists and cannot be read in full, stop with a message naming the file and line. Refuse any endpoint that is not loopback or a Unix socket when `offline_only` is set. Create storage as 0600 inside a 0700 directory. Never store the contents of files that look like credentials. Open files without following links. Run the model server with `IPAddressDeny=any`, so systemd enforces offline whatever the program does. Move the model server to a Unix socket (D26). Fix the Python now; P1.17 ports the fixed behaviour.
+- **Change:** A policy file that cannot be read in full closes all files; search and the assistant go on without them, so that a typing error does not take the launcher away. No address is read from the policy. Storage is 0600. The text of files that look like passwords, and of links, is never kept. The model listens on a private Unix socket (D26), and systemd refuses it every other address family (`IPAddressDeny=` has no effect for a service of a person).
+- **State:** Partial. Written and tested in beonux-core and beonux-ai on 2026-12-28; no image has it, and no model has answered through the socket.
 - **Files:** `usr/bin/beonux-search` here and in beonux-settings; `usr/bin/beonux-assist` and `beonux-ai.service` in beonux-ai.
-- **Interface:** exit status 3: policy unreadable.
+- **Interface:** the socket `$XDG_RUNTIME_DIR/beonux-ai/model.sock`.
 - **Test first:** The malformed policy from F66: today the private file is returned.
-- **Done when:** That run exits 3 and reads nothing; an outside endpoint is refused; `ss -tuln` stays empty with the model running.
+- **Done when:** That run reads nothing; the model answers in an image, and `ss -tuln` stays empty meanwhile.
 - **Gate:** `make check`, required.
-- **Breaking:** a broken policy file now stops the tool.
+- **Breaking:** programs that used the port 11434 find nothing there.
 - **Rollback:** revert.
 - **Effort:** S · **Depends on:** D25, D26 · **Owner:** Sebastien Rousseau
 

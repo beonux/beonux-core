@@ -59,7 +59,7 @@
 
 ## Install
 
-**New to Beonux?** [See the workspace](https://github.com/beonux/beonux-shell/tree/main#see-it-in-action) or [read the live USB guide](https://github.com/beonux/beonux-iso/tree/main). This repository builds the installed system. Version 0.0.1 is a source preview.
+**New to Beonux?** [See the workspace](https://github.com/beonux/beonux-shell/tree/main#see-it-in-action) or [read the USB guide](https://github.com/beonux/beonux-iso/tree/main). This repository builds the installed system. Version 0.0.1 is a source preview.
 
 **Try the installed system in a VM.** Open a successful [v3 image build](https://github.com/beonux/beonux-core/actions/workflows/build-release.yml?query=branch%3Afeat%2Fv0.0.1) and download the `beonux-x86-64-v3` artefact. The [user manual](docs/USER-MANUAL.md) takes you from verifying the download to your first sign-in on a disposable disk.
 
@@ -98,15 +98,15 @@ Start with the policy checks and tests. They inspect the recipe without installi
 
 ## The beonux-core ecosystem
 
-Start with the [Beonux website](https://beonux.com/) for a desktop tour, or read the [live USB guide](docs/LIVE-ISO.md) to try it on your hardware.
+Start with the [Beonux website](https://beonux.com/) for a desktop tour, or read the [USB guide](docs/LIVE-ISO.md) to try it on your hardware.
 
 | Area | Repository | What you’ll find |
 | --- | --- | --- |
 | Discover | [beonux.github.io](https://github.com/beonux/beonux.github.io) | Explore the website and see how the desktop works. |
 | Discover | [beonux-wiki](https://github.com/beonux/beonux-wiki) | Read the handbook, from the first boot to troubleshooting. |
-| Install | [beonux-iso](https://github.com/beonux/beonux-iso) | Build live USB media and try the desktop. |
+| Install | [beonux-iso](https://github.com/beonux/beonux-iso) | Look up the earlier builder of a live USB key. The image of beonux-core replaces it. |
 | Install | [beonux-core](https://github.com/beonux/beonux-core) | Inspect the CachyOS image, CPU profiles and verified system files. |
-| Install | [beonux-calamares](https://github.com/beonux/beonux-calamares) | Find the configuration and themes for the graphical installer. |
+| Install | [beonux-calamares](https://github.com/beonux/beonux-calamares) | Look up the earlier graphical installer. The image of beonux-core brings its own. |
 | Desktop | [beonux-plymouth](https://github.com/beonux/beonux-plymouth) | See the Beonux boot splash. |
 | Desktop | [beonux-shell](https://github.com/beonux/beonux-shell) | Explore the panel, launcher and controls for the niri desktop. |
 | Desktop | [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | Follow the scrolling window manager: a Mac app today, and the start of our own for Beonux. |
@@ -246,7 +246,7 @@ Use `make bench` to measure the developer tools. For startup, record firmware, C
 
 ## Security
 
-The optional AI service of [beonux-ai](https://github.com/beonux/beonux-ai) looks for a model at `~/.local/share/beonux/models/default.gguf`. When running, it listens on `127.0.0.1:11434`. Check the endpoint in `~/.config/beonux/ai-policy.json` before sharing any text. A loopback listener still appears in a socket inventory.
+The optional AI service of [beonux-ai](https://github.com/beonux/beonux-ai) looks for a model at `~/.local/share/beonux/models/default.gguf`. When running, it listens on a socket that only you can open, and on no port.
 
 The default firewall drops unsolicited inbound traffic with explicit exceptions. Verify the live sockets and the trusted source of the verity root hash. The [first-login script](mkosi.extra/usr/libexec/beonux-first-login) may fetch Chrome and Bazaar if Flatpak and Flathub are available. See [the SSH preferences](mkosi.extra/etc/ssh/ssh_config.d/10-beonux-pqc.conf).
 

@@ -160,6 +160,16 @@ class TestBeonuxAISearch(unittest.TestCase):
         self.allow()
         self.assertEqual((answer("--limit")["files_allowed"], answer("--limit")["results"]), (True, []))
 
+    def test_the_text_of_a_password_file_is_never_kept(self):
+        """Its name is enough to find it. The same goes for a link, which may lead to a closed folder."""
+        self.allow()
+        (self.home / "notes/my passwords.txt").write_text("walnut", encoding="utf-8")
+        (self.home / ".ssh/config.txt").write_text("walnut", encoding="utf-8")
+        (self.home / "notes/link.txt").symlink_to(self.home / ".ssh/config.txt")
+        self.assertEqual(self.found("walnut"), [])
+        self.assertNotIn(b"walnut", (self.home / ".local/share/beonux/search.db").read_bytes())
+        self.assertEqual((self.found("passwords"), self.found("link")), (["notes/my passwords.txt"], ["notes/link.txt"]))
+
     def test_a_name_comes_before_a_text(self):
         """Who types a word most often wants the file of that name."""
         self.allow()
