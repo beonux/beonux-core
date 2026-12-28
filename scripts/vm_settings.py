@@ -179,7 +179,39 @@ def expect_names(machine):
     machine.run("pkaction --verbose --action-id org.beonux.settings.names | grep -q 'implicit active: *auth_admin_keep'")
 
 
+def expect_sharing(machine):
+    """A call may show a screen or one window, and the pointer in it. The person chooses which one in the launcher."""
+    asked = (f"{SESSION} busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop "
+             "org.freedesktop.portal.ScreenCast AvailableSourceTypes")
+    machine.wait_for("the offer of screens and windows to share", f"{asked} | grep -qx 'u 3'", 30)
+    machine.run("test -x \"$(sed -n 's/^chooser_cmd=//p' /etc/xdg/xdg-desktop-portal-wlr/config)\"")
+    session = f"{SESSION} sh -c"
+    machine.run(f"{session} 'printf \"Monitor: Virtual-1 Test\\nWindow: Walnut (1)\\n\" | /usr/libexec/beonux-share-choice > ~/shared' "
+                ">/dev/null 2>&1 &")
+    time.sleep(3 * PATIENCE)
+    machine.picture("share")
+    machine.press("ret")
+    machine.wait_for("the choice", "grep -qx 'Monitor: Virtual-1 Test' /home/beonux/shared", 15)
+    machine.run("rm /home/beonux/shared")
+
+
+def alerts(machine):
+    """The app and the title of each alert since the first sign-in. The desktop writes them down a moment later."""
+    kept = json.loads(machine.run("cat /home/beonux/.cache/dms/notification_history.json 2>/dev/null || echo '{}'"))
+    return [f"{alert['appName']}: {alert['summary']}" for alert in kept.get("notifications", [])]
+
+
+def expect_calm(machine):
+    """Nothing asked for attention since the first sign-in. An alert of an app is shown and kept."""
+    if alerts(machine):
+        raise Failure(f"A new system interrupts the person: {alerts(machine)}")
+    machine.run(f"{SESSION} gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
+                "--method org.freedesktop.Notifications.Notify Chat 0 '' 'A test' 'Is anybody there?' '[]' '{}' 5000")
+    machine.picture("alert")
+    machine.wait_for("the alert among those that were kept", "grep -q 'A test' /home/beonux/.cache/dms/notification_history.json", 15)
+
+
 def expect_settings(machine):
     """Everything above, one after the other."""
-    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names):
+    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_sharing, expect_calm):
         check(machine)

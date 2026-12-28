@@ -63,6 +63,7 @@ class Guest(vm_machine.Machine):
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site = {"0.0.1"}, b"", None
         self.windows = [self.window(1, "welcome")]
+        self.alerts = []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
@@ -100,6 +101,7 @@ class Guest(vm_machine.Machine):
             (r"settings values", json.dumps(DESKTOP)),
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
             (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
+            (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),

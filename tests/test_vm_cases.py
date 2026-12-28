@@ -190,6 +190,13 @@ class TestSignIn(WithGuest):
             test_vm.show_a_window(guest)
         self.fails("signin", "System Settings has 0 windows", {"settings openWith": ""})
 
+    def test_an_alert_that_nobody_asked_for_is_seen(self):
+        """A new system asks for nothing."""
+        guest = self.guest()
+        guest.alerts = [{"appName": "Shop", "summary": "Buy now"}]
+        with self.assertRaisesRegex(Failure, "interrupts the person: .*Shop: Buy now"):
+            vm_settings.expect_calm(guest)
+
     def test_files_are_found_only_after_leave(self):
         """Files read before that, and a search that finds nothing after it, both fail."""
         guest = self.guest("files")

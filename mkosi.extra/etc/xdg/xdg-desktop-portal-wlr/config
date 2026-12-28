@@ -1,0 +1,5 @@
+# A call or a recorder wants to show a screen. The person chooses what the others see.
+[screencast]
+max_fps=30
+chooser_type=dmenu
+chooser_cmd=/usr/libexec/beonux-share-choice
