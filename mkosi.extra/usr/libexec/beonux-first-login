@@ -5,11 +5,14 @@
 # `beonux-ctl dotfiles <repository>`.
 set -euo pipefail
 
+# The shell watches the folder of Flatpak's apps from its start. Without the folder it would miss the first app that
+# a person installs until the next sign-in.
 mkdir -p \
     "${HOME}/Applications" \
     "${HOME}/.config/niri" \
     "${HOME}/.config/dms" \
     "${HOME}/.local/state/dms" \
+    "${HOME}/.local/share/flatpak/exports/share/applications" \
     "${HOME}/.config/kitty" \
     "${HOME}/.config/mise" \
     "${HOME}/.config/fontconfig/conf.d" \

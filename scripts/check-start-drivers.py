@@ -2,9 +2,11 @@
 """Check that the start system can hear a keyboard, before it asks for the passphrase of the disk.
 
 The start file (.efi) holds the drivers in an archive that is not packed as a
-whole, so their names can be read in it.
+whole. Lists in that archive name every driver of the kernel, so only the names
+of its files count.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -19,10 +21,22 @@ NEEDED = {
 }
 
 
+def files(start):
+    """The names of all files in the cpio archives of the start file."""
+    found = set()
+    # A header is 110 letters. Its twelfth number, of eight hexadecimal digits, is the length of the name that
+    # follows, with the zero byte at its end.
+    for head in re.finditer(rb"070701([0-9A-Fa-f]{104})", start):
+        size = int(head[1][88:96], 16)
+        found.add(start[head.end():head.end() + size - 1])
+    return found
+
+
 def missing(start):
     """What the start file cannot do, one line for each driver."""
-    return [f"{part}: {name}" for part, names in NEEDED.items() for name in names
-            if f"/{name}.ko".encode() not in start]
+    there = {name.rsplit(b"/", 1)[-1].split(b".ko")[0].decode(errors="replace") for name in files(start)
+             if b".ko" in name}
+    return [f"{part}: {name}" for part, names in NEEDED.items() for name in names if name not in there]
 
 
 def main():

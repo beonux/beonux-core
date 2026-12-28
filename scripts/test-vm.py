@@ -247,6 +247,10 @@ def case_signin(machine, _release):
                          "org.freedesktop.sysupdate1.Target CheckNew 2>&1 || true")
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
+    # Nothing installs a new version by itself.
+    machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
+    # The shell sees the first app that a person installs.
+    machine.run("test -d /home/beonux/.local/share/flatpak/exports/share/applications")
     expect_closed_network(machine)
     expect_drivers(machine)
     expect_hidden_system(machine)
@@ -379,11 +383,11 @@ def case_install(machine, packed):
 
     # Three wrong answers must not end the question, and neither must the 90 seconds that systemd gives a disk.
     machine.start(answer=lambda: open_with("passphrase", WRONG, WRONG, WRONG, PASS, pause=95))
+    # The keyboard of the question is also the one of the installed system.
+    machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     leave_file(machine)
     expect_trial(machine, passes=True)
     expect_encrypted(machine)
-    # The keyboard of the question is also the one of the installed system.
-    machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.start(answer=lambda: open_with("recovery", key))
     machine.run("grep -qx keep /home/beonux/file")
 

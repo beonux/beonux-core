@@ -12,9 +12,21 @@ CHECK = str(ROOT / "scripts/check-start-drivers.py")
 NAMES = [name for names in runpy.run_path(CHECK)["NEEDED"].values() for name in names]
 
 
+def packed(name, content=b""):
+    """A file as a cpio archive holds it."""
+    name = name.encode() + b"\0"
+    numbers = [0] * 13
+    numbers[6], numbers[11] = len(content), len(name)
+    head = b"070701" + b"".join(b"%08X" % number for number in numbers) + name
+    return b"".join(part + bytes(-len(part) % 4) for part in (head, content))
+
+
 def start_with(names):
-    """A start file with these drivers in it."""
-    return b"MZ" + b"".join(f"usr/lib/modules/7/kernel/drivers/x/{name}.ko.zst\0".encode() for name in names)
+    """A start file with these drivers in it. Its list names all of them, as the kernel's own does."""
+    folder = "usr/lib/modules/7/"
+    everything = b"".join(f"kernel/drivers/x/{name}.ko.zst:\n".encode() for name in NAMES)
+    drivers = [packed(f"{folder}kernel/drivers/x/{name}.ko.zst", b"driver") for name in names]
+    return b"MZ" + packed(folder + "modules.dep", everything) + b"".join(drivers)
 
 
 class TestStartDrivers(unittest.TestCase):

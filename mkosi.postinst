@@ -59,9 +59,7 @@ systemctl --root="${ROOT}" enable \
     ntpd-rs.service \
     power-profiles-daemon.service \
     ananicy-cpp.service \
-    systemd-sysupdate-update.timer \
-    systemd-sysupdate.timer \
-    systemd-repart.service || true
+    systemd-repart.service
 
 for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
     usr/lib/beonux-shell/{shell.qml,DCommon/Widgets/Symbols.js,PLUGINS/BeonuxAI/plugin.json} \
@@ -75,6 +73,8 @@ systemctl --root="${ROOT}" --global enable beonux-seed-config.service dms.servic
 # 5. Explicitly disable insecure, redundant, or tty1-conflicting services
 systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@tty1.service systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl --root="${ROOT}" set-default graphical.target || true
+# This timer would download and install a new version by itself. A person starts an update and chooses to keep it.
+systemctl --root="${ROOT}" disable systemd-sysupdate-update.timer
 
 # Boot assessment is required on disk images. Failure must stop the build.
 if [ -f "${ROOT}/usr/lib/systemd/system/systemd-bless-boot.service" ]; then

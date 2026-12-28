@@ -12,7 +12,6 @@ enable power-profiles-daemon.service
 enable ananicy-cpp.service
 enable systemd-bless-boot.service
 enable beonux-health.service
-enable systemd-sysupdate-update.timer
 enable systemd-repart.service
 enable cups.socket
 enable cups.path
@@ -21,6 +20,9 @@ disable getty@tty1.service
 disable systemd-timesyncd.service
 disable systemd-networkd-wait-online.service
 disable sshd.service
+# A person starts an update; nothing installs one by itself.
+disable systemd-sysupdate-update.timer
+disable systemd-sysupdate-reboot.timer
 # The socket starts the print service when something is printed.
 disable cups.service
 disable avahi-daemon.service
