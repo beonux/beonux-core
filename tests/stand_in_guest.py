@@ -83,6 +83,7 @@ class Guest(vm_machine.Machine):
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
             (r"^beonux-(update --try-once|upgrade apply)", lambda command: self.update(once="--try-once" in command)),
+            (r"settings-helper version back", lambda _: self.go_back()),
             (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
             (r"python3 /run/person.py", lambda command: self.install(command)),
             (r"echo (\w+) > \$esp/plain", self.write_plain),
@@ -166,6 +167,11 @@ class Guest(vm_machine.Machine):
             return 1, "gpg: Can't check signature: No public key"
         self.next, self.tries = "0.0.2", 1 if once else 3
         return "installed"
+
+    def go_back(self):
+        """The version before is the one that starts from now on."""
+        self.blessed.discard(self.next)
+        self.tries = 0
 
     def check_health(self):
         """A healthy version is approved and stays."""

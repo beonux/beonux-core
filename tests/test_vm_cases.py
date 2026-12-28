@@ -233,10 +233,10 @@ class TestUpdates(WithGuest):
         for command in self.gpg:
             self.assertEqual(command[command.index("--faked-system-time") + 1], f"{int(self.clock.now) - 86400}!")
 
-    def test_the_new_version_starts_and_stays(self):
+    def test_the_new_version_starts_and_stays_until_a_person_goes_back(self):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
-        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.2", 3, b"trusted-again"))
+        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 4, b"trusted-again"))
         self.assertIn("Refused an update signed by a stranger", self.said.getvalue())
 
     def test_an_update_that_goes_wrong_is_seen(self):
@@ -256,6 +256,9 @@ class TestUpdates(WithGuest):
         found = iter(["0.0.1", "0.0.2", "0.0.2", "0.0.1"])
         self.fails("update", "The update did not stay after it was kept", {
             "echo $IMAGE_VERSION": lambda _: next(found)})
+        found_later = iter(["0.0.1", *["0.0.2"] * 4])
+        self.fails("update", "The version before did not come back", {
+            "echo $IMAGE_VERSION": lambda _: next(found_later)})
 
     def test_a_broken_update_is_given_up(self):
         """Three tries, then the old system with its files."""

@@ -112,6 +112,13 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
         )),
         call(&format!("mkdir --parents {at}/{folder}")),
         call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
+        // Puts the disk first in the list of the firmware. A new disk can
+        // come last there, after every start over the network. A firmware that
+        // keeps no list looks for the start file by itself, so that is no
+        // reason to fail.
+        call(&format!(
+            "bootctl install --graceful --esp-path={at} --random-seed=no --make-entry-directory=no"
+        )),
         call(&format!("umount {at}")),
     ]
 }
@@ -223,6 +230,23 @@ mod tests {
         assert_eq!(find.words[1], "/run/beonux-install/start/EFI/Linux");
         assert_eq!(find.words[6], "beonux-v3_0.0.1.efi");
         assert_eq!(find.words[9], "beonux-v3_0.0.1+*.efi");
+    }
+
+    #[test]
+    fn the_firmware_is_told_of_the_disk_last() {
+        let steps = start("/dev/sda1", &system(), "");
+        let [.., list, end] = steps.as_slice() else {
+            panic!("no steps");
+        };
+        let list = list.words.join(" ");
+        assert!(
+            list.starts_with("bootctl install --graceful --esp-path=/run/beonux-install/start ")
+        );
+        assert!(
+            list.contains(" --random-seed=no"),
+            "every computer makes its own"
+        );
+        assert_eq!(end.words[0], "umount");
     }
 
     #[test]

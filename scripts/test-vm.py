@@ -290,10 +290,13 @@ def case_update(machine, release):
     machine.wait_for("the approval", "systemctl is-active systemd-bless-boot.service")
     if on_trial(machine):
         raise Failure("The boot check passed, but the update is still on trial")
-    machine.run("beonux-update --keep", 60)
-    machine.restart()
-    if version(machine) != release.version:
-        raise Failure("The update did not stay after it was kept")
+    # What the buttons Keep it and Go back of System Settings start.
+    for way, expected, wrong in (("keep", release.version, "The update did not stay after it was kept"),
+                                 ("back", old, "The version before did not come back when it was asked for")):
+        machine.run(f"/usr/libexec/beonux-settings-helper version {way}", 60)
+        machine.restart()
+        if version(machine) != expected:
+            raise Failure(wrong)
     machine.run("grep -qx keep /home/beonux/file")
 
 
