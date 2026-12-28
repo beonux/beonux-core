@@ -57,7 +57,8 @@ def expect_desktop(machine):
     names = ("desktop-before", "shortcut-sign", "desktop", "desktop-after")
     machine.screenshot(names[0])
     machine.press("meta_l", "alt", "d")
-    time.sleep(0.2)
+    # Each key goes down a tenth of a second after the one before.
+    time.sleep(0.5)
     machine.screenshot(names[1])
     time.sleep(3 * PATIENCE)
     machine.screenshot(names[2])
@@ -75,9 +76,10 @@ def expect_pill(machine):
     """What can be done with the window is offered while Super is held, and only then."""
     shots = {}
     machine.picture("pill-before")
-    machine.press("meta_l", hold=6 * PATIENCE)
+    # QEMU keeps the next key back for twice as long: once while this one is held, and once more after it.
+    machine.press("meta_l", hold=4 * PATIENCE)
     # One picture, not two that are the same: by the second the key may be up.
-    for name, wait in (("pill", 3), ("pill-after", 5)):
+    for name, wait in (("pill", 2), ("pill-after", 7)):
         time.sleep(wait * PATIENCE)
         machine.screenshot(name)
     for name in ("pill-before", "pill", "pill-after"):
