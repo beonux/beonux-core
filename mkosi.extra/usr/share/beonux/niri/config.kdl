@@ -77,8 +77,6 @@ overview {
     backdrop-color "#0d0d18"
 }
 
-screenshot-path "~/Pictures/Screenshots/Screenshot %Y-%m-%d at %H.%M.%S.png"
-
 window-rule {
     match app-id="^kitty$"
     opacity 0.88
@@ -154,9 +152,10 @@ binds {
     Mod+4 { focus-workspace 4; }
     Mod+5 { focus-workspace 5; }
 
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    // The shell takes the pictures, and keeps them in Pictures/Screenshots.
+    Print hotkey-overlay-title="Take a picture of a part of the screen" { spawn "dms" "screenshot" "region"; }
+    Ctrl+Print hotkey-overlay-title="Take a picture of the screen" { spawn "dms" "screenshot" "full"; }
+    Alt+Print hotkey-overlay-title="Take a picture of the window" { spawn "dms" "screenshot" "window"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
