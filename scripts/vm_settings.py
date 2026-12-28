@@ -28,9 +28,10 @@ def windows(machine):
     return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
 
 
-def screen(machine, mode):
-    """Give the screen another size. At its first size the window shows its narrow layout, without the list."""
-    machine.run(f"{SESSION} niri msg output Virtual-1 mode {mode}")
+def screen(machine, *wishes):
+    """Give the screen another size or scale. At first the window shows its narrow layout, without the list."""
+    for wish in wishes:
+        machine.run(f"{SESSION} niri msg output Virtual-1 {wish}")
     time.sleep(2 * PATIENCE)
 
 
@@ -52,7 +53,10 @@ def expect_app(machine):
     # It keeps one window, also when it is asked for another page.
     machine.run(f"{SESSION} dms ipc call settings openWith users")
     machine.picture("settings-users")
-    screen(machine, "1920x1080")
+    # Such a screen of 15 inches draws everything half as large again, and the bar must stay whole.
+    screen(machine, "mode 1920x1080", "scale 1.5")
+    machine.picture("scaled")
+    screen(machine, "scale 1")
     machine.picture("settings-wide")
     machine.run(f"{SESSION} dms ipc call theme light")
     time.sleep(2 * PATIENCE)
@@ -65,7 +69,7 @@ def expect_app(machine):
     if str(own[0]["layout"]["window_size"][0]) != wide:
         raise Failure(f"System Settings should be {wide} wide on a wide screen: {own[0]['layout']}")
     machine.run(f"{SESSION} niri msg action close-window --id {own[0]['id']}")
-    screen(machine, "auto")
+    screen(machine, "scale auto", "mode auto")
 
 
 def expect_shortcuts(machine):
