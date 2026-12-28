@@ -19,6 +19,7 @@ class Desk(Guest):
         """The welcome is the only window at first, and no other row has any."""
         super().__init__(*given)
         self.rows, self.on, self.used, self.now, self.home, self.wide = {ONE: [], TWO: []}, [ONE], None, ONE, {}, 0
+        self.left = ONE
 
     def plug_in(self, which):
         """The second screen is there from now on."""
@@ -28,7 +29,8 @@ class Desk(Guest):
     def model(self):
         """The commands of this case, before those of the others."""
         return (
-            (r"--json outputs$", lambda _: json.dumps(dict.fromkeys(self.on))),
+            (r"--json outputs$", self.outputs),
+            (r"output Virtual-2 position set -5000 0$", lambda _: setattr(self, "left", TWO)),
             (r"--json workspaces$", lambda _: json.dumps([{"id": n, "output": name.strip()} for n, name in enumerate(self.rows)])),
             (r"action focus-monitor (\S+)$", self.go_to),
             (r"--class screen(\d)$", self.add),
@@ -36,6 +38,12 @@ class Desk(Guest):
             (r"output Virtual-2 (on|off)$", self.switch),
             (r"--json windows$", lambda _: json.dumps(self.told())),
             *super().model())
+
+    def outputs(self, _):
+        """Where each screen is: 1280 wide, side by side."""
+        gap = 100 if self.fault == "gap" else 0
+        return json.dumps({name: {"logical": {"x": 0 if name == ONE else 1280 if self.left == ONE else -1280 - gap, "width": 1280}}
+                           for name in self.on})
 
     def told(self):
         """Every window as niri describes it."""
@@ -69,7 +77,7 @@ class Desk(Guest):
         if key not in ("left", "right") or self.fault == "deaf":
             super().ask(name, **arguments)
             return
-        line = [window for screen in self.on for window in self.rows[screen]]
+        line = [window for screen in sorted(self.on, key=lambda name: name != self.left) for window in self.rows[screen]]
         at = line.index(self.used)
         if "ctrl" not in held:
             self.used = line[max(0, min(len(line) - 1, at + (1 if key == "right" else -1)))]
@@ -97,7 +105,7 @@ class TestScreens(WithGuest):
         with mock.patch.object(test_vm, "close_welcome"):
             test_vm.case_screens(desk, None)
         self.assertEqual((desk.screens, desk.rows), (2, {ONE: [2, 3], TWO: [4, 5]}))
-        self.assertLessEqual({"greeter", "screen-1", "screen-2", "one-screen"}, set(desk.shots))
+        self.assertLessEqual({"greeter", "screen-1", "screen-2", "one-screen", "left"}, set(desk.shots))
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
 
@@ -105,7 +113,8 @@ class TestScreens(WithGuest):
         """With where the windows are."""
         for fault, words in (("first", "opens on the screen in use"), ("deaf", "Two screens: from window 2 the keys"),
                              ("wide", "Two screens: the windows were at"), ("alone", "With Control, window 3 should be in use"),
-                             ("off", "One screen is off, and the windows"), ("lost", "second screen is back, but")):
+                             ("off", "One screen is off, and the windows"), ("lost", "second screen is back, but"),
+                             ("gap", "should end where the first one starts")):
             with self.subTest(fault), self.assertRaisesRegex(Failure, words):
                 vm_screens.expect_screens(self.desk(fault))
         with self.assertRaisesRegex(Failure, r"has two screens, and the window manager \['Virtual-1'\]"):

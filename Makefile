@@ -17,6 +17,7 @@ help:
 check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
+	@python3 scripts/ecosystem.py check
 	@bash scripts/check.sh
 
 rustdoc:

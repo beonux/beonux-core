@@ -48,9 +48,9 @@ def in_use(machine):
     return next((window["id"] for window in json.loads(tell(machine, "--json windows")) if window["is_focused"]), None)
 
 
-def row(found):
+def row(found, left=FIRST):
     """The windows from the left end of the left screen to the right end of the right one."""
-    return sorted(found, key=lambda window: found[window][:2])
+    return sorted(found, key=lambda window: (found[window][0] != left, found[window][1]))
 
 
 def walk(machine, keys, start, expected, what):
@@ -65,10 +65,10 @@ def walk(machine, keys, start, expected, what):
         raise Failure(f"{what}: from window {start} the keys {' '.join(keys)} went to {seen}, not to {expected}")
 
 
-def expect_way(machine, what):
+def expect_way(machine, what, left=FIRST):
     """The arrows go through both rows and stop at the ends. No window moves or changes its width."""
     before = places(machine)
-    a, b, c, d = row(before)
+    a, b, c, d = row(before, left)
     walk(machine, ["right"] * 4, a, [b, c, d, d], what)
     walk(machine, ["left"] * 4, d, [c, b, a, a], what)
     if places(machine) != before:
@@ -106,6 +106,17 @@ def expect_one_screen(machine):
         raise Failure(f"The second screen is back, but the windows are at {now}, not at {before}")
 
 
+def expect_left(machine):
+    """The second screen far to the left: no gap stays, which would hold the mouse, and the arrows go the other way round."""
+    tell(machine, "output", SECOND, "position set -5000 0")
+    time.sleep(2 * PATIENCE)
+    found = {name: each["logical"] for name, each in json.loads(tell(machine, "--json outputs")).items()}
+    if found[SECOND]["x"] + found[SECOND]["width"] != found[FIRST]["x"]:
+        raise Failure(f"The second screen should end where the first one starts: {found}")
+    expect_way(machine, "The second screen on the left", SECOND)
+    machine.screenshot("left", 1)
+
+
 def expect_screens(machine):
     """Two windows on each of two screens, as with a laptop and a display that is plugged in beside it."""
     machine.plug_in(1)
@@ -129,3 +140,4 @@ def expect_screens(machine):
         tell(machine, "output", SECOND, wish)
         time.sleep(2 * PATIENCE)
         expect_way(machine, f"The second screen with {wish}")
+    expect_left(machine)
