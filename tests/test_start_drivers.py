@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """The check that the start system can hear a keyboard."""
-import importlib.util
 import re
+import runpy
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEC = importlib.util.spec_from_file_location("start_drivers", ROOT / "scripts/check-start-drivers.py")
-CHECK = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(CHECK)
-NAMES = [name for names in CHECK.NEEDED.values() for name in names]
+CHECK = str(ROOT / "scripts/check-start-drivers.py")
+NAMES = [name for names in runpy.run_path(CHECK)["NEEDED"].values() for name in names]
 
 
 def start_with(names):
@@ -28,7 +26,7 @@ class TestStartDrivers(unittest.TestCase):
             file.write(content)
             file.flush()
             with mock.patch("sys.argv", ["check", file.name]):
-                CHECK.main()
+                runpy.run_path(CHECK, run_name="__main__")
 
     def test_a_whole_start_system_passes(self):
         """Every driver is there."""
