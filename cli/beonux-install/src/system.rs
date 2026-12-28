@@ -1,6 +1,8 @@
 //! The computer this runs on: its programs, its disks and the person.
 
 use crate::plan::Call;
+use crate::words::said;
+use beonux_settings_core::texts::Language;
 use std::io::{self, BufRead, Write};
 use std::process::{Command, Stdio};
 
@@ -35,6 +37,8 @@ pub trait System {
 pub struct Host<'a> {
     /// What the person types.
     pub answers: &'a mut dyn BufRead,
+    /// What the person reads.
+    pub words: &'a Language,
 }
 
 /// Give `call` to a program, and what it said if it failed.
@@ -83,11 +87,11 @@ impl System for Host<'_> {
     }
 
     fn say(&mut self, line: &str) {
-        println!("{line}");
+        println!("{}", said(self.words, line));
     }
 
     fn ask(&mut self, question: &str) -> Result<String, String> {
-        print!("{question} ");
+        print!("{} ", said(self.words, question));
         let _ = io::stdout().flush();
         line(self.answers)
     }
@@ -104,6 +108,7 @@ mod tests {
         let mut nobody = io::empty();
         let mut host = Host {
             answers: &mut nobody,
+            words: &Language::default(),
         };
         assert_eq!(
             host.run(&call("cat").reads(&Secret::new("two words"))),
@@ -123,6 +128,7 @@ mod tests {
     fn a_question_ends_when_nobody_answers() {
         let mut host = Host {
             answers: &mut "yes\n".as_bytes(),
+            words: &Language::default(),
         };
         host.say("A question comes.");
         assert_eq!(host.ask("Well?"), Ok("yes".into()));
@@ -137,6 +143,7 @@ mod tests {
         let mut nobody = io::empty();
         let mut host = Host {
             answers: &mut nobody,
+            words: &Language::default(),
         };
         assert!(host.read("/etc/hosts").is_ok());
         assert!(host.read("/no/such").unwrap_err().starts_with("/no/such: "));

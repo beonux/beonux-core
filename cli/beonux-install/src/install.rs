@@ -7,6 +7,7 @@ use crate::plan::{self, call, Call};
 use crate::secret::{self, Secret};
 use crate::source::{self, Source};
 use crate::system::System;
+use crate::words;
 
 /// How often a person may try an answer again.
 const TRIES: usize = 5;
@@ -152,9 +153,11 @@ fn change<S: System>(
         .ok_or("The disk does not hold the system that was copied.")?;
     sys.run(&compare)?;
     sys.say("Encrypting the part for your files.");
+    let locale = sys.read("/etc/locale.conf").ok();
+    let locale = locale.and_then(|file| words::kept(&file));
     let steps = plan::start(&start, system, &keys.start)
         .into_iter()
-        .chain(plan::encrypt(&root, pass, &keys.desktop));
+        .chain(plan::encrypt(&root, pass, &keys.desktop, locale.as_deref()));
     for step in steps {
         sys.run(&step)?;
     }

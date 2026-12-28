@@ -4,7 +4,12 @@ use std::process::{Command, Output, Stdio};
 
 fn start(args: &[&str]) -> Output {
     let mut program = Command::new(env!("CARGO_BIN_EXE_beonux-install"));
-    program.args(args).stdin(Stdio::null()).output().unwrap()
+    program
+        .env("LC_ALL", "C")
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+        .unwrap()
 }
 
 #[test]
@@ -22,4 +27,18 @@ fn a_trial_on_another_system_ends_with_a_reason() {
     let done = start(&["--dry-run"]);
     assert!(!done.status.success());
     assert!(!done.stderr.is_empty());
+}
+
+#[test]
+fn it_speaks_the_language_of_the_person() {
+    let mut program = Command::new(env!("CARGO_BIN_EXE_beonux-install"));
+    let done = program
+        .env("LC_ALL", "fr_FR.UTF-8")
+        .arg("--force")
+        .output()
+        .unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&done.stderr),
+        "L’option --force n’existe pas.\n"
+    );
 }

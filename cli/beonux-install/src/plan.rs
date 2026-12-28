@@ -126,13 +126,14 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
 /// Encrypt the partition `root` and put the files of a new system in it.
 ///
 /// The partition keeps its type and its number, so the system finds it by
-/// itself and asks for the passphrase. The desktop's keyboard `layout` goes in
-/// with the files.
+/// itself and asks for the passphrase. The desktop's keyboard `layout` and the
+/// language in `locale`, if one was chosen, go in with the files.
 #[must_use]
-pub fn encrypt(root: &str, pass: &Secret, layout: &str) -> Vec<Call> {
+pub fn encrypt(root: &str, pass: &Secret, layout: &str, locale: Option<&str>) -> Vec<Call> {
     let to = format!("{WORK}/to");
     let mapped = format!("/dev/mapper/{OPEN}");
-    vec![
+    let put = |file: &str, text| call(&format!("tee {to}/etc/{file}")).reads(&Secret::new(text));
+    let mut steps = vec![
         call(&format!("mkdir --parents {to}")),
         call(&format!(
             "cryptsetup luksFormat --batch-mode --type luks2 --key-file - {root}"
@@ -147,11 +148,15 @@ pub fn encrypt(root: &str, pass: &Secret, layout: &str) -> Vec<Call> {
         call(&format!(
             "tar --acls --xattrs --xattrs-include=* --numeric-owner --directory {to} --extract --file {FILES}"
         )),
-        call(&format!("tee {to}/etc/vconsole.conf")).reads(&Secret::new(layout)),
+        put("vconsole.conf", layout),
+    ];
+    steps.extend(locale.map(|text| put("locale.conf", text)));
+    steps.extend([
         call(&format!("umount {to}")),
         call(&format!("cryptsetup close {OPEN}")),
         call(&format!("rm --recursive {WORK}")),
-    ]
+    ]);
+    steps
 }
 
 /// Make the recovery key of `root` and print it.
@@ -194,7 +199,12 @@ mod tests {
 
     #[test]
     fn the_partition_is_encrypted_before_a_file_goes_in() {
-        let steps = encrypt("/dev/sda8", &Secret::new("two words"), "");
+        let steps = encrypt(
+            "/dev/sda8",
+            &Secret::new("two words"),
+            "",
+            Some("LANG=fr_FR.UTF-8\n"),
+        );
         let at = |start: &str| {
             let is = |c: &Call| c.words.join(" ").starts_with(start);
             steps.iter().position(is).expect("a step")
@@ -205,6 +215,7 @@ mod tests {
             at("mkfs.btrfs --quiet /dev/mapper/beonux-install"),
             at("tar --acls --xattrs --xattrs-include=* --numeric-owner --directory /run/beonux-install/to --extract"),
             at("tee /run/beonux-install/to/etc/vconsole.conf"),
+            at("tee /run/beonux-install/to/etc/locale.conf"),
             at("cryptsetup close"),
         ];
         assert!(order.is_sorted(), "{order:?}");
@@ -249,7 +260,7 @@ mod tests {
     #[test]
     fn no_secret_is_an_argument_or_shows() {
         let pass = Secret::new("two-words");
-        let mut steps = encrypt("/dev/sda8", &pass, "");
+        let mut steps = encrypt("/dev/sda8", &pass, "", None);
         steps.push(recovery("/dev/sda8", &pass));
         steps.push(divide("/dev/sda"));
         steps.extend(number("/dev/sda", "1-2\n"));

@@ -68,6 +68,8 @@ def install(machine):
     machine.start()
     # What a person did on the key must not reach the disk.
     machine.run("touch /etc/only-on-the-key")
+    # Only the language does. This shell keeps the one it started with.
+    machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
     person = base64.b64encode(PERSON.encode()).decode()
     key = machine.run(f"echo {person} | base64 -d > /run/person.py && python3 /run/person.py '{PASS}' "
                       "beonux-install --keyboard de --disk /dev/vda", 900)

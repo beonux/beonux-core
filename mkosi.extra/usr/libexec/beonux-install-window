@@ -2,9 +2,24 @@
 # The window of the installer: it asks who you are, installs, and stays open so that the last words can be read.
 set -uo pipefail
 
-echo 'This puts Beonux on a disk of this computer. Everything on that disk is erased.'
-echo 'You choose the disk, and nothing is written before you type ERASE.'
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+  fr*)
+    title='Installer Beonux'
+    erased='Ce programme installe Beonux sur un disque de cet ordinateur. Tout le contenu de ce disque est effacé.'
+    choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez ERASE.'
+    password='Votre mot de passe : '
+    close='Appuyez sur Entrée pour fermer cette fenêtre. '
+    ;;
+  *)
+    title='Install Beonux'
+    erased='This puts Beonux on a disk of this computer. Everything on that disk is erased.'
+    choice='You choose the disk, and nothing is written before you type ERASE.'
+    password='Your password: '
+    close='Press Return to close this window. '
+    ;;
+esac
+
+printf '\e]2;%s\a%s\n%s\n\n' "$title" "$erased" "$choice"
+sudo --prompt="$password" /usr/bin/beonux-install
 echo
-sudo --prompt='Your password: ' /usr/bin/beonux-install
-echo
-read -rp 'Press Return to close this window. ' _
+read -rp "$close" _

@@ -82,6 +82,7 @@ impl System for Fake {
             _ if path == self.unread => Err(format!("{path} cannot be read")),
             "/proc/cmdline" => Ok(self.words.clone()),
             "/proc/sys/kernel/random/uuid" => Ok("0f-new\n".into()),
+            "/etc/locale.conf" => Ok("LANG=fr_FR.UTF-8\n".into()),
             _ => Ok(self.efi.into()),
         }
     }
@@ -136,6 +137,9 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
     assert_eq!(tee.input, Some(Secret::new("XKBLAYOUT=de\n")));
     assert!(sys.ran("cryptsetup luksFormat --batch-mode --type luks2 --key-file - /dev/sda8"));
     assert!(sys.ran("tee /run/beonux-install/to/etc/vconsole.conf"));
+    let last = sys.ran.iter().rfind(|c| c.words[0] == "tee").unwrap();
+    assert!(last.words[1].ends_with("/to/etc/locale.conf"));
+    assert_eq!(last.input, Some(Secret::new("LANG=fr_FR.UTF-8\n")));
     let said = sys.said.join("\n");
     assert!(said.contains(KEY) && !said.contains("two words"));
     assert!(sys.said.last().unwrap().starts_with("Beonux is installed."));

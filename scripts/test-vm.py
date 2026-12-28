@@ -395,6 +395,8 @@ def case_install(machine, _release):
     # The keyboard of the question is also the one of the installed system.
     machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.run("test ! -e /etc/only-on-the-key")
+    machine.run("grep -qx LANG=fr_FR.UTF-8 /etc/locale.conf && locale -a | grep -qix fr_FR.utf8")
+    machine.run("echo LANG=en_GB.UTF-8 > /etc/locale.conf")
     expect_own_secrets(machine, of_key)
     # The first start makes the account, and the root shell is there before that.
     machine.wait_for("the first account", "systemctl is-active beonux-create-account && getent passwd beonux", 60)
