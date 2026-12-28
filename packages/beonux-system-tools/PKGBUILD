@@ -8,7 +8,7 @@ url="https://github.com/beonux/beonux-upgrade"
 license=('MIT OR Apache-2.0')
 depends=('bash' 'systemd' 'python')
 makedepends=('git' 'cargo')
-_upgrade=97a4198c99c7da4bebf09533f20b173418137850
+_upgrade=198f495b19f0d3d98c1f5e151250cbc9507c28d2
 _recovery=9772d54ec6c590fbaeb4f686c0c4abda1c605156
 source=("upgrade::git+https://github.com/beonux/beonux-upgrade.git#commit=${_upgrade}"
         "recovery::git+https://github.com/beonux/beonux-recovery.git#commit=${_recovery}")

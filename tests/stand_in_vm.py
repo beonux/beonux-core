@@ -173,7 +173,7 @@ class Screen(Socket):
     def __init__(self, path, *messages, size=(4, 3), refused=0):
         """Keep what the visitor does with the pointer."""
         self.messages, self.size, self.refused = list(messages) or [whole(*size)], size, refused
-        self.pointer, self.asked = [], []
+        self.pointer, self.asked, self.sizes = [], [], []
         super().__init__(path, self.talk)
 
     def talk(self, line):
@@ -190,6 +190,9 @@ class Screen(Socket):
         while kind := read(1):
             if kind == b"\x05":
                 self.pointer.append(struct.unpack(">BHH", read(5)))
+                continue
+            if kind == b"\xfb":
+                self.sizes.append(struct.unpack(">xHHBxIHHHHI", read(23)))
                 continue
             self.asked.append(struct.unpack(">BHHHH", read(9))[3:])
             write(self.messages.pop(0) if len(self.messages) > 1 else self.messages[0])

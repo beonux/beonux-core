@@ -143,7 +143,7 @@ class Machine:
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
             "-device", f"virtserialport,chardev=shell,name={PORT}",
             "-qmp", f"unix:{sockets['monitor']},server=on,wait=off",
-            # Accelerated pictures can only be read over VNC. A screen counts as connected when it has a server.
+            # Accelerated pictures can only be read over VNC.
             *(["-device", "virtio-tablet-pci"] if RENDER else []),
             *(word for which in range(self.screens if RENDER else 0)
               for word in ("-vnc", f"unix:{self.work / 'vnc'}{which or ''},display=gpu,head={which}")),
@@ -167,6 +167,14 @@ class Machine:
             if "return" in answer:
                 return
         raise Failure("QEMU closed its monitor. See qemu.log.")
+
+    def plug_in(self, which, size=(1280, 800)):
+        """Connect one more screen of the graphics card. Only the first one is there from the start."""
+        viewer = vnc_client()(f"{self.work / 'vnc'}{which}")
+        try:
+            viewer.plug_in(*size)
+        finally:
+            viewer.close()
 
     def screenshot(self, name, which=0):
         """Save what the screen shows, or another one with accelerated pictures."""

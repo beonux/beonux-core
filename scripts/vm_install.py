@@ -92,7 +92,8 @@ def expect_own_secrets(machine, of_key):
 def wait_for_question(machine, name, seconds=90):
     """Wait until the start screen takes letters: one more dot after a key, and the same picture once it is deleted.
 
-    No key before the logo is there: one that comes while the start program loads opens its menu, which waits for ever.
+    No key before the logo holds still: one that comes while the start program loads opens its menu, which waits for
+    ever. The firmware shows a logo too. When the menu came all the same and stays, its first line is chosen.
     """
     path = machine.results / f"{name}.png"
 
@@ -103,10 +104,14 @@ def wait_for_question(machine, name, seconds=90):
         return path.read_bytes()
 
     end = time.monotonic() + seconds * PATIENCE
+    before, still = b"", 0
     while time.monotonic() < end:
-        before = look()
+        last, before = before, look()
+        still = still + 1 if before == last else 0
+        if still == 10:
+            machine.press("ret")
         # A black screen, or one with only text, is under five kilobytes. The start screen has nine or more.
-        if len(before) < 7_000:
+        if len(before) < 7_000 or not still:
             continue
         machine.press("x")
         typed = look()

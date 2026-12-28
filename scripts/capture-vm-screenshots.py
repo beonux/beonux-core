@@ -135,6 +135,12 @@ class VncClient:
         """Close the underlying VNC Unix socket."""
         self.sock.close()
 
+    def plug_in(self, width: int, height: int) -> None:
+        """State the size of this viewer. QEMU then connects the screen, and it stays connected."""
+        screen = struct.pack(">IHHHHI", 0, 0, 0, width, height, 0)
+        self.sock.sendall(struct.pack(">BxHHBx", 251, width, height, 1) + screen)
+        time.sleep(1)
+
     def click(self, x: int, y: int) -> None:
         """Move the VNC pointer to `(x, y)` and perform a primary mouse click."""
         self.sock.sendall(struct.pack(">BBHH", 5, 0, x, y))

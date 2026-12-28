@@ -257,6 +257,14 @@ class TestMachineWithGraphics(WithMachine):
         self.machine.screenshot("beside", 1)
         self.assertTrue((self.results / "beside.png").exists())
 
+    def test_a_second_screen_is_plugged_in_by_a_viewer_with_a_size(self):
+        """QEMU shows a screen as empty until somebody says how large it is."""
+        screen = Screen(self.folder / "vnc1")
+        self.addCleanup(screen.end)
+        self.machine.plug_in(1)
+        screen.end()
+        self.assertEqual(screen.sizes, [(1280, 800, 1, 0, 0, 0, 1280, 800, 0)])
+
 
 class TestConnect(unittest.TestCase):
     """QEMU makes its sockets a moment after its start."""

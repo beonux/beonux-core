@@ -18,7 +18,12 @@ class Desk(Guest):
     def __init__(self, *given):
         """The welcome is the only window at first, and no other row has any."""
         super().__init__(*given)
-        self.rows, self.on, self.used, self.now, self.home, self.wide = {ONE: [], TWO: []}, [ONE, TWO], None, ONE, {}, 0
+        self.rows, self.on, self.used, self.now, self.home, self.wide = {ONE: [], TWO: []}, [ONE], None, ONE, {}, 0
+
+    def plug_in(self, which):
+        """The second screen is there from now on."""
+        if self.fault != "plug":
+            self.on.append((ONE, TWO)[which])
 
     def model(self):
         """The commands of this case, before those of the others."""
@@ -104,7 +109,7 @@ class TestScreens(WithGuest):
             with self.subTest(fault), self.assertRaisesRegex(Failure, words):
                 vm_screens.expect_screens(self.desk(fault))
         with self.assertRaisesRegex(Failure, r"has two screens, and the window manager \['Virtual-1'\]"):
-            vm_screens.expect_screens(self.desk(**{"--json outputs": '{"Virtual-1": null}'}))
+            vm_screens.expect_screens(self.desk("plug"))
 
     def test_no_command_fails_unnoticed(self):
         """Each one stops the case."""

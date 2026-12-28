@@ -18,8 +18,8 @@ def tell(machine, *words):
 def expect_editor(machine):
     """Undo undoes and Save saves in the editor that the launcher opens. Undo once stopped it for good."""
     machine.run(f"echo one | runuser -u beonux -- tee {NOTE}")
-    machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host kitty --class editor -e nvim {NOTE}")
-    machine.wait_for("the editor", f"{SESSION} niri msg --json windows | grep -q '\"editor\"'", 30)
+    machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host kitty --class kitty-editor -e nvim {NOTE}")
+    machine.wait_for("the editor", f"{SESSION} niri msg --json windows | grep -q '\"kitty-editor\"'", 30)
     time.sleep(2 * PATIENCE)
     for keys, text in ((("i", "x", "s"), "xone"), (("z", "s"), "one")):
         for key in keys:
@@ -32,7 +32,7 @@ def expect_editor(machine):
     machine.wait_for("the copied text", f"{SESSION} wl-paste --no-newline | grep -qx one", 10)
     machine.screenshot("editor")
     machine.run(f"pkill -x nvim && rm {NOTE}")
-    machine.wait_for("the end of the editor", f"! {SESSION} niri msg --json windows | grep -q '\"editor\"'", 10)
+    machine.wait_for("the end of the editor", f"! {SESSION} niri msg --json windows | grep -q '\"kitty-editor\"'", 10)
 
 
 def places(machine):
@@ -107,7 +107,9 @@ def expect_one_screen(machine):
 
 
 def expect_screens(machine):
-    """Two windows on each of two screens, as with a laptop and a display beside it."""
+    """Two windows on each of two screens, as with a laptop and a display that is plugged in beside it."""
+    machine.plug_in(1)
+    time.sleep(2 * PATIENCE)
     found = json.loads(tell(machine, "--json outputs"))
     if sorted(found) != [FIRST, SECOND]:
         raise Failure(f"The computer has two screens, and the window manager {sorted(found)}")

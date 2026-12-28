@@ -56,7 +56,7 @@ class TestInstallation(unittest.TestCase):
 
     def test_no_key_before_the_start_screen_is_there(self):
         """A key that comes while the start program loads opens its menu, and that waits for ever."""
-        guest, shown, pressed = self.guest(), iter([b"black", b"menu", b"logo" * 2500, b"dot" * 4000]), []
+        guest, shown, pressed = self.guest(), iter([b"black", b"menu", *[b"logo" * 2500] * 2, b"dot" * 4000]), []
         screen = {"now": b""}
 
         def picture(name):
@@ -75,6 +75,21 @@ class TestInstallation(unittest.TestCase):
         with mock.patch.multiple(guest, screenshot=picture, press=press):
             vm_install.wait_for_question(guest, "start")
         self.assertEqual(pressed, ["x", "backspace"])
+
+    def test_the_menu_of_the_start_program_is_left_again(self):
+        """The firmware's logo looks like a start screen, and the key opened the menu."""
+        guest, pressed = self.guest(), []
+        logo, start = b"firmware" * 1500, b"start" * 2500
+
+        def picture(name):
+            """The logo until the first key, the menu until Enter, and then the start screen."""
+            typed = pressed[-1:] == ["x"] and "ret" in pressed
+            shown = b"dot" * 4000 if typed else start if "ret" in pressed else b"menu" if pressed else logo
+            (guest.results / f"{name}.png").write_bytes(shown)
+
+        with mock.patch.multiple(guest, screenshot=picture, press=pressed.append):
+            vm_install.wait_for_question(guest, "start")
+        self.assertEqual(pressed, ["x", "backspace", "ret", "x", "backspace"])
 
     def fails(self, words, guest):
         """The case ends with these words."""
