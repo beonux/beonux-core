@@ -24,7 +24,7 @@ def ask(question):
     print(question, end=" ", flush=True)
     return input()
 first, again = ask("Passphrase:"), ask("Again:")
-assert first == again == "blue river stone"
+assert first == again == "lazy blue river"
 if fault == "stops":
     sys.exit("No disk is left.")
 if fault == "tells":
@@ -73,9 +73,9 @@ class TestInstallation(unittest.TestCase):
         """Three starts: the installer, then once with each secret, without a serial line."""
         guest = self.guest()
         test_vm.case_install(guest, self.packed)
-        self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (3, 1, False, []))
+        self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (3, 3, False, []))
         self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", 40 * 1024**3))
-        for name in ("passphrase-1", "passphrase-2", "recovery-1"):
+        for name in ("passphrase-1", "passphrase-4", "recovery-1"):
             self.assertIn(name, guest.shots)
         medium = guest.work / "medium"
         self.assertEqual((medium / "SHA256SUMS").read_text(encoding="utf-8"),

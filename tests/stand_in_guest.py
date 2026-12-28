@@ -19,7 +19,8 @@ USR = "8484680c-9521-48c6-9c11-b0720656f69e"
 # Where the case for a changed system reads: a block well inside the partition, which starts at sector 16.
 SECTOR, GOOD = 16 * 512 + 20000 * 4096, b"system" * 100
 RECOVERY = "abcdefgh-" * 7 + "abcdefgh"
-LETTERS = {"spc": " ", "minus": "-"}
+# The letters that a German keyboard gives for these keys.
+LETTERS = {"spc": " ", "slash": "-", "y": "z", "z": "y"}
 DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}
 
 

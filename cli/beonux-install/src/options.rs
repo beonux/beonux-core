@@ -5,6 +5,8 @@
 pub struct Options {
     /// The disk to erase, such as `/dev/nvme0n1`. Asked for when not given.
     pub disk: Option<String>,
+    /// The keyboard, such as `gb`. Asked for when not given.
+    pub keyboard: Option<String>,
     /// The folder with the image, its list of checksums and the signature.
     pub images: String,
     /// The release key that the signature must come from.
@@ -19,11 +21,12 @@ pub struct Options {
 
 /// How the program is used.
 pub const USAGE: &str = "\
-Usage: beonux-install [--disk DEVICE] [--image-dir FOLDER] [--dry-run]
+Usage: beonux-install [--disk DEVICE] [--keyboard NAME] [--image-dir FOLDER] [--dry-run]
 
 Puts Beonux on a disk and encrypts it. Everything on that disk is erased.
 
   --disk DEVICE       the disk to use, such as /dev/nvme0n1
+  --keyboard NAME     the keyboard you type with, such as us, gb, fr or de
   --image-dir FOLDER  the folder with the image and its signed checksums
   --pubkey FILE       the release key that must have signed them
   --profile NAME      beonux-v3 (every supported computer) or beonux-znver4
@@ -48,6 +51,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Options, String>
         let mut value = || args.next().ok_or_else(|| format!("{name} needs a value."));
         match name.as_str() {
             "--disk" => found.disk = Some(value()?),
+            "--keyboard" => found.keyboard = Some(value()?),
             "--image-dir" => found.images = value()?,
             "--pubkey" => found.key = value()?,
             "--profile" => found.profile = value()?,
@@ -70,10 +74,11 @@ mod tests {
     #[test]
     fn each_option_is_read() {
         let found = read(
-            "--disk /dev/sda --image-dir /i --pubkey /k --profile beonux-znver4 --dry-run --help",
+            "--disk /dev/sda --keyboard gb --image-dir /i --pubkey /k --profile beonux-znver4 --dry-run --help",
         );
         let wanted = Options {
             disk: Some("/dev/sda".into()),
+            keyboard: Some("gb".into()),
             images: "/i".into(),
             key: "/k".into(),
             profile: "beonux-znver4".into(),
@@ -91,7 +96,13 @@ mod tests {
             assert_eq!(read(option), Err(format!("There is no option {option}.")));
             assert!(!USAGE.contains(option));
         }
-        for option in ["--disk", "--image-dir", "--pubkey", "--profile"] {
+        for option in [
+            "--disk",
+            "--keyboard",
+            "--image-dir",
+            "--pubkey",
+            "--profile",
+        ] {
             assert_eq!(read(option), Err(format!("{option} needs a value.")));
         }
     }

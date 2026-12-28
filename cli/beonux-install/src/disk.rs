@@ -135,6 +135,12 @@ pub struct Part {
 ///
 /// When there is none, or more than one.
 pub fn root(table: &str, disk: &str) -> Result<Part, String> {
+    part(table, disk, ROOT)
+        .ok_or_else(|| format!("The system on {disk} has no single partition for your files."))
+}
+
+/// The one partition of this type, or none when there are more.
+pub(crate) fn part(table: &str, disk: &str, wanted: &str) -> Option<Part> {
     let read = |line: &str| {
         let (path, rest) = line.split_once(" : ")?;
         let kind = rest
@@ -143,18 +149,13 @@ pub fn root(table: &str, disk: &str) -> Result<Part, String> {
         // `/dev/sda8` or `/dev/nvme0n1p8`.
         let end = path.trim().strip_prefix(disk)?;
         let number = end.strip_prefix('p').unwrap_or(end).parse().ok()?;
-        kind.eq_ignore_ascii_case(ROOT).then(|| Part {
+        kind.eq_ignore_ascii_case(wanted).then(|| Part {
             path: path.trim().into(),
             number,
         })
     };
     let mut found = table.lines().filter_map(read);
-    match (found.next(), found.next()) {
-        (Some(only), None) => Ok(only),
-        _ => Err(format!(
-            "The system on {disk} has no single partition for your files."
-        )),
-    }
+    found.next().filter(|_| found.next().is_none())
 }
 
 /// A size as people read it.

@@ -2,6 +2,7 @@
 
 use crate::computer;
 use crate::disk::{self, Disk};
+use crate::keyboard;
 use crate::manifest::{self, Image};
 use crate::options::Options;
 use crate::plan::{self, call, Call};
@@ -103,6 +104,23 @@ fn pick<S: System>(sys: &mut S, want: &Options) -> Result<Disk, String> {
     disk::choose(&all, path.trim()).cloned()
 }
 
+/// The layout for the question at every start, from the options or a person.
+fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<&'static str, String> {
+    if let Some(name) = &want.keyboard {
+        return keyboard::layout(name).ok_or_else(|| format!("There is no keyboard {name}."));
+    }
+    for _ in 0..TRIES {
+        let name =
+            sys.ask("Which keyboard do you have? Its short name, such as us, gb, fr or de:")?;
+        if let Some(layout) = keyboard::layout(name.trim()) {
+            sys.ask("Type some letters to see that they come out right, then press Return:")?;
+            return Ok(layout);
+        }
+        sys.say("There is no keyboard of that name.");
+    }
+    Err("No keyboard was chosen. Nothing was changed.".into())
+}
+
 /// Ask without showing what is typed.
 fn hidden<S: System>(sys: &mut S, question: &str) -> Result<String, String> {
     let hush = |on: &str| Call {
@@ -151,6 +169,7 @@ fn change<S: System>(
     sys: &mut S,
     image: &str,
     target: &str,
+    layout: &str,
     pass: &Secret,
 ) -> Result<Secret, String> {
     sys.say("Writing Beonux to the disk. This takes some minutes.");
@@ -159,9 +178,11 @@ fn change<S: System>(
     sys.run(&call("udevadm settle"))?;
     let table = sys.run(&call(&format!("sfdisk --dump {target}")))?;
     let root = disk::root(&table, target)?;
+    let start = keyboard::partition(&table, target)?;
     sys.say("Encrypting the part for your files.");
-    let steps = plan::grow(target, root.number)
+    let steps = plan::keyboard(&start, layout)
         .into_iter()
+        .chain(plan::grow(target, root.number))
         .chain(plan::encrypt(&root.path, pass));
     for step in steps {
         sys.run(&step)?;
@@ -210,10 +231,11 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         disk::size(target.bytes)
     ));
     if want.dry_run {
-        sys.run(&plan::tidy()[3])?;
+        sys.run(&plan::clear())?;
         sys.say("This was a trial. Nothing was changed.");
         return Ok(());
     }
+    let layout = keyboard(sys, want)?;
     let pass = passphrase(sys)?;
     sys.say(&format!("Everything on {} will be erased.", target.path));
     if sys.ask("Type ERASE to go on:")? != "ERASE" {
@@ -230,6 +252,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         sys,
         &format!("{}/{}", want.images, image.name),
         &target.path,
+        layout,
         &pass,
     )
     .map_err(half)?;

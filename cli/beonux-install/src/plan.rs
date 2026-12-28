@@ -1,5 +1,6 @@
 //! The programs that change the disk, in their order.
 
+use crate::keyboard;
 use crate::secret::Secret;
 
 /// The folder for this work. `/run` is in memory: nothing of it stays.
@@ -45,6 +46,21 @@ pub fn grow(disk: &str, number: u32) -> Vec<Call> {
         .reads(&Secret::new(", +\n")),
         call(&format!("partx --update {disk}")),
         call("udevadm settle"),
+    ]
+}
+
+/// Write the keyboard layout to the partition `start`, for the question of
+/// the passphrase.
+#[must_use]
+pub fn keyboard(start: &str, layout: &str) -> Vec<Call> {
+    let (at, file) = (format!("{WORK}/start"), keyboard::FILE);
+    let folder = file.rsplit_once('/').map_or("", |(folder, _)| folder);
+    vec![
+        call(&format!("mkdir --parents {at}")),
+        call(&format!("mount {start} {at}")),
+        call(&format!("mkdir --parents {at}/{folder}")),
+        call(&format!("tee {at}/{file}")).reads(&Secret::new(&format!("XKBLAYOUT={layout}\n"))),
+        call(&format!("umount {at}")),
     ]
 }
 
@@ -101,11 +117,18 @@ pub fn recovery(root: &str, pass: &Secret) -> Call {
 #[must_use]
 pub fn tidy() -> Vec<Call> {
     vec![
+        call(&format!("umount --quiet {WORK}/start")),
         call(&format!("umount --quiet {WORK}/from")),
         call(&format!("umount --quiet {WORK}/to")),
         call(&format!("cryptsetup close {OPEN}")),
-        call(&format!("rm --recursive --force --one-file-system {WORK}")),
+        clear(),
     ]
+}
+
+/// Forget the folder for this work.
+#[must_use]
+pub fn clear() -> Call {
+    call(&format!("rm --recursive --force --one-file-system {WORK}"))
 }
 
 #[cfg(test)]

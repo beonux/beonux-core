@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 const KEY: &str = "vlhkbvtu-cdefghij";
 const IMAGE: &str = "beonux-v3_0.0.1.raw.zst";
 const EMPTY: &str = r#"PATH="/dev/sda" TYPE="disk" SIZE="64000000000" RO="0" MODEL="Fast""#;
-const TABLE: &str = "label: gpt\n\n/dev/sda8 : start= 1, size= 2, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2\n";
+const TABLE: &str = "label: gpt\n\n/dev/sda1 : start= 1, size= 2, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=1\n/dev/sda8 : start= 1, size= 2, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2\n";
 
 /// A computer with one disk and a person who answers.
 struct Fake {
@@ -103,6 +103,7 @@ impl System for Fake {
 fn want(disk: Option<&str>) -> Options {
     Options {
         disk: disk.map(String::from),
+        keyboard: Some("us".into()),
         images: "/i".into(),
         key: "/k".into(),
         profile: "beonux-v3".into(),
@@ -114,14 +115,23 @@ fn want(disk: Option<&str>) -> Options {
 fn a_disk_gets_beonux_and_a_recovery_key() {
     let mut sys = Fake::new(&[
         "/dev/sda",
+        "german",
+        " de ",
+        "asdf",
         "two words",
         "two words",
         "ERASE",
         "wrong",
         "VLHKBVTU cdefghij",
     ]);
-    assert_eq!(install(&mut sys, &want(None)), Ok(()));
+    let mut asks = want(None);
+    asks.keyboard = None;
+    assert_eq!(install(&mut sys, &asks), Ok(()));
     assert!(sys.written);
+    assert!(sys.ran("mount /dev/sda1 /run/beonux-install/start"));
+    let tee = sys.ran.iter().find(|c| c.words[0] == "tee").unwrap();
+    assert!(tee.words[1].ends_with("/start/loader/credentials/beonux-keyboard.cred"));
+    assert_eq!(tee.input, Some(Secret::new("XKBLAYOUT=de\n")));
     assert!(sys.ran("sfdisk --quiet --no-reread --partno 8 /dev/sda"));
     assert!(sys.ran("cryptsetup luksFormat --batch-mode --type luks2 --key-file - /dev/sda8"));
     let said = sys.said.join("\n");
@@ -194,6 +204,22 @@ fn nothing_is_written_unless_all_is_right() {
 }
 
 #[test]
+fn a_keyboard_must_be_known() {
+    let why = |name: Option<&str>, answers: &[&'static str]| {
+        let mut sys = Fake::new(answers);
+        let mut want = want(Some("/dev/sda"));
+        want.keyboard = name.map(String::from);
+        let why = install(&mut sys, &want).unwrap_err();
+        assert!(!sys.written, "{why}");
+        why
+    };
+    assert!(why(Some("german"), &[]).contains("There is no keyboard german."));
+    assert!(why(None, &["german"; 5]).contains("No keyboard was chosen"));
+    assert!(why(None, &[]).contains("Nobody"));
+    assert!(why(None, &["de"]).contains("Nobody"));
+}
+
+#[test]
 fn a_signed_list_without_our_image_is_refused() {
     let mut sys = Fake::new(&[]);
     let want = Options {
@@ -209,6 +235,7 @@ fn a_signed_list_without_our_image_is_refused() {
 fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
     for fails in [
         "sfdisk --dump",
+        "mount /dev/sda1",
         "write",
         "partx",
         "udevadm",
@@ -229,7 +256,12 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
     sys.table = "";
     assert!(install(&mut sys, &want(Some("/dev/sda")))
         .unwrap_err()
-        .contains("no single partition"));
+        .contains("no single partition for"));
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
+    sys.table = &TABLE[TABLE.rfind("/dev/sda8").unwrap()..];
+    assert!(install(&mut sys, &want(Some("/dev/sda")))
+        .unwrap_err()
+        .contains("no single partition to start"));
 }
 
 #[test]

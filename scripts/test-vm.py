@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from vm_drivers import expect_drivers
-from vm_install import PASS, WRONG, expect_encrypted, install, wait_for_question
+from vm_install import GERMAN, PASS, WRONG, expect_encrypted, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_settings import expect_settings
 
@@ -370,13 +370,15 @@ def case_install(machine, packed):
     """Our installer puts the image on an empty disk. That disk opens with the passphrase or the recovery key only."""
     key = install(machine, packed)
 
-    def open_with(name, *secrets):
-        """Type each secret when the start screen asks."""
+    def open_with(name, *secrets, pause=0):
+        """Type each secret when the start screen asks. The last one can take a person a while."""
         for number, secret in enumerate(secrets, 1):
             wait_for_question(machine, f"{name}-{number}")
-            machine.type(secret)
+            time.sleep(pause if number == len(secrets) else 0)
+            machine.type(secret.translate(GERMAN))
 
-    machine.start(answer=lambda: open_with("passphrase", WRONG, PASS))
+    # Three wrong answers must not end the question, and neither must the 90 seconds that systemd gives a disk.
+    machine.start(answer=lambda: open_with("passphrase", WRONG, WRONG, WRONG, PASS, pause=95))
     leave_file(machine)
     expect_trial(machine, passes=True)
     expect_encrypted(machine)

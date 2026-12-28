@@ -12,6 +12,7 @@ for script in \
     mkosi.extra/usr/libexec/beonux-first-login \
     mkosi.extra/usr/libexec/beonux-create-account \
     mkosi.profiles/installer/extra/usr/bin/beonux-install \
+    initrd/usr/lib/beonux/keyboard \
     scripts/*.sh; do
     bash -n "$script"
 done

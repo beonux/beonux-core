@@ -1,0 +1,11 @@
+# A passphrase typed with another layout than the one it was chosen with does not open the disk.
+# The layout stands on the EFI partition, the one place that can be read before. systemd-boot brings it here.
+[Unit]
+Description=Use the person's keyboard layout for the passphrase
+DefaultDependencies=no
+ConditionPathExists=/.extra/global_credentials/beonux-keyboard.cred
+Before=plymouth-start.service systemd-vconsole-setup.service sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/beonux/keyboard

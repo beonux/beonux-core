@@ -7,8 +7,8 @@
 //! the first start. So nothing personal is ever written in the clear, and
 //! there is no option to leave the encryption out.
 //!
-//! Everything that is decided is a plain function ([`disk`], [`manifest`],
-//! [`secret`], [`plan`]). [`mod@install`] carries it out through a [`System`],
+//! Everything that is decided is a plain function ([`disk`], [`keyboard`],
+//! [`manifest`], [`secret`], [`plan`]). [`mod@install`] carries it out through a [`System`],
 //! which the tests replace.
 
 #![forbid(unsafe_code)]
@@ -17,6 +17,7 @@
 pub mod computer;
 pub mod disk;
 pub mod install;
+pub mod keyboard;
 pub mod manifest;
 pub mod options;
 pub mod plan;

@@ -13,7 +13,9 @@ import time
 
 from vm_machine import PATIENCE, Failure
 
-PASS, WRONG = "blue river stone", "another word"
+PASS, WRONG = "lazy blue river", "another word"
+# The person has a German keyboard, and QEMU presses the keys of a US one: y and z change places, and so on.
+GERMAN = str.maketrans("yz-", "zy/")
 DISK = 40 * 1024**3
 PART = 8 << 20
 # Types the answers of a person at a terminal, and prints the recovery key at the end.
@@ -85,7 +87,7 @@ def install(machine, packed):
     machine.run("mkdir -p /run/medium && mount -o ro /dev/vdb /run/medium")
     person = base64.b64encode(PERSON.encode()).decode()
     key = machine.run(f"echo {person} | base64 -d > /run/person.py && python3 /run/person.py '{PASS}' "
-                      "beonux-install --disk /dev/vdc --image-dir /run/medium --pubkey /run/medium/key", 600)
+                      "beonux-install --keyboard de --disk /dev/vdc --image-dir /run/medium --pubkey /run/medium/key", 600)
     if not re.fullmatch(r"[a-z-]{40,}", key):
         raise Failure(f"The installer gave no recovery key:\n{key}")
     machine.run("test ! -e /run/beonux-install")

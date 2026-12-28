@@ -1,5 +1,7 @@
 """Regression checks for update targeting and boot approval."""
 import configparser
+import subprocess
+import tempfile
 from pathlib import Path
 import unittest
 
@@ -111,6 +113,38 @@ class BootPolicyTests(unittest.TestCase):
         self.assertRegex(rule.read_text(encoding="utf-8"), r"(?m)^After=systemd-repart\.service$")
         initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
         self.assertIn(f"mkosi.extra/{folder}:/{folder}", initrd)
+
+    def test_the_initrd_asks_until_the_disk_opens(self):
+        """Three wrong answers, or more than 90 seconds, ended in a screen that no person could leave (F225, F228)."""
+        self.assertIn("\n    initrd\n", (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8"))
+        units = ROOT / "initrd/usr/lib/systemd/system"
+        for path, rule in (
+            ("systemd-cryptsetup@root.service.d/50-ask-again.conf", "Restart=on-failure"),
+            ("systemd-cryptsetup@root.service.d/50-ask-again.conf", "OnFailure=beonux-disk-closed.service"),
+            (r"dev-gpt\x2dauto\x2droot.device.d/50-no-limit.conf", "JobRunningTimeoutSec=infinity"),
+            ("emergency.service.d/50-say-what-to-do.conf", "ExecStart="),
+            ("beonux-keyboard.service", "ExecStart=/usr/lib/beonux/keyboard"),
+        ):
+            self.assertIn(rule, (units / path).read_text(encoding="utf-8").splitlines(), path)
+        wanted = units / "sysinit.target.wants/beonux-keyboard.service"
+        self.assertEqual(wanted.resolve(), units.resolve() / "beonux-keyboard.service")
+
+    def test_only_a_keyboard_layout_passes(self):
+        """Anybody with the disk can write that file, so nothing else of it may reach the system."""
+        program = ROOT / "initrd/usr/lib/beonux/keyboard"
+        self.assertTrue(program.stat().st_mode & 0o111)
+        for text, kept in (
+            ("XKBLAYOUT=de\n", "XKBLAYOUT=de\n"),
+            ("XKBLAYOUT=de", "XKBLAYOUT=de\n"),
+            ("KEYMAP=uk\nPATH=/x\nXKBLAYOUT=gb\n", "KEYMAP=uk\nXKBLAYOUT=gb\n"),
+            ("XKBLAYOUT=$(reboot)\n", "old"), ("XKBLAYOUT=" + "a" * 65, "old"), ("KEYMAP=de\n", "old"), ("", "old"),
+        ):
+            with self.subTest(text), tempfile.TemporaryDirectory() as folder:
+                given, result = Path(folder, "given"), Path(folder, "result")
+                given.write_text(text, encoding="utf-8")
+                result.write_text("old", encoding="utf-8")
+                subprocess.run(["bash", program, given, result], check=True)
+                self.assertEqual(result.read_text(encoding="utf-8"), kept)
 
     def test_the_initrd_has_no_message_bus(self):
         """Some starts waited 90 seconds there for a bus that had already ended (F214)."""

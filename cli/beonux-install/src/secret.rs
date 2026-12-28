@@ -52,8 +52,14 @@ pub fn check(first: &str, again: &str) -> Result<Secret, String> {
     if first.chars().count() < LEAST {
         return Err(format!("Use at least {LEAST} characters."));
     }
-    if !first.bytes().all(|b| (b' '..=b'~').contains(&b)) {
-        return Err("Use letters without accents, digits, spaces and common signs.".into());
+    // Three signs are missing or need two keys on some keyboards.
+    if !first
+        .bytes()
+        .all(|b| (b' '..b'~').contains(&b) && !b"^`".contains(&b))
+    {
+        return Err(
+            "Use letters without accents, digits, spaces and signs, but not ^, ` or ~.".into(),
+        );
     }
     if first != again {
         return Err("The two are not the same.".into());
@@ -74,6 +80,7 @@ mod tests {
         for (first, again) in [
             ("short", "short"),
             ("éléphant", "éléphant"),
+            ("a sign^", "a sign^"),
             ("tab\tseparated", "tab\tseparated"),
             ("long enough", "Long enough"),
         ] {

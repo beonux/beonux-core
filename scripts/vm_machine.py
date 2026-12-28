@@ -199,7 +199,7 @@ class Machine:
     def type(self, text):
         """Type on the keyboard, then press Enter."""
         for char in text + "\n":
-            keys = {"\n": ["ret"], " ": ["spc"], "-": ["minus"]}.get(char, [char.lower()])
+            keys = {"\n": ["ret"], " ": ["spc"], "-": ["minus"], "/": ["slash"]}.get(char, [char.lower()])
             keys = ["shift", *keys] if char.isupper() else keys
             self.press(*keys)
 
