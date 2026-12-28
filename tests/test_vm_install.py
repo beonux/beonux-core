@@ -54,6 +54,28 @@ class TestInstallation(unittest.TestCase):
         found.broken = broken
         return found
 
+    def test_no_key_before_the_start_screen_is_there(self):
+        """A key that comes while the start program loads opens its menu, and that waits for ever."""
+        guest, shown, pressed = self.guest(), iter([b"black", b"menu", b"logo" * 2500, b"dot" * 4000]), []
+        screen = {"now": b""}
+
+        def picture(name):
+            """The next picture of the start, and one more dot while a letter stands."""
+            if not pressed or pressed[-1] == "x":
+                screen["now"] = next(shown, screen["now"])
+            else:
+                screen["now"] = b"logo" * 2500
+            (guest.results / f"{name}.png").write_bytes(screen["now"])
+
+        def press(key):
+            """Note the key, if one is allowed now."""
+            self.assertGreater(len(screen["now"]), 5000, "a key before the start screen")
+            pressed.append(key)
+
+        with mock.patch.multiple(guest, screenshot=picture, press=press):
+            vm_install.wait_for_question(guest, "start")
+        self.assertEqual(pressed, ["x", "backspace"])
+
     def fails(self, words, guest):
         """The case ends with these words."""
         with self.assertRaisesRegex(Failure, words):

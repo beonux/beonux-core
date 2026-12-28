@@ -90,7 +90,10 @@ def expect_own_secrets(machine, of_key):
 
 
 def wait_for_question(machine, name, seconds=90):
-    """Wait until the start screen takes letters: one more dot after a key, and the same picture once it is deleted."""
+    """Wait until the start screen takes letters: one more dot after a key, and the same picture once it is deleted.
+
+    No key before the logo is there: one that comes while the start program loads opens its menu, which waits for ever.
+    """
     path = machine.results / f"{name}.png"
 
     def look():
@@ -102,6 +105,9 @@ def wait_for_question(machine, name, seconds=90):
     end = time.monotonic() + seconds * PATIENCE
     while time.monotonic() < end:
         before = look()
+        # A black screen, or one with only text, is under five kilobytes. The start screen has nine or more.
+        if len(before) < 7_000:
+            continue
         machine.press("x")
         typed = look()
         machine.press("backspace")
