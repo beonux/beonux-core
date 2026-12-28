@@ -396,6 +396,8 @@ def case_install(machine, _release):
     machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.run("test ! -e /etc/only-on-the-key")
     expect_own_secrets(machine, of_key)
+    # The first start makes the account, and the root shell is there before that.
+    machine.wait_for("the first account", "systemctl is-active beonux-create-account && getent passwd beonux", 60)
     # Here the installer would find no other disk, and is not offered.
     machine.run("install -d -o beonux /run/first && runuser -u beonux -- env HOME=/run/first /usr/libexec/beonux-first-login")
     machine.run("test -d /run/first/.config && test ! -e /run/first/.local/share/applications/org.beonux.Install.desktop")
