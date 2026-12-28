@@ -1,5 +1,6 @@
 """vm_machine.py: one computer that is started, asked, typed at and switched off, with a stand-in for QEMU."""
 
+import re
 import base64
 import subprocess
 import tempfile
@@ -180,6 +181,15 @@ class TestMachine(WithMachine):
         self.assertEqual(self.computers[0].monitor.keys(), [["a"], ["minus"], ["b"], ["ret"]])
         self.machine.power_off()
         self.assertEqual((self.computers[0].code, self.machine.process), (0, None))
+
+    def test_a_usb_key_can_be_the_first_disk(self):
+        """The other disks stay where they are."""
+        self.machine.disks, self.machine.usb = [self.folder / "more.raw"], True
+        self.machine.start()
+        command = " ".join(self.computers[0].command)
+        self.assertRegex(command, "if=none,id=key,format=raw,file=[^ ]*/disk.raw -device qemu-xhci -device usb-storage,")
+        self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
+        self.machine.close()
 
     def test_keys_and_clicks_reach_the_computer(self):
         """Capitals need Shift, and a click is given in thousandths of the screen."""

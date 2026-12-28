@@ -1,14 +1,12 @@
 //! The installation, from the first question to the recovery key.
 
-use crate::computer;
 use crate::disk::{self, Disk};
 use crate::keyboard::{self, Keyboard};
-use crate::manifest::{self, Image};
 use crate::options::Options;
 use crate::plan::{self, call, Call};
 use crate::secret::{self, Secret};
+use crate::source::{self, Source};
 use crate::system::System;
-use beonux_decisions::is_signed_image;
 
 /// How often a person may try an answer again.
 const TRIES: usize = 5;
@@ -20,64 +18,18 @@ fn disks<S: System>(sys: &mut S) -> Result<Vec<Disk>, String> {
     Ok(disk::parse(&sys.run(&list)?))
 }
 
-/// The image of this folder, once the signature and the checksum are right.
-fn verified<S: System>(sys: &mut S, want: &Options) -> Result<Image, String> {
-    let (list, ring) = (
-        format!("{}/SHA256SUMS", want.images),
-        format!("{}/key", plan::WORK),
-    );
-    let key = |step: &str| Call {
-        words: vec![
-            "gpg".into(),
-            "--batch".into(),
-            "--yes".into(),
-            format!("--homedir={}", plan::WORK),
-            step.into(),
-        ],
-        input: None,
-    };
-    sys.run(&call(&format!("mkdir --parents --mode=700 {}", plan::WORK)))?;
-    let mut ready = key("--dearmor");
-    ready.words.splice(4..4, ["--output".into(), ring.clone()]);
-    ready.words.push(want.key.clone());
-    sys.run(&ready)
-        .map_err(|e| format!("The release key cannot be read. {e}"))?;
-    let check = ["gpgv", "--keyring", &ring, &format!("{list}.asc"), &list].map(String::from);
-    let signed = sys.run(&Call {
-        words: check.into(),
-        input: None,
-    });
-    if let Err(e) = &signed {
-        return Err(format!("The list of images is not signed by Beonux. {e}"));
-    }
-    let image = manifest::select(&sys.read(&list)?, &want.profile)?;
-    let words = [
-        "sha256sum",
-        "--",
-        &format!("{}/{}", want.images, image.name),
-    ]
-    .map(String::from);
-    let said = sys.run(&Call {
-        words: words.into(),
-        input: None,
-    })?;
-    // A name with a backslash would begin with one; ours never has it.
-    let found = said.split_whitespace().next().and_then(manifest::checksum);
-    let (listed, found) = (image.sum, found.unwrap_or_default());
-    if is_signed_image(
-        signed.is_ok(),
-        image.entries,
-        listed.0,
-        listed.1,
-        found.0,
-        found.1,
-    ) {
-        return Ok(image);
-    }
-    Err(if image.entries == 1 {
-        format!("{} is damaged. Copy it again.", image.name)
-    } else {
-        format!("The list names more than one image for {}.", want.profile)
+/// The system that is running, once the kernel has read all of it.
+fn running<S: System>(sys: &mut S) -> Result<Source, String> {
+    let hash = source::hash(&sys.read("/proc/cmdline")?)?;
+    let start = sys.run(&call("bootctl --print-esp-path"))?;
+    let name = source::name(&sys.run(&call("bootctl --print-stub-path"))?)?;
+    sys.say("Checking this copy of Beonux. This takes a minute or two.");
+    sys.run(&plan::read_all())
+        .map_err(|e| format!("This copy of Beonux is damaged. Write the USB key again. {e}"))?;
+    Ok(Source {
+        hash,
+        start: start.trim().into(),
+        name,
     })
 }
 
@@ -167,27 +119,30 @@ fn keep<S: System>(sys: &mut S, key: &Secret) -> Result<(), String> {
 /// Everything after the last question that can still say no.
 fn change<S: System>(
     sys: &mut S,
-    image: &str,
+    system: &Source,
     target: &str,
     keys: &Keyboard,
     pass: &Secret,
 ) -> Result<Secret, String> {
     sys.say("Writing Beonux to the disk. This takes some minutes.");
-    sys.write(image, target)?;
-    sys.run(&call(&format!("partx --update {target}")))?;
-    sys.run(&call("udevadm settle"))?;
+    for step in plan::divide(target) {
+        sys.run(&step)?;
+    }
     let table = sys.run(&call(&format!("sfdisk --dump {target}")))?;
     let root = disk::root(&table, target)?;
     let start = keyboard::partition(&table, target)?;
+    sys.say("Checking what was written.");
+    let compare = plan::compare(system, &table, target)
+        .ok_or("The disk does not hold the system that was copied.")?;
+    sys.run(&compare)?;
     sys.say("Encrypting the part for your files.");
-    let steps = plan::keyboard(&start, &keys.start)
+    let steps = plan::start(&start, system, &keys.start)
         .into_iter()
-        .chain(plan::grow(target, root.number))
-        .chain(plan::encrypt(&root.path, pass, &keys.desktop));
+        .chain(plan::encrypt(&root, pass, &keys.desktop));
     for step in steps {
         sys.run(&step)?;
     }
-    let key = sys.run(&plan::recovery(&root.path, pass))?;
+    let key = sys.run(&plan::recovery(&root, pass))?;
     sys.run(&call("sync"))?;
     Ok(Secret::new(key.trim()))
 }
@@ -219,13 +174,11 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     if start.trim() != "64" {
         return Err("Start the USB key in UEFI mode, then try again. Nothing was changed.".into());
     }
-    computer::runs(&sys.read("/proc/cpuinfo")?, &want.profile)?;
-    sys.say("Checking the image.");
-    let image = verified(sys, want)?;
+    let system = running(sys)?;
     let target = pick(sys, want)?;
     sys.say(&format!(
         "{} is ready for {} ({}, {}).",
-        image.name,
+        system.name,
         target.path,
         target.model,
         disk::size(target.bytes)
@@ -248,14 +201,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
             "The disks have changed. Nothing was changed on them; please start again.".into(),
         );
     }
-    let key = change(
-        sys,
-        &format!("{}/{}", want.images, image.name),
-        &target.path,
-        &keys,
-        &pass,
-    )
-    .map_err(half)?;
+    let key = change(sys, &system, &target.path, &keys, &pass).map_err(half)?;
     keep(sys, &key)?;
     sys.say("Beonux is installed. Take the USB key out and start the computer again.");
     Ok(())

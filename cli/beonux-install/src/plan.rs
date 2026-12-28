@@ -1,10 +1,15 @@
 //! The programs that change the disk, in their order.
 
-use crate::keyboard;
 use crate::secret::Secret;
+use crate::source::Source;
+use crate::{disk, keyboard};
 
 /// The folder for this work. `/run` is in memory: nothing of it stays.
 pub const WORK: &str = "/run/beonux-install";
+/// How a disk with Beonux is divided.
+const LAYOUT: &str = "/usr/share/beonux/install";
+/// The files of a new system outside of `/usr`, as the image was built.
+pub const FILES: &str = "/usr/share/beonux/install/files.tar.zst";
 /// The name of the opened partition while its files go in.
 const OPEN: &str = "beonux-install";
 
@@ -35,57 +40,71 @@ impl Call {
     }
 }
 
-/// Give partition `number` the rest of the disk, which the image left free.
+/// Divide `disk` as the image is divided, and copy the running system to it.
+///
+/// `systemd-repart` finds the system, its hashes and the signature by itself.
 #[must_use]
-pub fn grow(disk: &str, number: u32) -> Vec<Call> {
+pub fn divide(disk: &str) -> Vec<Call> {
     vec![
-        call(&format!("sfdisk --quiet --relocate gpt-bak-std {disk}")),
         call(&format!(
-            "sfdisk --quiet --no-reread --partno {number} {disk}"
-        ))
-        .reads(&Secret::new(", +\n")),
-        call(&format!("partx --update {disk}")),
+            "systemd-repart --dry-run=no --empty=force --definitions={LAYOUT} {disk}"
+        )),
         call("udevadm settle"),
     ]
 }
 
-/// Write the keyboard `layout` to the partition `start`, for the question of
-/// the passphrase.
+/// Read the whole running system once. The kernel compares every block with
+/// its hash and gives an error for a wrong one.
 #[must_use]
-pub fn keyboard(start: &str, layout: &str) -> Vec<Call> {
-    let (at, file) = (format!("{WORK}/start"), keyboard::FILE);
+pub fn read_all() -> Call {
+    call("dd if=/dev/mapper/usr of=/dev/null bs=4M status=none")
+}
+
+/// Compare the system on the disk with the hash that was signed.
+#[must_use]
+pub fn compare(system: &Source, table: &str, disk: &str) -> Option<Call> {
+    let part = |uuid: &str| disk::part(table, disk, "uuid", uuid);
+    let (data, hashes) = system.parts();
+    let (data, hashes) = part(&data).zip(part(&hashes))?;
+    let root = &system.hash;
+    Some(call(&format!("veritysetup verify {data} {hashes} {root}")))
+}
+
+/// Fill the partition `start` that the computer starts from: the start files
+/// of the running system, and the keyboard `layout` for the question of the
+/// passphrase.
+#[must_use]
+pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
+    let (at, file, from) = (format!("{WORK}/start"), keyboard::FILE, &system.start);
     let folder = file.rsplit_once('/').map_or("", |(folder, _)| folder);
+    let name = &system.name;
     vec![
         call(&format!("mkdir --parents {at}")),
         call(&format!("mount {start} {at}")),
+        call(&format!("cp --recursive {from}/. {at}")),
+        // Another version on the key has no system on this disk.
+        call(&format!(
+            "find {at}/EFI/Linux -name *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
+        )),
+        // Every computer makes its own.
+        call(&format!("rm --force {at}/loader/random-seed")),
         call(&format!("mkdir --parents {at}/{folder}")),
         call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
         call(&format!("umount {at}")),
     ]
 }
 
-/// Take the files of `root` aside, encrypt it, and put them back.
+/// Encrypt the partition `root` and put the files of a new system in it.
 ///
 /// The partition keeps its type and its number, so the system finds it by
 /// itself and asks for the passphrase. The desktop's keyboard `layout` goes in
 /// with the files.
 #[must_use]
 pub fn encrypt(root: &str, pass: &Secret, layout: &str) -> Vec<Call> {
-    let (from, to, files) = (
-        format!("{WORK}/from"),
-        format!("{WORK}/to"),
-        format!("{WORK}/files.tar"),
-    );
-    let all = "--acls --xattrs --xattrs-include=* --numeric-owner";
+    let to = format!("{WORK}/to");
     let mapped = format!("/dev/mapper/{OPEN}");
     vec![
-        call(&format!("mkdir --parents {from} {to}")),
-        call(&format!("mount --options ro {root} {from}")),
-        call(&format!(
-            "tar {all} --directory {from} --create --file {files} ."
-        )),
-        call(&format!("umount {from}")),
-        call(&format!("wipefs --quiet --all {root}")),
+        call(&format!("mkdir --parents {to}")),
         call(&format!(
             "cryptsetup luksFormat --batch-mode --type luks2 --key-file - {root}"
         ))
@@ -97,7 +116,7 @@ pub fn encrypt(root: &str, pass: &Secret, layout: &str) -> Vec<Call> {
         call(&format!("mkfs.btrfs --quiet {mapped}")),
         call(&format!("mount {mapped} {to}")),
         call(&format!(
-            "tar {all} --directory {to} --extract --file {files}"
+            "tar --acls --xattrs --xattrs-include=* --numeric-owner --directory {to} --extract --file {FILES}"
         )),
         call(&format!("tee {to}/etc/vconsole.conf")).reads(&Secret::new(layout)),
         call(&format!("umount {to}")),
@@ -120,7 +139,6 @@ pub fn recovery(root: &str, pass: &Secret) -> Call {
 pub fn tidy() -> Vec<Call> {
     vec![
         call(&format!("umount --quiet {WORK}/start")),
-        call(&format!("umount --quiet {WORK}/from")),
         call(&format!("umount --quiet {WORK}/to")),
         call(&format!("cryptsetup close {OPEN}")),
         clear(),
@@ -137,17 +155,22 @@ pub fn clear() -> Call {
 mod tests {
     use super::*;
 
+    fn system() -> Source {
+        Source {
+            hash: "0123456789abcdef0123456789abcdeffedcba9876543210fedcba9876543210".into(),
+            start: "/efi".into(),
+            name: "beonux-v3_0.0.1".into(),
+        }
+    }
+
     #[test]
-    fn the_files_leave_before_the_partition_is_erased_and_return_after() {
+    fn the_partition_is_encrypted_before_a_file_goes_in() {
         let steps = encrypt("/dev/sda8", &Secret::new("two words"), "");
         let at = |start: &str| {
             let is = |c: &Call| c.words.join(" ").starts_with(start);
             steps.iter().position(is).expect("a step")
         };
         let order = [
-            at("mount --options ro /dev/sda8"),
-            at("tar --acls --xattrs --xattrs-include=* --numeric-owner --directory /run/beonux-install/from --create"),
-            at("wipefs --quiet --all /dev/sda8"),
             at("cryptsetup luksFormat --batch-mode --type luks2"),
             at("cryptsetup open"),
             at("mkfs.btrfs --quiet /dev/mapper/beonux-install"),
@@ -159,19 +182,36 @@ mod tests {
     }
 
     #[test]
+    fn the_copy_is_compared_with_the_signed_hash() {
+        let table = "/dev/sda2 : start= 1, uuid=FEDCBA98-7654-3210-FEDC-BA9876543210\n\
+                     /dev/sda4 : start= 9, uuid=01234567-89AB-CDEF-0123-456789ABCDEF\n";
+        let step = compare(&system(), table, "/dev/sda").unwrap();
+        let hash = system().hash;
+        assert_eq!(
+            step.words.join(" "),
+            format!("veritysetup verify /dev/sda4 /dev/sda2 {hash}")
+        );
+        assert_eq!(compare(&system(), &table[..60], "/dev/sda"), None);
+    }
+
+    #[test]
+    fn only_the_running_version_can_start() {
+        let steps = start("/dev/sda1", &system(), "XKBLAYOUT=de\n");
+        let find = steps.iter().find(|c| c.words[0] == "find").unwrap();
+        assert_eq!(find.words[1], "/run/beonux-install/start/EFI/Linux");
+        assert_eq!(find.words[6], "beonux-v3_0.0.1.efi");
+        assert_eq!(find.words[9], "beonux-v3_0.0.1+*.efi");
+    }
+
+    #[test]
     fn no_secret_is_an_argument_or_shows() {
         let pass = Secret::new("two-words");
         let mut steps = encrypt("/dev/sda8", &pass, "");
         steps.push(recovery("/dev/sda8", &pass));
-        steps.extend(grow("/dev/sda", 8));
+        steps.extend(divide("/dev/sda"));
         steps.extend(tidy());
         assert!(!format!("{steps:?}").contains("two-words"));
-        assert_eq!(
-            steps
-                .iter()
-                .filter(|c| c.input == Some(pass.clone()))
-                .count(),
-            3
-        );
+        let told = steps.iter().filter(|c| c.input == Some(pass.clone()));
+        assert_eq!(told.count(), 3);
     }
 }

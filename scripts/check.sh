@@ -11,7 +11,7 @@ for script in \
     mkosi.extra/usr/bin/beonux-ctl \
     mkosi.extra/usr/libexec/beonux-first-login \
     mkosi.extra/usr/libexec/beonux-create-account \
-    mkosi.profiles/installer/extra/usr/bin/beonux-install \
+    mkosi.finalize \
     initrd/usr/lib/beonux/keyboard \
     scripts/*.sh; do
     bash -n "$script"
@@ -34,8 +34,8 @@ required_files=(
     "mkosi.profiles/x86-64-v4/mkosi.conf"
     "mkosi.profiles/nvidia/mkosi.conf"
     "mkosi.profiles/container/mkosi.conf"
-    "mkosi.profiles/installer/mkosi.conf"
-    "mkosi.profiles/installer/extra/usr/bin/beonux-install"
+    "mkosi.finalize"
+    "mkosi.extra/usr/share/beonux/install/40-root.conf"
     "mkosi.repart/00-esp.conf"
     "mkosi.repart/10-root-verity.conf"
     "mkosi.repart/30-root.conf"

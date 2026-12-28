@@ -18,14 +18,8 @@ fn it_explains_itself_and_refuses_what_it_does_not_know() {
 }
 
 #[test]
-fn a_trial_without_an_image_ends_with_a_reason() {
-    let done = start(&[
-        "--dry-run",
-        "--image-dir",
-        "/no/such/folder",
-        "--pubkey",
-        "/no/key",
-    ]);
+fn a_trial_on_another_system_ends_with_a_reason() {
+    let done = start(&["--dry-run"]);
     assert!(!done.status.success());
     assert!(!done.stderr.is_empty());
 }

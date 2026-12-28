@@ -4,7 +4,7 @@
 //! `beonux-ctl` enforces `#![forbid(unsafe_code)]`, `#![deny(clippy::all)]`,
 //! and `#![deny(missing_docs)]`. It provides:
 //! - AMD P-State EPP power profile selection ([`PowerMode`])
-//! - Strict `os-release`, `SHA256SUMS`, installer image, and `sysupdate.d` parsers
+//! - Strict `os-release`, `SHA256SUMS` and `sysupdate.d` parsers
 //! - Numeric dotted version ordering ([`compare_versions`])
 //! - First-boot administrator account name derivation and validation
 //! - Fail-safe A/B boot slot rollback state machine ([`BootState`])
@@ -141,31 +141,6 @@ pub struct ChecksumEntry {
 /// Rejects invalid hex digests, path traversal (`..`), directory separators,
 /// extra whitespace tokens, and ASCII control characters.
 pub fn parse_sha256sums(input: &str) -> Result<Vec<ChecksumEntry>, String> {
-    parse_sha256sums_inner(input, false)
-}
-
-/// Select the full disk image entry matching `profile` from a `SHA256SUMS`
-/// manifest, safely normalizing a single leading `./` emitted by `sha256sum`.
-///
-/// Rejects split `/usr` artifacts (`*.usr.raw.zst`, `*.usr-verity*.raw.zst`),
-/// path traversal, and malformed digests.
-pub fn select_installer_image(input: &str, profile: &str) -> Result<ChecksumEntry, String> {
-    let prefix = format!("{profile}_");
-    let entries = parse_sha256sums_inner(input, true)?;
-    entries
-        .into_iter()
-        .find(|e| {
-            e.filename.starts_with(&prefix)
-                && e.filename.ends_with(".raw.zst")
-                && !e.filename.contains(".usr")
-        })
-        .ok_or_else(|| format!("no full disk image found for profile: {profile}"))
-}
-
-fn parse_sha256sums_inner(
-    input: &str,
-    allow_leading_dot_slash: bool,
-) -> Result<Vec<ChecksumEntry>, String> {
     let mut entries = Vec::new();
     for (idx, raw_line) in input.lines().enumerate() {
         let line = raw_line.trim();
@@ -185,12 +160,7 @@ fn parse_sha256sums_inner(
         if digest.len() != 64 || !digest.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(format!("line {}: invalid sha256 digest", idx + 1));
         }
-        let without_star = raw_name.strip_prefix('*').unwrap_or(raw_name);
-        let filename = if allow_leading_dot_slash {
-            without_star.strip_prefix("./").unwrap_or(without_star)
-        } else {
-            without_star
-        };
+        let filename = raw_name.strip_prefix('*').unwrap_or(raw_name);
         if filename.is_empty()
             || filename.contains('/')
             || filename.contains('\\')
@@ -1193,20 +1163,6 @@ MALFORMED_LINE
         assert!(parse_sha256sums(&format!("{valid_hash}  *")).is_err());
         assert!(parse_sha256sums(&valid_hash).is_err());
         assert!(parse_sha256sums(&format!("{valid_hash}  a.efi extra")).is_err());
-    }
-
-    #[test]
-    fn installer_image_selection_handles_dot_slash_and_skips_usr_splits() {
-        let h = "b".repeat(64);
-        let manifest = format!(
-            "{h}  ./beonux-znver4_0.0.1.usr.raw.zst\n\
-             {h}  ./beonux-znver4_0.0.1.usr-verity.raw.zst\n\
-             {h}  ./beonux-znver4_0.0.1.raw.zst\n"
-        );
-        let picked = select_installer_image(&manifest, "beonux-znver4").expect("found");
-        assert_eq!(picked.filename, "beonux-znver4_0.0.1.raw.zst");
-        assert!(select_installer_image(&manifest, "beonux-v3").is_err());
-        assert!(select_installer_image(&format!("{h}  ./../evil.raw.zst"), "beonux-v3").is_err());
     }
 
     #[test]

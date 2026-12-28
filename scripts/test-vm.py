@@ -236,6 +236,8 @@ def case_signin(machine, _release):
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
     machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep -E '(beonux-seed-config|podman).*Failed'")
+    # Without containers Podman does nothing. At sign-out it could keep the session open.
+    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep podman")
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
@@ -370,9 +372,9 @@ def case_tamper(machine, _release):
     print(f"The changed block was refused: {output}")
 
 
-def case_install(machine, packed):
-    """Our installer puts the image on an empty disk. That disk opens with the passphrase or the recovery key only."""
-    key = install(machine, packed)
+def case_install(machine, _release):
+    """Our installer, started from a USB key, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
+    key = install(machine)
 
     def open_with(name, *secrets, pause=0):
         """Type each secret when the start screen asks. The last one can take a person a while."""
@@ -385,6 +387,7 @@ def case_install(machine, packed):
     machine.start(answer=lambda: open_with("passphrase", WRONG, WRONG, WRONG, PASS, pause=95))
     # The keyboard of the question is also the one of the installed system.
     machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
+    machine.run("test ! -e /etc/only-on-the-key")
     leave_file(machine)
     expect_trial(machine, passes=True)
     expect_encrypted(machine)
@@ -409,19 +412,16 @@ def main():
     parser.add_argument("case", choices=CASES)
     parser.add_argument("image", type=Path, help="the disk image, unpacked")
     parser.add_argument("results", type=Path, help="where to keep the logs and screenshots")
-    parser.add_argument("--packed", type=Path, help="the disk image, still packed, for install")
     parser.add_argument("--next", type=Path, help="the folder that holds a newer build, for update and rollback")
     args = parser.parse_args()
     if args.case in ("update", "rollback", "trial") and not args.next:
         parser.error(f"{args.case} needs --next")
-    if args.case == "install" and not args.packed:
-        parser.error("install needs --packed")
     args.results.mkdir(parents=True, exist_ok=True)
     sys.stdout.reconfigure(line_buffering=True)
     begin = time.monotonic()
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/var/tmp")) as tmp:
         machine = Machine(args.image.resolve(), Path(tmp), args.results.resolve())
-        release = Release(args.next, Path(tmp)) if args.next else args.packed
+        release = Release(args.next, Path(tmp)) if args.next else None
         try:
             CASES[args.case](machine, release)
         except (Failure, subprocess.SubprocessError) as failure:

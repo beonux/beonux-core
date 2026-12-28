@@ -10,7 +10,7 @@ fuzz_target!(|data: &[u8]| {
             assert!(d.kind == "disk" && !d.read_only && !d.mounted && d.bytes >= disk::LEAST);
         }
         if let Ok(part) = disk::root(text, "/dev/sda") {
-            assert!(part.path.starts_with("/dev/sda"));
+            assert!(part.starts_with("/dev/sda"));
         }
     }
 });

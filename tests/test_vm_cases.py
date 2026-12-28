@@ -357,9 +357,6 @@ class TestProgram(WithGuest):
         self.assertEqual(done.returncode, 2)
         self.assertIn("rollback needs --next", done.stderr)
         self.assertFalse((self.folder / "results").exists())
-        done = RUN([sys.executable, SCRIPTS / "test-vm.py", "install", "disk.raw", self.folder / "results"],
-                   capture_output=True, text=True, check=False)
-        self.assertIn("install needs --packed", done.stderr)
 
 
 if __name__ == "__main__":

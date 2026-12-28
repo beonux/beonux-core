@@ -1,7 +1,7 @@
 PROFILE ?= znver4
 VERSION ?= 0.0.1
 
-.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter iso test-vm clean
+.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter test-vm clean
 
 help:
 	@echo "Beonux Engineering & Build Targets:"
@@ -11,7 +11,6 @@ help:
 	@echo "  make test-vm            Boot Beonux in QEMU + OVMF + swtpm (PROFILE=$(PROFILE))"
 	@echo "  make test-vm CASE=...   Test signin, update, rollback or tamper on IMAGE=disk.raw (NEXT=folder)"
 	@echo "  make build              Build mkosi image (PROFILE=$(PROFILE), VERSION=$(VERSION))"
-	@echo "  make iso                Build Beonux Live/Install ISO (archiso, Desktop Edition)"
 	@echo "  make build-dux-greeter  Build pinned-source dux-greeter into mkosi.localrepo/"
 	@echo "  make clean              Remove build outputs and caches"
 
@@ -54,9 +53,6 @@ build-dux-greeter:
 
 build:
 	@bash scripts/build-local.sh "$(PROFILE)" "$(VERSION)"
-
-iso:
-	@sudo bash scripts/buildiso.sh -p desktop -v -w /tmp/beonux-archiso-work
 
 clean:
 	@rm -rf mkosi.output mkosi.builddir mkosi.cache mkosi.localrepo

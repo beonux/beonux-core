@@ -96,6 +96,7 @@ class Machine:
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
+        self.usb = False  # whether the first disk is a USB key
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
         self.code, variables = firmware()
@@ -129,7 +130,10 @@ class Machine:
             "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
-            *(word for disk in (self.disk, *self.disks) for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
+            *(["-drive", f"if=none,id=key,format=raw,file={self.disk}", "-device", "qemu-xhci",
+               "-device", "usb-storage,drive=key,removable=on"] if self.usb else []),
+            *(word for disk in [*([] if self.usb else [self.disk]), *self.disks]
+              for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
             "-vga", "none", "-device", "virtio-vga-gl" if RENDER else "virtio-vga", "-no-reboot",

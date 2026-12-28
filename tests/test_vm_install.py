@@ -39,23 +39,13 @@ sys.exit(3 if fault == "fails" else 0)
 
 
 class TestInstallation(unittest.TestCase):
-    """The case with a made-up system, and tools that only write down what they were asked."""
+    """The case with a made-up system."""
 
     def setUp(self):
-        """A packed image, one computer, and a clock that does not wait."""
+        """One folder, and a clock that does not wait."""
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.packed = self.folder / "beonux-v3_0.0.1.raw.zst"
-        self.packed.write_bytes(b"image")
         for module in (test_vm, vm_install, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=Clock(), PATIENCE=1))
-        self.asked = []
-        self.enterContext(mock.patch.object(vm_install.subprocess, "run", self.tool))
-        self.enterContext(mock.patch.object(vm_install.subprocess, "check_output", self.tool))
-
-    def tool(self, command, **_):
-        """Stands in for gpg and mkfs.ext4."""
-        self.asked.append(command)
-        return b"a key"
 
     def guest(self, **broken):
         """A computer whose answers to some commands are others."""
@@ -67,22 +57,17 @@ class TestInstallation(unittest.TestCase):
     def fails(self, words, guest):
         """The case ends with these words."""
         with self.assertRaisesRegex(Failure, words):
-            test_vm.case_install(guest, self.packed)
+            test_vm.case_install(guest, None)
 
     def test_the_disk_opens_with_both_secrets_and_not_with_another(self):
         """Three starts: the installer, then once with each secret, without a serial line."""
         guest = self.guest()
-        test_vm.case_install(guest, self.packed)
+        test_vm.case_install(guest, None)
         self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (3, 3, False, []))
         self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", 40 * 1024**3))
         for name in ("passphrase-1", "passphrase-4", "recovery-1"):
             self.assertIn(name, guest.shots)
-        medium = guest.work / "medium"
-        self.assertEqual((medium / "SHA256SUMS").read_text(encoding="utf-8"),
-                         "6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d  beonux-v3_0.0.1.raw.zst\n")
-        self.assertEqual((medium / "key").read_bytes(), b"a key")
-        self.assertEqual([command[0] for command in self.asked], ["gpg", "gpg", "gpg", "mkfs.ext4"])
-        self.assertIn(f"{5 * 11 // 10 // 1024 + 65536}k", self.asked[-1])
+        self.assertFalse(guest.usb)
 
     def test_a_start_screen_that_asks_nothing_is_seen(self):
         """The keys may work all the same: what counts is what a person sees."""

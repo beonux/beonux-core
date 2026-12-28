@@ -119,40 +119,31 @@ pub fn choose<'a>(all: &'a [Disk], path: &str) -> Result<&'a Disk, String> {
     Err(format!("{path} {why}. Nothing was changed."))
 }
 
-/// A partition: its path and its number.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Part {
-    /// Its path, such as `/dev/nvme0n1p8`.
-    pub path: String,
-    /// Its number, such as 8.
-    pub number: u32,
-}
-
 /// The partition that a person writes to, in what `sfdisk --dump` says of the
 /// disk at `disk`.
 ///
 /// # Errors
 ///
 /// When there is none, or more than one.
-pub fn root(table: &str, disk: &str) -> Result<Part, String> {
-    part(table, disk, ROOT)
+pub fn root(table: &str, disk: &str) -> Result<String, String> {
+    part(table, disk, "type", ROOT)
         .ok_or_else(|| format!("The system on {disk} has no single partition for your files."))
 }
 
-/// The one partition of this type, or none when there are more.
-pub(crate) fn part(table: &str, disk: &str, wanted: &str) -> Option<Part> {
+/// The one partition whose `key`, such as `type` or `uuid`, is this one, or
+/// none when there are more.
+pub(crate) fn part(table: &str, disk: &str, key: &str, wanted: &str) -> Option<String> {
     let read = |line: &str| {
         let (path, rest) = line.split_once(" : ")?;
-        let kind = rest
+        let words = rest
             .split(',')
-            .find_map(|word| word.trim().strip_prefix("type="))?;
+            .filter_map(|word| word.trim().split_once('='));
+        let (_, value) = words.into_iter().find(|(name, _)| *name == key)?;
         // `/dev/sda8` or `/dev/nvme0n1p8`.
         let end = path.trim().strip_prefix(disk)?;
-        let number = end.strip_prefix('p').unwrap_or(end).parse().ok()?;
-        kind.eq_ignore_ascii_case(wanted).then(|| Part {
-            path: path.trim().into(),
-            number,
-        })
+        let number = end.strip_prefix('p').unwrap_or(end);
+        let is = value.eq_ignore_ascii_case(wanted) && number.parse::<u32>().is_ok();
+        is.then(|| path.trim().to_string())
     };
     let mut found = table.lines().filter_map(read);
     found.next().filter(|_| found.next().is_none())
@@ -219,16 +210,10 @@ something else
                  {disk}8 : start=      133120, size=      262144, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2, name=\"root\"\n"
             )
         };
-        let part = |path: &str| {
-            Ok(Part {
-                path: path.into(),
-                number: 8,
-            })
-        };
-        assert_eq!(root(&table("/dev/sda"), "/dev/sda"), part("/dev/sda8"));
+        assert_eq!(root(&table("/dev/sda"), "/dev/sda"), Ok("/dev/sda8".into()));
         assert_eq!(
             root(&table("/dev/nvme0n1p"), "/dev/nvme0n1"),
-            part("/dev/nvme0n1p8")
+            Ok("/dev/nvme0n1p8".into())
         );
         for table in [
             String::new(),

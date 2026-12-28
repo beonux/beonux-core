@@ -77,7 +77,7 @@ class BootPolicyTests(unittest.TestCase):
         The entry was then beonux_<version>.efi, which neither an update nor a
         rollback counts as a copy of beonux-v3.
         """
-        for profile in ("x86-64-v3", "x86-64-v4", "znver4", "installer"):
+        for profile in ("x86-64-v3", "x86-64-v4", "znver4"):
             with self.subTest(profile=profile):
                 text = (ROOT / f"mkosi.profiles/{profile}/mkosi.conf").read_text(encoding="utf-8")
                 self.assertRegex(text, r"(?ms)^ImageId=.*^UnifiedKernelImageFormat=%i_%v$")

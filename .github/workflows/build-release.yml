@@ -225,7 +225,6 @@ jobs:
           for file in "${disk[@]}"; do
             [[ $file != *.usr* ]] || continue
             zstd -q -d --sparse "$file" -o "$RUNNER_TEMP/disk.raw"
-            [[ $CASE != install ]] || mv "$file" "${RUNNER_TEMP:?}/"
           done
           rm -r "$RUNNER_TEMP/image"
           if [[ $CASE == update || $CASE == rollback || $CASE == trial ]]; then
@@ -239,7 +238,6 @@ jobs:
         run: |
           next=()
           [[ ! -d $RUNNER_TEMP/next ]] || next=(--next "$RUNNER_TEMP/next")
-          [[ $CASE != install ]] || next=(--packed "$RUNNER_TEMP"/beonux-v3_*.raw.zst)
           TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py "$CASE" "$RUNNER_TEMP/disk.raw" build/test-vm "${next[@]}"
 
       - name: Upload the logs and screenshots

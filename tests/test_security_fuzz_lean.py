@@ -14,7 +14,7 @@ EXPECTED_FUZZ_TARGETS = [
     "fuzz_compare_versions",
     "fuzz_cli_args",
     "fuzz_account_name",
-    "fuzz_installer_manifest",
+    "fuzz_installer_source",
     "fuzz_installer_disks",
     "fuzz_sysupdate_transfer",
 ]

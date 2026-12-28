@@ -120,8 +120,8 @@ class TestBeonuxGenerators(unittest.TestCase):
     def test_installer_and_clusterfuzzlite_files_present(self):
         """Run `test_installer_and_clusterfuzzlite_files_present`."""
         required = [
-            "mkosi.profiles/installer/mkosi.conf",
-            "mkosi.profiles/installer/extra/usr/bin/beonux-install",
+            "mkosi.finalize",
+            "mkosi.extra/usr/share/beonux/install/40-root.conf",
             "mkosi.profiles/container/mkosi.conf",
             ".clusterfuzzlite/project.yaml",
             ".clusterfuzzlite/Dockerfile",

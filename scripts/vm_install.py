@@ -4,11 +4,8 @@ There is no serial line at those starts: with one, Plymouth asks in plain text t
 no question would go unnoticed.
 """
 import base64
-import hashlib
 import os
 import re
-import shutil
-import subprocess
 import time
 
 from vm_machine import PATIENCE, Failure
@@ -57,43 +54,27 @@ sys.exit(status)
 """
 
 
-def medium(packed, work):
-    """A disk with the packed image, its list of checksums, the signature of a throwaway key, and that key."""
-    home, files, disk = work / "gpg", work / "medium", work / "medium.raw"
-    home.mkdir(mode=0o700)
-    files.mkdir()
-    shutil.copy(packed, files)
-    with packed.open("rb") as image:
-        (files / "SHA256SUMS").write_text(f"{hashlib.file_digest(image, 'sha256').hexdigest()}  {packed.name}\n")
-    # Dated yesterday, as the guest's clock can be a second behind, and it refuses a key from the future.
-    gpg = ["gpg", "--homedir", str(home), "--batch", "--quiet", "--armor",
-           "--faked-system-time", f"{int(time.time()) - 86400}!"]
-    subprocess.run([*gpg, "--passphrase", "", "--quick-gen-key", "test", "ed25519", "sign"], check=True)
-    subprocess.run([*gpg, "--output", str(files / "SHA256SUMS.asc"), "--detach-sign", str(files / "SHA256SUMS")],
-                   check=True)
-    (files / "key").write_bytes(subprocess.check_output([*gpg, "--export"]))
-    room = packed.stat().st_size // 1024 * 11 // 10 + 65536
-    subprocess.run(["mkfs.ext4", "-q", "-d", str(files), str(disk), f"{room}k"], check=True)
-    return disk
+def install(machine):
+    """Start from a USB key, run the installer on an empty disk, and leave the computer with only that disk.
 
-
-def install(machine, packed):
-    """Run the installer on an empty disk, and leave the computer with only that disk. Returns the recovery key."""
+    Returns the recovery key.
+    """
     target = machine.work / "target.raw"
     target.touch()
     os.truncate(target, DISK)
-    machine.disks = [medium(packed, machine.work), target]
+    machine.disks, machine.usb = [target], True
     machine.start()
-    machine.run("mkdir -p /run/medium && mount -o ro /dev/vdb /run/medium")
+    # What a person did on the key must not reach the disk.
+    machine.run("touch /etc/only-on-the-key")
     person = base64.b64encode(PERSON.encode()).decode()
     key = machine.run(f"echo {person} | base64 -d > /run/person.py && python3 /run/person.py '{PASS}' "
-                      "beonux-install --keyboard de --disk /dev/vdc --image-dir /run/medium --pubkey /run/medium/key", 600)
+                      "beonux-install --keyboard de --disk /dev/vda", 900)
     if not re.fullmatch(r"[a-z-]{40,}", key):
         raise Failure(f"The installer gave no recovery key:\n{key}")
     machine.run("test ! -e /run/beonux-install")
     machine.run(f"! journalctl -b -q --no-pager -o cat | grep -F -e '{PASS}' -e '{key}'")
     machine.power_off()
-    machine.disk, machine.disks, machine.serial = target, [], False
+    machine.disk, machine.disks, machine.usb, machine.serial = target, [], False, False
     return key
 
 

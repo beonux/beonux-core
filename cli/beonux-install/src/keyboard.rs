@@ -52,8 +52,7 @@ pub fn named(name: &str) -> Option<Keyboard> {
 ///
 /// When there is none, or more than one.
 pub fn partition(table: &str, disk: &str) -> Result<String, String> {
-    crate::disk::part(table, disk, START)
-        .map(|part| part.path)
+    crate::disk::part(table, disk, "type", START)
         .ok_or_else(|| format!("The system on {disk} has no single partition to start from."))
 }
 
