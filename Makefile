@@ -25,6 +25,7 @@ rustdoc:
 
 coverage:
 	@bash scripts/coverage.sh
+	@python3 scripts/coverage.py 100
 
 test: check rustdoc
 	@python3 -m unittest discover -s tests -v

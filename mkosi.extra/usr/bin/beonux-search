@@ -7,15 +7,20 @@ import argparse
 import fnmatch
 import json
 import os
+import re
 import sqlite3
 import subprocess
+import tempfile
+import zlib
+from collections.abc import Callable
 from pathlib import Path
 
 TEXT_EXTS = {".md", ".txt", ".toml", ".json", ".yaml", ".yml", ".kdl", ".sh", ".py", ".rs", ".qml", ".conf"}
 
 DEFAULT_POLICY = {
     "offline_only": True,
-    "allow_file_read": True,
+    # As in beonux-assist: no file is read before a person allows it.
+    "allow_file_read": False,
     "allow_settings_write": False,
     "allow_command_suggest": True,
     "excluded_paths": [
@@ -42,15 +47,17 @@ def db_path() -> Path:
 
 
 def load_policy() -> dict:
-    p = policy_path()
-    data = dict(DEFAULT_POLICY)
-    if p.exists():
-        try:
-            loaded = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                data.update(loaded)
-        except Exception:
-            pass
+    """The permissions. A file that cannot be read may have said no, so search then leaves all files out."""
+    try:
+        saved = json.loads(policy_path().read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        saved = {}
+    except (OSError, ValueError, RecursionError):
+        saved = None
+    if not isinstance(saved, dict):
+        saved = {"allow_file_read": False}
+    data = DEFAULT_POLICY | saved
+    data["allow_file_read"] = data["allow_file_read"] is True
     return data
 
 
@@ -61,82 +68,142 @@ def load_aiignore(root: Path) -> list[str]:
     return [s for line in ignore.read_text(encoding="utf-8", errors="ignore").splitlines() if (s := line.strip()) and not s.startswith("#")]
 
 
-def is_excluded(path: Path, home: Path, policy: dict, aiignore: list[str]) -> bool:
-    rel = str(path.relative_to(home)) if path.is_relative_to(home) else str(path)
-    if path.suffix.lower() in set(policy.get("excluded_extensions", [])):
-        return True
-    for raw in policy.get("excluded_paths", []):
-        clean = raw.rstrip("/")
-        expanded = str(Path(clean).expanduser())
-        if str(path) == expanded or str(path).startswith(expanded + os.sep):
-            return True
-        if fnmatch.fnmatch(rel, clean) or fnmatch.fnmatch(path.name, clean):
-            return True
-    for pat in aiignore:
-        clean = pat.rstrip("/")
-        if rel == clean or rel.startswith(clean + os.sep) or fnmatch.fnmatch(rel, clean) or fnmatch.fnmatch(path.name, clean):
-            return True
-    return False
+def left_out(home: Path, policy: dict, aiignore: list[str]) -> Callable[[str, str], bool]:
+    """Whether search leaves a file or folder out, by its place and its name.
+
+    The rules are put together once, because every search asks this of every file."""
+    raw = [rule.rstrip("/") for rule in policy.get("excluded_paths", [])]
+    ignored = [rule.rstrip("/") for rule in aiignore]
+    places = {str(Path(rule).expanduser()) for rule in raw} | {f"{home}/{rule}" for rule in ignored}
+    # The files are named by their real place, and a rule may go through a link, as /home may be one.
+    places |= {os.path.realpath(place) for place in places}
+    below = tuple(place + os.sep for place in places)
+    endings = {ending.lower() for ending in policy.get("excluded_extensions", [])}
+    pattern = re.compile("|".join(fnmatch.translate(rule) for rule in raw + ignored) or r"(?!)")
+    skip = len(str(home)) + 1
+
+    def test(place: str, name: str) -> bool:
+        """The rules, the quick ones first."""
+        return (
+            os.path.splitext(name)[1].lower() in endings
+            or place in places
+            or place.startswith(below)
+            or pattern.match(name) is not None
+            or pattern.match(place[skip:]) is not None
+        )
+
+    return test
 
 
-def build_index(root: Path, policy: dict) -> Path:
-    target = db_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    rows: list[tuple[str, str, str, str]] = []
+def allowed_files(root: Path, policy: dict) -> list[str]:
+    """The files search may read: none until a person allows it, and never those left out."""
+    if policy["allow_file_read"] is not True or not root.exists():
+        return []
+    leave_out = left_out(root, policy, load_aiignore(root))
+    found: list[str] = []
+    for folder, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".") and not leave_out(f"{folder}/{d}", d)]
+        found += [f for name in filenames if not leave_out(f := f"{folder}/{name}", name)]
+    return found
 
-    # 1. Desktop applications
-    for adir in (Path("/usr/share/applications"), Path.home() / ".local/share/applications"):
-        if not adir.exists():
-            continue
-        for desktop in sorted(adir.glob("*.desktop")):
-            text = desktop.read_text(encoding="utf-8", errors="ignore")
-            name = desktop.stem
-            for line in text.splitlines():
-                if line.startswith("Name="):
-                    name = line.split("=", 1)[1].strip()
-                    break
-            rows.append(("app", name, str(desktop), f"{name} {desktop.stem}"))
 
-    # 2. Non-excluded home files (paths + safe text snippets)
-    if policy.get("allow_file_read", True) and root.exists():
-        aiignore = load_aiignore(root)
-        for dirpath, dirnames, filenames in os.walk(root):
-            dpath = Path(dirpath)
-            dirnames[:] = [d for d in dirnames if not d.startswith(".") and not is_excluded(dpath / d, root, policy, aiignore)]
-            for fname in filenames:
-                fpath = dpath / fname
-                if is_excluded(fpath, root, policy, aiignore):
-                    continue
-                rel = str(fpath.relative_to(root))
-                snippet = ""
-                if fpath.suffix.lower() in TEXT_EXTS:
-                    try:
-                        snippet = fpath.read_text(encoding="utf-8", errors="ignore")[:4096]
-                    except Exception:
-                        snippet = ""
-                rows.append(("file", fname, str(fpath), f"{rel} {snippet}"))
+def app_files() -> list[str]:
+    """The menu entries of the programs."""
+    folders = (Path("/usr/share/applications"), Path.home() / ".local/share/applications")
+    return [str(entry) for folder in folders for entry in sorted(folder.glob("*.desktop"))]
 
+
+def index_mark(root: Path, policy: dict, files: list[str]) -> int:
+    """A number for the permissions and the files as they are now. The index keeps it, and is made again when it changes."""
+    mark = zlib.crc32(json.dumps([str(root), policy], sort_keys=True).encode())
+    for path in files:
+        try:
+            found = os.stat(path)
+            state = f"{path}\0{found.st_mtime_ns}\0{found.st_size}"
+        except OSError:
+            state = path
+        mark = zlib.crc32(state.encode(errors="surrogateescape"), mark)
+    return mark >> 1
+
+
+def is_current(target: Path, mark: int) -> bool:
+    """Whether the index has this mark."""
+    if not target.exists():
+        return False
     conn = sqlite3.connect(target)
     try:
-        conn.execute("DROP TABLE IF EXISTS items_fts")
-        conn.execute("CREATE VIRTUAL TABLE items_fts USING fts5(kind, title, path, content, tokenize='unicode61')")
-        conn.executemany("INSERT INTO items_fts(kind, title, path, content) VALUES (?, ?, ?, ?)", rows)
-        conn.commit()
+        return conn.execute("PRAGMA user_version").fetchone()[0] == mark
+    except sqlite3.Error:
+        return False
     finally:
         conn.close()
+
+
+def app_row(entry: Path) -> tuple[str, str, str, str]:
+    """A program, by the name in its menu entry."""
+    try:
+        lines = entry.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError:  # a link to a program that is gone
+        lines = []
+    name = next((line.split("=", 1)[1].strip() for line in lines if line.startswith("Name=")), entry.stem)
+    return "app", name, str(entry), f"{name} {entry.stem}"
+
+
+def file_row(path: Path, root: Path) -> tuple[str, str, str, str]:
+    """A file, by its place and, when it is text, how it starts."""
+    start = ""
+    # Only a real file: opening a pipe would wait for ever.
+    if path.suffix.lower() in TEXT_EXTS and path.is_file():
+        try:
+            with path.open(encoding="utf-8", errors="ignore") as text:
+                start = text.read(4096)
+        except OSError:
+            pass
+    return "file", readable(path.name), readable(str(path)), readable(f"{path.relative_to(root)} {start}")
+
+
+def readable(name: str) -> str:
+    """A name with bytes that are no text, as SQLite can keep it."""
+    return name.encode(errors="replace").decode()
+
+
+def build_index(root: Path, policy: dict, files: list[str] | None = None) -> Path:
+    """Make the index new, for its owner only."""
+    target = db_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    files = allowed_files(root, policy) if files is None else files
+    apps = app_files()
+    # A new file each time: SQLite keeps the text of deleted rows in an old one. It takes the old one's
+    # place when it is whole, so that a search at the same time finds one or the other.
+    handle, name = tempfile.mkstemp(prefix="search-", suffix=".db", dir=target.parent)
+    os.close(handle)
+    fresh = Path(name)
+    try:
+        conn = sqlite3.connect(fresh)
+        try:
+            conn.execute("CREATE VIRTUAL TABLE items_fts USING fts5(kind, title, path, content, tokenize='unicode61')")
+            rows = [app_row(entry) for entry in map(Path, apps)] + [file_row(path, root) for path in map(Path, files)]
+            conn.executemany("INSERT INTO items_fts(kind, title, path, content) VALUES (?, ?, ?, ?)", rows)
+            conn.execute(f"PRAGMA user_version = {index_mark(root, policy, apps + files)}")
+            conn.commit()
+        finally:
+            conn.close()
+        fresh.replace(target)
+    finally:
+        fresh.unlink(missing_ok=True)
     return target
 
 
 def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, reindex: bool) -> list[dict]:
     target = db_path()
-    if reindex or not target.exists():
-        build_index(root, policy)
+    files = allowed_files(root, policy)
+    if reindex or not is_current(target, index_mark(root, policy, app_files() + files)):
+        build_index(root, policy, files)
 
     q = query.strip()
     if not q:
         return []
 
-    allow_files = policy.get("allow_file_read", True)
     results: list[dict] = []
     conn = sqlite3.connect(target)
     try:
@@ -152,8 +219,6 @@ def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, rein
         params.append(limit * 2)
 
         for kind, title, path in conn.execute(sql, params):
-            if kind == "file" and not allow_files:
-                continue
             item: dict = {"kind": kind, "title": title, "path": path}
             p = Path(path)
             if kind == "file" and p.is_relative_to(root):
@@ -169,13 +234,9 @@ def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, rein
     if scope in ("all", "clipboard") and len(results) < limit:
         try:
             out = subprocess.check_output(["cliphist", "list"], text=True, stderr=subprocess.DEVNULL, timeout=2)
-            for line in out.splitlines():
-                if q.lower() in line.lower():
-                    results.append({"kind": "clipboard", "title": line.strip()})
-                    if len(results) >= limit:
-                        break
-        except Exception:
-            pass
+            results += [{"kind": "clipboard", "title": line.strip()} for line in out.splitlines() if q.lower() in line.lower()]
+        except (OSError, subprocess.SubprocessError):
+            return results
     return results[:limit]
 
 

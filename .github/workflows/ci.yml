@@ -2,7 +2,7 @@ name: CI — Tests, Lint & Benchmarks
 
 on:
   push:
-    branches: [main]
+    branches: [main, "night/*"]
   pull_request:
 
 permissions:
@@ -47,6 +47,8 @@ jobs:
         run: bash scripts/check.sh
       - name: Generator unit & WCAG contrast tests
         run: python3 -m unittest discover -s tests -v
+      - name: Enforce 100% Python line coverage
+        run: python3 scripts/coverage.py 100
       - name: Benchmarks
         run: bash scripts/bench.sh
       - name: Render the user manual

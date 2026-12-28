@@ -52,6 +52,16 @@ class TestImageFacts(unittest.TestCase):
             shape.write_text("", encoding="utf-8")
             self.assertEqual(FACTS.corners(shell), [("corners were not found", 0.0)])
 
+    def test_text_over_the_wallpaper_is_checked_on_black_and_on_white(self) -> None:
+        """A light panel let a dark wallpaper through: its hints fell to 5.6 to 1 and no rule saw it."""
+        self.assertEqual(FACTS.behind("rgba(253, 251, 247, 0.84)", 0), "#D5D3CF")
+        self.assertEqual(FACTS.behind("rgba(22, 23, 42, 1)", 255), "#16172A")
+        colours = {f"text_{name}": "#2A2320" for name in ("primary", "secondary", "tertiary")}
+        glass = {"surface_elevated": "rgba(253, 251, 247, 1)", "surface_glass": "rgba(0, 0, 0, 0.5)"}
+        pairs = FACTS.glass_pairs("light", colours | glass | {"accent": "#3E429A"})
+        self.assertEqual(len(pairs), 10)
+        self.assertEqual([ground for name, _, ground in pairs if "bar" in name], ["#000000", "#808080"])
+
 
 if __name__ == "__main__":
     unittest.main()

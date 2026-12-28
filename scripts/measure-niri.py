@@ -54,7 +54,7 @@ class Session:
         """Find the session of this person."""
         self.user = pwd.getpwnam(name)
         self.run = f"/run/user/{self.user.pw_uid}"
-        found = subprocess.run(["pgrep", "-u", name, "-x", "niri"], capture_output=True, text=True, check=True)
+        found = subprocess.run(["pgrep", "-u", name, "-x", "makiniri"], capture_output=True, text=True, check=True)
         self.proc = Path("/proc") / found.stdout.split()[0]
 
     def ask(self, request):

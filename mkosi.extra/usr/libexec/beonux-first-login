@@ -28,6 +28,14 @@ mkdir -p \
 [ -f "${HOME}/.config/kitty/kitty.conf" ] || \
     install -Dm0644 /usr/share/beonux/kitty/kitty.conf "${HOME}/.config/kitty/kitty.conf"
 
+# kitty reads these by itself and follows light and dark. They point at our files, so that an update of the
+# image reaches them. Neovim takes its light or dark from the terminal. The shell asks for dark by name, and
+# says "no preference" when it is light.
+for theme in "dark:kitty-beonux" "no-preference:kitty-beonux-light" "light:kitty-beonux-light"; do
+    file="${HOME}/.config/kitty/${theme%%:*}-theme.auto.conf"
+    [ -e "$file" ] || ln -sfn "/usr/share/beonux/theme/${theme#*:}.conf" "$file"
+done
+
 [ -f "${HOME}/.config/yazi/theme.toml" ] || \
     install -Dm0644 /usr/share/beonux/yazi/theme.toml "${HOME}/.config/yazi/theme.toml"
 
@@ -51,8 +59,10 @@ mkdir -p \
 [ -f "${HOME}/.config/gtk-4.0/settings.ini" ] || \
     install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-4.0/settings.ini"
 
+# GTK 3 would stay dark in light mode with the line that asks for dark. The shell names the theme instead.
 [ -f "${HOME}/.config/gtk-3.0/settings.ini" ] || \
-    install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-3.0/settings.ini"
+    grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
+        > "${HOME}/.config/gtk-3.0/settings.ini"
 
 # Optional default Flathub app (Chrome) — strictly opt-in
 # so first login produces zero unsolicited outbound network traffic by default.

@@ -2,7 +2,8 @@ name: Build & Test Beonux Candidates
 
 on:
   push:
-    branches: [main]
+    # Work that waits for its signature is built like a pull request.
+    branches: [main, "night/*"]
   pull_request:
   workflow_dispatch:
 
@@ -29,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON(github.event_name == 'pull_request' && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
+        profile: ${{ fromJSON((github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
         build: [candidate]
         # A second, newer version, so the tests below have something to update to.
         include:
@@ -43,7 +44,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             arch-install-scripts btrfs-progs cpio cryptsetup dosfstools \
-            erofs-utils golang-go libarchive-tools libgtk-4-dev makepkg mtools openssl ovmf pacman-package-manager \
+            erofs-utils golang-go libarchive-tools libegl-dev libgbm-dev libgles-dev libgtk-4-dev \
+            libinput-dev libseat-dev libudev-dev libwayland-dev libxkbcommon-dev makepkg mtools openssl ovmf pacman-package-manager \
             python3 qemu-system-x86 sbsigntool squashfs-tools systemd-boot \
             systemd-container systemd-repart systemd-ukify tpm2-tools zstd
           # mkosi lives in its own venv and is called by absolute path:

@@ -24,14 +24,46 @@ Endpoint = 192.0.2.1:51820
 
 
 def windows(machine):
-    """Return the windows that niri has."""
+    """Return the windows that the window manager has."""
     return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
 
 
-def screen(machine, mode):
-    """Give the screen another size. At its first size the window shows its narrow layout, without the list."""
-    machine.run(f"{SESSION} niri msg output Virtual-1 mode {mode}")
+def screen(machine, *wishes):
+    """Give the screen another size or scale. At first the window shows its narrow layout, without the list."""
+    for wish in wishes:
+        machine.run(f"{SESSION} niri msg output Virtual-1 {wish}")
     time.sleep(2 * PATIENCE)
+
+
+def expect_overview(machine):
+    """The welcome promises all windows at once on Super and Tab. No window changes for it."""
+    is_open = lambda: json.loads(machine.run(f"{SESSION} niri msg --json overview-state"))["is_open"]
+    before = [window["layout"] for window in windows(machine)]
+    machine.press("meta_l", "tab")
+    time.sleep(PATIENCE)
+    machine.picture("overview")
+    if not is_open() or [window["layout"] for window in windows(machine)] != before:
+        raise Failure("Super and Tab did not show all windows, or changed them")
+    machine.press("esc")
+    time.sleep(PATIENCE)
+    if is_open():
+        raise Failure("Escape did not leave the overview")
+    expect_pill(machine)
+
+
+def expect_pill(machine):
+    """What can be done with the window is offered while Super is held, and only then."""
+    shots = {}
+    machine.picture("pill-before")
+    machine.press("meta_l", hold=6 * PATIENCE)
+    # One picture, not two that are the same: by the second the key may be up.
+    for name, wait in (("pill", 3), ("pill-after", 5)):
+        time.sleep(wait * PATIENCE)
+        machine.screenshot(name)
+    for name in ("pill-before", "pill", "pill-after"):
+        shots[name] = (machine.results / f"{name}.png").read_bytes()
+    if shots["pill"] in (shots["pill-before"], shots["pill-after"]):
+        raise Failure("Super was held and nothing was offered for the window")
 
 
 def expect_app(machine):
@@ -52,7 +84,10 @@ def expect_app(machine):
     # It keeps one window, also when it is asked for another page.
     machine.run(f"{SESSION} dms ipc call settings openWith users")
     machine.picture("settings-users")
-    screen(machine, "1920x1080")
+    # Such a screen of 15 inches draws everything half as large again, and the bar must stay whole.
+    screen(machine, "mode 1920x1080", "scale 1.5")
+    machine.picture("scaled")
+    screen(machine, "scale 1")
     machine.picture("settings-wide")
     machine.run(f"{SESSION} dms ipc call theme light")
     time.sleep(2 * PATIENCE)
@@ -61,19 +96,24 @@ def expect_app(machine):
     own = [window for window in windows(machine) if window["app_id"] == "org.beonux.Settings"]
     if len(own) != 1 or len(windows(machine)) != before + 1:
         raise Failure(f"System Settings has {len(own)} windows")
+    expect_overview(machine)
+    # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
+    # screen both come to 1165 and a part, which one may round up and the other down.
     wide = machine.run(f"{APP} size").split()[0]
-    if str(own[0]["layout"]["window_size"][0]) != wide:
+    if abs(own[0]["layout"]["window_size"][0] - int(wide)) > 1:
         raise Failure(f"System Settings should be {wide} wide on a wide screen: {own[0]['layout']}")
     machine.run(f"{SESSION} niri msg action close-window --id {own[0]['id']}")
-    screen(machine, "auto")
+    screen(machine, "scale auto", "mode auto")
 
 
 def expect_shortcuts(machine):
-    """niri accepts a changed shortcut, together with everything else that it reads."""
+    """The window manager accepts a changed shortcut, together with everything else that it reads."""
     folder = "/home/beonux/.config/niri"
     machine.run(f"runuser -u beonux -- mkdir -p {folder}/beonux && "
                 f"runuser -u beonux -- tee {folder}/beonux/shortcuts.kdl >/dev/null <<'EOF'\n{SHORTCUTS}EOF")
-    machine.run(f"runuser -u beonux -- niri validate -c {folder}/config.kdl")
+    unknown = machine.run(f"runuser -u beonux -- niri validate -c {folder}/config.kdl").strip()
+    if unknown:
+        raise Failure(f"The window manager does not know this, so a key does nothing:\n{unknown}")
     machine.run(f"grep -q beonux/shortcuts.kdl {folder}/config.kdl && rm {folder}/beonux/shortcuts.kdl")
 
 

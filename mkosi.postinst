@@ -36,7 +36,7 @@ mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
 if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
     sed -i -e 's/^Name=.*/Name=Software Update/' -e 's/^Comment=.*/Comment=Keep Beonux up to date/' \
         -e 's/^Icon=.*/Icon=beonux-updates/' -e '/^\(Name\|Comment\|GenericName\)\[/d' \
-        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' "${ROOT}/usr/share/applications/arch-update.desktop"
+        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
 fi
 
 # 3b. The image ships no account and a locked root. The first account is made
@@ -63,11 +63,13 @@ systemctl --root="${ROOT}" enable \
     systemd-sysupdate.timer \
     systemd-repart.service || true
 
-for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/niri-session usr/lib/systemd/user/{dms,beonux-ai}.service \
+for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
     usr/lib/beonux-shell/{shell.qml,DCommon/Widgets/Symbols.js,PLUGINS/BeonuxAI/plugin.json} \
     usr/share/icons/{beonux,beonux-dark}/index.theme; do
     test -s "${ROOT}/$file" || { echo "Missing desktop component: $file" >&2; exit 1; }
 done
+# The shell and the system carry one code name.
+grep -qx Prodigy "${ROOT}/usr/lib/beonux-shell/CODENAME" || { echo "The shell has another code name" >&2; exit 1; }
 systemctl --root="${ROOT}" --global enable beonux-seed-config.service dms.service
 
 # 5. Explicitly disable insecure, redundant, or tty1-conflicting services

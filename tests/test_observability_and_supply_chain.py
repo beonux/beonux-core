@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -99,10 +100,15 @@ class TestObservabilityAndSupplyChain(unittest.TestCase):
                 self.assertEqual(sbom.main(["--verify"]), 1)
         self.assertIn("FAIL", err_buf.getvalue())
 
+    def test_both_reports_run_as_programs(self) -> None:
+        """make telemetry and make sbom call them this way."""
+        for script, words in (("observability.py", '"schema": "beonux.telemetry.v1"'), ("sbom.py", '"spdxVersion": "SPDX-2.3"')):
+            done = subprocess.run([sys.executable, ROOT / "scripts" / script], capture_output=True, text=True, check=True)
+            self.assertIn(words, done.stdout)
+            self.assertIsInstance(json.loads(done.stdout), dict)
+
     def test_core_ships_unified_updater_and_health_unit(self) -> None:
         """Verify Core's shipped beonux-update supports read-only --about, --try-once, --keep, and --return-previous."""
-        import subprocess
-
         upd = ROOT / "mkosi.extra/usr/local/bin/beonux-update"
         for args, needle in (
             (["--about"], "About this build"),

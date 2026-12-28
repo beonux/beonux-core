@@ -1,0 +1,422 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+@define-color bx_white #FFFFFF;
+@define-color bx_window #F2ECE3;
+@define-color bx_side #FBF8F3;
+@define-color bx_raised #FFFFFF;
+@define-color bx_top #F1EAE0;
+@define-color bx_fg #2A2320;
+@define-color bx_quiet #564B43;
+@define-color bx_accent #3E429A;
+@define-color bx_on #FFFFFF;
+@define-color bx_button #3E429A;
+@define-color bx_red #961F17;
+@define-color bx_redtext #961F17;
+@define-color bx_ok #175933;
+@define-color bx_warn #724300;
+@define-color bx_line rgba(74,58,46,0.18);
+@define-color bx_edge #7F726A;
+@define-color bx_chosen #1D2160;
+@define-color theme_bg_color @bx_window;
+@define-color theme_unfocused_bg_color @bx_window;
+@define-color theme_fg_color @bx_fg;
+@define-color theme_unfocused_fg_color @bx_fg;
+@define-color theme_base_color @bx_window;
+@define-color theme_unfocused_base_color @bx_window;
+@define-color theme_text_color @bx_fg;
+@define-color theme_unfocused_text_color @bx_fg;
+@define-color theme_selected_bg_color @bx_chosen;
+@define-color theme_unfocused_selected_bg_color @bx_chosen;
+@define-color theme_selected_fg_color @bx_white;
+@define-color theme_unfocused_selected_fg_color @bx_white;
+@define-color insensitive_bg_color @bx_window;
+@define-color unfocused_insensitive_bg_color @bx_window;
+@define-color insensitive_fg_color @bx_quiet;
+@define-color unfocused_insensitive_fg_color @bx_quiet;
+@define-color insensitive_base_color @bx_window;
+@define-color unfocused_insensitive_base_color @bx_window;
+@define-color borders @bx_line;
+@define-color unfocused_borders @bx_line;
+@define-color warning_color @bx_warn;
+@define-color error_color @bx_redtext;
+@define-color success_color @bx_ok;
+@define-color content_view_bg @bx_window;
+@define-color text_view_bg @bx_window;
+@define-color accent_color @bx_accent;
+@define-color accent_bg_color @bx_button;
+@define-color window_bg_color @bx_window;
+@define-color window_fg_color @bx_fg;
+@define-color view_bg_color @bx_window;
+@define-color view_fg_color @bx_fg;
+@define-color headerbar_bg_color @bx_window;
+@define-color headerbar_fg_color @bx_fg;
+@define-color card_bg_color @bx_side;
+@define-color card_fg_color @bx_fg;
+@define-color popover_bg_color @bx_raised;
+@define-color popover_fg_color @bx_fg;
+/* Beonux for GTK 3 apps. The colours are those of gtk-4.0/gtk.css.
+   generate-gtk3-theme.py adds them and writes both sheets. */
+*,
+*:backdrop { -gtk-outline-radius: 8px; outline-color: @bx_accent; }
+window,
+.background,
+dialog,
+assistant,
+window:backdrop,
+.background:backdrop,
+dialog:backdrop,
+assistant:backdrop { background-color: @bx_window; color: @bx_fg; }
+.view,
+iconview,
+textview text,
+treeview.view,
+.view:backdrop,
+iconview:backdrop,
+textview text:backdrop,
+treeview.view:backdrop { background-color: @bx_window; color: @bx_fg; }
+label,
+label:backdrop { color: inherit; }
+.dim-label,
+label.dim-label,
+.subtitle,
+headerbar .subtitle,
+entry image,
+placeholder,
+.dim-label:backdrop,
+label.dim-label:backdrop,
+.subtitle:backdrop,
+headerbar .subtitle:backdrop,
+entry image:backdrop,
+placeholder:backdrop { color: @bx_quiet; opacity: 1; }
+label:disabled,
+button:disabled,
+button:disabled label,
+menuitem:disabled,
+menuitem:disabled label,
+label:disabled:backdrop,
+button:disabled:backdrop,
+button:disabled label:backdrop,
+menuitem:disabled:backdrop,
+menuitem:disabled label:backdrop { color: mix(@bx_quiet, @bx_window, 0.3); }
+selection,
+*:selected,
+selection:backdrop,
+*:selected:backdrop { background-color: @bx_accent; color: @bx_on; }
+
+/* title bar */
+headerbar,
+.titlebar:not(headerbar),
+headerbar:backdrop,
+.titlebar:not(headerbar):backdrop { min-height: 42px; background: @bx_window; color: @bx_fg; border: 0 solid @bx_line; border-bottom-width: 1px; box-shadow: none; text-shadow: none; }
+headerbar:backdrop,
+.titlebar:backdrop { background: @bx_window; color: @bx_quiet; }
+headerbar .title,
+headerbar .title:backdrop { font-weight: 600; }
+
+/* buttons */
+button,
+button:backdrop { min-height: 24px; padding: 3px 13px; border: 1px solid @bx_edge; border-radius: 8px; background: @bx_raised; color: @bx_fg; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover,
+button:hover:backdrop { background: @bx_top; }
+button:active,
+button:checked,
+button:active:backdrop,
+button:checked:backdrop { background: @bx_accent; color: @bx_on; border-color: @bx_accent; }
+button:disabled,
+button:disabled:backdrop { background: transparent; border-color: @bx_line; }
+button.image-button,
+button.image-button:backdrop { padding: 3px 8px; }
+button.flat,
+headerbar button.titlebutton,
+headerbar button.image-button,
+modelbutton.flat,
+button.flat:backdrop,
+headerbar button.titlebutton:backdrop,
+headerbar button.image-button:backdrop,
+modelbutton.flat:backdrop { background: transparent; border-color: transparent; }
+button.flat:hover,
+headerbar button.titlebutton:hover,
+headerbar button.image-button:hover,
+button.flat:hover:backdrop,
+headerbar button.titlebutton:hover:backdrop,
+headerbar button.image-button:hover:backdrop { background: @bx_top; }
+button.flat:active,
+button.flat:checked,
+headerbar button.image-button:active,
+headerbar button.image-button:checked,
+button.flat:active:backdrop,
+button.flat:checked:backdrop,
+headerbar button.image-button:active:backdrop,
+headerbar button.image-button:checked:backdrop { background: @bx_accent; color: @bx_on; }
+button.suggested-action,
+button.suggested-action:backdrop { background: @bx_button; border-color: @bx_button; color: #FFFFFF; }
+button.suggested-action:hover,
+button.suggested-action:hover:backdrop { background: mix(@bx_button, #FFFFFF, 0.08); }
+button.destructive-action,
+button.destructive-action:backdrop { background: @bx_red; border-color: @bx_red; color: #FFFFFF; }
+button.destructive-action:hover,
+button.destructive-action:hover:backdrop { background: mix(@bx_red, #FFFFFF, 0.08); }
+button.suggested-action:disabled,
+button.destructive-action:disabled,
+button.suggested-action:disabled:backdrop,
+button.destructive-action:disabled:backdrop { background: transparent; border-color: @bx_line; color: mix(@bx_quiet, @bx_window, 0.3); }
+.linked:not(.vertical) > button:not(:first-child),
+.linked:not(.vertical) > entry:not(:first-child),
+.linked:not(.vertical) > button:not(:first-child):backdrop,
+.linked:not(.vertical) > entry:not(:first-child):backdrop { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.linked:not(.vertical) > button:not(:last-child),
+.linked:not(.vertical) > entry:not(:last-child),
+.linked:not(.vertical) > button:not(:last-child):backdrop,
+.linked:not(.vertical) > entry:not(:last-child):backdrop { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+button:focus,
+row:focus,
+entry:focus,
+check:focus,
+radio:focus,
+switch:focus,
+notebook tab:focus,
+button:focus:backdrop,
+row:focus:backdrop,
+entry:focus:backdrop,
+check:focus:backdrop,
+radio:focus:backdrop,
+switch:focus:backdrop,
+notebook tab:focus:backdrop { outline: 2px solid @bx_accent; outline-offset: -3px; }
+button.suggested-action:focus,
+button.destructive-action:focus,
+button:checked:focus,
+button.suggested-action:focus:backdrop,
+button.destructive-action:focus:backdrop,
+button:checked:focus:backdrop { outline-color: #FFFFFF; }
+
+/* fields */
+entry,
+spinbutton:not(.vertical),
+textview border,
+entry:backdrop,
+spinbutton:not(.vertical):backdrop,
+textview border:backdrop { min-height: 32px; border: 1px solid @bx_edge; border-radius: 8px; background: @bx_raised; color: @bx_fg; caret-color: @bx_accent; box-shadow: none; }
+entry:focus,
+spinbutton:focus,
+entry:focus:backdrop,
+spinbutton:focus:backdrop { border-color: @bx_accent; }
+entry:disabled,
+spinbutton:disabled,
+entry:disabled:backdrop,
+spinbutton:disabled:backdrop { background: transparent; border-color: @bx_line; color: @bx_quiet; }
+spinbutton:not(.vertical) entry,
+spinbutton:not(.vertical) entry:backdrop { border: 0; background: transparent; }
+spinbutton button,
+spinbutton button:backdrop { border: 0; border-radius: 0; background: transparent; }
+entry progress,
+entry progress:backdrop { border-bottom: 2px solid @bx_accent; background: transparent; }
+
+/* lists and the sidebar: lines of 34, corners of 8, as in System Settings */
+list,
+list:backdrop { background-color: @bx_side; border-color: @bx_line; color: @bx_fg; }
+.frame,
+frame > border,
+.frame:backdrop,
+frame > border:backdrop { border-color: @bx_line; }
+list row,
+list row:backdrop { background: transparent; color: @bx_fg; }
+list row.activatable:hover,
+list row.activatable:hover:backdrop { background: @bx_top; }
+list row:selected,
+list row.activatable:selected,
+list row.activatable:selected:hover,
+.view:selected,
+.view:selected:focus,
+treeview.view:selected,
+treeview.view:selected:focus,
+iconview:selected,
+iconview:selected:focus,
+label selection,
+label:selected,
+entry selection,
+textview text selection,
+textview text selection:focus,
+list row:selected:backdrop,
+list row.activatable:selected:backdrop,
+list row.activatable:selected:hover:backdrop,
+.view:selected:backdrop,
+.view:selected:focus:backdrop,
+treeview.view:selected:backdrop,
+treeview.view:selected:focus:backdrop,
+iconview:selected:backdrop,
+iconview:selected:focus:backdrop,
+label selection:backdrop,
+label:selected:backdrop,
+entry selection:backdrop,
+textview text selection:backdrop,
+textview text selection:focus:backdrop { background-color: @bx_accent; color: @bx_on; }
+list row:selected label,
+list row:selected image,
+list row:selected .dim-label,
+list row:selected label:backdrop,
+list row:selected image:backdrop,
+list row:selected .dim-label:backdrop { color: @bx_on; opacity: 1; }
+.sidebar,
+.sidebar list,
+.sidebar viewport,
+placessidebar list,
+.sidebar:backdrop,
+.sidebar list:backdrop,
+.sidebar viewport:backdrop,
+placessidebar list:backdrop { background-color: @bx_side; border-color: @bx_line; }
+.sidebar list row,
+placessidebar row,
+.sidebar list row:backdrop,
+placessidebar row:backdrop { min-height: 34px; margin: 0 8px; padding: 3px 8px; border-radius: 8px; }
+separator,
+separator:backdrop { background: @bx_line; min-width: 1px; min-height: 1px; }
+separator.sidebar,
+paned > separator,
+separator.sidebar:backdrop,
+paned > separator:backdrop { background: @bx_line; border: 0; }
+treeview.view header button,
+treeview.view header button:backdrop { border-width: 0 0 1px 0; border-radius: 0; background: @bx_window; color: @bx_quiet; }
+
+/* menus */
+menu,
+.menu,
+.context-menu,
+popover,
+popover.background,
+menu:backdrop,
+.menu:backdrop,
+.context-menu:backdrop,
+popover:backdrop,
+popover.background:backdrop { background-color: @bx_raised; color: @bx_fg; border: 1px solid @bx_line; border-radius: 13px; padding: 5px; box-shadow: 0 5px 13px rgba(0,0,0,0.21); }
+menuitem,
+modelbutton,
+menuitem:backdrop,
+modelbutton:backdrop { min-height: 28px; padding: 3px 13px; border-radius: 8px; color: @bx_fg; background: transparent; }
+menuitem:hover,
+modelbutton:hover,
+modelbutton:selected,
+menuitem:hover:backdrop,
+modelbutton:hover:backdrop,
+modelbutton:selected:backdrop { background: @bx_accent; color: @bx_on; }
+menuitem:hover label,
+menuitem:hover accelerator,
+menuitem:hover label:backdrop,
+menuitem:hover accelerator:backdrop { color: @bx_on; }
+accelerator,
+accelerator:backdrop { color: @bx_quiet; }
+tooltip,
+tooltip.background,
+tooltip:backdrop,
+tooltip.background:backdrop { background-color: @bx_raised; color: @bx_fg; border: 1px solid @bx_edge; border-radius: 8px; }
+tooltip *,
+tooltip *:backdrop { background-color: transparent; color: @bx_fg; }
+popover *:link,
+menu *:link,
+tooltip *:link,
+popover *:link:backdrop,
+menu *:link:backdrop,
+tooltip *:link:backdrop { color: @bx_fg; } /* the accent is barely 7 to 1 on this ground in the dark */
+
+/* switches, ticks, sliders, progress */
+switch,
+switch:backdrop { min-width: 42px; min-height: 24px; border: 1px solid @bx_edge; border-radius: 13px; background: @bx_raised; color: transparent; box-shadow: none; }
+switch slider,
+switch slider:backdrop { min-width: 18px; min-height: 18px; margin: 2px; border: 0; border-radius: 50%; background: @bx_quiet; box-shadow: none; }
+switch:checked,
+switch:checked:backdrop { background: @bx_accent; border-color: @bx_accent; }
+switch:checked slider,
+switch:checked slider:backdrop { background: @bx_on; }
+check,
+radio,
+check:backdrop,
+radio:backdrop { min-width: 16px; min-height: 16px; border: 1px solid @bx_edge; background: @bx_raised; color: @bx_on; box-shadow: none; }
+check,
+check:backdrop { border-radius: 5px; }
+radio,
+radio:backdrop { border-radius: 50%; }
+check:checked,
+radio:checked,
+check:indeterminate,
+check:checked:backdrop,
+radio:checked:backdrop,
+check:indeterminate:backdrop { background: @bx_accent; border-color: @bx_accent; color: @bx_on; }
+scale trough,
+progressbar trough,
+levelbar trough,
+scale trough:backdrop,
+progressbar trough:backdrop,
+levelbar trough:backdrop { min-height: 5px; border: 0; border-radius: 3px; background: @bx_edge; }
+scale highlight,
+progressbar progress,
+scale highlight:backdrop,
+progressbar progress:backdrop { min-height: 5px; border: 0; border-radius: 3px; background: @bx_accent; }
+levelbar block,
+levelbar block:backdrop { min-height: 5px; border: 0; border-radius: 3px; background: @bx_accent; }
+levelbar block.empty,
+levelbar block.empty:backdrop { background: transparent; }
+scale slider,
+scale slider:backdrop { min-width: 16px; min-height: 16px; border: 1px solid @bx_edge; border-radius: 50%; background: @bx_raised; box-shadow: none; }
+progressbar text,
+progressbar text:backdrop { color: @bx_quiet; }
+scrollbar,
+scrollbar:backdrop { background: transparent; border: 0; }
+scrollbar slider,
+scrollbar slider:backdrop { min-width: 5px; min-height: 34px; border-radius: 5px; background: @bx_edge; }
+
+/* tabs, bars, messages */
+notebook,
+notebook > stack:not(:only-child),
+notebook:backdrop,
+notebook > stack:not(:only-child):backdrop { background: @bx_window; }
+notebook > header,
+notebook > header:backdrop { background: @bx_window; border-color: @bx_line; box-shadow: none; }
+notebook > header tab,
+notebook > header tab:backdrop { color: @bx_quiet; }
+notebook > header tab:checked,
+notebook > header tab:checked:backdrop { color: @bx_accent; box-shadow: inset 0 -2px @bx_accent; }
+actionbar > revealer > box,
+toolbar,
+statusbar,
+actionbar > revealer > box:backdrop,
+toolbar:backdrop,
+statusbar:backdrop { background: @bx_window; border-color: @bx_line; color: @bx_fg; }
+infobar > revealer > box,
+infobar > revealer > box:backdrop { background: @bx_side; color: @bx_fg; border: 1px solid @bx_edge; border-radius: 8px; }
+infobar > revealer > box label,
+infobar > revealer > box label:backdrop { color: @bx_fg; text-shadow: none; }
+.inline-toolbar,
+searchbar > revealer > box,
+.location-bar,
+.inline-toolbar:backdrop,
+searchbar > revealer > box:backdrop,
+.location-bar:backdrop { background-color: @bx_side; border-color: @bx_line; color: @bx_fg; }
+messagedialog .titlebar,
+messagedialog .titlebar:backdrop { background: transparent; border: 0; }
+link,
+*:link,
+button.link,
+button.link label,
+link:backdrop,
+*:link:backdrop,
+button.link:backdrop,
+button.link label:backdrop { color: @bx_accent; }
+
+/* Disks: its list of disks is a plain list without the name of a sidebar */
+leaflet > box:first-child,
+leaflet > box:first-child headerbar,
+leaflet > box:first-child treeview.view,
+leaflet > box:first-child:backdrop,
+leaflet > box:first-child headerbar:backdrop,
+leaflet > box:first-child treeview.view:backdrop { background-color: @bx_side; }
+leaflet > box:first-child treeview.view:selected,
+leaflet > box:first-child treeview.view:selected:backdrop { background-color: @bx_accent; color: @bx_on; }
+#devtab-grid-toolbar,
+#devtab-grid-toolbar:backdrop { background-color: transparent; }
+#devtab-grid-toolbar separator,
+#devtab-grid-toolbar separator:backdrop { border-color: transparent; }
+.gnome-disk-utility-grid,
+.gnome-disk-utility-grid:backdrop { background-color: @bx_side; color: @bx_fg; }
+/* The name of the chosen volume is drawn by a plain element, over the colour "chosen". */
+widget:selected,
+.gnome-disk-utility-grid:selected,
+widget:selected:backdrop,
+.gnome-disk-utility-grid:selected:backdrop { background-color: @bx_chosen; color: #FFFFFF; }

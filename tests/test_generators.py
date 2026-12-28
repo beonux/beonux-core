@@ -202,44 +202,10 @@ class TestBeonuxGenerators(unittest.TestCase):
         self.assertNotIn("io.github.kolunmi.Bazaar", first_login)
         self.assertIn("com.google.Chrome", first_login)
 
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Common/IconFolders.js"), encoding="utf-8") as f:
-            icon_folders_js = f.read()
-        self.assertIn('"Beonux Icons"', icon_folders_js)
-        self.assertNotIn('"Dux Icons"', icon_folders_js)
         self.assertNotIn("notificationButton", dms_settings["barConfigs"][0]["rightWidgets"])
         self.assertTrue(os.path.isfile(os.path.join(ROOT, "scripts/capture-vm-screenshots.py")))
-
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Common/settings/SettingsSpec.js"), encoding="utf-8") as f:
-            spec_js = f.read()
-        self.assertIn('iconThemeDark: {\n        def: "beonux-dark",', spec_js)
-        self.assertIn('iconThemeLight: {\n        def: "beonux",', spec_js)
-        self.assertIn('iconThemePerMode: {\n        def: true,', spec_js)
-        self.assertIn('osdPosition: {\n        def: 4', spec_js)
-
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Common/Theme.qml"), encoding="utf-8") as f:
-            theme_qml = f.read()
-        self.assertIn('defaultFontFamily: "Beonux Sans"', theme_qml)
-        self.assertIn('defaultMonoFontFamily: "Beonux Sans Mono"', theme_qml)
-        self.assertIn('defaultDisplayFontFamily: defaultFontFamily', theme_qml)
-        self.assertIn("osdHeight: 36", theme_qml)
-        self.assertIn("osdLevelWidth: 220", theme_qml)
-        self.assertIn("barHeight: 42", theme_qml)
-        self.assertIn("launcherWidthWide: 640", theme_qml)
-
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Modals/DLauncherV2/Components/LauncherMetrics.qml"), encoding="utf-8") as f:
-            launcher_qml = f.read()
-        self.assertIn("rowHeight: 44", launcher_qml)
-        self.assertIn("iconSize: 28", launcher_qml)
-        self.assertIn("spotlightTopFraction: 0.28", launcher_qml)
-
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Services/SessionService.qml"), encoding="utf-8") as f:
-            session_qml = f.read()
-        for label in ('"Lock"', '"Sleep"', '"Restart"', '"Shut down"', '"Sign out"'):
-            self.assertIn(label, session_qml)
-
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/Modules/Notifications/NotificationMetrics.qml"), encoding="utf-8") as f:
-            notif_qml = f.read()
-        self.assertIn("popupWidth: 360", notif_qml)
+        # The shell comes from its own package; beonux-shell tests what is in it.
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell")))
 
         for qt_name in ("beonux-dusk.conf", "beonux-porcelain.conf"):
             self.assertTrue(
@@ -266,8 +232,7 @@ class TestCodeName(unittest.TestCase):
         with open(os.path.join(ROOT, "mkosi.postinst"), encoding="utf-8") as f:
             system = f.read()
         self.assertIn('VERSION="${IMAGE_VERSION:-0.0.1} (Prodigy)"\nVERSION_CODENAME=prodigy\n', system)
-        with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell/CODENAME"), encoding="utf-8") as f:
-            self.assertEqual(f.read().strip(), "Prodigy")
+        self.assertIn('grep -qx Prodigy "${ROOT}/usr/lib/beonux-shell/CODENAME"', system)
 
 
 if __name__ == "__main__":

@@ -3,3 +3,5 @@
 icon-theme='beonux-dark'
 color-scheme='prefer-dark'
 font-name='Beonux Sans 9.75'
+# GTK 3 apps, such as Disks, find their colours by this name.
+gtk-theme='Beonux-dark'

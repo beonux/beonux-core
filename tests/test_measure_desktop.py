@@ -90,6 +90,31 @@ class MeasureDesktop(unittest.TestCase):
                 line[i] = (row[i] - guess) & 255
             self.assertEqual(bytes(measure_desktop.unfilter(kind, line, above, 3)), row, kind)
 
+    def refused(self, desktop, words):
+        """The script stops on this desktop, says why and prints no measurement."""
+        draw(self.folder / "desktop.png", desktop)
+        found = self.measure(WINDOW[2], WINDOW[3])
+        self.assertEqual((found.returncode, found.stdout), (1, ""))
+        self.assertIn(words, found.stderr)
+
+    def test_a_desktop_without_its_parts_is_refused(self):
+        """No measurement is better than a guess."""
+        self.refused([(DOCK, (60, 60, 90))], "The bar was not found.")
+        # A bar whose left end slants has no side that three rows agree on.
+        slanted = [((5 + row, 5 + row, 310 - row, 1), (60, 60, 90)) for row in range(21)]
+        self.refused([*slanted, (DOCK, (60, 60, 90))], "The sides of the bar were not found.")
+        self.refused([(BAR, (60, 60, 90))], "The dock was not found.")
+
+    def test_a_picture_of_another_kind_is_refused(self):
+        """One with 16 bits for each colour would be read wrongly."""
+        path = self.folder / "desktop.png"
+        data = bytearray(path.read_bytes())
+        data[24] = 16
+        path.write_bytes(data)
+        with self.assertRaises(SystemExit) as end:
+            measure_desktop.Picture(path)
+        self.assertEqual(end.exception.code, f"{path} is not a plain colour PNG file.")
+
 
 if __name__ == "__main__":
     unittest.main()

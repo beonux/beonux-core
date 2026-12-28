@@ -4,6 +4,11 @@
 
 import configparser
 import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,11 +39,11 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn('spawn "nautilus" "--new-window"', niri_config())
 
     def test_windows_follow_light_and_dark(self) -> None:
-        """The shell writes ring and shadow of the mode; its file comes after the fixed dark ones."""
+        """The shell writes the shadow of the mode; its file comes after the fixed dark one."""
         config = niri_config()
-        self.assertLess(config.index("active-color"), config.index('include optional=true "dms/colors.kdl"'))
+        self.assertLess(config.index("shadow {"), config.index('include optional=true "dms/colors.kdl"'))
         tokens = json.loads((SHARE / "beonux/theme/tokens.json").read_text(encoding="utf-8"))
-        self.assertIn(f'active-color "{tokens["dark"]["window_ring"]}"', config)
+        self.assertNotIn("focus-ring", config, "the window manager draws it, in colours of its own")
         self.assertIn(f'color "{tokens["dark"]["window_shadow"]}"', config)
 
     def test_saved_passwords_open_at_sign_in(self):
@@ -116,6 +121,14 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("Exec=kitty -e nvim %F", entry)
         self.assertIn("Terminal=false", entry)
 
+    @unittest.skipUnless(shutil.which("nvim"), "needs Neovim")
+    def test_neovim_shows_the_background_of_the_terminal(self):
+        """In both modes. The colours a person chose stay."""
+        look = ROOT / "mkosi.extra/etc/xdg/nvim/plugin/beonux.lua"
+        done = subprocess.run(["nvim", "--clean", "--headless", "-l", str(ROOT / "tests/neovim_background.lua"), str(look)],
+                              capture_output=True, text=True, timeout=20)
+        self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
+
     def test_the_store_waits_to_be_opened(self):
         """Nothing goes to the network at the first sign-in."""
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
@@ -155,6 +168,49 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("[[ -o login ]] || source /etc/profile.d/90-beonux-rust-userland.sh", zshrc)
         self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
         self.assertIn("${HOME}/.zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
+
+    def test_terminal_follows_light_and_dark(self):
+        """Terminal stayed dark in light mode: nothing used the light colours."""
+        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
+        block = login[login.index("for theme in"):login.index("\ndone", login.index("for theme in")) + 5]
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home) / ".config/kitty"
+            folder.mkdir(parents=True)
+            (folder / "dark-theme.auto.conf").write_text("mine\n", encoding="utf-8")
+            for _ in range(2):
+                subprocess.run(["bash", "-euc", block], env={"HOME": home, "PATH": os.environ["PATH"]}, check=True)
+            self.assertEqual((folder / "dark-theme.auto.conf").read_text(encoding="utf-8"), "mine\n")
+            for name, theme in (("light", "kitty-beonux-light"), ("no-preference", "kitty-beonux-light")):
+                target = os.readlink(folder / f"{name}-theme.auto.conf")
+                self.assertEqual(target, f"/usr/share/beonux/theme/{theme}.conf")
+                self.assertTrue((ROOT / "mkosi.extra" / target[1:]).is_file())
+
+    def test_software_update_opens_one_window(self):
+        """Its entry named a terminal and asked for another one, so two opened."""
+        postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        command = postinst[postinst.index("sed -i -e 's/^Name=.*/Name=Software Update/'"):]
+        rules = command[:command.index('"${ROOT}/usr/share/applications/arch-update.desktop"')].removeprefix("sed -i ")
+        entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
+        done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
+        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update",
+                                                    "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
+
+    def test_headings_of_a_table_can_be_read(self):
+        """GTK gives them 40 per cent of the colour of text, 2.3 to 1 in light mode."""
+        css = (SHARE / "beonux/theme/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        for table in ("columnview", "treeview.view"):
+            share = re.search(re.escape(table) + r" > header > button > box[^{]*\{[^}]*currentColor (\d+)%", css)
+            self.assertIsNotNone(share, table)
+            self.assertGreaterEqual(int(share[1]), 90)
+
+    def test_no_key_ends_the_session_at_once(self):
+        """Signing out closes every app with what is not saved, so a key only opens the menu that asks."""
+        keys = dict(re.findall(r"(?m)^    (\S+)[^{\n]*\{ (.*); \}$", niri_config()))
+        self.assertNotIn("quit", keys.values())
+        self.assertEqual(keys["Mod+Shift+E"], keys["Ctrl+Alt+Delete"])
+        self.assertIn('"lock" "lock"', keys["Mod+Escape"])
+        for number in "12345":
+            self.assertEqual(keys[f"Mod+Shift+{number}"], f"move-column-to-workspace {number}")
 
     def test_nothing_checks_arch_packages(self):
         """beonux is updated as a whole image."""
