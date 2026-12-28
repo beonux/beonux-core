@@ -409,7 +409,9 @@ def case_install(machine, _release):
     # The first start makes the account, and the root shell is there before that.
     machine.wait_for("the first account", "systemctl is-active beonux-create-account && getent passwd beonux", 60)
     # Here the installer would find no other disk, and is not offered.
-    machine.run("install -d -o beonux /run/first && runuser -u beonux -- env HOME=/run/first /usr/libexec/beonux-first-login")
+    # Nobody has replaced the public password yet, so a session of this account is refused. This opens none.
+    machine.run("install -d -o beonux /run/first && setpriv --reuid=beonux --regid=beonux --init-groups "
+                "env HOME=/run/first USER=beonux /usr/libexec/beonux-first-login")
     machine.run("test -d /run/first/.config && test ! -e /run/first/.local/share/applications/org.beonux.Install.desktop")
     leave_file(machine)
     expect_trial(machine, passes=True)
