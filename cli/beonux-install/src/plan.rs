@@ -40,17 +40,37 @@ impl Call {
     }
 }
 
+/// Let programs write to the start files of the key, or not. systemd takes
+/// them away when nobody has looked at them for two minutes, and a look brings
+/// them back.
+#[must_use]
+pub fn writable(system: &Source, yes: bool) -> [Call; 2] {
+    let (at, how) = (&system.start, if yes { "rw" } else { "ro" });
+    [
+        call(&format!("ls {at}/EFI")),
+        call(&format!("mount --options remount,{how} {at}")),
+    ]
+}
+
 /// Divide `disk` as the image is divided, and copy the running system to it.
 ///
-/// `systemd-repart` finds the system, its hashes and the signature by itself.
-/// The other partitions get numbers of their own for every disk; without the
-/// seed they would come from the key.
+/// `systemd-repart` finds the system, its hashes, the signature and the start
+/// files by itself. The part for files gets a number of its own for every
+/// disk; without the seed it would come from the key.
 #[must_use]
-pub fn divide(disk: &str) -> Vec<Call> {
-    vec![
-        call(&format!(
-            "systemd-repart --dry-run=no --empty=force --seed=random --definitions={LAYOUT} {disk}"
-        )),
+pub fn divide(disk: &str) -> Call {
+    call(&format!(
+        "systemd-repart --dry-run=no --empty=force --seed=random --definitions={LAYOUT} {disk}"
+    ))
+}
+
+/// Give the start partition a `fresh` number, for it was copied with that of
+/// the key. A computer with the key and the disk must tell them apart.
+#[must_use]
+pub fn number(disk: &str, fresh: &str) -> [Call; 2] {
+    let fresh = fresh.trim();
+    [
+        call(&format!("sfdisk --quiet --part-uuid {disk} 1 {fresh}")),
         call("udevadm settle"),
     ]
 }
@@ -72,18 +92,16 @@ pub fn compare(system: &Source, table: &str, disk: &str) -> Option<Call> {
     Some(call(&format!("veritysetup verify {data} {hashes} {root}")))
 }
 
-/// Fill the partition `start` that the computer starts from: the start files
-/// of the running system, and the keyboard `layout` for the question of the
-/// passphrase.
+/// Leave on the partition `start` only what this disk starts from, and add
+/// the keyboard `layout` for the question of the passphrase.
 #[must_use]
 pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
-    let (at, file, from) = (format!("{WORK}/start"), keyboard::FILE, &system.start);
+    let (at, file) = (format!("{WORK}/start"), keyboard::FILE);
     let folder = file.rsplit_once('/').map_or("", |(folder, _)| folder);
     let name = &system.name;
     vec![
         call(&format!("mkdir --parents {at}")),
         call(&format!("mount {start} {at}")),
-        call(&format!("cp --recursive {from}/. {at}")),
         // Another version on the key has no system on this disk.
         call(&format!(
             "find {at}/EFI/Linux -name *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
@@ -210,7 +228,8 @@ mod tests {
         let pass = Secret::new("two-words");
         let mut steps = encrypt("/dev/sda8", &pass, "");
         steps.push(recovery("/dev/sda8", &pass));
-        steps.extend(divide("/dev/sda"));
+        steps.push(divide("/dev/sda"));
+        steps.extend(number("/dev/sda", "1-2\n"));
         steps.extend(tidy());
         assert!(!format!("{steps:?}").contains("two-words"));
         let told = steps.iter().filter(|c| c.input == Some(pass.clone()));

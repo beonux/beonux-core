@@ -116,6 +116,24 @@ fn keep<S: System>(sys: &mut S, key: &Secret) -> Result<(), String> {
     )
 }
 
+/// Copy the running system to the disk. Nothing writes to the start files of
+/// the key meanwhile, and whatever happens they can be written to afterwards.
+fn copy<S: System>(sys: &mut S, system: &Source, target: &str) -> Result<(), String> {
+    let fresh = sys.read("/proc/sys/kernel/random/uuid")?;
+    for step in plan::writable(system, false) {
+        sys.run(&step)?;
+    }
+    let copied = sys.run(&plan::divide(target));
+    for step in plan::writable(system, true) {
+        sys.run(&step)?;
+    }
+    copied?;
+    for step in plan::number(target, &fresh) {
+        sys.run(&step)?;
+    }
+    Ok(())
+}
+
 /// Everything after the last question that can still say no.
 fn change<S: System>(
     sys: &mut S,
@@ -125,9 +143,7 @@ fn change<S: System>(
     pass: &Secret,
 ) -> Result<Secret, String> {
     sys.say("Writing Beonux to the disk. This takes some minutes.");
-    for step in plan::divide(target) {
-        sys.run(&step)?;
-    }
+    copy(sys, system, target)?;
     let table = sys.run(&call(&format!("sfdisk --dump {target}")))?;
     let root = disk::root(&table, target)?;
     let start = keyboard::partition(&table, target)?;

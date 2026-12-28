@@ -1,10 +1,10 @@
 """Automated module for `tests/test_image_sbom.py`."""
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/image-sbom.py"
 

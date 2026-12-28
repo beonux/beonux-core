@@ -1,7 +1,7 @@
 """vm_machine.py: one computer that is started, asked, typed at and switched off, with a stand-in for QEMU."""
 
-import re
 import base64
+import re
 import subprocess
 import tempfile
 import unittest

@@ -4,8 +4,8 @@
 import glob
 import os
 import re
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 EXPECTED_FUZZ_TARGETS = [

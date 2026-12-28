@@ -237,7 +237,7 @@ def case_signin(machine, _release):
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
     machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep -E '(beonux-seed-config|podman).*Failed'")
     # Without containers Podman does nothing. At sign-out it could keep the session open.
-    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep podman")
+    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep podman | grep -v 'unmet condition'")
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")

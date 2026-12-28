@@ -37,7 +37,7 @@ class TestLayout(unittest.TestCase):
         for ours, theirs in zip(installed, built, strict=True):
             self.assertEqual({key: ours.get(key) for key in same}, {key: theirs.get(key) for key in same})
         copied = [part["Type"] for part in installed if part.get("CopyBlocks") == "auto"]
-        self.assertEqual(copied, ["usr-verity", "usr-verity-sig", "usr"])
+        self.assertEqual(copied, ["esp", "usr-verity", "usr-verity-sig", "usr"])
         self.assertNotIn("Format", installed[-1])
 
     @unittest.skipUnless(shutil.which("zstd") and "GNU" in subprocess.run(

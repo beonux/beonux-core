@@ -81,6 +81,7 @@ impl System for Fake {
         match path {
             _ if path == self.unread => Err(format!("{path} cannot be read")),
             "/proc/cmdline" => Ok(self.words.clone()),
+            "/proc/sys/kernel/random/uuid" => Ok("0f-new\n".into()),
             _ => Ok(self.efi.into()),
         }
     }
@@ -125,7 +126,11 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
     assert!(sys.ran("systemd-repart --dry-run=no --empty=force --seed=random --definitions=/usr/share/beonux/install /dev/sda"));
     assert!(sys.ran(&format!("veritysetup verify /dev/sda4 /dev/sda2 {HASH}")));
     assert!(sys.ran("mount /dev/sda1 /run/beonux-install/start"));
-    assert!(sys.ran("cp --recursive /efi/. /run/beonux-install/start"));
+    assert!(sys.ran("sfdisk --quiet --part-uuid /dev/sda 1 0f-new"));
+    assert!(
+        sys.ran("mount --options remount,rw /efi"),
+        "the key can still count its starts"
+    );
     let tee = sys.ran.iter().find(|c| c.words[0] == "tee").unwrap();
     assert!(tee.words[1].ends_with("/start/loader/credentials/beonux-keyboard.cred"));
     assert_eq!(tee.input, Some(Secret::new("XKBLAYOUT=de\n")));
@@ -215,6 +220,8 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         "systemd-repart",
         "veritysetup",
         "udevadm",
+        "mount --options remount,ro",
+        "mount --options remount,rw",
         "cryptsetup luksFormat",
         "systemd-cryptenroll",
         "sync",
@@ -228,6 +235,16 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         );
         assert!(sys.ran("cryptsetup close"), "{fails}");
     }
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
+    sys.unread = "/proc/sys/kernel/random/uuid";
+    assert!(install(&mut sys, &want(Some("/dev/sda"))).is_err() && !sys.written());
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
+    sys.fails = "systemd-repart";
+    assert!(install(&mut sys, &want(Some("/dev/sda"))).is_err());
+    assert!(
+        sys.ran("mount --options remount,rw /efi"),
+        "also when the copy failed"
+    );
     let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
     sys.table = "";
     assert!(install(&mut sys, &want(Some("/dev/sda")))
