@@ -35,6 +35,21 @@ def screen(machine, *wishes):
     time.sleep(2 * PATIENCE)
 
 
+def expect_overview(machine):
+    """The welcome promises all windows at once on Super and Tab. No window changes for it."""
+    is_open = lambda: json.loads(machine.run(f"{SESSION} niri msg --json overview-state"))["is_open"]
+    before = [window["layout"] for window in windows(machine)]
+    machine.press("meta_l", "tab")
+    time.sleep(PATIENCE)
+    machine.picture("overview")
+    if not is_open() or [window["layout"] for window in windows(machine)] != before:
+        raise Failure("Super and Tab did not show all windows, or changed them")
+    machine.press("esc")
+    time.sleep(PATIENCE)
+    if is_open():
+        raise Failure("Escape did not leave the overview")
+
+
 def expect_app(machine):
     """Every setting has a control, the launcher gets the list, and a place in the shell opens its page."""
     for word in ("pages", "size"):
@@ -65,8 +80,11 @@ def expect_app(machine):
     own = [window for window in windows(machine) if window["app_id"] == "org.beonux.Settings"]
     if len(own) != 1 or len(windows(machine)) != before + 1:
         raise Failure(f"System Settings has {len(own)} windows")
+    expect_overview(machine)
+    # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
+    # screen both come to 1165 and a part, which one may round up and the other down.
     wide = machine.run(f"{APP} size").split()[0]
-    if str(own[0]["layout"]["window_size"][0]) != wide:
+    if abs(own[0]["layout"]["window_size"][0] - int(wide)) > 1:
         raise Failure(f"System Settings should be {wide} wide on a wide screen: {own[0]['layout']}")
     machine.run(f"{SESSION} niri msg action close-window --id {own[0]['id']}")
     screen(machine, "scale auto", "mode auto")

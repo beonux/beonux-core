@@ -198,8 +198,12 @@ class Machine:
         for char in text + "\n":
             keys = {"\n": ["ret"], " ": ["spc"]}.get(char, [char.lower()])
             keys = ["shift", *keys] if char.isupper() else keys
-            self.ask("send-key", keys=[{"type": "qcode", "data": key} for key in keys])
-            time.sleep(0.1)
+            self.press(*keys)
+
+    def press(self, *keys):
+        """Press keys together, by the names that qemu has for them."""
+        self.ask("send-key", keys=[{"type": "qcode", "data": key} for key in keys])
+        time.sleep(0.1)
 
     def try_run(self, command, seconds=30):
         """Run a command as root and return its exit status and output."""

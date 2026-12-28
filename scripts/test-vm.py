@@ -233,7 +233,7 @@ def case_signin(machine, _release):
     machine.picture("desktop")
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
-    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep 'beonux-seed-config.*Failed'")
+    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep -E '(beonux-seed-config|podman).*Failed'")
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
