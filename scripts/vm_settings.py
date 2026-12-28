@@ -24,7 +24,7 @@ Endpoint = 192.0.2.1:51820
 
 
 def windows(machine):
-    """Return the windows that niri has."""
+    """Return the windows that the window manager has."""
     return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
 
 
@@ -69,7 +69,7 @@ def expect_app(machine):
 
 
 def expect_shortcuts(machine):
-    """niri accepts a changed shortcut, together with everything else that it reads."""
+    """The window manager accepts a changed shortcut, together with everything else that it reads."""
     folder = "/home/beonux/.config/niri"
     machine.run(f"runuser -u beonux -- mkdir -p {folder}/beonux && "
                 f"runuser -u beonux -- tee {folder}/beonux/shortcuts.kdl >/dev/null <<'EOF'\n{SHORTCUTS}EOF")

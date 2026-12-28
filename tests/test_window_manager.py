@@ -31,6 +31,13 @@ class WindowManagerTests(unittest.TestCase):
         """What was reviewed is what is built, with the packages that Cargo.lock names."""
         self.assertRegex(RECIPE, r"(?m)^_makiniri=[0-9a-f]{40}$")
         self.assertIn('= "$_makiniri"', RECIPE)
+
+    def test_the_image_looks_for_what_the_recipe_installs(self):
+        """A last check that asks for niri's own files would stop every image."""
+        ours = "usr/bin/{makiniri,makiniri-session,niri}"
+        self.assertIn(ours, (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
+        for file in ("mkosi.postinst", "mkosi.extra/etc/greetd/config.toml"):
+            self.assertNotIn("niri-session", (ROOT / file).read_text(encoding="utf-8").replace("makiniri-session", ""))
         self.assertIn("--locked --offline", RECIPE)
 
 
