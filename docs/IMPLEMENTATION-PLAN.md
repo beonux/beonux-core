@@ -51,14 +51,14 @@ The owner signed the work of the night of 27 to 28 December this morning: it is 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; screen sharing; input methods; blur |
-| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | D79; agents that report their status; a real touch screen |
-| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | D80 |
+| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the program for Spawn Agent (D79); the new place of the pill (D89); agents that report their status; a real touch screen |
+| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the two colours of D80; the print icons (D82) |
 | Coverage of Python | Partial | every line runs in a test in beonux-ai, settings, calamares, iso, recovery, upgrade, plymouth, decisions, press, wiki, icons (11,285 lines), fonts (1,841) and here (2,707); CI holds it; fuzz targets are not counted | the shell (QML and Go) has no gate |
 | Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 93.54 % of 3,716 lines as CI's compiler counts them, and CI holds 93.5 | the lines for a real graphics card, other consoles and faults of the system |
 
 ### Status on 2026-12-26
 
-The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs beonux to a disk yet, it has not started on a physical machine, and nothing is released. Six days remain before the 2027-01-01 launch merge set in `AGENTS.md`; the release map separates what fits before it from what does not.
+The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs beonux to a disk yet, it has not started on a physical machine, and nothing is released. The launch merge that `AGENTS.md` sets for 2027-01-01 waits for the image since 2026-12-28 (D84).
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
@@ -99,23 +99,12 @@ The critical findings of plan version 2 (default root password, default user, au
 | ID | Question | Options | Recommendation | Blocks |
 | --- | --- | --- | --- | --- |
 | D25 | Local search storage | no index, scan on demand with the shipped `fd` and `ripgrep`; an in-house index; `rusqlite` (new dependency, C code) | scan on demand; it stores no copy of anyone's files. Add an in-house index only if P1.10's search budget is missed | P0.21, P1.17 |
-| D27 | Which tools leave the base image? | keep all; move mise, chezmoi, fish, podman, distrobox and llama-cpp to signed extensions; drop cachy-update and the CachyOS keyring and mirrorlists | move the first group (23 packages, 462 MB) and drop the second. claude-squad is already decided (D38) | P1.24, P1.9 |
 | D30 | Lean in the sibling repositories | keep the template proofs in 10 repositories; keep Lean only where it models shipped code | the second. D35 asks for validated code, and a copied proof about version strings in a website repository validates none. A member that gains code with decisions gains proofs of that code | P1.18 |
-| D31 | Screencast portal | xdg-desktop-portal-gnome as now; xdg-desktop-portal-wlr with the gtk portal (new package) | trial wlr. The GNOME portal pulls Nautilus and, with it, 141 packages and 516 MB. niri's documentation recommends the GNOME one for screencasting, so test screen sharing before switching | P1.24 |
-| D46 | Which program runs the network? | iwd with systemd-networkd, as now; NetworkManager with iwd (a new package, `networkmanager`) | compare first: memory, start time, size, and a cable and Wi-Fi that work in the sign-in test. The shell offers VPN and mobile data only with NetworkManager. Move only if the comparison goes well | P1.34 |
-| D72 | Which window manager does the first image have, when ours is not ready on 1 January 2027? | the image waits for ours; the first image has niri unchanged and ours follows | the image waits. The owner does not want to ship niri, and on moving the date said "no let's push it, no date change" (both told to the A9 session, 2026-12-27; confirmed here the same day: "Yes at least we know what's missing", to taking niri out of the next image as soon as ours can sign in, lock and open programs). The gates still decide whether an image is safe to give out, and the release map already separates the source on 1 January from the image, which comes when its gates are green | P1.35 |
 | D73 | What does our window manager stand on? | Smithay (Rust, MIT; a new dependency with its own packages); our own code for Wayland, graphics and input | decided: Smithay (the owner, 2026-12-27: "Yes only if it is absolutely necessary and the best"). Both were checked in ADR 0003 of beonux-makiniri: 111 packages at its commit `907cdaa774f9`, against 77 for the thin bindings alone; the Rust bindings of wlroots are archived. The commit niri uses is not taken, because it brings `cgmath`, which has two advisories | P1.35 |
 | D74 | Build Mesa ourselves, without LLVM? | Arch's Mesa, as now; our own build of the same release without LLVM | after the launch: our own build, if a test on real cards confirms it. The launch uses Arch's, with a limit of 80 MB. Arch's loads LLVM into every program that draws with OpenGL, 24.5 MB in the window manager; 50 MB in total is out of reach with it. The price: Mesa becomes a package to keep up, and a computer without a usable graphics card draws much more slowly. Nothing is built or tested yet | P1.35 |
 | D5 | Kernel scheduler | BORE; EEVDF | benchmark both on the certified hardware; no evidence yet | P0.5 |
-| D12 | Domain, mail and update host | beonux.org (null MX, no `updates` record); beonux.com (has mail) | use one domain in every file; update from GitHub Releases until a host exists | P0.8, P0.16 |
 | D13 | Repository layout | one repository; split | record the split as made: 16 repositories exist. What remains is removing the copies (P1.20) | P1.13, P1.2, P1.6, P1.7 |
-| D14 | beonux-builder | archive; delete; keep | archive | P0.18 |
 | D17 | Criticality | core; standard | core, in `.compliance.yml`; every decision made then needs its own ADR | P0.1 |
-| D79 | Which program does Spawn Agent start? | none, as now, so the offer is not shown; `beonux-assist` in a terminal; a program that the person names in Settings | the person names it in Settings; the image has no agent of its own (D38) | P1.36 |
-| D80 | Do the quiet and the accent text change so that they have 7:1 under the pointer everywhere? | leave them: 6.7 on a bare panel; quiet text `#4A403A` in light, and a lighter accent in dark | change them, because the rule is AAA everywhere; it changes the brand's colours, so it waits for the owner | P1.32 |
-| D81 | Does `ruff` check the Python of the other repositories, as in beonux-icons? | no, as now; yes, in every gate | yes: the standards name it. It is a new tool in 14 repositories, so it needs the owner's word; it names 41 places here, none a known fault | P0.1 |
-| D82 | Do the two icons of the print window keep their new style, an indigo line with a light edge? | keep; a filled tile, which would say "this opens an app"; one colour, which is too weak in one of the modes | keep: no single colour reaches 3:1 on every row of both modes | P1.32 |
-| D83 | Does the memory limit count what programs share in full (RSS), or our part of it (PSS)? | RSS; PSS | PSS for the total, because the driver's library alone is about 34 MB that every program shares, and the own written memory stays at 25 MB | P1.35 |
 
 ### Made
 
@@ -185,6 +174,30 @@ The critical findings of plan version 2 (default root password, default user, au
 | D55 | Weather starts in London, where Beonux was made. When nothing is connected, the Network page opens by itself; when something is, it stays quiet | 2026-12-27 | P1.34; told to the A9 session. A friendly sentence about the weather needs the assistant, so it shows only to people who turned it on |
 | D37 | Anneal is required for the preview, and the Rust core must exist first | 2026-12-26 | P0.24 and P1.31 move into 0.0.1; the image waits for both |
 | D36 | One design, one written language and one programming language across the family | 2026-12-26 | P1.32, P1.2, P1.14, P1.17 |
+| D12 | One address: beonux.com for mail and updates. Updates come from GitHub until there is a server | 2026-12-28 | P0.8, P0.16; replaces the host of D10 |
+| D14 | beonux-builder is archived | 2026-12-28 | P0.18; the archiving itself is the owner's step |
+| D27 | The developer tools leave the base image, as add-ons that people can switch on | 2026-12-28 | P1.9, P1.24 |
+| D31 | Screen sharing: try `xdg-desktop-portal-wlr`, and test a real call first | 2026-12-28 | P1.24, P1.35 |
+| D46 | The network: compare iwd with systemd-networkd and NetworkManager, then move to NetworkManager if it goes well | 2026-12-28 | P1.34 |
+| D72 | The first image has our own window manager, and waits for all of it: screen sharing, input methods, blur and what else P1.35 lists. This ends the earlier plan to follow with them after the launch | 2026-12-28 | P1.35 |
+| D79 | Spawn Agent starts the program that the person names in Settings | 2026-12-28 | P1.36 |
+| D80 | The two colours change: quiet text `#4A403A` in light, and a lighter accent in dark, so that text has 7:1 under the pointer | 2026-12-28 | P1.32 |
+| D81 | `ruff` checks the Python of the other 14 repositories | 2026-12-28 | P0.1 |
+| D82 | The two icons of the print window are drawn differently | 2026-12-28 | P1.32 |
+| D83 | The 80 MB count our share of the memory (PSS); the 25 MB that we write ourselves stay the hard limit | 2026-12-28 | P1.35 |
+| D84 | Nothing goes out on 1 January before the image is ready: source, website and image wait for each other. The owner, word for word: "Everything MUST be ready and 100% complete and validated" | 2026-12-28 | the release map; no new date is set |
+| D85 | All protection comes before any image, however long it takes: disk encryption, signing with Secure Boot, an enforced signature on `/usr`, a strict policy for search and assistant | 2026-12-28 | P0.6, P0.7, P0.21, P0.23 move into 0.0.1 |
+| D86 | A window dragged by its own title bar pops out where it is dropped. It is put away only with Super | 2026-12-28 | P1.35 |
+| D87 | The first start asks for the place of the clock | 2026-12-28 | P1.6, P1.34 |
+| D88 | Apps for pictures, videos and music, word for word: "viim for pictures, COSMIC Player for videos, and termusic for music". Each package joins after its size, licence and dependencies are known and the owner approves it by name | 2026-12-28 | P1.24 |
+| D89 | The place of the action pill: a new place is drawn first, then chosen | 2026-12-28 | P1.36 |
+| D90 | 0.0.1 waits for the whole Beonux font family | 2026-12-28 | P1.32 |
+| D91 | Recovery is made now, not after the launch | 2026-12-28 | P0.9 |
+| D92 | The first picture on the website is the Beonux desktop alone | 2026-12-28 | P1.33 |
+| D93 | The main branches are protected: checks must pass, and no second review is asked | 2026-12-28 | P0.15; the switch itself is the owner's step |
+| D94 | Opening Document Viewer from the launcher brings back its first window | 2026-12-28 | P1.34 |
+| D95 | Money: sponsorship for now; paid support is tested after the signed image | 2026-12-28 | section 8 |
+| D96 | The first image also needs, word for word: "Tests for everything ... All must be 100%", and "scorecards, golden ratio in all and translations" | 2026-12-28 | P0.11, P1.30, P1.32 |
 
 ## 3. Snapshot
 
@@ -601,8 +614,9 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F207 | Medium | Product, DX and Observability | When a window came, left or moved under a pointer that rested, no program was told, so a click without a move went to what was there before | the A9 session saw the old pointer shape on dev.103; `programs_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F208 | Medium | Product, DX and Observability | At a new scale of the screen a floating window kept its distance from the left and top, so Welcome ended at the right edge | the A9 session saw it on dev.103; a test in `crates/makiniri-layout/src/strip_loose_tests.rs` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F209 | Medium | Verification and Reliability | The check that beonux-shell builds on the newest Dux Shell runs for a pull request and once a day, not on the night branch. So 21 new commits of Dux Shell went unseen until the merge, whose check failed | CI run 52253725498, 2026-12-28 | Verified | Partial | P1.15 |
-| F210 | Low | Product, DX and Observability | The menu of a dock icon stays open after Escape and after a click on the empty desktop, and when a new window opens | the A9 session on image 0.0.1-dev.108, light, one run each, 2026-12-28; the same click closes the weather panel; `DockContextMenuBase.qml` takes no keyboard focus. The cause of the click is not known | Claimed | Open | P1.34 |
+| F210 | Low | Product, DX and Observability | The menu of a dock icon stays open after Escape and after a click on the empty desktop, and when a new window opens | the A9 session on image 0.0.1-dev.108, light, one run each, 2026-12-28; the same click closes the weather panel; `DockContextMenuBase.qml` takes no keyboard focus. Cause of the click, from the A9's trace: our window manager gives the keyboard to the window behind when a bar without keys is clicked, and the shell then drops the click; a trial repair closes the menu 9 times of 9 on the A9 | Read | Next | P1.35 |
 | F211 | Medium | Product, DX and Observability | The lights for Caps Lock, Num Lock and Scroll Lock stayed dark on every keyboard, so the shell's sign in the bar could not show either | the A9 session on image 0.0.1-dev.108; `lights_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
+| F212 | Low | Product, DX and Observability | The shell still holds the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Read | Open | P1.34 |
 
 ## 7. The Plan
 
@@ -1705,17 +1719,17 @@ strip = true
 
 ### Release Map
 
-The launch date is fixed by `AGENTS.md`; targets after it are proposals. Versions step by 0.0.1.
+The owner decided on 2026-12-28 that nothing goes out before the image is ready (D84), so 1 January 2027 is no longer the date of 0.0.1, and `AGENTS.md` still names it. The targets after 0.0.1 are proposals that move with it. Versions step by 0.0.1.
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.8, P0.9, P0.10, P0.16, P0.19, P0.21, P0.22, P1.14, P1.25, P1.34, P1.35, P1.36 | No | Security and Supply Chain; Verification and Reliability | source 2027-01-01; image when its gates are green |
-| 0.0.2 | P0 | P0.1, P0.12, P0.13, P0.15, P0.18, P1.15, P1.33 | No | Verification and Reliability; C6; C8 | 2027-01 |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
-| 0.0.4 | P0 | P0.2, P0.7, P0.23 | No | Security and Supply Chain; C4 | 2027-03 |
-| 0.0.5 | P1 | P1.17, P1.18, P1.19, P1.27, P1.28, P1.32, P1.2, P1.8 | No | Architecture and Features; Verification and Reliability; C7 | 2027-04 to 2027-05 |
-| 0.0.6 | P1 | P1.5, P1.22 | No | Security and Supply Chain; Product, DX and Observability | 2027-06 |
-| 0.0.7 | P1 | P1.9, P1.10, P1.24, P1.26, P0.5 | Yes (tools move) | Performance and Resources | 2027-07 to 2027-08 |
+| 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
+| 0.0.5 | P1 | P1.17, P1.18, P1.19, P1.27, P1.28, P1.2, P1.8 | No | Architecture and Features; Verification and Reliability; C7 | 2027-04 to 2027-05 |
+| 0.0.6 | P1 | P1.22 | No | Security and Supply Chain; Product, DX and Observability | 2027-06 |
+| 0.0.7 | P1 | P1.10, P1.26, P0.5 | Yes (tools move) | Performance and Resources | 2027-07 to 2027-08 |
 | 0.0.8 | P1 | P1.30, P1.1, P1.3, P1.4, P1.6, P1.7, P1.13, P1.16 | No | Product, DX and Observability; C1 | 2027-09 to 2027-10 |
 | 0.0.9 | P1 | P1.11 | No | Performance and Resources | 2027-11 to 2027-12 |
 | 2028 | P2 | P2.1, P2.2, P2.3, P2.4, P2.5, P2.6, P2.8, P2.9 | No | all | 2028 |
@@ -1729,7 +1743,7 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 5. Tamper: a changed byte in `/usr` stops the start or is refused on reading.
 6. Core: Anneal verifies the whole `core` crate, with no taint and nothing excluded, at the commit the image was built from.
 
-**If a gate is red on 2027-01-01,** launch the source that day and publish the image when the gate is green. Do not weaken a gate to meet the date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds three decisions of six and six days remain, so plan for the image to follow the source. Anneal has now verified one real function, but a simple one: choosing a slot and permitting a disk to be erased will take more. No image date is given until those are proved and the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; the signing pipeline and Secure Boot follow in 0.0.4, and the release page says so.
+**If a gate is red,** nothing goes out: source, website and image wait for each other (D84). Do not weaken a gate to meet a date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds three decisions of six. Anneal has now verified one real function, but a simple one: choosing a slot and permitting a disk to be erased will take more. No image date is given until those are proved and the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; since D85 the signing pipeline and Secure Boot belong to 0.0.1 too.
 
 **On the launch day,** run the link checks of every repository again. Until then every address under beonux.com answers with the founder's homepage, so a link to a page that does not exist looks fine (the website's session, 2026-12-27).
 
@@ -1739,7 +1753,7 @@ The launch date is fixed by `AGENTS.md`; targets after it are proposals. Version
 
 | Risk or Trade-off | Likelihood | Impact | Mitigation | Trigger to Act |
 | --- | --- | --- | --- | --- |
-| The preview gates are not green by 2027-01-01 | High | High | source on the day, image when green | any gate red on 2026-12-31 |
+| The preview gates stay open for long, and nothing is released meanwhile (D84) | High | High | the encrypted install and the core first; each week the open gates are named in section 1 | a gate without progress for a week |
 | Anneal refuses our code, or a fault in the alpha blocks the preview | Medium | High | one function end to end first; pin one version; simplify the code to what it accepts; if it still refuses, the owner decides again on D37 | a decision cannot be proved within three days of being specified |
 | A person loses both passphrase and recovery key | Medium | High | the installer asks for the recovery key back before it finishes; the files cannot be recovered otherwise | a support report |
 | A port changes behaviour nobody wrote down | High | Medium | record the old program's output first (P1.17) | a comparison fails |
