@@ -12,9 +12,9 @@ PARTS = {
     "Bluetooth": ("btusb btintel_pcie hci_bcm4377", "intel/ibt- qca/ mediatek/BT_RAM rtl_bt/"),
     "network cable": ("r8169 r8152 e1000e igc", "rtl_nic/"),
     "graphics": ("amdgpu i915 xe", "amdgpu/ i915/ xe/"),
-    "sound": ("snd-hda-intel snd-usb-audio", "cirrus/ intel/sof/ intel/sof-ipc4/ amd/sof/"),
+    "sound": ("snd-hda-intel snd-usb-audio t2bce_audio", "cirrus/ intel/sof/ intel/sof-ipc4/ amd/sof/"),
     "camera": ("uvcvideo", ""),
-    "keyboard and trackpad": ("hid-apple hid-magicmouse hid-multitouch i2c-hid-acpi applespi usbhid", ""),
+    "keyboard and trackpad": ("hid-apple hid-magicmouse hid-multitouch i2c-hid-acpi applespi usbhid t2bce_core t2bce_vhci", ""),
     "disks": ("nvme ahci uas usb-storage thunderbolt", ""),
 }
 

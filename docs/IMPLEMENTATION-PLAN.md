@@ -204,7 +204,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D100 | The website waits for the signed image. The launch has no date | 2026-12-28 | P1.33; follows D84 |
 | D101 | Beonux is free. No support period is set, and the website says so and advises nobody to rely on Beonux as their only computer. The owner to the website's session | 2026-12-28 | P1.33, section 8 |
 | D102 | The drivers that are missing must be in the image, above all for the keyboard, trackpad and sound, and every missing test belongs in this plan. The owner to the website's session | 2026-12-28 | P1.38, P1.39; each package from outside still needs the owner's yes to its name |
-| D103 | Three packages for drivers are approved by name: `beonux-t2bce`, built from the driver of the t2linux project, `sof-firmware` and `wireless-regdb`. The owner, word for word: "yes, add all three packages and start Beonux from the USB key, I have an intel mac I can test later" | 2026-12-28 | P1.38 |
+| D103 | Three packages for drivers are approved by name: `beonux-t2bce`, built from the driver of the t2linux project, `sof-firmware` and `wireless-regdb`. The owner, word for word: "yes, add all three packages and start Beonux from the USB key, I have an intel mac I can test later" | 2026-12-28 | P1.38; `beonux-t2bce` turned out not to be needed (F220) |
 | D104 | The USB key starts our own signed image, not a separate live system. Same words as D103 | 2026-12-28 | P1.25; replaces the archiso system of beonux-iso and the shell script on the key |
 
 ## 3. Snapshot
@@ -632,7 +632,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F217 | Low | Product, DX and Observability | The lock screen had an empty circle where the Beonux symbol belongs, when an account names a picture that is not there; its password field had corners of another size | the A9 session on 0.0.1-dev.111; the repair shows the symbol in Quickshell on a virtual screen; not yet seen in an image, 2026-12-28 | Verified | Partial | P1.32 |
 | F218 | Low | Performance and Resources | `ldconfig.service` takes about 3 seconds at the first start | the A9 session on 0.0.1-dev.111, 2026-12-28 | Read | Open | P1.24 |
 | F219 | Medium | Product, DX and Observability | Text copied from a PDF in Beonux Sans lost colons, brackets and hyphens beside capitals and digits, because Inter's alternates carry numbers for private use | the website's session, 2026-12-28; a test in `tests/test_sans.py` of beonux-fonts fails before the repair and passes after, and a PDF from XeTeX gives the line back | Verified | Partial | P1.32 |
-| F220 | High | Architecture and Features | The keyboard, trackpad, camera and sound inside a Mac with a T2 chip cannot work: the kernel of the image, `linux-cachyos`, has neither `apple-bce` nor its successor `t2bce`. The wiki said that it did | `.config` of `linux-cachyos-headers` 7.4.0-6 has no APPLE_BCE, 2026-12-28. The t2linux project keeps `t2bce` as patches for kernel 7.4 (`linux-t2-patches`, 1001 and 1002, pushed 2026-12-24); with the older driver such a Mac switched itself off after five days (t2linux/kernel issue 38) | Verified | Open | P1.38 |
+| F220 | High | Architecture and Features | On a Mac with a T2 chip nobody can type the passphrase of the disk with the built-in keyboard, nor on some other keyboards that need a driver of their own: the start system lacks these drivers. The earlier text of this finding, that the image has no T2 driver at all, was wrong: the search had looked for the old name only | `linux-cachyos` 7.4.0-6 has `t2bce_core`, `t2bce_vhci`, `t2bce_audio` and the T2 trackpads in `hid-magicmouse`, all signed by the kernel's own key, read in the package 2026-12-28; `KernelModulesInitrdInclude` named none of them; nobody has started it on such a Mac | Verified | Partial | P1.38 |
 | F221 | High | Architecture and Features | Sound and microphone fail on many recent laptops with Intel processors: the image has the driver (SOF) but not its firmware, the package `sof-firmware`. The firmware for AMD laptops is there | the package lists of 2026-12-28: `amd/sof` is in `linux-firmware-amd`, `intel/sof` in no package of the image; not seen on a real laptop | Inferred | Partial | P1.38 |
 | F222 | Medium | Product, DX and Observability | The image has no rules for the radio of each country, `wireless-regdb`, so Wi-Fi keeps to the channels that every country allows, and may not see a 5 GHz network. The package is in since D103 | the same list had no `wireless-regdb`; not tried with a real card, 2026-12-28 | Inferred | Partial | P1.38 |
 | F223 | Medium | Product, DX and Observability | In the dark mode the text on what is chosen, such as a tab of the launcher, had 6.6 to 1 since the accent became lighter | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-shell `d2c64cf4d` with a test that fails at the old tint (6.58); not yet seen in an image | Verified | Partial | P1.32 |
@@ -1629,16 +1629,16 @@ petitcarnets = "=0.0.12"
 #### P1.38. Drivers for Every Computer We Name
 
 - **Problem:** F220, F221, F222: parts of Macs and laptops cannot work, and nothing would notice if a driver went missing.
-- **Change:** a package of our own, `beonux-t2bce`, that builds the T2 driver of the t2linux project as modules for our kernel, from one pinned commit, with its sound profiles; `sof-firmware`; `wireless-regdb`. The Wi-Fi files of Macs belong to Apple and are not shipped, so a small tool copies them from the person's own macOS.
-- **State:** Next. A check of drivers and firmware runs in every sign-in image test (`scripts/vm_drivers.py`). `sof-firmware` and `wireless-regdb` are in the image and in the check (D103). `beonux-t2bce` is being built. It needs a second module: the stock kernel leaves the trackpad of T2 Macs to a driver that does not know it, and the t2linux project has the addition to `hid-magicmouse`.
-- **Files:** `packages/beonux-t2bce/`, `mkosi.conf`, `mkosi.profiles/x86-64-v3/mkosi.conf`, `scripts/vm_drivers.py`.
+- **Change:** the drivers of every keyboard join the start system, so that a person can type the passphrase; `intel_iommu=on` and sleep one part after the other, as the T2 driver asks; `sof-firmware`; `wireless-regdb`. The package `beonux-t2bce` is not needed (F220). The Wi-Fi files of Macs belong to Apple and are not shipped, so a small tool copies them from the person's own macOS.
+- **State:** Partial. All of it is written except the tool for the Wi-Fi files and the sound profiles of T2 Macs: `alsa-ucm-conf` 1.2.16 has none, so their speakers may sound wrong. `scripts/vm_drivers.py` looks for the drivers in the sign-in image test, `scripts/check-start-drivers.py` for the keyboards in the start file of every image. No image has it yet.
+- **Files:** `mkosi.conf`, `mkosi.profiles/x86-64-v3/mkosi.conf`, `scripts/vm_drivers.py`, `scripts/check-start-drivers.py`, `mkosi.extra/usr/lib/udev/rules.d/63-beonux-t2-mac.rules`.
 - **Interface:** none.
-- **Test first:** the check fails today when it asks for `t2bce_core`, `intel/sof` and `regulatory.db`.
+- **Test first:** `check-start-drivers.py` fails on the start file of 0.0.1-dev.117.
 - **Done when:** the check finds every part in the image, and P1.39 has seen them work.
 - **Gate:** the sign-in image test.
 - **Breaking:** none.
 - **Rollback:** leave the package out; the website then names the computer as not supported.
-- **Effort:** M · **Depends on:** D60, D102 · **Owner:** Sebastien Rousseau
+- **Effort:** M · **Depends on:** D60, D102, D103 · **Owner:** Sebastien Rousseau
 
 #### P1.39. Proof on Real Computers
 

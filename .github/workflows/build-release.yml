@@ -108,6 +108,7 @@ jobs:
           zstd -q -df --sparse "$stem.raw.zst" -o "$disk"
           sfdisk --json "$disk" > "$stem.gpt.json"
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
+          python3 ../scripts/check-start-drivers.py "$stem.efi"
           sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
           sha256sum -c SHA256SUMS
           {

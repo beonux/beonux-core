@@ -1,0 +1,2 @@
+# A Mac with a T2 chip: its driver (t2bce) wants the parts of the computer to go to sleep one after the other.
+ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x106b", ATTR{device}=="0x1801", RUN+="/usr/bin/sh -c 'echo 0 > /sys/power/pm_async'"
