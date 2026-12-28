@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Beonux
+Comment=Put Beonux on a disk of this computer
+Exec=kitty --class org.beonux.Install --title "Install Beonux" /usr/libexec/beonux-install-window
+Icon=drive-harddisk
+Categories=System;
+Keywords=setup;disk;usb;

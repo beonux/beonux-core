@@ -253,6 +253,8 @@ def case_signin(machine, _release):
     machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
     # The shell sees the first app that a person installs.
     machine.run("test -d /home/beonux/.local/share/flatpak/exports/share/applications")
+    # This disk is as the image was written, like a USB key: the installer is among the apps.
+    machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)
     expect_drivers(machine)
     expect_hidden_system(machine)
@@ -388,6 +390,9 @@ def case_install(machine, _release):
     # The keyboard of the question is also the one of the installed system.
     machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.run("test ! -e /etc/only-on-the-key")
+    # Here the installer would find no other disk, and is not offered.
+    machine.run("install -d -o beonux /run/first && runuser -u beonux -- env HOME=/run/first /usr/libexec/beonux-first-login")
+    machine.run("test -d /run/first/.config && test ! -e /run/first/.local/share/applications/org.beonux.Install.desktop")
     leave_file(machine)
     expect_trial(machine, passes=True)
     expect_encrypted(machine)

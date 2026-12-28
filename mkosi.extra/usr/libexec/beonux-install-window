@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The window of the installer: it asks who you are, installs, and stays open so that the last words can be read.
+set -uo pipefail
+
+echo 'This puts Beonux on a disk of this computer. Everything on that disk is erased.'
+echo 'You choose the disk, and nothing is written before you type ERASE.'
+echo
+sudo --prompt='Your password: ' /usr/bin/beonux-install
+echo
+read -rp 'Press Return to close this window. ' _
