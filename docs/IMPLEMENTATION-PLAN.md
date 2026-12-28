@@ -46,13 +46,13 @@ Scored by Claude on 2026-12-26 for `beonux/beonux-core` at `498263d`; Verificati
 
 ### Status on 2026-12-28
 
-Work of the night of 27 to 28 December lies on `night/v0.0.1` in each repository and waits for the owner's review; nothing of it is merged or released. niri has left the image: our own window manager runs the desktop, and image runs 52210025163, 52213887856, 52217214378 and 52221694562 passed every test. The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
+The owner signed the work of the night of 27 to 28 December this morning: it is merged into `feat/v0.0.1` in all 16 repositories, and GitHub reports every signature valid. Nothing is released. niri has left the image: our own window manager runs the desktop, and eight images with it passed every test, the last in run 52234026018. A second round is on `night/v0.0.1` and waits for a new image and a signature: Dux Shell up to `76e9e2cadc`, four updates of GitHub actions, and a narrower permission of the fuzzing job in seven repositories. The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; screen sharing; X11; input methods; blur |
-| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | D79; agents that report their status; a real touch screen; the next image, for F199 |
-| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | D80; the next image, measured again |
+| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | D79; agents that report their status; a real touch screen |
+| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | D80 |
 | Coverage of Python | Partial | every line runs in a test in beonux-ai, settings, calamares, iso, recovery, upgrade, plymouth, decisions, press, wiki, icons (11,285 lines), fonts (1,841) and here (2,707); CI holds it; fuzz targets are not counted | the shell (QML and Go) has no gate |
 | Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 93.54 % of 3,716 lines as CI's compiler counts them, and CI holds 93.5 | the lines for a real graphics card, other consoles and faults of the system |
 
@@ -600,6 +600,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F206 | Low | Product, DX and Observability | Neovim paints a grey of its own, beside a cream or dark terminal. Its default look leaves the background to the terminal now; colours a person chose stay | the A9 session on image 0.0.1-dev.103, 2026-12-28 | Verified | Partial | P1.32 |
 | F207 | Medium | Product, DX and Observability | When a window came, left or moved under a pointer that rested, no program was told, so a click without a move went to what was there before | the A9 session saw the old pointer shape on dev.103; `programs_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F208 | Medium | Product, DX and Observability | At a new scale of the screen a floating window kept its distance from the left and top, so Welcome ended at the right edge | the A9 session saw it on dev.103; a test in `crates/makiniri-layout/src/strip_loose_tests.rs` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
+| F209 | Medium | Verification and Reliability | The check that beonux-shell builds on the newest Dux Shell runs for a pull request and once a day, not on the night branch. So 21 new commits of Dux Shell went unseen until the merge, whose check failed | CI run 52253725498, 2026-12-28 | Verified | Partial | P1.15 |
+| F210 | Low | Product, DX and Observability | The menu of a dock icon does not close with Escape and stays open when a new window opens | the A9 session on image 0.0.1-dev.108, 2026-12-28; `DockContextMenuBase.qml` takes no keyboard focus. Not reproduced here yet | Claimed | Open | P1.34 |
 
 ## 7. The Plan
 
