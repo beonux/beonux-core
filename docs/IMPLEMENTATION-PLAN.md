@@ -673,7 +673,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F251 | Low | Product, DX and Observability | The first window of Chrome, its terms of service, has a plain picture in the Dock: Chrome gives that window no name | the A9 session, dev.126; `/proc/PID/cgroup` names the app of a Flatpak window | Verified | Open | P1.35 |
 | F252 | High | Security and Supply Chain | The switch for private lookups (D105) was never shown: its text was missing from the list of settings, and the page leaves such a row out without a word | `src/core/src/settings.rs` in beonux-settings before 598dce0f4; a test there now compares the pages with the list | Verified | Partial | P1.34 |
 | F253 | Medium | Product, DX and Observability | After each sign-in Beonux AI answered from its built-in list for some seconds, because the model was still being read into memory | the A9 session, with the real model; the question waits since beonux-ai 2fb7c7bd7 | Verified | Partial | P0.21 |
-| F254 | Medium | Architecture and Features | The model takes 1.9 GB of memory from sign-in on, also when nobody asks. It was 2.7 GB before beonux-ai 2fb7c7bd7 | the A9 session, one run each; `--sleep-idle-seconds` is to be measured | Verified | Open | P1.26 |
+| F254 | Medium | Architecture and Features | The model takes 1.9 GB of memory from sign-in on, also when nobody asks. It was 2.7 GB before beonux-ai 2fb7c7bd7, and five minutes after the last question it is 79 MB now | the A9 session, one run each; 79 MB asleep, 5.2 s to wake with the file cached | Verified | Partial | P1.26 |
 
 ## 7. The Plan
 
@@ -1717,7 +1717,7 @@ petitcarnets = "=0.0.12"
 | 4. An assistant nobody asked for | off until asked, on this computer, files only with permission | a run with a real model on the private socket | before the first yes no model runs; after it, an answer comes with the network off |
 | 5. Updates at a bad time | nothing installs by itself; a notice when one is ready; Keep it and Go back in System Settings | the four seen on an image: install (without a terminal since beonux-shell 13397a244), restart, Keep it, Go back | the three are done with the mouse alone, and files in the home folder are unchanged |
 | 6. Constant alerts | Do Not Disturb, rules for each app | the menu of an alert silences its app ("Mute popups for"), to be seen on an image; calm defaults | one click on an alert silences its app; a new system shows no alert in its first ten minutes that needs nothing from the person |
-| 7. Settings nobody finds | one app, its search, and its settings in the launcher, in English and in French | French seen on an image and read by someone who speaks it; more languages | a French word finds its setting, in the app and in the launcher |
+| 7. Settings nobody finds | one app, its search, and its settings in the launcher, in English and in French | French seen on an image; its wording confirmed by the owner (the A9 session read all of it and changed 60 texts); more languages | a French word finds its setting, in the app and in the launcher |
 | 8. A slow computer | 881 to 941 MB without a program open | start, battery and sleep on a laptop; less memory (P1.26) | numbers of one real laptop, against written limits |
 | 9. Files nobody finds | the launcher finds them once "Read your files" is on | seen on an image: an empty search offers "Find my files too" since beonux-shell 1eadfda9b | the first search offers the switch, and the next one finds the file |
 | 10. Phones and other devices | nothing | screen sharing in calls, a link to phones, Steam from Bazaar | a call shows a screen; a photo comes from a phone; a game starts |
@@ -1945,7 +1945,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | UKI | 205.7 MiB | 150 MiB or less | 210 MiB |
 | Packages in the base | 584 | 420 or fewer | 590, then lowered with each cut |
 | Kernel, initrd and userspace to greeter | not measured | 3.0 s or less | 4.5 s |
-| Idle memory after sign-in | not measured | 650 MB or less | 900 MB |
+| Idle memory after sign-in | 881 to 941 MB (F132); each sign-in test now keeps a list of what every program takes | 650 MB or less | 900 MB, once the list has shown what to cut |
 | Processes after sign-in | not measured | 90 or fewer | 120 |
 | Listening TCP and UDP sockets | not measured in the image | 0 | 1 |
 | Rollback after a broken update | not tested | automatic | more than 3 boots |

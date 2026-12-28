@@ -156,6 +156,8 @@ class TestSignIn(WithGuest):
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
         self.assertIn("Memory with an idle desktop", self.said.getvalue())
+        self.assertIn("   100.0 MB  quickshell\n    50.0 MB  kernel:Slab\n     3.0 MB  python3 ×2\n", self.said.getvalue())
+        self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 3)
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""

@@ -22,6 +22,7 @@ from pathlib import Path
 from vm_drivers import expect_drivers
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
+from vm_memory import report as report_memory
 from vm_settings import expect_settings
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
@@ -241,7 +242,7 @@ def case_signin(machine, _release):
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
-    print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
+    report_memory(machine)
     # Whoever is signed in may look for updates. Ask from the account's own services, where the shell runs: a plain
     # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
     answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "

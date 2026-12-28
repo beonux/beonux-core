@@ -77,6 +77,7 @@ class Guest(vm_machine.Machine):
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
             (r"^ss -Htulnp", ""),
             (r"^pgrep -u beonux$", (1, "")),
+            (r"smaps_rollup", "2048 /usr/bin/python3\n102400 /usr/bin/quickshell\n1024 python3\n51200 kernel:Slab"),
             (r"^systemctl start beonux-health", lambda _: self.check_health()),
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
