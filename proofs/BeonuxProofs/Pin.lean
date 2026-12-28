@@ -8,9 +8,9 @@ namespace BeonuxProofs.Pin
 `crates/makiniri-rules/src/pin.rs` in beonux-makiniri, in whole units. This proves the formulas,
 not the compiled code: that is for Anneal, in that repository. -/
 
-/-- The window's length: what it would like, but at most 144 of 377 parts. -/
+/-- The window's length: what it would like, but at most 400520 of 2^20 parts, the lesser golden share. -/
 def length (wish room : Int) : Int :=
-  if wish < room * 144 / 377 then wish else room * 144 / 377
+  if wish < room * 400520 / 1048576 then wish else room * 400520 / 1048576
 
 /-- Where the window starts. -/
 def start (length edge room gap : Int) (first : Bool) : Int :=
@@ -22,7 +22,7 @@ def rest (length edge gap : Int) (first : Bool) : Int :=
 
 /-- The others keep at least the greater golden share, before the gap. -/
 theorem others_keep_the_greater_share (wish room : Int) :
-    room * 233 ≤ (room - length wish room) * 377 := by
+    room * 648056 ≤ (room - length wish room) * 1048576 := by
   unfold length; split <;> omega
 
 /-- The window is never longer than it would like to be. -/
