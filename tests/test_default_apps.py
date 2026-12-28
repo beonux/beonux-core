@@ -225,6 +225,22 @@ class DefaultAppsTests(unittest.TestCase):
         login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
         self.assertIn('@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");', login)
 
+    def test_controls_are_large_on_a_touch_screen(self):
+        """A finger needs 44. Lines of Files were 34, and its X 24."""
+        here = "/run/beonux/touch.css"
+        theme = SHARE / "beonux/theme/gtk-4.0"
+        sheet = (theme / "gtk.css").read_text(encoding="utf-8")
+        self.assertLess(sheet.index(f'@import url("file://{here}");'), sheet.index("{"), "GTK reads an import only at the start")
+        rule = (ROOT / "mkosi.extra/usr/lib/udev/rules.d/64-beonux-touch.rules").read_text(encoding="utf-8")
+        self.assertIn('ENV{ID_INPUT_TOUCHSCREEN}=="1"', rule)
+        self.assertIn(f"/usr/share/beonux/theme/gtk-4.0/touch.css {here}", rule)
+        always = (ROOT / "mkosi.extra/usr/lib/tmpfiles.d/beonux-touch.conf").read_text(encoding="utf-8")
+        self.assertIn(f"f {here} ", always)
+        large = (theme / "touch.css").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"min-height: (\d+)px", large)), {"34", "44"})
+        for control in ("headerbar button", "windowcontrols > button", "window .navigation-sidebar > row", "popover modelbutton"):
+            self.assertIn(control, large)
+
     def test_terminal_opens_ready(self):
         """A window of Terminal is no login shell, so it had no prompt of ours, and zsh asked a new person questions."""
         zshrc = (ROOT / "mkosi.extra/etc/zsh/zshrc").read_text(encoding="utf-8")

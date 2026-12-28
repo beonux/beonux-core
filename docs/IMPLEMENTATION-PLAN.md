@@ -5,7 +5,7 @@
 
 **The image builds, verifies its own `/usr` and boots to the account prompt, but the Rust `beonux-ctl` that is tested, fuzzed and modelled in Lean never ships: users get a bash one, among 1,836 lines of first-party shell and Python.**
 
-This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of the beonux organisation. The lead repository averages 4.4 on Engineering and 5.2 on the Repository Standard, up from 2.2 on both on 2026-12-19. The route to 10 has four parts: ship one tested Rust code path (P0.20, P1.17), close the security gaps (P0.6, P0.7, P0.19, P0.21), prove update and rollback in a virtual machine (P0.11), and cut the package set (P1.24), where 978 MB of 3,229 MB installed is a candidate to leave the base image. It also covers five outside projects reviewed for ideas: Herizon Linux, PureDarwin, uutils, niri and petitcarnets (section 7, External Projects).
+This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of the Beonux organisation. The lead repository averages 4.4 on Engineering and 5.2 on the Repository Standard, up from 2.2 on both on 2026-12-19. The route to 10 has four parts: ship one tested Rust code path (P0.20, P1.17), close the security gaps (P0.6, P0.7, P0.19, P0.21), prove update and rollback in a virtual machine (P0.11), and cut the package set (P1.24), where 978 MB of 3,229 MB installed is a candidate to leave the base image. It also covers five outside projects reviewed for ideas: Herizon Linux, PureDarwin, uutils, niri and petitcarnets (section 7, External Projects).
 
 | Field | Value |
 | --- | --- |
@@ -58,7 +58,7 @@ The owner signed the work of the night of 27 to 28 December this morning: it is 
 
 ### Status on 2026-12-26
 
-The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs beonux to a disk yet, it has not started on a physical machine, and nothing is released. The launch merge that `AGENTS.md` sets for 2027-01-01 waits for the image since 2026-12-28 (D84).
+The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs Beonux to a disk yet, it has not started on a physical machine, and nothing is released. The launch merge that `AGENTS.md` sets for 2027-01-01 waits for the image since 2026-12-28 (D84).
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
@@ -123,12 +123,12 @@ The critical findings of plan version 2 (default root password, default user, au
 | D15 | Original Beonux code uses MIT OR Apache-2.0. Artwork and third-party components retain their own terms. | 2026-12-20 | P1.8 implementation starts in beonux-core |
 | D18 | Icon themes take the guide's lower-case names, `Inherits=Papirus,Adwaita,hicolor` | 2026-12-19 | P1.3, P1.12 |
 | D19 | Ceramic glyph ink reaches 3:1 on both tile stops, against the guide's hue map | 2026-12-19 | P1.3; recorded in beonux-icons docs/DESIGN-DELTA.md |
-| D20 | The Design Guidelines 0.0.4 and the Build Workbook 0.0.2 rule every beonux visual and how beonux is built | 2026-12-19 | every item; conformance audited in section 6 |
+| D20 | The Design Guidelines 0.0.4 and the Build Workbook 0.0.2 rule every Beonux visual and how Beonux is built | 2026-12-19 | every item; conformance audited in section 6 |
 | D21 | The guide and workbook PDFs are published on cloudcdn.pro, not committed | 2026-12-19 | none |
 | D22 | Tag beonux-icons v0.0.2 at `96cc264` now; the conformance fixes (F57 to F63) go in v0.0.3 | 2026-12-20 | P1.3 continues on feat/v0.0.3 |
 | D23 | The installer writes the verified disk image. Calamares is archived, or kept only as a front end that calls it | 2026-12-26 | P1.5, P1.22 |
 | D29 | x86-64-v3 is the default build | 2026-12-26 | P0.22; znver4 returns when a runner builds and boots it |
-| D33 | petitcarnets is the terminal interface of every beonux tool, and the one third-party crate allowed | 2026-12-26 | P1.28; exact version, never in `core` |
+| D33 | petitcarnets is the terminal interface of every Beonux tool, and the one third-party crate allowed | 2026-12-26 | P1.28; exact version, never in `core` |
 | D34 | 0.0.1 is a preview, and it has disk encryption and tested rollback | 2026-12-26 | P0.6, P0.8, P0.9 and P0.11 move into 0.0.1 |
 | D35 | First-party Rust is validated in Lean and must be green in [google/anneal](https://github.com/google/anneal) | 2026-12-26 | P1.31; approves `cargo-anneal` as a check tool, not a dependency of any program |
 | D28 | The product name is written as on the website: "Beonux" in text, and the lower-case drawing as the wordmark. Commands, packages, repositories and the account name stay `beonux` | 2026-12-27 | P1.14; changes the decision of 2026-12-26, which had lower case everywhere |
@@ -143,7 +143,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D43 | Superseded by D77. Every window with a title bar gets red, yellow and green buttons at the top left, with Beonux symbols. Green fills the screen, and resting on it offers places for the window | 2026-12-27 | P1.34, P1.32; told to the A9 session. It replaces the first version, in which only System Settings had them. Only System Settings has them so far. Open: where a window goes when it is put away, and the Terminal, which has no title bar |
 | D44 | System Settings becomes a program of its own, written in Rust, in beonux-settings. It replaces the Settings in the shell, so there is one. It opens wide, with the list beside the page; 520 x 841 is the narrow layout; the colours are ours | 2026-12-27 | P1.34; the Settings in the shell stay until nothing is missing from the new one |
 | D47 | The desktop uses less than 500 MB at rest. The top bar is built in Rust first and measured; a wider rewrite waits for that figure. Confirmed on 28 December: "500 MB it must be" | 2026-12-27 | P1.10, P1.24; "used" from `free -m`, 4 GB virtual machine, 20 seconds after sign-in, three runs. No protection is removed to reach it without asking the owner |
-| D48 | Every app has a beonux icon in one style that reads in light and dark. No letter stands in for a missing icon. Small symbols have one colour that follows the theme | 2026-12-27 | P1.32; the image build checks that each visible entry has a file in our own theme |
+| D48 | Every app has a Beonux icon in one style that reads in light and dark. No letter stands in for a missing icon. Small symbols have one colour that follows the theme | 2026-12-27 | P1.32; the image build checks that each visible entry has a file in our own theme |
 | D49 | System Settings leads with the assistant: people ask in their own words, get the control itself or a checked repair, and choose what changes. It runs on the computer, sends nothing, and ordinary search works without it | 2026-12-27 | P1.34, P0.21; the model is loaded for a question and then leaves memory, so D47 holds at rest. The model can only name settings and checks from a fixed list; code, not the model, makes the change |
 | D45 | System Settings and the test of the top bar use GTK 4 through the `gtk4` crate, alone | 2026-12-27 | P1.34, P1.24; 62 packages in the lockfile, none with an advisory. This is an exception to D33 for these two programs only: an exact version, a committed lockfile, a count that may only go down, and never in a core |
 | D50 | The model for the assistant comes with the installer image and goes on the data partition | 2026-12-27 | P0.21, P1.34; 1.12 GB (Qwen2.5 1.5B, Apache-2.0). It does not fit in the 4 GiB `/usr` slot, which had 524 MB left in run 52085398383 |
@@ -258,7 +258,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | --- | --- |
 | What | A Linux workstation that boots only verified code and undoes a broken update by itself. Free core: image, tools, shell. A paid tier could start at fleet update channels and enterprise key custody; nothing is built for it. |
 | Why us | One owner holds the design system, the icons and the build. The moat is the finish and a boot chain anyone can check, not the package set. |
-| Why now | KDE Linux already ships an image-based, Arch-derived desktop with atomic updates (Read, 2026-12-26). The update model alone no longer sets beonux apart; a verified boot chain with proof behind it still can. |
+| Why now | KDE Linux already ships an image-based, Arch-derived desktop with atomic updates (Read, 2026-12-26). The update model alone no longer sets Beonux apart; a verified boot chain with proof behind it still can. |
 | Why this investment | P0 decides whether the product's main claim is true. The Rust work is justified by one tested code path and fewer places to fail, not by speed. |
 | Expected returns | Adoption among developers on recent AMD and Intel machines. No revenue planned in 2027. |
 
@@ -266,27 +266,27 @@ The critical findings of plan version 2 (default root password, default user, au
 
 ### The 2027 Horizon
 
-- **Image-based desktops are now ordinary.** beonux has to be judged on verified boot, rollback and finish.
-- **Rust core tools are in mainstream distributions.** Ubuntu ships uutils as its default and kept GNU cp, mv and rm in 26.04 (search results, 2026-12-26, not opened). beonux installs both `uutils-coreutils` and `coreutils`; `base`, `pacman`, `util-linux` and others need the GNU package, so it cannot simply be removed.
+- **Image-based desktops are now ordinary.** Beonux has to be judged on verified boot, rollback and finish.
+- **Rust core tools are in mainstream distributions.** Ubuntu ships uutils as its default and kept GNU cp, mv and rm in 26.04 (search results, 2026-12-26, not opened). Beonux installs both `uutils-coreutils` and `coreutils`; `base`, `pacman`, `util-linux` and others need the GNU package, so it cannot simply be removed.
 
 ### Competitors
 
 Adoption was not measured.
 
-| Tool | Adoption | Best At | Where beonux Stands |
+| Tool | Adoption | Best At | Where Beonux Stands |
 | --- | --- | --- | --- |
-| KDE Linux | not measured | Arch packages, read-only `/usr`, atomic updates with cached older images | closest rival; its site makes no Secure Boot or verified-boot claim, which is beonux's opening |
+| KDE Linux | not measured | Arch packages, read-only `/usr`, atomic updates with cached older images | closest rival; its site makes no Secure Boot or verified-boot claim, which is Beonux's opening |
 | Fedora Atomic, Bazzite | not measured | container-built images, hardware support, NVIDIA | ahead on installation and users; Unverified, general knowledge |
-| Herizon Linux | 7 GitHub stars on 2026-12-26 | an offline assistant in the terminal, search and forms; manuals in many languages | Debian packages, no image or verified `/usr`; ahead of beonux on the assistant and on offline help |
+| Herizon Linux | 7 GitHub stars on 2026-12-26 | an offline assistant in the terminal, search and forms; manuals in many languages | Debian packages, no image or verified `/usr`; ahead of Beonux on the assistant and on offline help |
 | macOS | not measured | sealed system volume, finish | the reference for finish; Unverified, general knowledge |
 
-**Table stakes beonux lacks:** disk encryption (F21), an installation proven end to end, a release, an update that has been run.
+**Table stakes Beonux lacks:** disk encryption (F21), an installation proven end to end, a release, an update that has been run.
 
-**Advantages beonux can own:** a public test that breaks an update and shows the rollback; an SBOM that accounts for every megabyte; no listening socket, checked on every build.
+**Advantages Beonux can own:** a public test that breaks an update and shows the rollback; an SBOM that accounts for every megabyte; no listening socket, checked on every build.
 
 ### Research Baseline
 
-| Work | Idea | Use in beonux | Mark |
+| Work | Idea | Use in Beonux | Mark |
 | --- | --- | --- | --- |
 | Discoverable Partitions Specification | self-describing partitions | the layout (P0.4) | Kept |
 | systemd boot counting | fall back after failed boots | P0.9 | Kept |
@@ -357,7 +357,7 @@ Adoption was not measured.
 
 **Blockers.**
 
-- F21: nothing installs beonux to a disk in a test yet; sign-in, update, rollback and tampering are covered since 2026-12-26 (F73).
+- F21: nothing installs Beonux to a disk in a test yet; sign-in, update, rollback and tampering are covered since 2026-12-26 (F73).
 - F75, F76: Lean proves facts about hand-written models that no test compares with the code.
 - F78, F79: fuzzing covers unshipped functions and keeps no corpus.
 - F35: `|| true` still hides failures in `mkosi.postinst`.
@@ -453,8 +453,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F26 | High | Architecture and Features | The image repository holds the shell, wallpapers, Plymouth theme, fonts and tokens that WB p8 places in other repositories | `usr/share/beonux/shell/`, `scripts/generate-wallpapers.py`, `usr/share/beonux/theme/tokens.json` | Read | Partial | P1.13 |
 | F27 | High | Verification and Reliability | CI red: all 7 runs on main and every run on PR #1; PR #1 says "green CI" | `gh run list -R sebastienrousseau/beonux`, 2026-12-19 | Verified | Done | P0.15 |
 | F28 | High | Security and Supply Chain | The dux-greeter PKGBUILD builds `#branch=main` with `sha256sums=('SKIP')` and hides its first build error | `packages/dux-greeter/PKGBUILD:14-15,28` | Read | Done | P0.3 |
-| F29 | High | Security and Supply Chain | `security@beonux.org` cannot receive mail: the domain publishes a null MX | `dig +short MX beonux.org` = `0 .`; beonux and beonux-shell SECURITY.md | Verified | Done | P0.16 |
-| F30 | High | Verification and Reliability | beonux main has no ruleset or branch protection | `gh api repos/sebastienrousseau/beonux/rulesets` = `[]` | Verified | Open | P0.15 |
+| F29 | High | Security and Supply Chain | `security@beonux.org` cannot receive mail: the domain publishes a null MX | `dig +short MX beonux.org` = `0 .`; Beonux and beonux-shell SECURITY.md | Verified | Done | P0.16 |
+| F30 | High | Verification and Reliability | Beonux main has no ruleset or branch protection | `gh api repos/sebastienrousseau/beonux/rulesets` = `[]` | Verified | Open | P0.15 |
 | F31 | High | Security and Supply Chain | The image ships pacman front ends and an update notifier on a read-only `/usr` | `mkosi.conf:120-121`; `mkosi.postinst:30-33` | Read | Open | P0.12 |
 | F32 | Medium | Architecture and Features | Partition sizes disagree across repart (ESP 512 MiB), ADR D2, the repo plan and WB p99 | `mkosi.repart/00-esp.conf:6-7` | Read | Done | P0.4 |
 | F33 | Medium | Architecture and Features | NVIDIA is baked into an image profile, not a sysext | `mkosi.profiles/nvidia/mkosi.conf` | Read | Open | P1.9 |
@@ -541,7 +541,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F114 | High | Security and Supply Chain | llama.cpp's package starts `llama-server` for every account at sign-in. It listens on `127.0.0.1:9931` with no key and accepts requests from any web origin, against the zero-ports rule | `ss -tlnp` and the program's own log in the image of CI run 51982432509, 2026-12-26; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F115 | High | Product, DX and Observability | Neither our login screen nor the desktop shell loaded: both import `Qt5Compat.GraphicalEffects`, which the image does not install. Nobody could sign in to an image that held our greeter | the interface's own log in the image of CI run 51993071275, 2026-12-26; with `QtQuick.Effects` instead, both appear; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F116 | High | Architecture and Features | The first start can restart itself: systemd checks the root partition's entry while systemd-repart rewrites the partition table, and reboots if that fails | one of five starts in CI run 51993071275; its serial log. The overlap is seen in every log, the cause of the failure is inferred; not seen again in the first starts of CI run 52018691105 and five on the A9, which does not prove it gone | Inferred | Partial | P0.11 |
-| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key; the driver finds the disk in a virtual machine there, a start on the PC itself is still to come | Verified | Partial | P1.11 |
+| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so Beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key; the driver finds the disk in a virtual machine there, a start on the PC itself is still to come | Verified | Partial | P1.11 |
 | F118 | Critical | Architecture and Features | After any update the disk was read-only, the boot partition missing and the login screen crashed. systemd-sysupdate 263 leaves the NoAuto flag on the slot it fills, because it skips the flag while the slot has its "pending" type | CI run 52006744540; the same error made by setting the flag in a running image; `sysupdate-partition.c` at v263 | Verified | Done | P0.8 |
 | F119 | Critical | Verification and Reliability | A broken update would have started for ever and a good one was never approved: the boot file was written read-only, and the firmware cannot rename it to count attempts | CI run 52014383273; reproduced with `Mode=0444` and gone with `0644` | Verified | Done | P0.9 |
 | F120 | High | Security and Supply Chain | The signature on `/usr` is not enforced: the kernel lacks our certificate and systemd opens the volume without it. A changed `/usr` is still refused, because its hash is in the boot file, so trust rests on a signed boot file and Secure Boot | `-ENOKEY` in every serial log; `veritysetup.c` at v263 | Verified | Open | P0.7 |
@@ -552,10 +552,10 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F125 | High | Architecture and Features | curl, Go programs and the shell's plugin list could not look up any name: the filesystem package ships an empty `/etc/resolv.conf`, and nothing replaced it | the maintainer's report and a virtual machine on the A9, 2026-12-27; with a link to systemd-resolved's file, curl answers 200 | Verified | Partial | P0.11 |
 | F126 | High | Product, DX and Observability | The shell said there were no updates when its check had failed: `checkupdates` ends with 1 for a failure and 2 for none, and both counted as none. It also asked pacman, which cannot change a read-only `/usr` | `backend_pacman.go` in beonux-shell; a test that failed first | Verified | Partial | P0.8 |
 | F127 | Low | Architecture and Features | The first-login step also ran for the login screen's account, which has no home folder, and failed at every start | journal of 0.0.1-dev.62 and dev.67; skipped with `ConditionUser=!@system` | Verified | Partial | P0.11 |
-| F128 | Medium | Product, DX and Observability | The system check shows 8 warnings on a fresh image: beonux is not a known system, and accountsservice, cups-pk-helper, kimageformats, matugen, cava, a keyring service and a niri feature are missing | `dms doctor --json` on 0.0.1-dev.67, 2026-12-27 | Verified | Open | P1.24 |
+| F128 | Medium | Product, DX and Observability | The system check shows 8 warnings on a fresh image: Beonux is not a known system, and accountsservice, cups-pk-helper, kimageformats, matugen, cava, a keyring service and a niri feature are missing | `dms doctor --json` on 0.0.1-dev.67, 2026-12-27 | Verified | Open | P1.24 |
 | F129 | Low | Product, DX and Observability | Without administrator rights the update status says 0 boot slots, though it only may not look; the recovery image is reported missing to everybody | `beonux-update --about` as a user and as root on 0.0.1-dev.67 | Verified | Open | P0.8 |
 | F130 | Medium | Product, DX and Observability | The launcher showed two Files and two Settings: yazi and GNOME Files, and our entry beside the shell's own | the maintainer's report; `yazi.desktop`, `AppSearchService.qml` | Verified | Partial | P1.32 |
-| F131 | Medium | Product, DX and Observability | GTK apps used Adwaita's icons, because on Wayland GTK reads the icon theme from gsettings, not from `settings.ini` | Nautilus on the A9 shows beonux folders once the setting is made | Verified | Partial | P1.32 |
+| F131 | Medium | Product, DX and Observability | GTK apps used Adwaita's icons, because on Wayland GTK reads the icon theme from gsettings, not from `settings.ini` | Nautilus on the A9 shows Beonux folders once the setting is made | Verified | Partial | P1.32 |
 | F132 | Medium | Performance and Resources | An idle desktop uses 881 to 941 MB. Xwayland ran twice, `swaybg` drew a hidden wallpaper, and the Arch update icon ran for nothing; together about 40 MB. The shell itself takes 195 MB | `free -m` and process sizes in a 4 GB virtual machine on the A9, 2026-12-27 | Verified | Partial | P1.26 |
 | F133 | Medium | Product, DX and Observability | The shell's process is called `dms`, and About names `dux-qt-runtime` | System Monitor on the A9; `AboutTab.qml` | Verified | Open | P1.32 |
 | F134 | High | Architecture and Features | With a cable and no Wi-Fi device, Settings has no Network page. The shell gave up on the whole network when iwd reported no device | the shell's journal on the A9; a test in beonux-shell that failed first | Verified | Partial | P1.34 |
@@ -853,7 +853,7 @@ Read from source on 2026-12-26. Ideas are taken, not code, unless a row says oth
 | [PureDarwin](https://github.com/PureDarwin/PureDarwin) at `bc192982`, mixed licences | a Darwin system from Apple's open source, built with Nix | remember a version that failed to start and say so (P0.9); check signature, size and availability before erasing anything (P1.5); keep a person's `/etc` file and put the new one beside it (P1.27); signing by a key on hardware, with a private draft before publishing (P0.7); a check that only the maintainer changes signing files (P0.15) | the kernel, drivers and macOS frameworks: a different operating system. Its updater cannot detect a system that starts but offers no login; P0.9 must |
 | [uutils/coreutils](https://github.com/uutils/coreutils) at `662e479`, 0.13.0 released, MIT | Rust version of GNU coreutils; already in the image | the multi-call layout and the path-race tests (P1.17); its build guided by recorded profiles as an experiment (P1.26); its method of comparing with GNU (P2.6) | replacing GNU coreutils for the system today; its 464 locked packages are why nothing of it is linked into our tools |
 | [niri](https://github.com/niri-wm/niri) at `d6754e6`, GPL-3.0 | the compositor; 26.04 is in the image | layout from the system, includes, built-in Xwayland start, the filtered socket for sandboxed programs in its next release (P0.10, P1.27) | a fork or rewrite now (D32) |
-| [petitcarnets](https://github.com/sebastienrousseau/petitcarnets) at `229b97e`, 0.0.12, MIT or Apache-2.0 | your terminal interface library: no dependencies, plain-line mode for screen readers, tests on a virtual clock | the interface of every beonux terminal screen (P1.28) | its own release may break the API at 0.0.x, so pin an exact version |
+| [petitcarnets](https://github.com/sebastienrousseau/petitcarnets) at `229b97e`, 0.0.12, MIT or Apache-2.0 | your terminal interface library: no dependencies, plain-line mode for screen readers, tests on a virtual clock | the interface of every Beonux terminal screen (P1.28) | its own release may break the API at 0.0.x, so pin an exact version |
 
 **Our own, not a fork (D70).** A fork of niri would take on about 77,000 lines outside tests, 461 locked packages and every upstream fix, and none of it could be proven. The layout core of beonux-makiniri has 305 functions and no dependencies. It is written from niri's behaviour, not from its code. What it lacks is everything that draws, reads input and speaks to programs. Anneal 0.2.0-alpha.19 refuses the core as it is (597 items outside what it supports: text, closures, generic functions, lists and decimal numbers), so what is to be proven is written with whole numbers, fixed arrays and plain loops. The parts that touch the graphics card and input devices cannot be proven with it; they are tested.
 
@@ -994,7 +994,7 @@ systemd-cryptenroll --recovery-key <partition>
 - **Change:** Done: before a start is approved, `beonux-upgrade health` checks that greetd, which exits when its greeter does, has run for 10 seconds without a restart and that no unit failed. Left: the user session reports a shell crash loop separately; it cannot block blessing, because nobody may have signed in yet.
 - **Files:** `beonux-health.service`, beonux-upgrade `src/trial.rs`.
 - **Interface:** `beonux-upgrade health`, with no options: exit status 0 keeps the system.
-- **Test first:** Replace the greeter with `/bin/false`: the old service approved it in a container; the same test on a beonux image is P0.11's.
+- **Test first:** Replace the greeter with `/bin/false`: the old service approved it in a container; the same test on a Beonux image is P0.11's.
 - **Done when:** That slot is not blessed, the machine returns to the old one, and `beonux-ctl update` names the failed version and does not offer it again.
 - **Gate:** the virtual machine job, required.
 - **Breaking:** none.
@@ -1356,7 +1356,7 @@ max_mib = 210
 - **Files:** beonux-shell.
 - **Interface:** none.
 - **Test first:** Merge one upstream fix today and count the conflicts.
-- **Done when:** An upstream release merges with conflicts only in files beonux changed.
+- **Done when:** An upstream release merges with conflicts only in files Beonux changed.
 - **Gate:** a monthly upstream merge check.
 - **Breaking:** none.
 - **Rollback:** keep the present history.
@@ -2072,8 +2072,8 @@ Found by search and not opened, so Unverified:
 
 Carried from version 2, not reopened:
 
-- beonux Design Guidelines 0.0.4, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-design-guidelines-0.0.4.pdf
-- beonux Build Workbook 0.0.2, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-build-workbook-0.0.2.pdf
+- Beonux Design Guidelines 0.0.4, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-design-guidelines-0.0.4.pdf
+- Beonux Build Workbook 0.0.2, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-build-workbook-0.0.2.pdf
 
 ## 14. Plan History
 

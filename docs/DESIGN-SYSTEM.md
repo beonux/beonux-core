@@ -84,7 +84,7 @@ macOS decides the arrangement and the order. The golden ratio decides every size
 
 ## 5. Palette: Dusk and Porcelain
 
-The palette comes from layered sheets lit along their edges, at two times of day. The full token set, contrast figures and component previews live in the beonux Design System artifact; `mkosi.extra/usr/share/beonux/theme/tokens.json` ships the values the desktop reads.
+The palette comes from layered sheets lit along their edges, at two times of day. The full token set, contrast figures and component previews live in the Beonux Design System artifact; `mkosi.extra/usr/share/beonux/theme/tokens.json` ships the values the desktop reads.
 
 | Role | Dusk (dark, primary) | Porcelain (light) |
 | :--- | :--- | :--- |

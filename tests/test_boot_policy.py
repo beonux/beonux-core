@@ -136,6 +136,13 @@ class BootPolicyTests(unittest.TestCase):
         wanted = units / "sysinit.target.wants/beonux-keyboard.service"
         self.assertEqual(wanted.resolve(), units.resolve() / "beonux-keyboard.service")
 
+    def test_a_start_does_no_work_for_nothing(self):
+        """It unpacked 59 MB of documentation and translated every rule of AppArmor, each time."""
+        initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
+        self.assertIn("\nRemoveFiles=\n    /usr/share/doc\n    /usr/share/man\n", initrd)
+        parser = (ROOT / "mkosi.extra/etc/apparmor/parser.conf").read_text(encoding="utf-8")
+        self.assertIn("write-cache", parser.splitlines())
+
     def test_only_a_keyboard_layout_passes(self):
         """Anybody with the disk can write that file, so nothing else of it may reach the system."""
         program = ROOT / "initrd/usr/lib/beonux/keyboard"

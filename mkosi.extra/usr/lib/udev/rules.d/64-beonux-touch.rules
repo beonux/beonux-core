@@ -1,0 +1,2 @@
+# A computer with a touch screen gets larger controls in its apps. A mouse needs less, and more fits then.
+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHSCREEN}=="1", RUN+="/usr/bin/install -D -m 0644 /usr/share/beonux/theme/gtk-4.0/touch.css /run/beonux/touch.css"

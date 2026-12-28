@@ -1,6 +1,9 @@
 /* The colours and sidebars of Beonux for GTK 4 apps, dark (Dusk) and light (Porcelain).
    Colours come from tokens.json. The sidebar is the one of System Settings:
-   233 wide, lines of 34, corners of 8. A new account imports this file. */
+   233 wide, lines of 34, corners of 8. A new account imports this file.
+   The import is empty, or touch.css on a computer with a touch screen. */
+@import url("file:///run/beonux/touch.css");
+
 :root {
   --accent-bg-color: #4448C1;
   --accent-fg-color: #FFFFFF;
