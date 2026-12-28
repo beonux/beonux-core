@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Coverage of the Rust program, measured with LLVM. scripts/coverage.py measures the Python programs.
-# Enforces 100% line/function coverage on cli/beonux-ctl/src/.
+# Enforces 100% region, function and line coverage of every program in cli/.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,7 +9,6 @@ cd "$ROOT_DIR"
 TMP_COV="$(mktemp -d)"
 trap 'rm -rf "$TMP_COV"' EXIT
 
-echo "=== [coverage] Rust cli/beonux-ctl LLVM coverage ==="
 RUSTUP_SYSROOT="$(rustc --print sysroot)"
 LLVM_BIN="$(find "$RUSTUP_SYSROOT/lib/rustlib" -type d -name bin 2>/dev/null | head -n1 || true)"
 LLVM_PROFDATA="${LLVM_BIN:+${LLVM_BIN}/llvm-profdata}"
@@ -26,73 +25,33 @@ if [ -z "$LLVM_PROFDATA" ] || [ -z "$LLVM_COV" ]; then
     exit 1
 fi
 
-CARGO_TARGET_DIR="${TMP_COV}/target" \
-RUSTFLAGS="-C instrument-coverage" \
-LLVM_PROFILE_FILE="${TMP_COV}/beonux-%p-%m.profraw" \
-    cargo test --manifest-path cli/beonux-ctl/Cargo.toml --quiet
+# Every line, function and region of one program must run in its tests.
+cover() {
+    local crate=$1 work="$TMP_COV/$1" total bin
+    local objects=()
+    echo "=== [coverage] Rust cli/$crate LLVM coverage ==="
+    CARGO_TARGET_DIR="$work/target" RUSTFLAGS="-C instrument-coverage" \
+        LLVM_PROFILE_FILE="$work/%p-%m.profraw" \
+        cargo test --manifest-path "cli/$crate/Cargo.toml" --quiet
+    "$LLVM_PROFDATA" merge -sparse "$work"/*.profraw -o "$work/all.profdata"
+    while IFS= read -r bin; do
+        objects+=(--object "$bin")
+    done < <(
+        find "$work/target/debug" -type f -executable \
+            \( -name "$crate" -o -name "${crate//-/_}-*" -o -name 'cli_integration-*' \) \
+            ! -name '*.d' ! -name '*.so' | sort -u
+    )
+    "$LLVM_COV" report --instr-profile="$work/all.profdata" \
+        --ignore-filename-regex='(/rustc/|/\.cargo/|/tests/|_tests\.rs)' "${objects[@]:1}" > "$work/report"
+    cat "$work/report"
+    # Columns 4, 7 and 10: regions, functions and lines.
+    total=$(awk '/^TOTAL[[:space:]]/ { print $4, $7, $10 }' "$work/report")
+    if [ "$total" != "100.00% 100.00% 100.00%" ]; then
+        echo "[coverage] FAIL: cli/$crate has regions, functions and lines at: ${total:-unknown}; 100.00% each is needed" >&2
+        exit 1
+    fi
+    echo "[coverage] PASS: cli/$crate has 100.00% of regions, functions and lines."
+}
 
-"$LLVM_PROFDATA" merge -sparse "${TMP_COV}"/beonux-*.profraw -o "${TMP_COV}/beonux.profdata"
-
-OBJECTS=()
-while IFS= read -r bin; do
-    OBJECTS+=("--object" "$bin")
-done < <(
-    find "${TMP_COV}/target/debug" -maxdepth 2 -type f -executable \
-        \( -name 'beonux-ctl' -o -name 'beonux_ctl-*' -o -name 'cli_integration-*' \) \
-        ! -name '*.d' ! -name '*.so' | sort -u
-)
-# Also include test binaries under target/debug/deps or target/debug/build
-while IFS= read -r bin; do
-    OBJECTS+=("--object" "$bin")
-done < <(
-    find "${TMP_COV}/target/debug" -type f -executable \
-        \( -name 'beonux_ctl-*' -o -name 'cli_integration-*' -o -name 'beonux-ctl' \) \
-        ! -name '*.d' ! -name '*.so' | sort -u
-)
-
-# Deduplicate object list
-DEDUP_OBJECTS=()
-SEEN=""
-for ((i = 0; i < ${#OBJECTS[@]}; i += 2)); do
-    obj="${OBJECTS[i+1]}"
-    case "$SEEN" in
-        *"|${obj}|"*) ;;
-        *)
-            SEEN="${SEEN}|${obj}|"
-            DEDUP_OBJECTS+=("--object" "$obj")
-            ;;
-    esac
-done
-
-FIRST_OBJ="${DEDUP_OBJECTS[1]}"
-REST_OBJECTS=("${DEDUP_OBJECTS[@]:2}")
-
-REPORT="$("$LLVM_COV" report \
-    --instr-profile="${TMP_COV}/beonux.profdata" \
-    --ignore-filename-regex='(/rustc/|/\.cargo/|/tests/)' \
-    "$FIRST_OBJ" "${REST_OBJECTS[@]}")"
-
-echo "$REPORT"
-
-TOTAL_LINE="$(printf '%s\n' "$REPORT" | awk '/^TOTAL[[:space:]]/ { print $0 }')"
-if [ -z "$TOTAL_LINE" ]; then
-    echo "[coverage] FAIL: could not parse TOTAL coverage row." >&2
-    exit 1
-fi
-
-# Extract region, function, and line coverage percentages (columns 4, 7, and 10)
-REGION_COV="$(printf '%s\n' "$TOTAL_LINE" | awk '{ gsub("%", "", $4); print $4 }')"
-FUNC_COV="$(printf '%s\n' "$TOTAL_LINE" | awk '{ gsub("%", "", $7); print $7 }')"
-LINE_COV="$(printf '%s\n' "$TOTAL_LINE" | awk '{ gsub("%", "", $10); print $10 }')"
-
-echo "[coverage] Rust cli/beonux-ctl: regions=${REGION_COV}% functions=${FUNC_COV}% lines=${LINE_COV}%"
-python3 -c "
-import sys
-region_cov = float('$REGION_COV')
-func_cov = float('$FUNC_COV')
-line_cov = float('$LINE_COV')
-if func_cov < 100.0 or line_cov < 100.0 or region_cov < 100.0:
-    print(f'[coverage] FAIL: expected 100.00% Rust region/func/line coverage, got regions={region_cov}% functions={func_cov}% lines={line_cov}%', file=sys.stderr)
-    sys.exit(1)
-print('[coverage] PASS: Rust cli/beonux-ctl achieved 100.00% region, function, and line coverage.')
-"
+cover beonux-ctl
+cover beonux-install

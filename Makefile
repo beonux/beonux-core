@@ -22,6 +22,7 @@ check:
 
 rustdoc:
 	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-ctl/Cargo.toml --no-deps
+	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-install/Cargo.toml --no-deps
 
 coverage:
 	@bash scripts/coverage.sh
@@ -31,6 +32,8 @@ test: check rustdoc
 	@python3 -m unittest discover -s tests -v
 	@cargo clippy --manifest-path cli/beonux-ctl/Cargo.toml --all-targets -- -D warnings
 	@cargo test --manifest-path cli/beonux-ctl/Cargo.toml --all-targets
+	@cargo clippy --manifest-path cli/beonux-install/Cargo.toml --all-targets -- -D warnings
+	@cargo test --manifest-path cli/beonux-install/Cargo.toml --all-targets
 
 docs:
 	@bash scripts/build-manual.sh

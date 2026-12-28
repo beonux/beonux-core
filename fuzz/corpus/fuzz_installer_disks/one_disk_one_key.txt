@@ -1,0 +1,5 @@
+PATH="/dev/nvme0n1" PKNAME="" TYPE="disk" SIZE="1000204886016" RO="0" MOUNTPOINTS="" MODEL="Fast 1TB"
+PATH="/dev/sda" PKNAME="" TYPE="disk" SIZE="64000000000" RO="0" MOUNTPOINTS="" MODEL="USB"
+PATH="/dev/sda1" PKNAME="/dev/sda" TYPE="part" SIZE="1073741824" RO="0" MOUNTPOINTS="/run/live" MODEL=""
+/dev/sda1 : start=        2048, size=     2097152, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=1
+/dev/sda8 : start=     2099200, size=     1048576, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2, name="root"

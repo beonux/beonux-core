@@ -193,7 +193,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D89 | The place of the action pill: a new place is drawn first, then chosen | 2026-12-28 | P1.36 |
 | D90 | 0.0.1 waits for the whole Beonux font family | 2026-12-28 | P1.32 |
 | D91 | Recovery is made now, not after the launch | 2026-12-28 | P0.9 |
-| D92 | The first picture on the website is the Beonux desktop alone | 2026-12-28 | P1.33 |
+| D92 | The first picture on the website shows the laptop behind a row of windows. The owner corrected the first answer (the desktop alone) on the same day | 2026-12-28 | P1.33 |
 | D93 | The main branches are protected: checks must pass, and no second review is asked | 2026-12-28 | P0.15; the switch itself is the owner's step |
 | D94 | Opening Document Viewer from the launcher brings back its first window | 2026-12-28 | P1.34 |
 | D95 | Money: sponsorship for now; paid support is tested after the signed image | 2026-12-28 | section 8 |
@@ -622,7 +622,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F211 | Medium | Product, DX and Observability | The lights for Caps Lock, Num Lock and Scroll Lock stayed dark on every keyboard, so the shell's sign in the bar could not show either | the A9 session on image 0.0.1-dev.108; `lights_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F212 | Low | Product, DX and Observability | The shell held the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Verified | Partial | P1.34 |
 | F213 | Medium | Product, DX and Observability | Two pairs of colours stay below 7:1 after D80: the accent in light on a row straight on the page (6.78), and quiet text in dark on a raised panel with the tint of the accent (6.90) | calculated by `panel-contrast.test.mjs` in beonux-shell, 2026-12-28 | Verified | Open | P1.32 |
-| F214 | High | Verification and Reliability | Some starts hang for 90 seconds in the first stage. A service there waits for a message bus that has already ended | the A9 session in virtual machines: 3 of 30 starts of 0.0.1-dev.111 with a slowed processor; `KillMode=mixed` does not help (6 of 54 against 5 of 54), 2026-12-28 | Verified | Open | P1.24 |
+| F214 | High | Verification and Reliability | Some starts hang for 90 seconds in the first stage. A service there waits for a message bus that has already ended | the A9 session in virtual machines with a slowed processor, 0.0.1-dev.111: 13 of 113 starts, and 0 of 72 when the bus does not start in the initrd; `KillMode=mixed` does not help (5 of 54). The rule is built in since core `b9e854f21`, not yet seen in an image. The owner had it reported as bus1/dbus-broker issue 486, 2026-12-28 | Verified | Partial | P1.24 |
 | F215 | Low | Product, DX and Observability | Welcome opened 28 pixels too low at some sign-ins, because it opened before the bars had their space | the A9 session: 3 of 9 sign-ins on 0.0.1-dev.108, 5 of 9 on dev.111; a test in `strip_loose_tests.rs` of beonux-makiniri has the rule now; not yet seen in an image, 2026-12-28 | Inferred | Partial | P1.35 |
 | F216 | Medium | Product, DX and Observability | A window dragged by its own title bar was put away, where a person expects it to move (D86) | the A9 session on 0.0.1-dev.111; a test in `linux/tests/programs_test.py` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F217 | Low | Product, DX and Observability | The lock screen had an empty circle where the Beonux symbol belongs, when an account names a picture that is not there; its password field had corners of another size | the A9 session on 0.0.1-dev.111; the repair shows the symbol in Quickshell on a virtual screen; not yet seen in an image, 2026-12-28 | Verified | Partial | P1.32 |
@@ -641,7 +641,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P0.3 Frozen, reproducible inputs | Modified | Partial | dated package snapshot; every source by commit and hash | two builds give the same `/usr` root hash |
 | P0.4 Partition layout | Kept | Done | two slots, verity, signatures | `check-image-layout.py` passes in CI |
 | P0.5 Kernel command line and scheduler | Kept | Partial | benchmark for D5 | D5 recorded with numbers |
-| P0.6 Disk encryption and recovery key | Modified | Next | LUKS2 with a passphrase and a recovery key, made by the installer (D34) | the installed disk opens with either and with nothing else |
+| P0.6 Disk encryption and recovery key | Modified | Partial | LUKS2 with a passphrase and a recovery key, made by the installer (D34) | the installed disk opens with either and with nothing else |
 | P0.7 Signing and Secure Boot | Modified | Partial | keys outside CI; enrolment | the released UKI verifies against the release certificate |
 | P0.8 Updates | Modified | Partial | settle the host; the A to B update passes in CI | the new version boots from the idle slot |
 | P0.9 Health check and blessing | Modified | Partial | report a shell crash loop; name the failed version; the virtual machine test passes | a crashed greeter leaves the slot unblessed |
@@ -865,7 +865,8 @@ Seed=<uuid>
 
 - **Problem:** F1, F2, F21: a stolen disk is readable. `beonux-install` writes the image as it is, and nothing in this repository encrypts.
 - **Change:** The installer copies the verified ESP, `/usr`, verity and signature partitions, then creates the root partition as LUKS2 with Btrfs inside and fills it from the image. It never writes personal data to an unencrypted partition. It asks for a passphrase twice, creates a recovery key, shows it once and asks for it back. The TPM is not used yet: with Secure Boot off, a TPM would open the disk for someone who starts the machine from another system (P0.23). `beonux-recovery` learns to open the disk with the recovery key. The key must never reach a log.
-- **Files:** `beonux-install`, `mkosi.repart/40-root-rw.conf`, `usr/lib/repart.d/40-var-luks.conf`, `mkosi.conf` (initrd), beonux-recovery.
+- **State:** Partial. `cli/beonux-install` does all of this, with no other crate: it checks the signature, the checksum, the processor and the disk, writes the image, encrypts the last partition before anything personal exists, and asks for the recovery key back. There is no option to leave the encryption out. Every line and region runs in a test. On a pretend disk of 40 GB in a virtual machine, with a small image, it took 12 seconds; the passphrase and the recovery key open the disk, a wrong one does not, and a changed list of images is refused (2026-12-28). Not shown yet: a start of our image from such a disk, the keyboard layout of the question, and the program on a USB key. The shell script is still the one that ships.
+- **Files:** `cli/beonux-install`, `mkosi.repart/40-root-rw.conf`, `usr/lib/repart.d/40-var-luks.conf`, `mkosi.conf` (initrd), beonux-recovery.
 - **Interface:**
 
 ```text

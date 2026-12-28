@@ -1,0 +1,16 @@
+[package]
+name = "beonux-install"
+version = "0.0.1"
+edition = "2021"
+description = "Puts a verified Beonux image on a disk and encrypts it"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/beonux/beonux-core"
+
+[dependencies]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+opt-level = "s"
