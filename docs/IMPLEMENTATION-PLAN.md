@@ -51,7 +51,7 @@ The owner signed the work of the night of 27 to 28 December this morning: it is 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; screen sharing; input methods; blur |
-| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the new place of the pill (D89), drawn in four ways for the owner to choose; Spawn Agent seen in an image (D79: a person names the program under Windows in System Settings); agents that report their status; a real touch screen |
+| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the test of the new pill with people (D89), then: a list of the windows that wait which stands still while the keys are held, keys that never reach the window meanwhile, a number for each question so that an answer cannot meet another one, and whether a change can be undone; Spawn Agent seen in an image (D79: a person names the program under Windows in System Settings); agents that report their status; a real touch screen |
 | P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the colours of D80 in the icons, press kit and website; two more pairs (F213) |
 | Coverage of Python | Partial | every line runs in a test in beonux-ai, settings, calamares, iso, recovery, upgrade, plymouth, decisions, press, wiki, icons (11,285 lines), fonts (1,841) and here (2,707); CI holds it; fuzz targets are not counted | the shell (QML and Go) has no gate |
 | Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 93.54 % of 3,716 lines as CI's compiler counts them, and CI holds 93.5 | the lines for a real graphics card, other consoles and faults of the system |
@@ -190,7 +190,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D86 | A window dragged by its own title bar pops out where it is dropped. It is put away only with Super | 2026-12-28 | P1.35 |
 | D87 | The first start asks for the time zone of the clock: the welcome window lets people choose a city, and the weather moves with it | 2026-12-28 | P1.6, P1.34; built in beonux-shell 1688a44a1, not seen on a screen yet |
 | D88 | Superseded by D97. Apps for pictures, videos and music, word for word: "viim for pictures, COSMIC Player for videos, and termusic for music". Each package joins after its size, licence and dependencies are known and the owner approves it by name | 2026-12-28 | P1.24 |
-| D89 | The place of the action pill: a new place is drawn first, then chosen | 2026-12-28 | P1.36 |
+| D89 | The place of the action pill: a badge on each window that waits; the full pill on the bar while Super and Alt are held, or as a menu at the badge for pointer and finger. It becomes the default when five to seven people have tried the prototype, choose the wrong window almost never and miss nothing under the badge. Until then the pill stays as it is | 2026-12-28 | P1.36 |
 | D90 | 0.0.1 waits for the whole Beonux font family | 2026-12-28 | P1.32 |
 | D91 | Recovery is made now, not after the launch | 2026-12-28 | P0.9 |
 | D92 | The first picture on the website shows the laptop behind a row of windows. The owner corrected the first answer (the desktop alone) on the same day | 2026-12-28 | P1.33 |

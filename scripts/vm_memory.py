@@ -4,9 +4,10 @@ PSS is the memory of a program and its share of what it uses together with
 others, so the numbers can be added up.
 """
 
-# One line for each program: its PSS in KiB, how often it runs, and its name. Then the parts that belong to no program.
+# One line for each program: its PSS in KiB and its name. Then the parts that belong to no program.
+# A program may end while it is read. The shell complains about that itself, so the whole loop is kept quiet.
 ASK = ("for p in /proc/[0-9]*; do n=$(tr '\\0' ' ' < $p/cmdline 2>/dev/null); s=$(sed -n 's/^Pss: *//p' $p/smaps_rollup 2>/dev/null); "
-       "[[ -z $n || -z $s ]] || echo ${s% kB} ${n%% *}; done; "
+       "[[ -z $n || -z $s ]] || echo ${s% kB} ${n%% *}; done 2>/dev/null; "
        "sed -nE 's/^(Shmem|Slab|KernelStack|PageTables|Zswap|Percpu): *([0-9]+) kB/\\2 kernel:\\1/p' /proc/meminfo")
 SHOWN = 25
 

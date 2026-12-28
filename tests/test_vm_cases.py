@@ -17,7 +17,7 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_settings = sys.modules["vm_settings"]
+vm_settings, vm_times = sys.modules["vm_settings"], sys.modules["vm_times"]
 Failure = vm_machine.Failure
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
@@ -42,7 +42,7 @@ class WithGuest(unittest.TestCase):
         warnings.simplefilter("ignore", ResourceWarning)
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.clock = Clock()
-        for module in (test_vm, vm_settings, vm_machine):
+        for module in (test_vm, vm_settings, vm_times, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
         self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
         self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))
@@ -149,7 +149,7 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "yz", "correcthorse", "batterystaple"])
+                                         "correcthorse", "yz", "correcthorse", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
         self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "slip", "desktop"])
         self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "settings-light", "signed-out"}, set(shots))
@@ -158,6 +158,10 @@ class TestSignIn(WithGuest):
         self.assertIn("Memory with an idle desktop", self.said.getvalue())
         self.assertIn("   100.0 MB  quickshell\n    50.0 MB  kernel:Slab\n     3.0 MB  python3 ×2\n", self.said.getvalue())
         self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 3)
+        times = (guest.results / "times").read_text(encoding="utf-8").splitlines()
+        self.assertRegex(times[0], "^Virtual computer, 4 processors, 4 GB, (KVM|emulated), on ")
+        self.assertEqual([line.split("  ")[-1] for line in times[1:]], [
+            *["from the password to the desktop"] * 2, "from Return in the launcher to the window of an app"])
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""
@@ -247,6 +251,9 @@ class TestUpdates(WithGuest):
         guest = self.run_case("update")
         self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 4, b"trusted-again"))
         self.assertIn("Refused an update signed by a stranger", self.said.getvalue())
+        times = (guest.results / "times").read_text(encoding="utf-8")
+        for what in ("an update", "a plain restart", "going back"):
+            self.assertRegex(times, rf" s  {what}, until the sign-in screen\n")
 
     def test_an_update_that_goes_wrong_is_seen(self):
         """Each step has its own reason."""

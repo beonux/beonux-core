@@ -24,6 +24,9 @@ from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
 from vm_settings import expect_settings
+from vm_times import open_app
+from vm_times import restart as timed_restart
+from vm_times import sign_in as timed_sign_in
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -189,8 +192,8 @@ def sign_in_again(machine, password):
                     "niri msg action quit --skip-confirmation")
     machine.wait_for("the end of the session", "! pgrep -u beonux")
     machine.picture("signed-out")
-    machine.type(password)
-    machine.wait_for("the desktop", "pgrep -u beonux -x makiniri", 90)
+    timed_sign_in(machine, password)
+    machine.run("pgrep -u beonux -x makiniri")
     expect_open_store(machine)
 
 
@@ -272,6 +275,8 @@ def case_signin(machine, _release):
     expect_settings(machine)
     expect_closed_network(machine)
     keep_the_store(machine)
+    time.sleep(2 * PATIENCE)
+    open_app(machine)
 
 
 def case_update(machine, release):
@@ -293,7 +298,7 @@ def case_update(machine, release):
     release.offer(machine, release.sign("trusted-again"))
     # What the button of the update window starts, after the password.
     machine.run("/usr/libexec/beonux-settings-helper version try", 600)
-    machine.restart()
+    timed_restart(machine, "an update")
     if version(machine) != release.version:
         raise Failure(f"Expected {release.version} to start, found {version(machine)}")
     expect_trial(machine, passes=True)
@@ -301,10 +306,11 @@ def case_update(machine, release):
     if on_trial(machine):
         raise Failure("The boot check passed, but the update is still on trial")
     # What the buttons Keep it and Go back of System Settings start.
-    for way, expected, wrong in (("keep", release.version, "The update did not stay after it was kept"),
-                                 ("back", old, "The version before did not come back when it was asked for")):
+    for way, expected, what, wrong in (
+        ("keep", release.version, "a plain restart", "The update did not stay after it was kept"),
+        ("back", old, "going back", "The version before did not come back when it was asked for")):
         machine.run(f"/usr/libexec/beonux-settings-helper version {way}", 60)
-        machine.restart()
+        timed_restart(machine, what)
         if version(machine) != expected:
             raise Failure(wrong)
     machine.run("grep -qx keep /home/beonux/file")
