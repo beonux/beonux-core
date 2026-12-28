@@ -122,7 +122,7 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
     let mut asks = want(None);
     asks.keyboard = None;
     assert_eq!(install(&mut sys, &asks), Ok(()));
-    assert!(sys.ran("systemd-repart --dry-run=no --empty=force --definitions=/usr/share/beonux/install /dev/sda"));
+    assert!(sys.ran("systemd-repart --dry-run=no --empty=force --seed=random --definitions=/usr/share/beonux/install /dev/sda"));
     assert!(sys.ran(&format!("veritysetup verify /dev/sda4 /dev/sda2 {HASH}")));
     assert!(sys.ran("mount /dev/sda1 /run/beonux-install/start"));
     assert!(sys.ran("cp --recursive /efi/. /run/beonux-install/start"));

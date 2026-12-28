@@ -43,11 +43,13 @@ impl Call {
 /// Divide `disk` as the image is divided, and copy the running system to it.
 ///
 /// `systemd-repart` finds the system, its hashes and the signature by itself.
+/// The other partitions get numbers of their own for every disk; without the
+/// seed they would come from the key.
 #[must_use]
 pub fn divide(disk: &str) -> Vec<Call> {
     vec![
         call(&format!(
-            "systemd-repart --dry-run=no --empty=force --definitions={LAYOUT} {disk}"
+            "systemd-repart --dry-run=no --empty=force --seed=random --definitions={LAYOUT} {disk}"
         )),
         call("udevadm settle"),
     ]

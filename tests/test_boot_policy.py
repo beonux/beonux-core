@@ -57,6 +57,13 @@ class BootPolicyTests(unittest.TestCase):
         steps = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
         self.assertIn('ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"', steps)
 
+    def test_no_company_is_asked_for_names(self):
+        """Without the empty line systemd would fall back to servers of its own choice."""
+        text = "".join(path.read_text(encoding="utf-8") for path in
+                       sorted((ROOT / "mkosi.extra/etc/systemd").glob("*/*.conf")))
+        self.assertIn("\nFallbackDNS=\n", text)
+        self.assertNotIn("\nDNS=", text)
+
     def test_first_login_is_for_people(self):
         """The login screen's own account has no home folder to fill."""
         unit = configparser.ConfigParser(interpolation=None, strict=False)

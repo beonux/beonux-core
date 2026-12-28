@@ -143,7 +143,19 @@ def expect_vpn(machine):
     machine.run("! ls /etc/systemd/network | grep beonux-vpn")
 
 
+def expect_names(machine):
+    """The network looks up names. With private lookups on, Cloudflare does, encrypted; off again, nothing is left."""
+    shipped = "! resolvectl status | grep -E '1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback'"
+    machine.run(shipped)
+    machine.run(f"{HELPER} names private")
+    machine.run("resolvectl dns | grep '^Global:' | grep -q '1.1.1.1#cloudflare-dns.com'")
+    machine.run("resolvectl domain | grep -q '^Global:.*~[.]' && resolvectl dnsovertls | grep -q '^Global: yes'")
+    machine.run(f"{HELPER} names network && test ! -e /etc/systemd/resolved.conf.d/20-beonux-private.conf")
+    machine.run(shipped)
+    machine.run("pkaction --verbose --action-id org.beonux.settings.names | grep -q 'implicit active: *auth_admin_keep'")
+
+
 def expect_settings(machine):
     """Everything above, one after the other."""
-    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn):
+    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names):
         check(machine)

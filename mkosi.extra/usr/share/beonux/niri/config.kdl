@@ -135,6 +135,10 @@ binds {
     Mod+Shift+J { move-window-down; }
     Mod+Shift+K { move-window-up; }
 
+    // Another screen: Control and the arrow that points to it.
+    Mod+Ctrl+Left repeat=false { move-column-to-monitor-left; }
+    Mod+Ctrl+Right repeat=false { move-column-to-monitor-right; }
+
     Mod+R repeat=false { switch-preset-column-width; }
     Mod+F repeat=false { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
