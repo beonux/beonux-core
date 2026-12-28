@@ -121,15 +121,15 @@ environment {
 // Nothing is started here: dms.service comes with graphical-session.target and draws the wallpaper.
 
 binds {
-    Mod+Return { spawn "kitty"; }
-    Mod+T { spawn "kitty"; }
-    Mod+Space hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
-    Mod+D hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
-    Mod+Tab hotkey-overlay-title="Overview" { toggle-overview; }
-    Mod+A hotkey-overlay-title="Control centre" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
-    Mod+N hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
-    Mod+V hotkey-overlay-title="Clipboard" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
-    Mod+E hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
+    Mod+Return repeat=false { spawn "kitty"; }
+    Mod+T repeat=false { spawn "kitty"; }
+    Mod+Space repeat=false hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+D repeat=false hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+Tab repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
+    Mod+A repeat=false hotkey-overlay-title="Control centre" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+    Mod+N repeat=false hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    Mod+V repeat=false hotkey-overlay-title="Clipboard" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+E repeat=false hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
     Mod+Q { close-window; }
 
     Mod+H { focus-column-left; }
@@ -142,8 +142,8 @@ binds {
     Mod+Shift+J { move-window-down; }
     Mod+Shift+K { move-window-up; }
 
-    Mod+R { switch-preset-column-width; }
-    Mod+F { maximize-column; }
+    Mod+R repeat=false { switch-preset-column-width; }
+    Mod+F repeat=false { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
 
     Mod+1 { focus-workspace 1; }
@@ -153,17 +153,17 @@ binds {
     Mod+5 { focus-workspace 5; }
 
     // The shell takes the pictures, and keeps them in Pictures/Screenshots.
-    Print hotkey-overlay-title="Take a picture of a part of the screen" { spawn "dms" "screenshot" "region"; }
-    Ctrl+Print hotkey-overlay-title="Take a picture of the screen" { spawn "dms" "screenshot" "full"; }
-    Alt+Print hotkey-overlay-title="Take a picture of the window" { spawn "dms" "screenshot" "window"; }
+    Print repeat=false hotkey-overlay-title="Take a picture of a part of the screen" { spawn "dms" "screenshot" "region"; }
+    Ctrl+Print repeat=false hotkey-overlay-title="Take a picture of the screen" { spawn "dms" "screenshot" "full"; }
+    Alt+Print repeat=false hotkey-overlay-title="Take a picture of the window" { spawn "dms" "screenshot" "window"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
-    XF86AudioMute allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMute repeat=false allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
     XF86MonBrightnessUp { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
     XF86MonBrightnessDown { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
 
-    Ctrl+Alt+Delete hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
     Mod+Shift+E { quit; }
 }
 
