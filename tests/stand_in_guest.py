@@ -81,7 +81,7 @@ class Guest(vm_machine.Machine):
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
-            (r"^beonux-(update --try-once|upgrade apply)", lambda _: self.update()),
+            (r"^beonux-(update --try-once|upgrade apply)", lambda command: self.update(once="--try-once" in command)),
             (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
             (r"python3 /run/person.py", lambda command: self.install(command)),
             (r"echo (\w+) > \$esp/plain", self.write_plain),
@@ -151,12 +151,12 @@ class Guest(vm_machine.Machine):
         """Take over the key for updates."""
         self.key = base64.b64decode(command.split()[1])
 
-    def update(self):
-        """Install what the site offers, if the trusted key signed it."""
+    def update(self, once):
+        """Install what the site offers, if the trusted key signed it. It gets one start, or three."""
         signed = (self.site / "SHA256SUMS.gpg").read_bytes()
         if signed != b"signed by " + self.key:
             return 1, "gpg: Can't check signature: No public key"
-        self.next, self.tries = "0.0.2", 3
+        self.next, self.tries = "0.0.2", 1 if once else 3
         return "installed"
 
     def check_health(self):

@@ -289,16 +289,38 @@ def case_update(machine, release):
     machine.run("grep -qx keep /home/beonux/file")
 
 
+def break_login(machine, broken):
+    """Make the login screen crash on one version only."""
+    machine.run("mkdir -p /etc/systemd/system/greetd.service.d && printf '%s\\n' '[Service]' "
+                f"'ExecStartPre=/usr/bin/bash -c \"! grep -q {broken} /usr/lib/os-release\"' "
+                "> /etc/systemd/system/greetd.service.d/zz-test.conf")
+
+
+def case_trial(machine, release):
+    """The way people take: a broken version is tried in one start, and the old one is back at the next."""
+    machine.start()
+    old = version(machine)
+    leave_file(machine)
+    expect_trial(machine, passes=True)
+    break_login(machine, release.version)
+    release.offer(machine, release.sign("trusted"))
+    print(machine.run("beonux-update --try-once", 600))
+    for expected, passes in ((release.version, False), (old, True), (old, True)):
+        machine.restart()
+        found = version(machine)
+        if found != expected:
+            raise Failure(f"Expected {expected} to start, found {found}")
+        expect_trial(machine, passes=passes)
+    machine.run("grep -qx keep /home/beonux/file")
+
+
 def case_rollback(machine, release):
     """An update whose login screen crashes is given up, and the old system returns with all files."""
     machine.start()
     old = version(machine)
     leave_file(machine)
     expect_trial(machine, passes=True)
-    # The login screen crashes on the new version only.
-    machine.run("mkdir -p /etc/systemd/system/greetd.service.d && printf '%s\\n' '[Service]' "
-                f"'ExecStartPre=/usr/bin/bash -c \"! grep -q {release.version} /usr/lib/os-release\"' "
-                "> /etc/systemd/system/greetd.service.d/zz-test.conf")
+    break_login(machine, release.version)
     release.offer(machine, release.sign("trusted"))
     print(machine.run("beonux-upgrade apply", 600))
     for attempt in range(1, 4):
@@ -382,7 +404,7 @@ def main():
     parser.add_argument("--packed", type=Path, help="the disk image, still packed, for install")
     parser.add_argument("--next", type=Path, help="the folder that holds a newer build, for update and rollback")
     args = parser.parse_args()
-    if args.case in ("update", "rollback") and not args.next:
+    if args.case in ("update", "rollback", "trial") and not args.next:
         parser.error(f"{args.case} needs --next")
     if args.case == "install" and not args.packed:
         parser.error("install needs --packed")

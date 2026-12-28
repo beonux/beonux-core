@@ -86,10 +86,10 @@ class WithGuest(unittest.TestCase):
         guest = self.guest(name)
         guest.broken = broken or {}
         guest.write_disk()
-        release = self.release(f"{name}-release") if case in ("update", "rollback") else None
+        release = self.release(f"{name}-release") if case in ("update", "rollback", "trial") else None
         if release:
             guest.site = release.site
-        if case == "rollback":
+        if case in ("rollback", "trial"):
             guest.healthy = {"0.0.1"}
         test_vm.CASES[case](guest, release)
         return guest
@@ -256,6 +256,15 @@ class TestUpdates(WithGuest):
             found = iter(["0.0.1"])
             self.fails("rollback", words, {"echo $IMAGE_VERSION": lambda _, found=found, v=version: next(found, v or "0.0.2")})
         self.fails("rollback", "The broken update was approved", {"ls /efi/EFI/Linux": "beonux_0.0.2.efi"})
+
+    def test_a_broken_version_is_tried_once(self):
+        """Then the old one is back, and stays."""
+        guest = self.run_case("trial")
+        self.assertEqual((guest.version, guest.starts), ("0.0.1", 4))
+        for words, versions in (("Expected 0.0.2 to start, found 0.0.1", ("0.0.1", "0.0.1")),
+                                ("Expected 0.0.1 to start, found 0.0.2", ("0.0.1", "0.0.2", "0.0.2"))):
+            found = iter(versions)
+            self.fails("trial", words, {"echo $IMAGE_VERSION": lambda _, found=found: next(found)})
 
     def test_a_changed_block_is_refused(self):
         """The whole sector is changed on the disk, and the kernel must refuse it, at the start or when it is read."""

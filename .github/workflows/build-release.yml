@@ -190,7 +190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [signin, update, rollback, tamper, install]
+        case: [signin, update, rollback, tamper, install, trial]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -227,7 +227,7 @@ jobs:
             [[ $CASE != install ]] || mv "$file" "${RUNNER_TEMP:?}/"
           done
           rm -r "$RUNNER_TEMP/image"
-          if [[ $CASE == update || $CASE == rollback ]]; then
+          if [[ $CASE == update || $CASE == rollback || $CASE == trial ]]; then
             fetch beonux-x86-64-v3-next "$RUNNER_TEMP/next"
           fi
           df -h "$RUNNER_TEMP"
