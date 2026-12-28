@@ -150,7 +150,7 @@ class TestCoverage(Checks):
             self.assertEqual(done.returncode, status, done.stderr)
             self.assertIn("[coverage] tool: 1 of 4 lines never run: [4]\n", done.stdout)
             self.assertIn(f"[coverage] 75.00% of 4 lines, at least {floor}% needed\n", done.stdout)
-        test.write_text(test.read_text(encoding="utf-8").replace("'tool'", "'none'"), encoding="utf-8")
+        test.write_text(test.read_text(encoding="utf-8").replace("'tool'", "'is-not-there'"), encoding="utf-8")
         done = subprocess.run([sys.executable, SCRIPTS / "coverage.py", "0", self.folder], capture_output=True, check=False)
         self.assertEqual(done.returncode, 1, "a test that fails always counts")
 

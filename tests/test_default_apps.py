@@ -186,6 +186,14 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update",
                                                     "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
 
+    def test_headings_of_a_table_can_be_read(self):
+        """GTK gives them 40 per cent of the colour of text, 2.3 to 1 in light mode."""
+        css = (SHARE / "beonux/theme/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        for table in ("columnview", "treeview.view"):
+            share = re.search(re.escape(table) + r" > header > button > box[^{]*\{[^}]*currentColor (\d+)%", css)
+            self.assertIsNotNone(share, table)
+            self.assertGreaterEqual(int(share[1]), 90)
+
     def test_no_key_ends_the_session_at_once(self):
         """Signing out closes every app with what is not saved, so a key only opens the menu that asks."""
         keys = dict(re.findall(r"(?m)^    (\S+)[^{\n]*\{ (.*); \}$", niri_config()))

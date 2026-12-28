@@ -79,9 +79,9 @@ class WithMachine(unittest.TestCase):
         self.addCleanup(self.machine.close)
 
     def popen(self, command, **given):
-        """QEMU is the stand-in. Every other program is itself."""
+        """QEMU is the stand-in. Every other program is itself, without the options that only GNU has to save space."""
         if command[0] != "qemu-system-x86_64":
-            return START(command, **given)
+            return START([word for word in command if not word.startswith(("--sparse=", "--reflink="))], **given)
         self.computers.append(Qemu(command, self.guest, self.screen))
         return self.computers[-1]
 
