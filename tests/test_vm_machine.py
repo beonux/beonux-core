@@ -170,6 +170,17 @@ class TestMachine(WithMachine):
         self.machine.close()
         self.assertEqual((self.computers[1].code, self.machine.process), (-9, None))
 
+    def test_a_second_disk_no_serial_line_and_an_answer(self):
+        """The question at the start is answered before the shell is asked, and the computer goes off when told."""
+        self.machine.disks, self.machine.serial = [self.folder / "more.raw"], False
+        self.machine.start(answer=lambda: self.machine.type("a-b"))
+        command = " ".join(self.computers[0].command)
+        self.assertRegex(command, "disk.raw -drive if=virtio,format=raw,file=[^ ]*/more.raw ")
+        self.assertIn("-serial none", command)
+        self.assertEqual(self.computers[0].monitor.keys(), [["a"], ["minus"], ["b"], ["ret"]])
+        self.machine.power_off()
+        self.assertEqual((self.computers[0].code, self.machine.process), (0, None))
+
     def test_keys_and_clicks_reach_the_computer(self):
         """Capitals need Shift, and a click is given in thousandths of the screen."""
         self.machine.start()

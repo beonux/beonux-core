@@ -18,6 +18,8 @@ import vm_machine  # noqa: E402  the same module that the scripts import
 USR = "8484680c-9521-48c6-9c11-b0720656f69e"
 # Where the case for a changed system reads: a block well inside the partition, which starts at sector 16.
 SECTOR, GOOD = 16 * 512 + 20000 * 4096, b"system" * 100
+RECOVERY = "abcdefgh-" * 7 + "abcdefgh"
+LETTERS = {"spc": " ", "minus": "-"}
 DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}
 
 
@@ -56,6 +58,7 @@ class Guest(vm_machine.Machine):
         self.image, self.work, self.results = image, work, results
         self.starts, self.asked, self.keys, self.shots, self.broken = 0, [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
+        self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site = {"0.0.1"}, b"", None
         self.windows = [self.window(1, "welcome")]
@@ -80,6 +83,8 @@ class Guest(vm_machine.Machine):
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
             (r"^beonux-(update --try-once|upgrade apply)", lambda _: self.update()),
             (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
+            (r"python3 /run/person.py", lambda command: self.install(command)),
+            (r"echo (\w+) > \$esp/plain", self.write_plain),
             (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
                 {"type": USR, "name": "_empty", "start": 1}, {"type": USR.upper(), "name": "usr_0.0.1", "start": 16}]}})),
             (r"^beonux-system-settings size", "1165 720"),
@@ -94,6 +99,27 @@ class Guest(vm_machine.Machine):
             (r"close-window --id (\d+)$", self.close_window),
             (r"niri msg --json windows$", lambda _: json.dumps(self.windows)),
         )
+
+    def install(self, command):
+        """The disk opens with the passphrase and the recovery key from now on."""
+        self.secrets = {re.search(r"person.py '([^']+)' beonux-install", command)[1], RECOVERY}
+        return RECOVERY
+
+    def write_plain(self, command):
+        """The partition that starts the computer is not encrypted."""
+        with self.disk.open("r+b") as disk:
+            disk.seek(5 << 30)
+            disk.write(re.search(r"echo (\w+) > \$esp", command)[1].encode())
+
+    def take_keys(self, keys):
+        """The start screen shows a dot for each letter, and asks again after a wrong passphrase."""
+        if keys == ["backspace"]:
+            self.typed = self.typed[:-1]
+        elif keys == ["ret"]:
+            self.asks = self.typed not in self.secrets
+            self.wrong, self.typed = self.wrong + self.asks, ""
+        else:
+            self.typed += LETTERS.get(keys[0], keys[0])
 
     def write_disk(self):
         """A disk that is empty but for the one block that is read."""
@@ -140,10 +166,14 @@ class Guest(vm_machine.Machine):
         self.blessed.add(self.version)
         return ""
 
-    def start(self, seconds=180):
+    def start(self, seconds=180, answer=None):
         """Start the version whose turn it is: the new one while it has tries left or was approved."""
         self.starts += 1
-        self.process = Process()
+        self.process, self.asks = Process(), bool(self.secrets)
+        if answer:
+            answer()
+        if self.asks:
+            raise vm_machine.Failure("The system did not start")
         if self.next in self.blessed or (self.next and self.tries):
             self.version, self.tries = self.next, self.tries - 1
         elif self.next:
@@ -161,6 +191,8 @@ class Guest(vm_machine.Machine):
         """Take the keys, which show the overview, or what can be done while Super is held."""
         keys = [key["data"] for key in arguments["keys"]]
         self.keys.append(keys)
+        if self.asks:
+            self.take_keys(keys)
         if keys == ["meta_l", "tab"]:
             self.overview = True
         if keys == ["esc"]:
@@ -172,7 +204,7 @@ class Guest(vm_machine.Machine):
         """A picture that is large enough, and the same as long as nothing changes on the screen."""
         self.shots.append(name)
         held = vm_machine.time.monotonic() < self.held_until
-        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {held};".encode() * 5000)
+        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {held} {len(self.typed)};".encode() * 5000)
 
     def try_run(self, command, seconds=30):
         """A broken promise first, then the model, and otherwise it works."""

@@ -635,6 +635,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F222 | Medium | Product, DX and Observability | The image has no rules for the radio of each country, `wireless-regdb`, so Wi-Fi keeps to the channels that every country allows, and may not see a 5 GHz network. The owner has to approve the package | the same list has no `wireless-regdb`; not tried with a real card, 2026-12-28 | Inferred | Open | P1.38 |
 | F223 | Medium | Product, DX and Observability | In the dark mode the text on what is chosen, such as a tab of the launcher, had 6.6 to 1 since the accent became lighter | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-shell `d2c64cf4d` with a test that fails at the old tint (6.58); not yet seen in an image | Verified | Partial | P1.32 |
 | F224 | Low | Product, DX and Observability | A window that comes loose had the proportion of the screen, 1187 by 609, and not golden sides | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-makiniri `f0177c37e` with a test for three screens; not yet seen in an image | Verified | Partial | P1.32 |
+| F225 | High | Product, DX and Observability | On an encrypted disk the start screen shows the logo and never says that it wants the passphrase. The copy of the theme in this repository had no such field; the one in beonux-plymouth has. After three wrong answers the question does not come back | the A9 session on a disk that `beonux-install` had made from 0.0.1-dev.114, without a serial line, 2026-12-28; with a serial line Plymouth asks there in plain text, which hides the fault | Verified | Partial | P0.6 |
+| F226 | Medium | Product, DX and Observability | Nobody has installed an app from Bazaar in this image, although it is the way to get one | question of the website's session, 2026-12-28; no test and no report of it | Unverified | Open | P1.39 |
 
 ## 7. The Plan
 
@@ -875,7 +877,7 @@ Seed=<uuid>
 
 - **Problem:** F1, F2, F21: a stolen disk is readable. `beonux-install` writes the image as it is, and nothing in this repository encrypts.
 - **Change:** The installer copies the verified ESP, `/usr`, verity and signature partitions, then creates the root partition as LUKS2 with Btrfs inside and fills it from the image. It never writes personal data to an unencrypted partition. It asks for a passphrase twice, creates a recovery key, shows it once and asks for it back. The TPM is not used yet: with Secure Boot off, a TPM would open the disk for someone who starts the machine from another system (P0.23). `beonux-recovery` learns to open the disk with the recovery key. The key must never reach a log.
-- **State:** Partial. `cli/beonux-install` does all of this, with no other crate: it checks the signature, the checksum, the processor and the disk, writes the image, encrypts the last partition before anything personal exists, and asks for the recovery key back. There is no option to leave the encryption out. Every line and region runs in a test. On a pretend disk of 40 GB in a virtual machine, with a small image, it took 12 seconds; the passphrase and the recovery key open the disk, a wrong one does not, and a changed list of images is refused (2026-12-28). Not shown yet: a start of our image from such a disk, the keyboard layout of the question, and the program on a USB key. The shell script is still the one that ships.
+- **State:** Partial. `cli/beonux-install` does all of this, with no other crate: it checks the signature, the checksum, the processor and the disk, writes the image, encrypts the last partition before anything personal exists, and asks for the recovery key back. There is no option to leave the encryption out. Every line and region runs in a test. On a pretend disk of 40 GB in a virtual machine, with a small image, it took 12 seconds; the passphrase and the recovery key open the disk, a wrong one does not, and a changed list of images is refused (2026-12-28). The program is in the image now. The A9 put 0.0.1-dev.114 on an empty 40 GB disk in 24 seconds and started from it with the passphrase, typed blind: the start screen did not ask (F225). The image takes the theme with the question from beonux-plymouth, and the test `install` in CI reads the question on the screen, types a wrong and the right passphrase, and starts once with the recovery key; it has not run yet. Open: the keyboard layout of the question (P0.10), what follows three wrong answers, and the USB key, which still has the shell script.
 - **Files:** `cli/beonux-install`, `mkosi.repart/40-root-rw.conf`, `usr/lib/repart.d/40-var-luks.conf`, `mkosi.conf` (initrd), beonux-recovery.
 - **Interface:**
 
@@ -1199,8 +1201,8 @@ pub fn has_passed_trial(failures_known: bool, failed_services: u32, login_runnin
 #### P1.7. Boot Continuity, Sound and Wallpapers
 
 - **Problem:** F40, not rechecked in full; the theme here still uses the script module.
-- **Change:** Install beonux-plymouth as a package and delete the local theme.
-- **Files:** `mkosi.extra/usr/share/plymouth/`, `packages/`.
+- **Change:** Done in the source: `packages/beonux-plymouth` brings the theme, and Beonux Sans alone for the initrd; the local theme is gone. Open: a recording that shows no flash.
+- **Files:** `packages/beonux-plymouth`, `mkosi.conf`.
 - **Interface:** none.
 - **Test first:** The origin check (P1.20) reports the theme as unowned.
 - **Done when:** One theme, from the package; a recording shows no flash.
@@ -1649,7 +1651,8 @@ petitcarnets = "=0.0.12"
   11. the least memory: starting with 2, 4 and 8 GB, with the browser open. In a virtual machine, 0.0.1-dev.114
       with 2 GB used 934 MB with Files, Document Viewer and a terminal open,
       without swap (2026-12-28); a browser was not tried;
-  12. Secure Boot: signed files, or the exact words that tell people to turn it off (P0.7).
+  12. Secure Boot: signed files, or the exact words that tell people to turn it off (P0.7);
+  13. an app from Bazaar, such as LibreOffice or Firefox, installed and opened without a command (F226).
 - **State:** Next. Tests 7, 8, 10 and 11 can first pass in a virtual machine; that does not replace the computers.
 - **Files:** `docs/HARDWARE.md`, `scripts/`.
 - **Interface:** a report that people can read, one row for each computer and test.

@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 from vm_drivers import expect_drivers
+from vm_install import PASS, WRONG, expect_encrypted, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_settings import expect_settings
 
@@ -325,9 +326,7 @@ def case_tamper(machine, _release):
     block = 20000
     read = f"dd if=/dev/mapper/usr of=/dev/null bs=4096 skip={block} count=1 iflag=direct"
     machine.run(read)
-    machine.shell.sendall(b"systemctl poweroff\n")
-    machine.process.wait(timeout=120 * PATIENCE)
-    machine.close()
+    machine.power_off()
     offset = part["start"] * table["sectorsize"] + block * 4096
     with machine.disk.open("r+b") as disk:
         disk.seek(offset)
@@ -343,6 +342,24 @@ def case_tamper(machine, _release):
     if status == 0:
         raise Failure("A changed block was read as if nothing had happened")
     print(f"The changed block was refused: {output}")
+
+
+def case_install(machine, packed):
+    """Our installer puts the image on an empty disk. That disk opens with the passphrase or the recovery key only."""
+    key = install(machine, packed)
+
+    def open_with(name, *secrets):
+        """Type each secret when the start screen asks."""
+        for number, secret in enumerate(secrets, 1):
+            wait_for_question(machine, f"{name}-{number}")
+            machine.type(secret)
+
+    machine.start(answer=lambda: open_with("passphrase", WRONG, PASS))
+    leave_file(machine)
+    expect_trial(machine, passes=True)
+    expect_encrypted(machine)
+    machine.start(answer=lambda: open_with("recovery", key))
+    machine.run("grep -qx keep /home/beonux/file")
 
 
 def log_of(machine):
@@ -362,16 +379,19 @@ def main():
     parser.add_argument("case", choices=CASES)
     parser.add_argument("image", type=Path, help="the disk image, unpacked")
     parser.add_argument("results", type=Path, help="where to keep the logs and screenshots")
+    parser.add_argument("--packed", type=Path, help="the disk image, still packed, for install")
     parser.add_argument("--next", type=Path, help="the folder that holds a newer build, for update and rollback")
     args = parser.parse_args()
     if args.case in ("update", "rollback") and not args.next:
         parser.error(f"{args.case} needs --next")
+    if args.case == "install" and not args.packed:
+        parser.error("install needs --packed")
     args.results.mkdir(parents=True, exist_ok=True)
     sys.stdout.reconfigure(line_buffering=True)
     begin = time.monotonic()
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/var/tmp")) as tmp:
         machine = Machine(args.image.resolve(), Path(tmp), args.results.resolve())
-        release = Release(args.next, Path(tmp)) if args.next else None
+        release = Release(args.next, Path(tmp)) if args.next else args.packed
         try:
             CASES[args.case](machine, release)
         except (Failure, subprocess.SubprocessError) as failure:

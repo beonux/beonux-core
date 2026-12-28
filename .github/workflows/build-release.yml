@@ -190,7 +190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [signin, update, rollback, tamper]
+        case: [signin, update, rollback, tamper, install]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -222,7 +222,9 @@ jobs:
           fetch beonux-x86-64-v3 "$RUNNER_TEMP/image"
           disk=("$RUNNER_TEMP"/image/beonux-v3_*[0-9].raw.zst)
           for file in "${disk[@]}"; do
-            [[ $file == *.usr* ]] || zstd -q -d --sparse "$file" -o "$RUNNER_TEMP/disk.raw"
+            [[ $file != *.usr* ]] || continue
+            zstd -q -d --sparse "$file" -o "$RUNNER_TEMP/disk.raw"
+            [[ $CASE != install ]] || mv "$file" "${RUNNER_TEMP:?}/"
           done
           rm -r "$RUNNER_TEMP/image"
           if [[ $CASE == update || $CASE == rollback ]]; then
@@ -236,6 +238,7 @@ jobs:
         run: |
           next=()
           [[ ! -d $RUNNER_TEMP/next ]] || next=(--next "$RUNNER_TEMP/next")
+          [[ $CASE != install ]] || next=(--packed "$RUNNER_TEMP"/beonux-v3_*.raw.zst)
           TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py "$CASE" "$RUNNER_TEMP/disk.raw" build/test-vm "${next[@]}"
 
       - name: Upload the logs and screenshots

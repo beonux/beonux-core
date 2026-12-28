@@ -95,15 +95,18 @@ class Machine:
         self.starts = 0
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
+        self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
         self.code, variables = firmware()
         self.variables = work / "vars.fd"
         shutil.copyfile(variables, self.variables)
 
-    def start(self, seconds=180):
-        """Switch the computer on and wait for its root shell."""
+    def start(self, seconds=180, answer=None):
+        """Switch the computer on, let `answer` reply to its questions, and wait for its root shell."""
         self.power_on()
+        if answer:
+            answer()
         end = time.monotonic() + seconds * PATIENCE
         while True:
             # Whatever is sent before the shell is ready can be lost, so keep asking.
@@ -126,11 +129,11 @@ class Machine:
             "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
-            "-drive", f"if=virtio,format=raw,file={self.disk}",
+            *(word for disk in (self.disk, *self.disks) for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
             "-vga", "none", "-device", "virtio-vga-gl" if RENDER else "virtio-vga", "-no-reboot",
-            "-serial", f"file:{log}",
+            "-serial", f"file:{log}" if self.serial else "none",
             "-device", "virtio-serial",
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
             "-device", f"virtserialport,chardev=shell,name={PORT}",
@@ -196,7 +199,7 @@ class Machine:
     def type(self, text):
         """Type on the keyboard, then press Enter."""
         for char in text + "\n":
-            keys = {"\n": ["ret"], " ": ["spc"]}.get(char, [char.lower()])
+            keys = {"\n": ["ret"], " ": ["spc"], "-": ["minus"]}.get(char, [char.lower()])
             keys = ["shift", *keys] if char.isupper() else keys
             self.press(*keys)
 
@@ -245,6 +248,12 @@ class Machine:
         self.process.wait(timeout=120 * PATIENCE)
         self.close()
         self.start()
+
+    def power_off(self):
+        """Shut down the way a person would."""
+        self.shell.sendall(b"systemctl poweroff\n")
+        self.process.wait(timeout=120 * PATIENCE)
+        self.close()
 
     def close(self):
         """Switch the computer off."""

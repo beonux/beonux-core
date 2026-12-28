@@ -44,6 +44,10 @@ prepare() {
     # The password field has the 13 px corner of our scale, as on the lock screen.
     grep -q 'radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)' "$field"
     sed -i 's/radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)/radius: 13/' "$field"
+    # The small lock stands on the tile of Beonux, as on the lock screen: its corner is 0.236 of its side.
+    grep -q '^                    DMaterialShape {$' "$field" && grep -q '^                        shape: root.morphShape$' "$field"
+    sed -i -e 's/^                    DMaterialShape {$/                    Rectangle {/' \
+        -e 's/^                        shape: root.morphShape$/                        radius: width * 0.236/' "$field"
     # Bold is the real Bold of our fonts. From 700 on Qt adds a bold of its own to it.
     local style=dux-qml-common/DCommon/Common/Style.qml
     grep -q 'Math.min(Font.Black, weight + fontWeight' "$style"
