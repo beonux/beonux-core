@@ -11,7 +11,7 @@ depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 # The shell commit whose icon list the login screen shares; its package installs the drawings.
-_shell=dc5d151af9ea38d66864878b1e537f26c5ea0f54
+_shell=ecb4c4abd6bb34c8fbcccd64e5fe0fdd1474a110
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
@@ -37,6 +37,10 @@ prepare() {
     local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
     grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
     sed -i -e 's/def: "New York, NY"/def: "London"/' -e 's/def: "40.7128,-74.0060"/def: "51.5074,-0.1278"/' "$spec"
+    # The hint in an empty field is text: 7 to 1 or more, not the colour of a line.
+    local field=quickshell/Modules/Greetd/GreeterAuthWidget.qml
+    grep -q 'root.contained ? Theme.outline :' "$field"
+    sed -i 's/root.contained ? Theme.outline :/root.contained ? Theme.surfaceVariantText :/' "$field"
     # Bold is the real Bold of our fonts. From 700 on Qt adds a bold of its own to it.
     local style=dux-qml-common/DCommon/Common/Style.qml
     grep -q 'Math.min(Font.Black, weight + fontWeight' "$style"

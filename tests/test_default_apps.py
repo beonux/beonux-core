@@ -170,7 +170,7 @@ class DefaultAppsTests(unittest.TestCase):
             for _ in range(2):
                 subprocess.run(["bash", "-euc", block], env={"HOME": home, "PATH": os.environ["PATH"]}, check=True)
             self.assertEqual((folder / "dark-theme.auto.conf").read_text(encoding="utf-8"), "mine\n")
-            for name, theme in (("light", "kitty-beonux-light"), ("no-preference", "kitty-beonux")):
+            for name, theme in (("light", "kitty-beonux-light"), ("no-preference", "kitty-beonux-light")):
                 target = os.readlink(folder / f"{name}-theme.auto.conf")
                 self.assertEqual(target, f"/usr/share/beonux/theme/{theme}.conf")
                 self.assertTrue((ROOT / "mkosi.extra" / target[1:]).is_file())

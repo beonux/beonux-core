@@ -120,6 +120,23 @@ def settings_window(said: str) -> tuple[int, int]:
     return (int(found[1]), int(found[2])) if found else (0, 0)
 
 
+def behind(glass: str, wallpaper: int) -> str:
+    """The colour of a glass surface over a black (0) or a white (255) wallpaper; every other one lies between."""
+    red, green, blue, cover = (float(part) for part in glass[5:-1].split(","))
+    return "#" + "".join(f"{round(part * cover + wallpaper * (1 - cover)):02X}" for part in (red, green, blue))
+
+
+def glass_pairs(theme: str, palette: dict) -> list[tuple[str, str, str]]:
+    """Text on what lies over the wallpaper: every colour on the panels, and the first one on the top bar."""
+    pairs = []
+    for name, wallpaper in (("black", 0), ("white", 255)):
+        panel, bar = (behind(palette[f"surface_{kind}"], wallpaper) for kind in ("elevated", "glass"))
+        pairs += [(f"{theme}: {front} on a panel over {name}", palette[front], panel)
+                  for front in ("text_primary", "text_secondary", "text_tertiary", "accent")]
+        pairs.append((f"{theme}: text_primary on the bar over {name}", palette["text_primary"], bar))
+    return pairs
+
+
 def text_pairs(tokens: dict) -> list[tuple[str, str, str]]:
     """Every colour of text on every ground, in both appearances."""
     status = tokens["color_policy"]["fixed_semantics"]
@@ -132,6 +149,7 @@ def text_pairs(tokens: dict) -> list[tuple[str, str, str]]:
                   for ground in ("page", "card", "raised") for name, front in fronts.items()]
         pairs += [(f"{theme}: accent text on {ground}", palette["accent"], palette[f"surface_{ground}"])
                   for ground in ("page", "card")]
+        pairs += glass_pairs(theme, palette)
         pairs.append((f"{theme}: white on the accent fill", "#FFFFFF", palette["accent_fill"]))
     return pairs
 
