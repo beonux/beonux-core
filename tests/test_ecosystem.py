@@ -3,6 +3,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import runpy
+import sys
 import tempfile
 import unittest
 import urllib.error
@@ -109,6 +111,12 @@ class TestMain(unittest.TestCase):
         with contextlib.redirect_stdout(said):
             ecosystem.main(["check"])
         self.assertEqual(said.getvalue(), "The list has 2 repositories.\n")
+
+    def test_it_starts_as_a_program(self):
+        """As the Makefile starts it."""
+        with mock.patch.object(sys, "argv", ["ecosystem.py", "check"]), contextlib.redirect_stdout(io.StringIO()) as said:
+            runpy.run_path(ecosystem.__file__, run_name="__main__")
+        self.assertRegex(said.getvalue(), r"The list has \d+ repositories")
 
     def test_online_and_other_words(self):
         """The branch is handed on."""

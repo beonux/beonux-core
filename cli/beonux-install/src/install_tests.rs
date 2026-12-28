@@ -24,6 +24,7 @@ struct Fake {
     /// What `lsblk` says each time, the last one from then on.
     disks: VecDeque<&'static str>,
     efi: &'static str,
+    user: &'static str,
     table: &'static str,
     /// The file that cannot be read.
     unread: &'static str,
@@ -43,6 +44,7 @@ impl Fake {
             table: TABLE,
             unread: "",
             efi: "64\n",
+            user: "0\n",
             words: format!("root=gpt-auto usrhash={HASH}"),
             file: "/efi/EFI/Linux/beonux-v3_0.0.1.efi\n",
         }
@@ -72,6 +74,7 @@ impl System for Fake {
             "lsblk" if self.disks.len() > 1 => self.disks.pop_front().unwrap().into(),
             "lsblk" => self.disks[0].into(),
             "sfdisk" => self.table.into(),
+            "id" => self.user.into(),
             "bootctl" if line.ends_with("esp-path") => "/efi\n".into(),
             "bootctl" => self.file.into(),
             "systemd-cryptenroll" => format!("{KEY}\n"),
@@ -187,6 +190,8 @@ fn nothing_is_written_unless_all_is_right() {
     };
     let disk = Some("/dev/sda");
     let same = |_: &mut Fake| {};
+    assert!(refused(&|s| s.user = "1000\n", &good, disk).starts_with("Only an administrator"));
+    assert!(refused(&|s| s.fails = "id", &good, disk).contains("id"));
     assert!(refused(&|s| s.unread = "/proc/cmdline", &good, disk).contains("cmdline"));
     assert!(refused(&|s| s.words = "quiet".into(), &good, disk).contains("Start the USB key"));
     assert!(refused(&|s| s.file = "/efi/other.efi", &good, disk).contains("not one of Beonux"));

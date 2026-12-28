@@ -5,6 +5,7 @@ import hashlib
 import http.client
 import http.server
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -210,6 +211,13 @@ class TestSignIn(WithGuest):
                                    ("none", "not found after it was allowed", '{"files_allowed": false, "results": []}')):
             with self.assertRaisesRegex(Failure, words):
                 vm_settings.expect_files(self.guest(f"files-{name}", **{"beonux-search": files}))
+
+    def test_the_assistant_must_know_beonux(self):
+        """A model that answers, and a sheet that names another key, both fail."""
+        for source, answer in (("local-llm", "Super+Space"), ("help", "Tap the app drawer.")):
+            told = json.dumps({"source": source, "answer": answer})
+            with self.subTest(source=source), self.assertRaisesRegex(Failure, "How do I open an app"):
+                vm_settings.expect_help(self.guest(f"help-{source}", **{"beonux-assist ask": told}))
 
     def test_the_overview_must_open_change_nothing_and_close(self):
         """And what can be done with a window is offered only while Super is held."""

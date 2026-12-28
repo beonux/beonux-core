@@ -10,18 +10,24 @@ license=('MIT')
 depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
-# The shell commit whose icon list the login screen shares; its package installs the drawings.
-_shell=3e66a0a62aa34d30a705dea2be25064a8f0d0c31
+# The shell commit whose icon list and keyboard the login screen shares; its package installs the drawings.
+_shell=3ff356fd936125258774259c3aa462ad2722a7e2
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
         "symbol.patch"
-        "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json")
+        "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json"
+        "Keyboard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/Keyboard.qml"
+        "TouchBoard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchBoard.qml"
+        "TouchKeyboard.js::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchKeyboard.js")
 sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
-            '05d029294a6ad51406d75823323f4f3ebb464fc9a5fc8e789f93a0da754993f2'
+            '0c92369be5f5bf301479aafadfdf6170d784bd93da957baacbaf2e09dd49d671'
             '425859e2f7779264bd61ab0b6cd1e9a2bb12f7c3d0f8ee8f7f462969ac93a167'
-            'f48ccb9e81e0b543aae6e7c55886a8c9a1082b49c71e4b1875dea3a443cad29e')
+            'f48ccb9e81e0b543aae6e7c55886a8c9a1082b49c71e4b1875dea3a443cad29e'
+            '185a958ef11890aefbf4f72531da42e5ba0cca304de1c2762ab55d32bef19a33'
+            '8bfd19b7b979c687cb7b26da18051dc35353e3e49a17267a74423340a732cf35'
+            '30d9546e10cfb2763769ba7b574c6d32c0efc9b72dff2b89d846eb4dc3b9626e')
 
 prepare() {
     cd "${srcdir}/${pkgname}"
@@ -48,6 +54,13 @@ prepare() {
     grep -q '^                    DMaterialShape {$' "$field" && grep -q '^                        shape: root.morphShape$' "$field"
     sed -i -e 's/^                    DMaterialShape {$/                    Rectangle {/' \
         -e 's/^                        shape: root.morphShape$/                        radius: width * 0.236/' "$field"
+    # A finger finds each button in the field, which is 55 high.
+    grep -q 'buttonSize: Theme.buttonHeightXS$' "$field"
+    sed -i 's/buttonSize: Theme.buttonHeightXS$/buttonSize: 44/' "$field"
+    # The keyboard for a finger is the one of the desktop, in the person's own layout.
+    cp "${srcdir}/TouchBoard.qml" "${srcdir}/TouchKeyboard.js" quickshell/Common/
+    cp "${srcdir}/Keyboard.qml" dux-qml-common/DCommon/Session/
+    rm dux-qml-common/DCommon/Session/{CustomButtonKeyboard,ExpressiveKeyboardKey}.qml
     # Bold is the real Bold of our fonts. From 700 on Qt adds a bold of its own to it.
     local style=dux-qml-common/DCommon/Common/Style.qml
     grep -q 'Math.min(Font.Black, weight + fontWeight' "$style"

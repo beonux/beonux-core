@@ -21,6 +21,7 @@ SECTOR, GOOD = 16 * 512 + 20000 * 4096, b"system" * 100
 RECOVERY = "abcdefgh-" * 7 + "abcdefgh"
 # The letters that a German keyboard gives for these keys.
 LETTERS = {"spc": " ", "slash": "-", "y": "z", "z": "y"}
+HELP = "Super+Space, Super+Escape, Super+Q, Bazaar, Software Update"
 DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}
 
 
@@ -94,6 +95,7 @@ class Guest(vm_machine.Machine):
             (r"echo (\w+) > \$esp/plain", self.write_plain),
             (r"sha256sum random-seed", lambda _: f"{self.disk.name}  random-seed\n{self.disk.name}  boot-secret-mixin"),
             (r"^.*beonux-assist policy --allow-read (true|false)", self.allow_files),
+            (r"beonux-assist ask --json", lambda _: json.dumps({"source": "help", "answer": HELP})),
             (r"beonux-search --scope files", lambda _: json.dumps({"files_allowed": self.files, "results": ["walnut"] * self.files})),
             (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
                 {"type": USR, "name": "_empty", "start": 1}, {"type": USR.upper(), "name": "usr_0.0.1", "start": 16}]}})),

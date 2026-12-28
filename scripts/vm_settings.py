@@ -106,6 +106,16 @@ def expect_files(machine):
     machine.run(f"{SESSION} beonux-assist policy --allow-read false")
 
 
+def expect_help(machine):
+    """Without the model, the assistant answers how Beonux is used. The model once invented an app drawer and an App Store."""
+    for question, right in (("How do I open an app?", "Super+Space"), ("How do I lock the screen?", "Super+Escape"),
+                            ("How do I close a window?", "Super+Q"), ("How do I install an app?", "Bazaar"),
+                            ("How do I update Beonux?", "Software Update")):
+        answer = json.loads(machine.run(f"{SESSION} beonux-assist ask --json '{question}'"))
+        if answer["source"] != "help" or right not in answer["answer"]:
+            raise Failure(f"{question} {answer}")
+
+
 def expect_app(machine):
     """Every setting has a control, the launcher gets the list, and a place in the shell opens its page."""
     for word in ("pages", "size"):
@@ -143,6 +153,7 @@ def expect_app(machine):
         raise Failure(f"System Settings has {len(own)} windows")
     expect_overview(machine)
     expect_files(machine)
+    expect_help(machine)
     # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
     # screen both come to 1165 and a part, which one may round up and the other down.
     wide = machine.run(f"{APP} size").split()[0]

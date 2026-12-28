@@ -90,6 +90,17 @@ class DefaultAppsTests(unittest.TestCase):
         steps = [again.index(step) for step in ('GreeterState.newPassword === ""', "Greetd.cancelSession();", "Qt.callLater(", "startAuthSession(true);")]
         self.assertEqual(steps, sorted(steps))
 
+    def test_the_sign_in_screen_has_the_keyboard_of_the_desktop(self):
+        """Its own one had English letters only, so a password with an accent could not be typed by touch."""
+        folder = ROOT / "packages/dux-greeter"
+        recipe = (folder / "PKGBUILD").read_text(encoding="utf-8")
+        for file in ("overlay/Keyboard.qml", "quickshell/Common/TouchBoard.qml", "quickshell/Common/TouchKeyboard.js"):
+            name = file.rsplit("/", 1)[1]
+            self.assertIn(f'"{name}::https://raw.githubusercontent.com/beonux/beonux-shell/${{_shell}}/{file}"', recipe)
+            self.assertIn(f'"${{srcdir}}/{name}"', recipe)
+        sums = re.search(r"sha256sums=\((.*?)\)", recipe, re.DOTALL)[1].split()
+        self.assertEqual(len(sums), recipe.count("::https://raw") + recipe.count("::git+") + len(list(folder.glob("*.patch"))))
+
     def test_the_group_of_the_wifi_service_exists(self):
         """Without it a person who is no administrator could not join a network."""
         self.assertIn("g network - -", (ROOT / "mkosi.extra/usr/lib/sysusers.d/beonux.conf").read_text(encoding="utf-8").splitlines())

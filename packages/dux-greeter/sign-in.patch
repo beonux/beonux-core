@@ -351,8 +351,29 @@ diff --git a/quickshell/translations/poexports/fr.json b/quickshell/translations
 index b959671..8efcfe9 100644
 --- a/quickshell/translations/poexports/fr.json
 +++ b/quickshell/translations/poexports/fr.json
-@@ -1,4 +1,40 @@
+@@ -1,4 +1,61 @@
  {
++  "Hide keyboard": {
++    "key": "Masquer le clavier"
++  },
++  "Backspace": {
++    "key": "Retour arrière"
++  },
++  "Enter": {
++    "key": "Entrée"
++  },
++  "AltGr": {
++    "key": "AltGr"
++  },
++  "Shift": {
++    "key": "Maj"
++  },
++  "Space": {
++    "key": "Espace"
++  },
++  "Next layout": {
++    "key": "Disposition suivante"
++  },
 +  "Too many wrong passwords. Minutes until you can try again: %1": {
 +    "Too many wrong passwords. Minutes until you can try again: %1": "Trop de mots de passe incorrects. Minutes avant un nouvel essai : %1"
 +  },

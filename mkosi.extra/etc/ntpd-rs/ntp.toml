@@ -1,6 +1,7 @@
 # Beonux ntpd-rs configuration using Network Time Security (NTS)
 [observability]
-log-level = "info"
+# "info" writes three lines every 16 seconds, which wears a USB key.
+log-level = "warn"
 
 [[source]]
 mode = "nts"

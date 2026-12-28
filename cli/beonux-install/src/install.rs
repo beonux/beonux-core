@@ -209,6 +209,9 @@ fn half(why: String) -> String {
 }
 
 fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
+    if sys.run(&call("id --user"))?.trim() != "0" {
+        return Err("Only an administrator can install Beonux. Open Install Beonux from the launcher, or put sudo before the command. Nothing was changed.".into());
+    }
     let start = sys
         .read("/sys/firmware/efi/fw_platform_size")
         .unwrap_or_default();
