@@ -1,5 +1,7 @@
 //! Which disk may be erased.
 
+use beonux_decisions::may_erase;
+
 /// The least a disk must hold: two copies of the system and room for a person.
 pub const LEAST: u64 = 30 << 30;
 
@@ -81,18 +83,6 @@ fn in_use(all: &[Disk], path: &str) -> bool {
     }
     all.iter()
         .any(|d| d.mounted && held.contains(&d.path.as_str()))
-}
-
-/// Whether a disk may be erased. When in doubt the answer is no.
-#[must_use]
-pub const fn may_erase(
-    whole: bool,
-    read_only: bool,
-    in_use: bool,
-    bytes: u64,
-    needed: u64,
-) -> bool {
-    whole & !read_only & !in_use & (bytes >= needed)
 }
 
 /// The disks that may be erased.
@@ -213,11 +203,6 @@ something else
 
     #[test]
     fn every_doubt_keeps_the_disk() {
-        assert!(may_erase(true, false, false, LEAST, LEAST));
-        assert!(!may_erase(false, false, false, LEAST, LEAST));
-        assert!(!may_erase(true, true, false, LEAST, LEAST));
-        assert!(!may_erase(true, false, true, LEAST, LEAST));
-        assert!(!may_erase(true, false, false, LEAST - 1, LEAST));
         // A line that says less than it should.
         let all = parse("PATH=\"/dev/sda\" TYPE=\"disk\"");
         assert!(all[0].read_only && all[0].bytes == 0);

@@ -7,6 +7,7 @@ use crate::options::Options;
 use crate::plan::{self, call, Call};
 use crate::secret::{self, Secret};
 use crate::system::System;
+use beonux_decisions::is_signed_image;
 
 /// How often a person may try an answer again.
 const TRIES: usize = 5;
@@ -45,7 +46,9 @@ fn verified<S: System>(sys: &mut S, want: &Options) -> Result<Image, String> {
         words: check.into(),
         input: None,
     });
-    signed.map_err(|e| format!("The list of images is not signed by Beonux. {e}"))?;
+    if let Err(e) = &signed {
+        return Err(format!("The list of images is not signed by Beonux. {e}"));
+    }
     let image = manifest::select(&sys.read(&list)?, &want.profile)?;
     let words = [
         "sha256sum",
@@ -58,10 +61,23 @@ fn verified<S: System>(sys: &mut S, want: &Options) -> Result<Image, String> {
         input: None,
     })?;
     // A name with a backslash would begin with one; ours never has it.
-    if said.split_whitespace().next() != Some(&image.sum) {
-        return Err(format!("{} is damaged. Copy it again.", image.name));
+    let found = said.split_whitespace().next().and_then(manifest::checksum);
+    let (listed, found) = (image.sum, found.unwrap_or_default());
+    if is_signed_image(
+        signed.is_ok(),
+        image.entries,
+        listed.0,
+        listed.1,
+        found.0,
+        found.1,
+    ) {
+        return Ok(image);
     }
-    Ok(image)
+    Err(if image.entries == 1 {
+        format!("{} is damaged. Copy it again.", image.name)
+    } else {
+        format!("The list names more than one image for {}.", want.profile)
+    })
 }
 
 /// The disk of the options, or the one a person names.

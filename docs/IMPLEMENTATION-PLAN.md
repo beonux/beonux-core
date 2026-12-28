@@ -82,7 +82,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | P0.9 Health check | Partial | a crashed login screen is refused approval three times, then the old version returns with files in `/home` unchanged (same run) | report a shell crash loop; name the failed version |
 | P0.11 Virtual machine tests | Partial | four of five jobs pass on every image | the install job; the lock screen; required on main |
 | P0.7 Signing | Partial | `build-release-image.sh` and `sign-release-bundle.sh` exist, run by hand | a tag-triggered release; Secure Boot enrolment |
-| P0.24 Rust core | Partial | `beonux-decisions` at `66e9335` holds version order, rollback choice and the trial decision; beonux-upgrade calls all three | image match, disk and policy decisions |
+| P0.24 Rust core | Partial | `beonux-decisions` at `581fb8a` holds all six decisions, each proved by Anneal (CI run 52281249964); beonux-upgrade calls three, the new installer two | search calls the last one, which needs its reader in Rust (P0.21) |
 | P1.31 Anneal | Partial | Anneal reports `CRATE VERIFIED (3/3)` for `beonux-decisions` ([CI run](https://github.com/beonux/beonux-decisions/actions/runs/51966291233), 2026-12-26) | the same for each new decision |
 
 **Next:** two lines of work that do not wait for each other: the rest of the Rust core (P0.24), each decision proved as it is added (P1.31); and the encrypted install (P0.6) with its test, the last job of P0.11. P0.19, P0.21, P0.16, P0.22 and P0.10 are small and run beside it.
@@ -202,6 +202,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D98 | Preview has an information button that shows what a PDF or a picture says about itself. In style it is close to GNOME's Image Viewer and Apple's Preview | 2026-12-28 | P1.37 |
 | D99 | The music app is built on the owner's own player, reamp, which works on Linux, Windows and macOS. It becomes public as `beonux-reamp`, from one signed commit, only once it meets the standards; the present repository stays private as an archive | 2026-12-28 | P1.37 |
 | D100 | The website waits for the signed image. The launch has no date | 2026-12-28 | P1.33; follows D84 |
+| D101 | Beonux is free. No support period is set, and the website says so and advises nobody to rely on Beonux as their only computer. The owner to the website's session | 2026-12-28 | P1.33, section 8 |
+| D102 | The drivers that are missing must be in the image, above all for the keyboard, trackpad and sound, and every missing test belongs in this plan. The owner to the website's session | 2026-12-28 | P1.38, P1.39; each package from outside still needs the owner's yes to its name |
 
 ## 3. Snapshot
 
@@ -622,15 +624,15 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F211 | Medium | Product, DX and Observability | The lights for Caps Lock, Num Lock and Scroll Lock stayed dark on every keyboard, so the shell's sign in the bar could not show either | the A9 session on image 0.0.1-dev.108; `lights_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F212 | Low | Product, DX and Observability | The shell held the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Verified | Partial | P1.34 |
 | F213 | Medium | Product, DX and Observability | Two pairs of colours stay below 7:1 after D80: the accent in light on a row straight on the page (6.78), and quiet text in dark on a raised panel with the tint of the accent (6.90) | calculated by `panel-contrast.test.mjs` in beonux-shell, 2026-12-28 | Verified | Open | P1.32 |
-| F214 | High | Verification and Reliability | Some starts hang for 90 seconds in the first stage. A service there waits for a message bus that has already ended | the A9 session in virtual machines with a slowed processor, 0.0.1-dev.111: 13 of 113 starts, and 0 of 72 when the bus does not start in the initrd; `KillMode=mixed` does not help (5 of 54). The rule is built in since core `b9e854f21`, not yet seen in an image. The owner had it reported as bus1/dbus-broker issue 486, 2026-12-28 | Verified | Partial | P1.24 |
+| F214 | High | Verification and Reliability | Some starts hang for 90 seconds in the first stage. A service there waits for a message bus that has already ended | the A9 session in virtual machines with a slowed processor, 0.0.1-dev.111: 13 of 113 starts, and 0 of 72 when the bus does not start in the initrd; `KillMode=mixed` does not help (5 of 54). The rule is built in since core `b9e854f21`, not yet seen in an image. The owner had it reported as bus1/dbus-broker issue 486, with the fix in pull request 487, 2026-12-28 | Verified | Partial | P1.24 |
 | F215 | Low | Product, DX and Observability | Welcome opened 28 pixels too low at some sign-ins, because it opened before the bars had their space | the A9 session: 3 of 9 sign-ins on 0.0.1-dev.108, 5 of 9 on dev.111; a test in `strip_loose_tests.rs` of beonux-makiniri has the rule now; not yet seen in an image, 2026-12-28 | Inferred | Partial | P1.35 |
 | F216 | Medium | Product, DX and Observability | A window dragged by its own title bar was put away, where a person expects it to move (D86) | the A9 session on 0.0.1-dev.111; a test in `linux/tests/programs_test.py` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F217 | Low | Product, DX and Observability | The lock screen had an empty circle where the Beonux symbol belongs, when an account names a picture that is not there; its password field had corners of another size | the A9 session on 0.0.1-dev.111; the repair shows the symbol in Quickshell on a virtual screen; not yet seen in an image, 2026-12-28 | Verified | Partial | P1.32 |
 | F218 | Low | Performance and Resources | `ldconfig.service` takes about 3 seconds at the first start | the A9 session on 0.0.1-dev.111, 2026-12-28 | Read | Open | P1.24 |
 | F219 | Medium | Product, DX and Observability | Text copied from a PDF in Beonux Sans lost colons, brackets and hyphens beside capitals and digits, because Inter's alternates carry numbers for private use | the website's session, 2026-12-28; a test in `tests/test_sans.py` of beonux-fonts fails before the repair and passes after, and a PDF from XeTeX gives the line back | Verified | Partial | P1.32 |
-| F220 | High | Architecture and Features | The keyboard, trackpad and sound inside a Mac with a T2 chip cannot work: the kernel of the image, `linux-cachyos`, has no `apple-bce`. The wiki said that it did. The way to it is a package or a kernel that the owner has to approve | `.config` of `linux-cachyos-headers` 7.4.0-6 has no APPLE_BCE, 2026-12-28 | Verified | Open | P1.11 |
-| F221 | High | Architecture and Features | Sound and microphone fail on many recent laptops with Intel or AMD processors: the image has the drivers (SOF) but not their firmware, the package `sof-firmware`, which the owner has to approve | the list of packages of image run 52274052500 has `alsa-ucm-conf` and no `sof-firmware`; not seen on a real laptop, 2026-12-28 | Inferred | Open | P1.11 |
-| F222 | Medium | Product, DX and Observability | The image has no rules for the radio of each country, `wireless-regdb`, so Wi-Fi keeps to the channels that every country allows, and may not see a 5 GHz network. The owner has to approve the package | the same list has no `wireless-regdb`; not tried with a real card, 2026-12-28 | Inferred | Open | P1.11 |
+| F220 | High | Architecture and Features | The keyboard, trackpad, camera and sound inside a Mac with a T2 chip cannot work: the kernel of the image, `linux-cachyos`, has neither `apple-bce` nor its successor `t2bce`. The wiki said that it did | `.config` of `linux-cachyos-headers` 7.4.0-6 has no APPLE_BCE, 2026-12-28. The t2linux project keeps `t2bce` as patches for kernel 7.4 (`linux-t2-patches`, 1001 and 1002, pushed 2026-12-24); with the older driver such a Mac switched itself off after five days (t2linux/kernel issue 38) | Verified | Open | P1.38 |
+| F221 | High | Architecture and Features | Sound and microphone fail on many recent laptops with Intel processors: the image has the driver (SOF) but not its firmware, the package `sof-firmware`. The firmware for AMD laptops is there | the package lists of 2026-12-28: `amd/sof` is in `linux-firmware-amd`, `intel/sof` in no package of the image; not seen on a real laptop | Inferred | Open | P1.38 |
+| F222 | Medium | Product, DX and Observability | The image has no rules for the radio of each country, `wireless-regdb`, so Wi-Fi keeps to the channels that every country allows, and may not see a 5 GHz network. The owner has to approve the package | the same list has no `wireless-regdb`; not tried with a real card, 2026-12-28 | Inferred | Open | P1.38 |
 
 ## 7. The Plan
 
@@ -705,6 +707,8 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.35 Our own window manager | Added | Next | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
 | P1.36 Rings, pills and clusters | Added | Next | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
 | P1.37 Preview, Video and Music | Added | Next | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
+| P1.38 Drivers for every computer we name | Added | Next | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
+| P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1612,6 +1616,46 @@ petitcarnets = "=0.0.12"
 - **Rollback:** install Papers.
 - **Effort:** L · **Depends on:** D45, D97, D98, D99 · **Owner:** Sebastien Rousseau
 
+#### P1.38. Drivers for Every Computer We Name
+
+- **Problem:** F220, F221, F222: parts of Macs and laptops cannot work, and nothing would notice if a driver went missing.
+- **Change:** a package of our own, `beonux-t2bce`, that builds the T2 driver of the t2linux project as modules for our kernel, from one pinned commit, with its sound profiles; `sof-firmware`; `wireless-regdb`. The Wi-Fi files of Macs belong to Apple and are not shipped, so a small tool copies them from the person's own macOS.
+- **State:** Next. A check of drivers and firmware runs in every sign-in image test (`scripts/vm_drivers.py`). The three parts wait for the owner's yes to their names, and join the check with the same commit.
+- **Files:** `packages/beonux-t2bce/`, `mkosi.conf`, `mkosi.profiles/x86-64-v3/mkosi.conf`, `scripts/vm_drivers.py`.
+- **Interface:** none.
+- **Test first:** the check fails today when it asks for `t2bce_core`, `intel/sof` and `regulatory.db`.
+- **Done when:** the check finds every part in the image, and P1.39 has seen them work.
+- **Gate:** the sign-in image test.
+- **Breaking:** none.
+- **Rollback:** leave the package out; the website then names the computer as not supported.
+- **Effort:** M · **Depends on:** D60, D102 · **Owner:** Sebastien Rousseau
+
+#### P1.39. Proof on Real Computers
+
+- **Problem:** Everything so far ran in virtual machines. The website may state only what was seen.
+- **Change:** at least four computers: a PC with Intel, a PC with AMD, a Mac with Intel without a T2 chip, and one with it. Each runs these tests, and each test has one line in a report:
+  1. start from USB, install to the computer's own disk, start from that disk;
+  2. keyboard, trackpad and the keys for brightness and sound;
+  3. Wi-Fi and Bluetooth;
+  4. sound, microphone and camera;
+  5. sleep, and waking with the lid and with a key;
+  6. one printed page;
+  7. going back by itself after three failed starts, and choosing the older version in the start menu;
+  8. starting from an encrypted disk, with the passphrase and with the recovery key (P0.6);
+  9. a screen reader on the desktop;
+  10. what a fresh system sends over the network, for one hour, by address;
+  11. the least memory: starting with 2, 4 and 8 GB, with the browser open;
+  12. Secure Boot: signed files, or the exact words that tell people to turn it off (P0.7).
+- **State:** Next. Tests 7, 8, 10 and 11 can first pass in a virtual machine; that does not replace the computers.
+- **Files:** `docs/HARDWARE.md`, `scripts/`.
+- **Interface:** a report that people can read, one row for each computer and test.
+- **Test first:** the report is empty today.
+- **Done when:** every test has a result on every one of the four computers, also when the result is that it does not work.
+- **Gate:** the release preflight reads the report. The website's session marks a statement as proven only with a line of it.
+- **Breaking:** none.
+- **Rollback:** a computer without a passing test is not named as supported.
+- **Effort:** L · **Depends on:** P0.6, P1.38, D102 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1753,7 +1797,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -1773,11 +1817,11 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 5. Tamper: a changed byte in `/usr` stops the start or is refused on reading.
 6. Core: Anneal verifies the whole `core` crate, with no taint and nothing excluded, at the commit the image was built from.
 
-**If a gate is red,** nothing goes out: source, website and image wait for each other (D84). Do not weaken a gate to meet a date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds three decisions of six. Anneal has now verified one real function, but a simple one: choosing a slot and permitting a disk to be erased will take more. No image date is given until those are proved and the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; since D85 the signing pipeline and Secure Boot belong to 0.0.1 too.
+**If a gate is red,** nothing goes out: source, website and image wait for each other (D84). Do not weaken a gate to meet a date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds all six decisions, and Anneal has verified each. No image date is given until the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; since D85 the signing pipeline and Secure Boot belong to 0.0.1 too.
 
 **On the launch day,** run the link checks of every repository again. Until then every address under beonux.com answers with the founder's homepage, so a link to a page that does not exist looks fine (the website's session, 2026-12-27).
 
-**This week:** version order, rollback choice and the trial decision are done and in use; next in P0.24, image match and permission to erase a disk; P0.6 and its install test, now that P0.8 and P0.9 pass in a virtual machine; beside them P0.22, P1.14, P0.10's keyboard fix, P0.21, P0.16, P0.19 and P1.25. No answer is needed from the owner for these.
+**This week:** all six decisions are proved, and five are in use; P0.6 and its install test, now that P0.8 and P0.9 pass in a virtual machine; beside them P0.22, P1.14, P0.10's keyboard fix, P0.21, P0.16, P0.19 and P1.25. No answer is needed from the owner for these.
 
 ## 8. Risks and Trade-offs
 
@@ -1868,7 +1912,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux-shell` | desktop shell, fork of DankMaterialShell | package at `e2c4522`, 6 behind; plus a vendored copy | two copies; 2 of the last 8 main runs failed | P1.13, P1.15, P1.20 |
 | `beonux-makiniri` | window manager: a Mac app, and the core of our own for Linux | not used yet | joined on 2026-12-27, not audited; its plan has its own scores | P1.35 |
 | `beonux-icons` | icon themes | package at `3fd23ae`, 3 behind | old generator still here | P1.12, P1.16 |
-| `beonux-decisions` | every decision, in Rust, with proofs | beonux-upgrade, by commit | holds version order, rollback choice and the trial decision | P0.24, P1.31 |
+| `beonux-decisions` | every decision, in Rust, with proofs | beonux-upgrade, by commit | holds version order, rollback choice, the trial, the disk, the image and the file decision | P0.24, P1.31 |
 | `beonux-fonts` | all fonts | the image takes its fonts from it since `a2f7f71` | not audited | P1.21 |
 | `beonux-upgrade` | update tool, Rust, 2,691 lines, no dependencies | package at `5dfb88c`, 8 behind, not on main | overlaps beonux-ctl; duplicates transfers and the health unit | P1.17, P1.21 |
 | `beonux-recovery` | recovery tool, bash | package at `b72c56a`, 5 behind | 313 lines of untyped shell for the worst moment | P1.17 |

@@ -3,5 +3,13 @@
 version = 4
 
 [[package]]
+name = "beonux-decisions"
+version = "0.0.1"
+source = "git+https://github.com/beonux/beonux-decisions?rev=581fb8a31997a3bbf32bbf30f724ad6f09d2bda0#581fb8a31997a3bbf32bbf30f724ad6f09d2bda0"
+
+[[package]]
 name = "beonux-install"
 version = "0.0.1"
+dependencies = [
+ "beonux-decisions",
+]

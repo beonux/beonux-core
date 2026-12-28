@@ -19,6 +19,7 @@ import threading
 import time
 from pathlib import Path
 
+from vm_drivers import expect_drivers
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_settings import expect_settings
 
@@ -246,6 +247,7 @@ def case_signin(machine, _release):
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     expect_closed_network(machine)
+    expect_drivers(machine)
     expect_hidden_system(machine)
     expect_printing(machine)
     show_a_window(machine)

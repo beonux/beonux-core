@@ -167,6 +167,7 @@ class TestSignIn(WithGuest):
         for words, broken in (
             ("The desktop opened after: wrong", {"pgrep -u beonux": (0, "42")}),
             ("Something listens on the network:\ntcp 0.0.0.0:22", {"ss -Htulnp": "tcp 0.0.0.0:22"}),
+            ("The image lacks parts that computers need:\nsound: firmware cirrus/", {"modinfo": "sound: firmware cirrus/"}),
             ("Looking for updates needs a password: Access denied", {"CheckNew": "Access denied"}),
             (r"Files would show partitions of the system: \['/dev/vda3='\]", {"UDISKS_IGNORE": "/dev/vda2=1\n/dev/vda3="}),
             (r"Files would show partitions of the system: \['/dev/vda2=1'\]", {"UDISKS_IGNORE": "/dev/vda2=1"}),

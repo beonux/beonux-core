@@ -23,6 +23,8 @@ struct Fake {
     /// The file that cannot be read.
     unread: &'static str,
     sum: String,
+    /// Another line of the list.
+    more: String,
 }
 
 impl Fake {
@@ -38,6 +40,7 @@ impl Fake {
             unread: "",
             efi: "64\n",
             sum: "ab".repeat(32),
+            more: String::new(),
         }
     }
 
@@ -79,7 +82,7 @@ impl System for Fake {
         match path {
             _ if path == self.unread => Err(format!("{path} cannot be read")),
             "/proc/cpuinfo" => Ok("flags : avx avx2 bmi1 bmi2 f16c fma movbe xsave abm".into()),
-            "/i/SHA256SUMS" => Ok(format!("{}  {IMAGE}\n", "ab".repeat(32))),
+            "/i/SHA256SUMS" => Ok(format!("{}  {IMAGE}\n{}", "ab".repeat(32), self.more)),
             _ => Ok(self.efi.into()),
         }
     }
@@ -165,6 +168,9 @@ fn nothing_is_written_unless_all_is_right() {
     assert!(refused(&|s| s.fails = "stty --file=/dev/tty -echo", &good, disk).contains("stty"));
     assert!(refused(&|s| s.fails = "stty --file=/dev/tty echo", &good, disk).contains("stty"));
     assert!(refused(&|s| s.sum = "cd".repeat(32), &good, disk).contains("damaged"));
+    assert!(refused(&|s| s.sum = "no".into(), &good, disk).contains("damaged"));
+    let two = |s: &mut Fake| s.more = format!("{}  beonux-v3_0.0.2.raw.zst\n", "ab".repeat(32));
+    assert!(refused(&two, &good, disk).contains("more than one image"));
     assert!(refused(&|s| s.disks = [""].into(), &good, None).contains("No disk here"));
     assert!(refused(&same, &good, Some("/dev/sdb")).contains("not a disk"));
     assert!(refused(&same, &["/dev/sdb"], None).contains("not a disk"));
@@ -196,7 +202,7 @@ fn a_signed_list_without_our_image_is_refused() {
     };
     assert!(install(&mut sys, &want)
         .unwrap_err()
-        .contains("exactly one image"));
+        .contains("names no image"));
 }
 
 #[test]

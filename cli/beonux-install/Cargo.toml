@@ -7,6 +7,8 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-core"
 
 [dependencies]
+# Our own, and proved: what may be erased, and which image is the signed one.
+beonux-decisions = { git = "https://github.com/beonux/beonux-decisions", rev = "581fb8a31997a3bbf32bbf30f724ad6f09d2bda0" }
 
 [profile.release]
 lto = "thin"

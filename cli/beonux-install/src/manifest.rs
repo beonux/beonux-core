@@ -3,8 +3,10 @@
 /// An image of the list: its checksum and its name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Image {
-    /// The SHA-256 checksum, 64 hexadecimal digits in lower case.
-    pub sum: String,
+    /// The SHA-256 checksum: its first and its last 128 bits.
+    pub sum: (u128, u128),
+    /// How many images of the list fit. Only one may be installed.
+    pub entries: u32,
     /// The name of the file, without a folder.
     pub name: String,
 }
@@ -28,11 +30,21 @@ fn is_image(name: &str, profile: &str) -> bool {
     version.is_some_and(is_version)
 }
 
-/// The one image of `profile` in a list that `sha256sum` wrote.
+/// A SHA-256 checksum from its 64 hexadecimal digits.
+#[must_use]
+pub fn checksum(text: &str) -> Option<(u128, u128)> {
+    if text.len() != 64 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let half = |part| u128::from_str_radix(part, 16).ok();
+    half(&text[..32]).zip(half(&text[32..]))
+}
+
+/// The first image of `profile` in a list that `sha256sum` wrote, and how many there are.
 ///
 /// # Errors
 ///
-/// When there is none, more than one, or its checksum is not one.
+/// When there is none, or its checksum is not one.
 pub fn select(list: &str, profile: &str) -> Result<Image, String> {
     let entries = list
         .lines()
@@ -46,17 +58,14 @@ pub fn select(list: &str, profile: &str) -> Result<Image, String> {
         )
     });
     let mut fits = named.filter(|(_, name)| is_image(name, profile));
-    let (Some((sum, name)), None) = (fits.next(), fits.next()) else {
-        return Err(format!(
-            "The list does not name exactly one image for {profile}."
-        ));
-    };
-    if sum.len() != 64 || !sum.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(format!("The checksum of {name} is not one."));
-    }
+    let (sum, name) = fits
+        .next()
+        .ok_or_else(|| format!("The list names no image for {profile}."))?;
+    let sum = checksum(sum).ok_or_else(|| format!("The checksum of {name} is not one."))?;
     Ok(Image {
-        sum: sum.to_ascii_lowercase(),
+        sum,
         name: name.into(),
+        entries: fits.fold(1, |count, _| count + 1),
     })
 }
 
@@ -79,14 +88,15 @@ mod tests {
         ]);
         let found = select(&text, "beonux-v3").unwrap();
         assert_eq!(found.name, "beonux-v3_0.0.1-dev.111.raw.zst");
-        assert_eq!(found.sum, "ab".repeat(32));
+        let half = u128::from_str_radix(&"ab".repeat(16), 16).unwrap();
+        assert_eq!((found.sum, found.entries), ((half, half), 1));
         assert!(select(&text, "beonux-v4").is_err());
     }
 
     #[test]
-    fn two_images_are_refused() {
+    fn two_images_are_counted() {
         let text = list(&["beonux-v3_0.0.1.raw.zst", "beonux-v3_0.0.2.raw.zst"]);
-        assert!(select(&text, "beonux-v3").is_err());
+        assert_eq!(select(&text, "beonux-v3").unwrap().entries, 2);
     }
 
     #[test]
