@@ -51,8 +51,8 @@ The owner signed the work of the night of 27 to 28 December this morning: it is 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; screen sharing; input methods; blur |
-| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the program for Spawn Agent (D79); the new place of the pill (D89); agents that report their status; a real touch screen |
-| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the colours of D80 in the icons, press kit and website; two more pairs (F213); the print icons (D82) |
+| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the new place of the pill (D89), drawn in four ways for the owner to choose; Spawn Agent seen in an image (D79: a person names the program under Windows in System Settings); agents that report their status; a real touch screen |
+| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the colours of D80 in the icons, press kit and website; two more pairs (F213) |
 | Coverage of Python | Partial | every line runs in a test in beonux-ai, settings, calamares, iso, recovery, upgrade, plymouth, decisions, press, wiki, icons (11,285 lines), fonts (1,841) and here (2,707); CI holds it; fuzz targets are not counted | the shell (QML and Go) has no gate |
 | Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 93.54 % of 3,716 lines as CI's compiler counts them, and CI holds 93.5 | the lines for a real graphics card, other consoles and faults of the system |
 
@@ -211,6 +211,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D107 | Beonux 0.0.1 installs no update by itself. The owner, through the website's session, to "Should Beonux ever install updates by itself? I recommend no for 0.0.1.": "no" | 2026-12-28 | P1.5; built that way since beonux-core ab53bdb55 |
 | D108 | A normal search in the launcher finds files too. The owner, through the website's session, to "Should a normal launcher search find files in 0.0.1, without the ?, if it doesn't delay the image?": "yes" | 2026-12-28 | P0.21; only once "Read your files" is on, which stays off at first |
 | D109 | People download Beonux from the releases page of beonux-core. The owner, through the website's session: "yes" | 2026-12-28 | P1.25 |
+| D110 | The minimum product is what answers ten everyday problems of other systems "perfectly". The owner, through the website's session: "Tell @beonux-core that beonux MUST find a way to answers perfectly these 10 pain points this is the MVP" | 2026-12-28 | P1.40; the ten are those of the website's page "Everyday problems" |
+| D111 | Updates install only when the person starts them, and a clear message says when one is ready. The owner, through the A9 session, to that recommendation: "yes" | 2026-12-28 | P1.40; the notice is on since beonux-shell 1603848c7 |
 
 ## 3. Snapshot
 
@@ -663,6 +665,9 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F243 | High | Architecture and Features | The installer could not make a start partition: `systemd-repart` needs `mkfs.vfat`, which the image does not have | CI run 52297819379; the partition is copied by blocks now, tried by the A9 session on dev.117 with exit status 0 at every step | Verified | Partial | P1.25 |
 | F244 | High | Security and Supply Chain | A copied start partition would give every computer made from one key the same `random-seed` and `boot-secret-mixin` | the A9 session, dev.117; both are deleted on the disk, and the image test compares them | Verified | Partial | P1.25 |
 | F245 | Medium | Product, DX and Observability | The launcher asked `dsearch` for files, a program that the image does not have, so it never found one | `quickshell/Services/DSearchService.qml` before beonux-shell 9b33626c0; it asks beonux-search now | Read | Partial | P0.21 |
+| F246 | Medium | Product, DX and Observability | The text size still did not reach the apps: the setting read `isGreeterMode`, a name that left the shell with its start screen | CI runs 52301364993 and 52302861767, sign-in test; removed in beonux-shell 1603848c7 | Verified | Partial | P1.34 |
+| F247 | High | Architecture and Features | After an installation that ended well, the computer does not start from the new disk: the firmware goes on to the network | CI runs 52301364993 and 52302861767, install test; the cause is not known yet | Verified | Next | P1.5 |
+| F248 | Medium | Product, DX and Observability | Nobody was told that an update is ready: the notice was off | `updaterNotify` in `SettingsSpec.js`; on since beonux-shell 1603848c7 | Read | Partial | P1.40 |
 
 ## 7. The Plan
 
@@ -739,6 +744,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.37 Preview, Video and Music | Added | Next | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
 | P1.38 Drivers for every computer we name | Added | Next | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
 | P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
+| P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1692,6 +1698,34 @@ petitcarnets = "=0.0.12"
 - **Rollback:** a computer without a passing test is not named as supported.
 - **Effort:** L · **Depends on:** P0.6, P1.38, D102 · **Owner:** Sebastien Rousseau
 
+#### P1.40. Ten Everyday Problems
+
+- **Problem:** The owner made these ten the minimum product (D110). Three are answered and wait for proof; the others lack a part.
+- **Change:** what the table calls missing.
+
+| Problem | There Today | Missing | Done When, on the Image |
+| --- | --- | --- | --- |
+| 1. Too many windows | a row that scrolls, an overview, groups | nothing known | a window on a second screen returns to it after the cable was out |
+| 2. Files tied to an account | no account online, ordinary folders | nothing known | a new account signs in and saves a file without a network |
+| 3. Ads and tracking | none in the desktop; names go to the router only | the record of the first hour, repeated | one hour of traffic holds only addresses that the privacy page names |
+| 4. An assistant nobody asked for | off until asked, on this computer, files only with permission | a run with a real model on the private socket | before the first yes no model runs; after it, an answer comes with the network off |
+| 5. Updates at a bad time | nothing installs by itself; a notice when one is ready | trying, keeping and going back without a terminal | the three are done with the mouse alone, and files in the home folder are unchanged |
+| 6. Constant alerts | Do Not Disturb, rules for each app | silence for one app from its own alert, seen working; calm defaults | one click on an alert silences its app; a new system shows no alert in its first ten minutes that needs nothing from the person |
+| 7. Settings nobody finds | one app, its search, and its settings in the launcher | other languages, French first | a French word finds its setting, in the app and in the launcher |
+| 8. A slow computer | 881 to 941 MB without a program open | start, battery and sleep on a laptop; less memory (P1.26) | numbers of one real laptop, against written limits |
+| 9. Files nobody finds | the launcher finds them once "Read your files" is on | the permission within reach where a person searches | the first search offers the switch, and the next one finds the file |
+| 10. Phones and other devices | nothing | screen sharing in calls, a link to phones, Steam from Bazaar | a call shows a screen; a photo comes from a phone; a game starts |
+
+- **State:** Next. The notice of updates is written. Screen sharing waits for the trial of `xdg-desktop-portal-wlr`, and a link to phones for the owner's choice.
+- **Files:** beonux-shell, beonux-settings, beonux-upgrade, `scripts/vm_*.py`.
+- **Interface:** Updates in System Settings: Try it once, Keep it, Go back.
+- **Test first:** each line of the table fails on 0.0.1-dev.126 or has no test.
+- **Done when:** each of the ten has passed its test on the image, and problems 8 and 10 on a real computer too.
+- **Gate:** the sign-in image test; the report of P1.39. The website changes a verdict only after that.
+- **Breaking:** none.
+- **Rollback:** the website names the part that does not work.
+- **Effort:** L · **Depends on:** D79, D107, D108, D110, D111 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1833,7 +1867,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
