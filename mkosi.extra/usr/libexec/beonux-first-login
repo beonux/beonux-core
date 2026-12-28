@@ -59,8 +59,10 @@ done
 [ -f "${HOME}/.config/gtk-4.0/settings.ini" ] || \
     install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-4.0/settings.ini"
 
+# GTK 3 would stay dark in light mode with the line that asks for dark. The shell names the theme instead.
 [ -f "${HOME}/.config/gtk-3.0/settings.ini" ] || \
-    install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-3.0/settings.ini"
+    grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
+        > "${HOME}/.config/gtk-3.0/settings.ini"
 
 # Optional default Flathub app (Chrome) — strictly opt-in
 # so first login produces zero unsolicited outbound network traffic by default.

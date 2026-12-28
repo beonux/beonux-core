@@ -102,9 +102,26 @@ class Gtk3ThemeTests(unittest.TestCase):
     def test_the_desktop_asks_for_the_theme(self):
         """GTK takes the name from here. GTK 4 apps ask for the same one, so it needs a sheet for them too."""
         settings = (SHARE / "glib-2.0/schemas/90_beonux.gschema.override").read_text(encoding="utf-8")
-        self.assertIn("\ngtk-theme='Beonux'\n", settings)
+        self.assertIn("\ngtk-theme='Beonux-dark'\n", settings)
         for sheet in SHEETS.values():
             self.assertTrue((THEME / "gtk-4.0" / sheet).is_file())
+
+
+    def test_the_dark_name_leads_to_the_dark_sheet(self):
+        """The shell changes between two names, for windows that know nothing else."""
+        for version in ("gtk-3.0", "gtk-4.0"):
+            sheet = SHARE / "themes/Beonux-dark" / version / "gtk.css"
+            goal = re.fullmatch(r'@import url\("(.+)"\);\n', sheet.read_text(encoding="utf-8"))[1]
+            self.assertEqual((sheet.parent / goal).resolve(), (THEME / version / "gtk-dark.css").resolve())
+
+    def test_no_file_of_a_person_forces_dark(self):
+        """One line in their settings made the window for files dark in light mode."""
+        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
+        command = re.search(r"^    (grep -vE .+?)$", login.split('gtk-3.0/settings.ini" ] ||')[1], re.M)[1].rstrip(" \\")
+        command = command.replace("/usr/share/beonux", str(SHARE / "beonux"))
+        kept = subprocess.run(["sh", "-c", command], capture_output=True, text=True, check=True).stdout
+        self.assertNotIn("dark-theme", kept)
+        self.assertIn("gtk-icon-theme-name=beonux-dark", kept)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 
 usage: generate-gtk3-theme.py [folder for themes]
 
-Disks is the one GTK 3 app in the image. It changes between both sheets with the desktop by itself.
+The shell sets the name Beonux when it is light and Beonux-dark when it is dark. Disks changes by itself.
 """
 import re
 import sys
@@ -68,9 +68,15 @@ def build(rules, themes):
         folder = themes / "Beonux/gtk-4.0"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{name}.css").write_text(f'@import url("resource:///org/gtk/libgtk/theme/Default/{name}.css");\n', encoding="utf-8")
-    (themes / "Beonux/index.theme").write_text(
-        "[Desktop Entry]\nType=X-GNOME-Metatheme\nName=Beonux\nComment=The colours of Beonux for GTK 3 apps\n\n"
-        "[X-GNOME-Metatheme]\nGtkTheme=Beonux\n", encoding="utf-8")
+    # The windows for files and for printing only know the name of a theme. This one is dark whatever they ask for.
+    for version in ("gtk-3.0", "gtk-4.0"):
+        folder = themes / "Beonux-dark" / version
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "gtk.css").write_text(f'@import url("../../Beonux/{version}/gtk-dark.css");\n', encoding="utf-8")
+    for name in ("Beonux", "Beonux-dark"):
+        (themes / name / "index.theme").write_text(
+            f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName={name}\nComment=The colours of Beonux for GTK 3 apps\n\n"
+            f"[X-GNOME-Metatheme]\nGtkTheme={name}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
