@@ -94,8 +94,8 @@ def expect_app(machine):
     told = machine.run(f"{SESSION} dms ipc call settings values clockFormat,appearance,weatherPlace")
     if json.loads(told or "{}") != {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}:
         raise Failure(f"The desktop does not tell the values of its settings: {told!r}")
-    # Apps follow the size of text, there and back.
-    for size in ("1.15", "1"):
+    # Apps follow the size of text, there and back. gsettings writes 1.15 as 1.1499999999999999, and 1.25 as it is.
+    for size in ("1.25", "1"):
         machine.run(f"{SESSION} dms ipc call settings set fontScale {size}")
         machine.wait_for("the size of text in apps",
                          f"{SESSION} gsettings get org.gnome.desktop.interface text-scaling-factor | grep -qE '^{size}([.]0)?$'", 15)
