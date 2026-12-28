@@ -633,6 +633,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F220 | High | Architecture and Features | The keyboard, trackpad, camera and sound inside a Mac with a T2 chip cannot work: the kernel of the image, `linux-cachyos`, has neither `apple-bce` nor its successor `t2bce`. The wiki said that it did | `.config` of `linux-cachyos-headers` 7.4.0-6 has no APPLE_BCE, 2026-12-28. The t2linux project keeps `t2bce` as patches for kernel 7.4 (`linux-t2-patches`, 1001 and 1002, pushed 2026-12-24); with the older driver such a Mac switched itself off after five days (t2linux/kernel issue 38) | Verified | Open | P1.38 |
 | F221 | High | Architecture and Features | Sound and microphone fail on many recent laptops with Intel processors: the image has the driver (SOF) but not its firmware, the package `sof-firmware`. The firmware for AMD laptops is there | the package lists of 2026-12-28: `amd/sof` is in `linux-firmware-amd`, `intel/sof` in no package of the image; not seen on a real laptop | Inferred | Open | P1.38 |
 | F222 | Medium | Product, DX and Observability | The image has no rules for the radio of each country, `wireless-regdb`, so Wi-Fi keeps to the channels that every country allows, and may not see a 5 GHz network. The owner has to approve the package | the same list has no `wireless-regdb`; not tried with a real card, 2026-12-28 | Inferred | Open | P1.38 |
+| F223 | Medium | Product, DX and Observability | In the dark mode the text on what is chosen, such as a tab of the launcher, had 6.6 to 1 since the accent became lighter | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-shell `d2c64cf4d` with a test that fails at the old tint (6.58); not yet seen in an image | Verified | Partial | P1.32 |
+| F224 | Low | Product, DX and Observability | A window that comes loose had the proportion of the screen, 1187 by 609, and not golden sides | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-makiniri `f0177c37e` with a test for three screens; not yet seen in an image | Verified | Partial | P1.32 |
 
 ## 7. The Plan
 
@@ -1644,7 +1646,9 @@ petitcarnets = "=0.0.12"
   8. starting from an encrypted disk, with the passphrase and with the recovery key (P0.6);
   9. a screen reader on the desktop;
   10. what a fresh system sends over the network, for one hour, by address;
-  11. the least memory: starting with 2, 4 and 8 GB, with the browser open;
+  11. the least memory: starting with 2, 4 and 8 GB, with the browser open. In a virtual machine, 0.0.1-dev.114
+      with 2 GB used 934 MB with Files, Document Viewer and a terminal open,
+      without swap (2026-12-28); a browser was not tried;
   12. Secure Boot: signed files, or the exact words that tell people to turn it off (P0.7).
 - **State:** Next. Tests 7, 8, 10 and 11 can first pass in a virtual machine; that does not replace the computers.
 - **Files:** `docs/HARDWARE.md`, `scripts/`.
