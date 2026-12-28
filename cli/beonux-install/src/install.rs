@@ -95,15 +95,16 @@ fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<Keyboard, String> 
     Err("No keyboard was chosen. Nothing was changed.".into())
 }
 
+/// Change how the terminal treats what is typed.
+fn terminal(how: &str) -> Call {
+    call(&format!("stty --file=/dev/tty {how}"))
+}
+
 /// Ask without showing what is typed.
 fn hidden<S: System>(sys: &mut S, question: &str) -> Result<String, String> {
-    let hush = |on: &str| Call {
-        words: ["stty", "--file=/dev/tty", on].map(String::from).into(),
-        input: None,
-    };
-    sys.run(&hush("-echo"))?;
+    sys.run(&terminal("-echo"))?;
     let answer = sys.ask(question);
-    sys.run(&hush("echo"))?;
+    sys.run(&terminal("echo"))?;
     sys.say("");
     answer
 }
@@ -165,7 +166,7 @@ fn change<S: System>(
     keys: &Keyboard,
     pass: &Secret,
 ) -> Result<Secret, String> {
-    sys.say("Writing Beonux to the disk. This takes some minutes.");
+    sys.say("Writing Beonux to the disk. This takes some minutes and cannot be stopped.");
     copy(sys, system, target)?;
     let table = sys.run(&call(&format!("sfdisk --dump {target}")))?;
     let root = disk::root(&table, target)?;
@@ -186,6 +187,19 @@ fn change<S: System>(
     let key = sys.run(&plan::recovery(&root, pass))?;
     sys.run(&call("sync"))?;
     Ok(Secret::new(key.trim()))
+}
+
+/// Change the disk while Control and C is no more than two keys: the disk is
+/// erased by then, and one that is written in part starts no computer. A
+/// terminal that cannot be told so does not stop the installation.
+fn unstopped<S: System>(
+    sys: &mut S,
+    work: impl FnOnce(&mut S) -> Result<Secret, String>,
+) -> Result<Secret, String> {
+    drop(sys.run(&terminal("-isig -echo")));
+    let done = work(sys);
+    drop(sys.run(&terminal("isig echo")));
+    done
 }
 
 /// Put Beonux on a disk.
@@ -248,7 +262,8 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
             "The disks have changed. Nothing was changed on them; please start again.".into(),
         );
     }
-    let key = change(sys, &system, &target.path, &keys, &pass).map_err(half)?;
+    let key = unstopped(sys, |sys| change(sys, &system, &target.path, &keys, &pass));
+    let key = key.map_err(half)?;
     keep(sys, &key)?;
     sys.say("Beonux is installed. Take the USB key out and start the computer again.");
     Ok(())

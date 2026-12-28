@@ -8,6 +8,7 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     erased='Ce programme installe Beonux sur un disque de cet ordinateur. Tout le contenu de ce disque sera effacé.'
     choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez EFFACER.'
     password='Tapez votre mot de passe et appuyez sur Entrée. Il ne s’affiche pas.'
+    stopped='L’installation a été arrêtée. Rien n’a été modifié.'
     close='Appuyez sur Entrée pour fermer cette fenêtre. '
     ;;
   *)
@@ -15,6 +16,7 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     erased='This puts Beonux on a disk of this computer. Everything on that disk is erased.'
     choice='You choose the disk, and nothing is written before you type ERASE.'
     password='Type your password and press Return. It is not shown.'
+    stopped='The installation was stopped. Nothing was changed.'
     close='Press Return to close this window. '
     ;;
 esac
@@ -22,7 +24,29 @@ esac
 # The welcome of a new account lies above every window, and would cover the recovery key.
 dms ipc call welcome close >/dev/null 2>&1
 
-printf '\e]2;%s\a%s\n%s\n\n%s\n' "$title" "$erased" "$choice" "$password"
-sudo /usr/bin/beonux-install
+# A terminal cuts a long line in the middle of a word, so break it between words.
+folded() {
+  local wide word line=''
+  read -r _ wide < <(stty size 2>/dev/null)
+  for word in $1; do
+    if [[ -n "$line" ]] && ((${#line} + ${#word} + 1 > ${wide:-80})); then
+      printf '%s\n' "$line"
+      line="$word"
+    else
+      line="${line:+$line }$word"
+    fi
+  done
+  printf '%s\n' "$line"
+}
+
+printf '\e]2;%s\a' "$title"
+folded "$erased"
+folded "$choice"
+echo
+folded "$password"
+# Control and C stop it until the disk is written; beonux-install turns them off for that time.
+early=''
+trap 'early=1' INT
+sudo /usr/bin/beonux-install || [[ -z "$early" ]] || printf '\n%s\n' "$stopped"
 echo
 read -rp "$close" _

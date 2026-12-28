@@ -17,6 +17,28 @@ pub fn said(words: &Language, text: &str) -> String {
     lines.collect::<Vec<_>>().join("\n")
 }
 
+/// A terminal cuts a long line in the middle of a word, so break it between
+/// words. A width of 0 leaves the text whole.
+#[must_use]
+pub fn folded(text: &str, width: usize) -> String {
+    let lines = text.split('\n').map(|line| fold(line, width));
+    lines.collect::<Vec<_>>().join("\n")
+}
+
+fn fold(line: &str, width: usize) -> String {
+    let long = |text: &str| width > 0 && text.chars().count() > width;
+    let (mut done, mut now) = (String::new(), String::new());
+    for piece in line.split_inclusive(' ') {
+        if !now.trim().is_empty() && long(&format!("{now}{}", piece.trim_end())) {
+            done += now.trim_end();
+            done.push('\n');
+            now.clear();
+        }
+        now += piece;
+    }
+    done + &now
+}
+
 /// The language that was chosen on the key, for the new system, in what
 /// `/etc/locale.conf` says. Only the name of a language goes over, nothing
 /// else that somebody may have written there.
@@ -74,6 +96,28 @@ mod tests {
             assert_eq!(said(&french, english), wanted);
             assert_eq!(said(&of("en_GB.UTF-8"), english), english);
         }
+    }
+
+    #[test]
+    fn every_reason_is_french_to_its_end() {
+        let french = of("fr_FR.UTF-8");
+        for part in include_str!("install.rs").split('"').skip(1).step_by(2) {
+            if part.ends_with('.') && part.contains(' ') && !part.contains('{') {
+                for sentence in said(&french, part).split(". ") {
+                    assert!(!part.contains(sentence), "{sentence}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_line_breaks_between_words() {
+        assert_eq!(folded("one two three", 7), "one two\nthree");
+        assert_eq!(folded("one two three", 0), "one two three");
+        assert_eq!(folded("  1  /dev/sda", 20), "  1  /dev/sda");
+        assert_eq!(folded("sera effacé.\nà nous", 12), "sera effacé.\nà nous");
+        assert_eq!(folded("sera effacé.", 11), "sera\neffacé.");
+        assert_eq!(folded("  incomprehensible", 5), "  incomprehensible");
     }
 
     #[test]

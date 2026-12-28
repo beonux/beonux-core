@@ -330,6 +330,27 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
 }
 
 #[test]
+fn nobody_stops_it_while_the_disk_is_written() {
+    for fails in ["nothing", "systemd-repart", "stty --file=/dev/tty -isig"] {
+        let mut sys = Fake::new(&["two words", "two words", "ERASE", KEY]);
+        sys.fails = fails;
+        let done = install(&mut sys, &want(Some("/dev/sda")));
+        assert_eq!(done.is_err(), fails == "systemd-repart", "{fails}");
+        let at = |start: &str| {
+            let mut ran = sys.ran.iter().map(|c| c.words.join(" "));
+            ran.position(|line| line.starts_with(start)).unwrap()
+        };
+        let [deaf, writes, hears] = [
+            "stty --file=/dev/tty -isig -echo",
+            "systemd-repart",
+            "stty --file=/dev/tty isig echo",
+        ]
+        .map(at);
+        assert!(deaf < writes && writes < hears, "{fails}");
+    }
+}
+
+#[test]
 fn a_recovery_key_that_nobody_wrote_down_is_said_to_be_so() {
     let start = ["two words", "two words", "ERASE"];
     let mut sys = Fake::new(&[&start[..], &["no"; 5]].concat());

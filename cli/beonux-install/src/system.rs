@@ -1,7 +1,7 @@
 //! The computer this runs on: its programs, its disks and the person.
 
 use crate::plan::Call;
-use crate::words::said;
+use crate::words::{folded, said};
 use beonux_settings_core::texts::Language;
 use std::io::{self, BufRead, Write};
 use std::process::{Command, Stdio};
@@ -39,6 +39,24 @@ pub struct Host<'a> {
     pub answers: &'a mut dyn BufRead,
     /// What the person reads.
     pub words: &'a Language,
+    /// How many letters a line of the terminal has; 0 when there is none.
+    pub width: usize,
+}
+
+/// How many letters a line of this terminal has; 0 when there is none.
+#[must_use]
+pub fn width() -> usize {
+    let told = Command::new("stty")
+        .arg("size")
+        .stdin(Stdio::inherit())
+        .output();
+    told.map_or(0, |told| columns(&String::from_utf8_lossy(&told.stdout)))
+}
+
+/// The second of the two numbers that `stty size` prints.
+fn columns(size: &str) -> usize {
+    let wide = size.split_whitespace().nth(1);
+    wide.and_then(|n| n.parse().ok()).unwrap_or(0)
 }
 
 /// Give `call` to a program, and what it said if it failed.
@@ -93,11 +111,11 @@ impl System for Host<'_> {
     }
 
     fn say(&mut self, line: &str) {
-        println!("{}", said(self.words, line));
+        println!("{}", folded(&said(self.words, line), self.width));
     }
 
     fn ask(&mut self, question: &str) -> Result<String, String> {
-        print!("{} ", said(self.words, question));
+        print!("{} ", folded(&said(self.words, question), self.width));
         let _ = io::stdout().flush();
         line(self.answers)
     }
@@ -115,6 +133,7 @@ mod tests {
         let mut host = Host {
             answers: &mut nobody,
             words: &Language::default(),
+            width: 80,
         };
         assert_eq!(
             host.run(&call("cat").reads(&Secret::new("two words"))),
@@ -135,10 +154,20 @@ mod tests {
     }
 
     #[test]
+    fn the_terminal_says_how_wide_it_is() {
+        assert_eq!(columns("24 80\n"), 80);
+        for none in ["", "24", "24 wide"] {
+            assert_eq!(columns(none), 0);
+        }
+        assert!(width() < 10_000);
+    }
+
+    #[test]
     fn a_question_ends_when_nobody_answers() {
         let mut host = Host {
             answers: &mut "yes\n".as_bytes(),
             words: &Language::default(),
+            width: 80,
         };
         host.say("A question comes.");
         assert_eq!(host.ask("Well?"), Ok("yes".into()));
@@ -154,6 +183,7 @@ mod tests {
         let mut host = Host {
             answers: &mut nobody,
             words: &Language::default(),
+            width: 80,
         };
         assert!(host.read("/etc/hosts").is_ok());
         assert!(host.read("/no/such").unwrap_err().starts_with("/no/such: "));
