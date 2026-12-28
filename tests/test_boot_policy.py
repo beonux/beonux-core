@@ -112,6 +112,16 @@ class BootPolicyTests(unittest.TestCase):
         initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
         self.assertIn(f"mkosi.extra/{folder}:/{folder}", initrd)
 
+    def test_the_initrd_has_no_message_bus(self):
+        """Some starts waited 90 seconds there for a bus that had already ended (F214)."""
+        initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
+        for unit in ("dbus.socket", "dbus-broker.service"):
+            folder = f"usr/lib/systemd/system/{unit}.d"
+            rule = ROOT / "mkosi.extra" / folder / "no-initrd.conf"
+            self.assertTrue(rule.is_file(), f"{unit} starts in the initrd")
+            self.assertRegex(rule.read_text(encoding="utf-8"), r"(?m)^ConditionPathExists=!/etc/initrd-release$")
+            self.assertIn(f"mkosi.extra/{folder}:/{folder}", initrd)
+
     def test_login_screen_uses_only_installed_qt_modules(self):
         """One import of a module the image lacks stops the whole login screen."""
         patch = (ROOT / "packages/dux-greeter/beonux-fonts.patch").read_text(encoding="utf-8")

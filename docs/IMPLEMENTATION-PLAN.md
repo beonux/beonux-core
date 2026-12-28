@@ -46,13 +46,13 @@ Scored by Claude on 2026-12-26 for `beonux/beonux-core` at `498263d`; Verificati
 
 ### Status on 2026-12-28
 
-The owner signed the work of the night of 27 to 28 December this morning: it is merged into `feat/v0.0.1` in all 16 repositories, and GitHub reports every signature valid. Nothing is released. niri has left the image: our own window manager runs the desktop, and eight images with it passed every test, the last in run 52234026018. A second round is on `night/v0.0.1` and waits for a new image and a signature: Dux Shell up to `76e9e2cadc`, four updates of GitHub actions, a narrower permission of the fuzzing job in seven repositories, and the lights of the keyboard (F211). The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
+The owner signed the work of the night of 27 to 28 December this morning: it is merged into `feat/v0.0.1` in all 16 repositories, and GitHub reports every signature valid. Nothing is released. niri has left the image: our own window manager runs the desktop, and eight images with it passed every test, the last in run 52234026018. The owner signed a second round the same day: Dux Shell up to `76e9e2cadc`, four updates of GitHub actions, a narrower permission of the fuzzing job in seven repositories, and the lights of the keyboard (F211). A third is on `night/v0.0.1`: the two colours of D80, the menu of the Dock (F210), dragging by a title bar (F216), the place of Welcome (F215), the symbol on the lock screen (F217) and our own test page (F212). The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; screen sharing; input methods; blur |
 | P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the program for Spawn Agent (D79); the new place of the pill (D89); agents that report their status; a real touch screen |
-| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the two colours of D80; the print icons (D82) |
+| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the colours of D80 in the icons, press kit and website; two more pairs (F213); the print icons (D82) |
 | Coverage of Python | Partial | every line runs in a test in beonux-ai, settings, calamares, iso, recovery, upgrade, plymouth, decisions, press, wiki, icons (11,285 lines), fonts (1,841) and here (2,707); CI holds it; fuzz targets are not counted | the shell (QML and Go) has no gate |
 | Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 93.54 % of 3,716 lines as CI's compiler counts them, and CI holds 93.5 | the lines for a real graphics card, other consoles and faults of the system |
 
@@ -189,7 +189,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D85 | All protection comes before any image, however long it takes: disk encryption, signing with Secure Boot, an enforced signature on `/usr`, a strict policy for search and assistant | 2026-12-28 | P0.6, P0.7, P0.21, P0.23 move into 0.0.1 |
 | D86 | A window dragged by its own title bar pops out where it is dropped. It is put away only with Super | 2026-12-28 | P1.35 |
 | D87 | The first start asks for the place of the clock | 2026-12-28 | P1.6, P1.34 |
-| D88 | Apps for pictures, videos and music, word for word: "viim for pictures, COSMIC Player for videos, and termusic for music". Each package joins after its size, licence and dependencies are known and the owner approves it by name | 2026-12-28 | P1.24 |
+| D88 | Superseded by D97. Apps for pictures, videos and music, word for word: "viim for pictures, COSMIC Player for videos, and termusic for music". Each package joins after its size, licence and dependencies are known and the owner approves it by name | 2026-12-28 | P1.24 |
 | D89 | The place of the action pill: a new place is drawn first, then chosen | 2026-12-28 | P1.36 |
 | D90 | 0.0.1 waits for the whole Beonux font family | 2026-12-28 | P1.32 |
 | D91 | Recovery is made now, not after the launch | 2026-12-28 | P0.9 |
@@ -198,6 +198,10 @@ The critical findings of plan version 2 (default root password, default user, au
 | D94 | Opening Document Viewer from the launcher brings back its first window | 2026-12-28 | P1.34 |
 | D95 | Money: sponsorship for now; paid support is tested after the signed image | 2026-12-28 | section 8 |
 | D96 | The first image also needs, word for word: "Tests for everything ... All must be 100%", and "scorecards, golden ratio in all and translations" | 2026-12-28 | P0.11, P1.30, P1.32 |
+| D97 | Beonux makes its own apps for pictures, videos and music. The owner, word for word: "approved three new public repositories called beonux-preview, beonux-video and beonux-music, all fully done for v0.0.1", "all must share and reuse code as much as possible and be ultra optimised for beonux as well as ready to be decoupled for other distros". What they share is in beonux-common, under `MIT OR Apache-2.0` | 2026-12-28 | P1.37; supersedes D88. The four repositories were created on this day and are empty. New packages (`gstreamer`, `rusqlite`, a PDF library) still need the owner's approval by name |
+| D98 | Preview has an information button that shows what a PDF or a picture says about itself. In style it is close to GNOME's Image Viewer and Apple's Preview | 2026-12-28 | P1.37 |
+| D99 | The music app is built on the owner's own player, reamp, which works on Linux, Windows and macOS. It becomes public as `beonux-reamp`, from one signed commit, only once it meets the standards; the present repository stays private as an archive | 2026-12-28 | P1.37 |
+| D100 | The website waits for the signed image. The launch has no date | 2026-12-28 | P1.33; follows D84 |
 
 ## 3. Snapshot
 
@@ -614,9 +618,15 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F207 | Medium | Product, DX and Observability | When a window came, left or moved under a pointer that rested, no program was told, so a click without a move went to what was there before | the A9 session saw the old pointer shape on dev.103; `programs_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F208 | Medium | Product, DX and Observability | At a new scale of the screen a floating window kept its distance from the left and top, so Welcome ended at the right edge | the A9 session saw it on dev.103; a test in `crates/makiniri-layout/src/strip_loose_tests.rs` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F209 | Medium | Verification and Reliability | The check that beonux-shell builds on the newest Dux Shell runs for a pull request and once a day, not on the night branch. So 21 new commits of Dux Shell went unseen until the merge, whose check failed | CI run 52253725498, 2026-12-28 | Verified | Partial | P1.15 |
-| F210 | Low | Product, DX and Observability | The menu of a dock icon stays open after Escape and after a click on the empty desktop, and when a new window opens | the A9 session on image 0.0.1-dev.108, light, one run each, 2026-12-28; the same click closes the weather panel; `DockContextMenuBase.qml` takes no keyboard focus. Cause of the click, from the A9's trace: our window manager gives the keyboard to the window behind when a bar without keys is clicked, and the shell then drops the click; a trial repair closes the menu 9 times of 9 on the A9 | Read | Next | P1.35 |
+| F210 | Low | Product, DX and Observability | The menu of a dock icon stays open after Escape and after a click on the empty desktop, and when a new window opens | the A9 session on image 0.0.1-dev.108, light, one run each, 2026-12-28; the same click closes the weather panel; `DockContextMenuBase.qml` takes no keyboard focus. Cause of the click, from the A9's trace: our window manager gives the keyboard to the window behind when a bar without keys is clicked, and the shell then drops the click; a trial repair closes the menu 9 times of 9 on the A9. Repaired in beonux-makiniri `094c34f98`, with a test that fails before it | Verified | Partial | P1.35 |
 | F211 | Medium | Product, DX and Observability | The lights for Caps Lock, Num Lock and Scroll Lock stayed dark on every keyboard, so the shell's sign in the bar could not show either | the A9 session on image 0.0.1-dev.108; `lights_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
-| F212 | Low | Product, DX and Observability | The shell still holds the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Read | Open | P1.34 |
+| F212 | Low | Product, DX and Observability | The shell held the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Verified | Partial | P1.34 |
+| F213 | Medium | Product, DX and Observability | Two pairs of colours stay below 7:1 after D80: the accent in light on a row straight on the page (6.78), and quiet text in dark on a raised panel with the tint of the accent (6.90) | calculated by `panel-contrast.test.mjs` in beonux-shell, 2026-12-28 | Verified | Open | P1.32 |
+| F214 | High | Verification and Reliability | Some starts hang for 90 seconds in the first stage. A service there waits for a message bus that has already ended | the A9 session in virtual machines: 3 of 30 starts of 0.0.1-dev.111 with a slowed processor; `KillMode=mixed` does not help (6 of 54 against 5 of 54), 2026-12-28 | Verified | Open | P1.24 |
+| F215 | Low | Product, DX and Observability | Welcome opened 28 pixels too low at some sign-ins, because it opened before the bars had their space | the A9 session: 3 of 9 sign-ins on 0.0.1-dev.108, 5 of 9 on dev.111; a test in `strip_loose_tests.rs` of beonux-makiniri has the rule now; not yet seen in an image, 2026-12-28 | Inferred | Partial | P1.35 |
+| F216 | Medium | Product, DX and Observability | A window dragged by its own title bar was put away, where a person expects it to move (D86) | the A9 session on 0.0.1-dev.111; a test in `linux/tests/programs_test.py` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
+| F217 | Low | Product, DX and Observability | The lock screen had an empty circle where the Beonux symbol belongs, when an account names a picture that is not there; its password field had corners of another size | the A9 session on 0.0.1-dev.111; the repair shows the symbol in Quickshell on a virtual screen; not yet seen in an image, 2026-12-28 | Verified | Partial | P1.32 |
+| F218 | Low | Performance and Resources | `ldconfig.service` takes about 3 seconds at the first start | the A9 session on 0.0.1-dev.111, 2026-12-28 | Read | Open | P1.24 |
 
 ## 7. The Plan
 
@@ -690,6 +700,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.34 System Settings | Added | Next | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
 | P1.35 Our own window manager | Added | Next | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
 | P1.36 Rings, pills and clusters | Added | Next | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
+| P1.37 Preview, Video and Music | Added | Next | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1582,6 +1593,20 @@ petitcarnets = "=0.0.12"
 - **Rollback:** the buttons of System Settings, which stay until this is done.
 - **Effort:** L · **Depends on:** D77, P1.35 · **Owner:** Sebastien Rousseau
 
+#### P1.37. Preview, Video and Music
+
+- **Problem:** The image has no app of ours for pictures, videos or music.
+- **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
+- **State:** Next. The four repositories exist and are empty. The code starts when the owner has approved the packages by name.
+- **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
+- **Interface:** each app opens the files given on its command line; MPRIS for what plays.
+- **Test first:** a picture, a PDF, a video and a song opened from Files start no app of ours today.
+- **Done when:** each app opens its files from Files in the image; memory and start are measured against a written limit; every decision has a test, a benchmark and a proof; Papers leaves when Preview shows every PDF of the test set.
+- **Gate:** the checks of each repository; the sign-in image test here.
+- **Breaking:** Preview replaces Papers.
+- **Rollback:** install Papers.
+- **Effort:** L · **Depends on:** D45, D97, D98, D99 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1723,7 +1748,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -1851,6 +1876,10 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux-press` | press kit | none | template proofs and fuzzing | P1.18, P1.19 |
 | `beonux.github.io` | website | none | template proofs and fuzzing | P1.18, P1.19 |
 | `.github` | organisation defaults | none | no settings file | P0.19 |
+| `beonux-common` | code that the apps share, in Rust | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-preview` | pictures and PDFs | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-video` | videos | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-music` | music | none yet | created on 2026-12-28, empty | P1.37 |
 
 **Order of dependency:** beonux-decisions feeds beonux-upgrade. beonux-fonts, beonux-icons, beonux-shell, beonux-settings, beonux-ai, beonux-plymouth, beonux-upgrade and beonux-recovery feed beonux-core; beonux-core feeds beonux-iso; the wiki, press kit and website describe the result. Release in that order.
 

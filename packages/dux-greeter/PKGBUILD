@@ -11,7 +11,7 @@ depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 # The shell commit whose icon list the login screen shares; its package installs the drawings.
-_shell=2ae8a44740d9b1713e297280dd7b87d075da7808
+_shell=16401066878468dca97f8956b22c824cb3ada4a4
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
@@ -20,7 +20,7 @@ source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=$
 sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
             'a603448027f784a49b718f4f63eec011460661caa314bfe07fafcb54becb893d'
-            'd1be26a95be38e49351500f37830818dde2cb84d35f5daff82ed53dd229bb873'
+            '425859e2f7779264bd61ab0b6cd1e9a2bb12f7c3d0f8ee8f7f462969ac93a167'
             'f48ccb9e81e0b543aae6e7c55886a8c9a1082b49c71e4b1875dea3a443cad29e')
 
 prepare() {
@@ -41,6 +41,9 @@ prepare() {
     local field=quickshell/Modules/Greetd/GreeterAuthWidget.qml
     grep -q 'root.contained ? Theme.outline :' "$field"
     sed -i 's/root.contained ? Theme.outline :/root.contained ? Theme.surfaceVariantText :/' "$field"
+    # The password field has the 13 px corner of our scale, as on the lock screen.
+    grep -q 'radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)' "$field"
+    sed -i 's/radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)/radius: 13/' "$field"
     # Bold is the real Bold of our fonts. From 700 on Qt adds a bold of its own to it.
     local style=dux-qml-common/DCommon/Common/Style.qml
     grep -q 'Math.min(Font.Black, weight + fontWeight' "$style"
