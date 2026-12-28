@@ -38,11 +38,11 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn('spawn "nautilus" "--new-window"', niri_config())
 
     def test_windows_follow_light_and_dark(self) -> None:
-        """The shell writes ring and shadow of the mode; its file comes after the fixed dark ones."""
+        """The shell writes the shadow of the mode; its file comes after the fixed dark one."""
         config = niri_config()
-        self.assertLess(config.index("active-color"), config.index('include optional=true "dms/colors.kdl"'))
+        self.assertLess(config.index("shadow {"), config.index('include optional=true "dms/colors.kdl"'))
         tokens = json.loads((SHARE / "beonux/theme/tokens.json").read_text(encoding="utf-8"))
-        self.assertIn(f'active-color "{tokens["dark"]["window_ring"]}"', config)
+        self.assertNotIn("focus-ring", config, "the window manager draws it, in colours of its own")
         self.assertIn(f'color "{tokens["dark"]["window_shadow"]}"', config)
 
     def test_saved_passwords_open_at_sign_in(self):
