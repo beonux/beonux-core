@@ -8,11 +8,11 @@ from vm_machine import Failure
 # For each part of a computer: the drivers it needs, and the files that the makers of the parts give for them.
 PARTS = {
     "Wi-Fi": ("iwlwifi ath11k_pci ath12k mt7921e mt7925e rtw88_pci rtw89_pci brcmfmac",
-              "iwlwifi- ath11k/ ath12k/ mediatek/mt7925/ rtw88/ rtw89/ brcm/"),
+              "regulatory.db iwlwifi- ath11k/ ath12k/ mediatek/mt7925/ rtw88/ rtw89/ brcm/"),
     "Bluetooth": ("btusb btintel_pcie hci_bcm4377", "intel/ibt- qca/ mediatek/BT_RAM rtl_bt/"),
     "network cable": ("r8169 r8152 e1000e igc", "rtl_nic/"),
     "graphics": ("amdgpu i915 xe", "amdgpu/ i915/ xe/"),
-    "sound": ("snd-hda-intel snd-usb-audio", "cirrus/"),
+    "sound": ("snd-hda-intel snd-usb-audio", "cirrus/ intel/sof/ intel/sof-ipc4/ amd/sof/"),
     "camera": ("uvcvideo", ""),
     "keyboard and trackpad": ("hid-apple hid-magicmouse hid-multitouch i2c-hid-acpi applespi usbhid", ""),
     "disks": ("nvme ahci uas usb-storage thunderbolt", ""),

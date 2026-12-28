@@ -15,14 +15,34 @@ const OTHER: &str =
     "af am ara az bd bg brai bt by eg et ge gn gr il in iq ir kg kh kz la lk ma mk mn \
                      mv my np pk rs ru sy th tj tz ua uz vn";
 
-/// The layout that the start uses for the keyboard `name`, if there is one.
+/// What is written about a keyboard.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Keyboard {
+    /// For the question of the passphrase, at every start.
+    pub start: String,
+    /// For the sign-in screen and the desktop.
+    pub desktop: String,
+}
+
+/// The keyboard with this short name, if there is one.
 ///
 /// A passphrase has plain letters only, so a keyboard with others is used as
-/// a US one there, as its keys are marked too.
+/// a US one at the start, as its keys are marked too. The desktop gets both,
+/// and the left Alt with Shift changes between them.
 #[must_use]
-pub fn layout(name: &str) -> Option<&'static str> {
-    let find = |all: &'static str| all.split_whitespace().find(|known| *known == name);
-    find(LATIN).or_else(|| find(OTHER).map(|_| "us"))
+pub fn named(name: &str) -> Option<Keyboard> {
+    let is_in = |all: &str| all.split_whitespace().any(|known| known == name);
+    let line = |layout: &str| format!("XKBLAYOUT={layout}\n");
+    if is_in(LATIN) {
+        return Some(Keyboard {
+            start: line(name),
+            desktop: line(name),
+        });
+    }
+    is_in(OTHER).then(|| Keyboard {
+        start: line("us"),
+        desktop: line(&format!("us,{name}")) + "XKBOPTIONS=grp:alt_shift_toggle\n",
+    })
 }
 
 /// The partition that the computer starts from, in what `sfdisk --dump` says
@@ -42,12 +62,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_a_keyboard_with_plain_letters_is_used_as_it_is() {
-        for (name, used) in [("de", "de"), ("us", "us"), ("ru", "us"), ("vn", "us")] {
-            assert_eq!(layout(name), Some(used));
+    fn a_keyboard_with_other_letters_has_two_layouts() {
+        for name in ["de", "us"] {
+            let found = named(name).unwrap();
+            assert_eq!(found.start, format!("XKBLAYOUT={name}\n"));
+            assert_eq!(found.desktop, found.start);
         }
+        let russian = named("ru").unwrap();
+        assert_eq!(russian.start, "XKBLAYOUT=us\n");
+        assert!(russian
+            .desktop
+            .starts_with("XKBLAYOUT=us,ru\nXKBOPTIONS=grp:"));
         for name in ["", "german", "DE", "de fr", "de\nX=1"] {
-            assert_eq!(layout(name), None, "{name:?}");
+            assert_eq!(named(name), None, "{name:?}");
         }
     }
 

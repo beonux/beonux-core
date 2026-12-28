@@ -49,7 +49,7 @@ pub fn grow(disk: &str, number: u32) -> Vec<Call> {
     ]
 }
 
-/// Write the keyboard layout to the partition `start`, for the question of
+/// Write the keyboard `layout` to the partition `start`, for the question of
 /// the passphrase.
 #[must_use]
 pub fn keyboard(start: &str, layout: &str) -> Vec<Call> {
@@ -59,7 +59,7 @@ pub fn keyboard(start: &str, layout: &str) -> Vec<Call> {
         call(&format!("mkdir --parents {at}")),
         call(&format!("mount {start} {at}")),
         call(&format!("mkdir --parents {at}/{folder}")),
-        call(&format!("tee {at}/{file}")).reads(&Secret::new(&format!("XKBLAYOUT={layout}\n"))),
+        call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
         call(&format!("umount {at}")),
     ]
 }
@@ -67,9 +67,10 @@ pub fn keyboard(start: &str, layout: &str) -> Vec<Call> {
 /// Take the files of `root` aside, encrypt it, and put them back.
 ///
 /// The partition keeps its type and its number, so the system finds it by
-/// itself and asks for the passphrase.
+/// itself and asks for the passphrase. The desktop's keyboard `layout` goes in
+/// with the files.
 #[must_use]
-pub fn encrypt(root: &str, pass: &Secret) -> Vec<Call> {
+pub fn encrypt(root: &str, pass: &Secret, layout: &str) -> Vec<Call> {
     let (from, to, files) = (
         format!("{WORK}/from"),
         format!("{WORK}/to"),
@@ -98,6 +99,7 @@ pub fn encrypt(root: &str, pass: &Secret) -> Vec<Call> {
         call(&format!(
             "tar {all} --directory {to} --extract --file {files}"
         )),
+        call(&format!("tee {to}/etc/vconsole.conf")).reads(&Secret::new(layout)),
         call(&format!("umount {to}")),
         call(&format!("cryptsetup close {OPEN}")),
         call(&format!("rm --recursive {WORK}")),
@@ -137,7 +139,7 @@ mod tests {
 
     #[test]
     fn the_files_leave_before_the_partition_is_erased_and_return_after() {
-        let steps = encrypt("/dev/sda8", &Secret::new("two words"));
+        let steps = encrypt("/dev/sda8", &Secret::new("two words"), "");
         let at = |start: &str| {
             let is = |c: &Call| c.words.join(" ").starts_with(start);
             steps.iter().position(is).expect("a step")
@@ -150,6 +152,7 @@ mod tests {
             at("cryptsetup open"),
             at("mkfs.btrfs --quiet /dev/mapper/beonux-install"),
             at("tar --acls --xattrs --xattrs-include=* --numeric-owner --directory /run/beonux-install/to --extract"),
+            at("tee /run/beonux-install/to/etc/vconsole.conf"),
             at("cryptsetup close"),
         ];
         assert!(order.is_sorted(), "{order:?}");
@@ -158,7 +161,7 @@ mod tests {
     #[test]
     fn no_secret_is_an_argument_or_shows() {
         let pass = Secret::new("two-words");
-        let mut steps = encrypt("/dev/sda8", &pass);
+        let mut steps = encrypt("/dev/sda8", &pass, "");
         steps.push(recovery("/dev/sda8", &pass));
         steps.extend(grow("/dev/sda", 8));
         steps.extend(tidy());

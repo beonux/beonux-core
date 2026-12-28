@@ -134,6 +134,7 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
     assert_eq!(tee.input, Some(Secret::new("XKBLAYOUT=de\n")));
     assert!(sys.ran("sfdisk --quiet --no-reread --partno 8 /dev/sda"));
     assert!(sys.ran("cryptsetup luksFormat --batch-mode --type luks2 --key-file - /dev/sda8"));
+    assert!(sys.ran("tee /run/beonux-install/to/etc/vconsole.conf"));
     let said = sys.said.join("\n");
     assert!(said.contains(KEY) && !said.contains("two words"));
     assert!(sys.said.last().unwrap().starts_with("Beonux is installed."));

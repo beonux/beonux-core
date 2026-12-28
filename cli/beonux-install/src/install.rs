@@ -2,7 +2,7 @@
 
 use crate::computer;
 use crate::disk::{self, Disk};
-use crate::keyboard;
+use crate::keyboard::{self, Keyboard};
 use crate::manifest::{self, Image};
 use crate::options::Options;
 use crate::plan::{self, call, Call};
@@ -104,17 +104,17 @@ fn pick<S: System>(sys: &mut S, want: &Options) -> Result<Disk, String> {
     disk::choose(&all, path.trim()).cloned()
 }
 
-/// The layout for the question at every start, from the options or a person.
-fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<&'static str, String> {
+/// The keyboard, from the options or a person.
+fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<Keyboard, String> {
     if let Some(name) = &want.keyboard {
-        return keyboard::layout(name).ok_or_else(|| format!("There is no keyboard {name}."));
+        return keyboard::named(name).ok_or_else(|| format!("There is no keyboard {name}."));
     }
     for _ in 0..TRIES {
         let name =
             sys.ask("Which keyboard do you have? Its short name, such as us, gb, fr or de:")?;
-        if let Some(layout) = keyboard::layout(name.trim()) {
+        if let Some(found) = keyboard::named(name.trim()) {
             sys.ask("Type some letters to see that they come out right, then press Return:")?;
-            return Ok(layout);
+            return Ok(found);
         }
         sys.say("There is no keyboard of that name.");
     }
@@ -169,7 +169,7 @@ fn change<S: System>(
     sys: &mut S,
     image: &str,
     target: &str,
-    layout: &str,
+    keys: &Keyboard,
     pass: &Secret,
 ) -> Result<Secret, String> {
     sys.say("Writing Beonux to the disk. This takes some minutes.");
@@ -180,10 +180,10 @@ fn change<S: System>(
     let root = disk::root(&table, target)?;
     let start = keyboard::partition(&table, target)?;
     sys.say("Encrypting the part for your files.");
-    let steps = plan::keyboard(&start, layout)
+    let steps = plan::keyboard(&start, &keys.start)
         .into_iter()
         .chain(plan::grow(target, root.number))
-        .chain(plan::encrypt(&root.path, pass));
+        .chain(plan::encrypt(&root.path, pass, &keys.desktop));
     for step in steps {
         sys.run(&step)?;
     }
@@ -235,7 +235,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         sys.say("This was a trial. Nothing was changed.");
         return Ok(());
     }
-    let layout = keyboard(sys, want)?;
+    let keys = keyboard(sys, want)?;
     let pass = passphrase(sys)?;
     sys.say(&format!("Everything on {} will be erased.", target.path));
     if sys.ask("Type ERASE to go on:")? != "ERASE" {
@@ -252,7 +252,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         sys,
         &format!("{}/{}", want.images, image.name),
         &target.path,
-        layout,
+        &keys,
         &pass,
     )
     .map_err(half)?;

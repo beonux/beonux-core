@@ -382,6 +382,8 @@ def case_install(machine, packed):
     leave_file(machine)
     expect_trial(machine, passes=True)
     expect_encrypted(machine)
+    # The keyboard of the question is also the one of the installed system.
+    machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.start(answer=lambda: open_with("recovery", key))
     machine.run("grep -qx keep /home/beonux/file")
 
