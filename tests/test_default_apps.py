@@ -241,6 +241,13 @@ class DefaultAppsTests(unittest.TestCase):
         for control in ("headerbar button", "windowcontrols > button", "window .navigation-sidebar > row", "popover modelbutton"):
             self.assertIn(control, large)
 
+    def test_the_launcher_sees_the_first_app(self):
+        """The shell watches only folders that are there when it starts, and Flatpak makes this one with its first app."""
+        made = (ROOT / "mkosi.extra/usr/lib/tmpfiles.d/beonux-apps.conf").read_text(encoding="utf-8")
+        folder = "/var/lib/flatpak/exports/share/applications"
+        for path in (folder, *map(str, Path(folder).parents[:3])):
+            self.assertIn(f"d {path} 0755 root root -\n", made)
+
     def test_terminal_opens_ready(self):
         """A window of Terminal is no login shell, so it had no prompt of ours, and zsh asked a new person questions."""
         zshrc = (ROOT / "mkosi.extra/etc/zsh/zshrc").read_text(encoding="utf-8")

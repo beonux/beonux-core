@@ -30,6 +30,7 @@ if fault == "stops":
 if fault == "tells":
     print(first)
 assert ask("Type ERASE to go on:") == "ERASE"
+print("Keep this window open: it shows the recovery key at the end.")
 key = "abcdefgh-" * 7 + "abcdefgh"
 print(f"\n  {key}\n")
 assert ask("Type it to show that you have it:") == key
@@ -116,6 +117,7 @@ class TestInstallation(unittest.TestCase):
     def test_what_the_installer_gets_wrong_is_seen(self):
         """No key, a file left behind, and a secret in the journal."""
         self.fails("gave no recovery key:\nnone", self.guest(**{"python3 /run/person.py": "none"}))
+        self.fails("is-active beonux-writing", self.guest(**{"systemctl is-active beonux-writing": (3, "inactive")}))
         self.fails("test ! -e /run/beonux-install", self.guest(**{"test ! -e /run/beonux-install": (1, "")}))
         self.fails("journalctl", self.guest(**{"! journalctl": (1, vm_install.PASS)}))
 
@@ -151,19 +153,23 @@ class TestInstallation(unittest.TestCase):
 class TestPerson(unittest.TestCase):
     """The answers at the terminal, given to a small installer that asks in the same words."""
 
-    def answer(self, fault):
+    def answer(self, fault, window="stays"):
         """Run both in a terminal of their own. Returns the end and the output."""
         with tempfile.TemporaryDirectory() as folder:
             installer, person = Path(folder, "installer.py"), Path(folder, "person.py")
             installer.write_text(INSTALLER, encoding="utf-8")
             person.write_text(vm_install.PERSON, encoding="utf-8")
-            done = subprocess.run([sys.executable, person, vm_install.PASS, sys.executable, installer, fault],
+            done = subprocess.run([sys.executable, person, vm_install.PASS, window, sys.executable, installer, fault],
                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, check=False)
         return done.returncode, done.stdout.strip(), done.stderr
 
     def test_the_key_comes_back(self):
         """Only the key is printed."""
         self.assertEqual(self.answer("none")[:2], (0, RECOVERY))
+
+    def test_a_person_can_close_the_window(self):
+        """That is while the disk is written, before there is a key."""
+        self.assertEqual(self.answer("none", "closes"), (0, "", ""))
 
     def test_each_fault_is_told(self):
         """An early end, a passphrase on the screen, and an exit status."""

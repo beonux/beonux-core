@@ -10,6 +10,10 @@ pub const WORK: &str = "/run/beonux-install";
 const LAYOUT: &str = "/usr/share/beonux/install";
 /// The files of a new system outside of `/usr`, as the image was built.
 pub const FILES: &str = "/usr/share/beonux/install/files.tar.zst";
+/// The unit that writes the disk.
+const UNIT: &str = "beonux-writing";
+/// Says until the next start that Beonux is on the disk. The window reads it.
+const DONE: &str = "/run/beonux-installed";
 /// The name of the opened partition while its files go in.
 const OPEN: &str = "beonux-install";
 
@@ -38,6 +42,30 @@ impl Call {
         self.input = Some(text.clone());
         self
     }
+}
+
+/// Write the disk in a unit of the system. Nothing that happens to the window
+/// reaches it: a person can close it or sign out, and the terminal can fail.
+/// `asked` has the passphrase, so it is read and never an argument.
+#[must_use]
+pub fn write(asked: &Secret) -> Call {
+    call(&format!(
+        "systemd-run --quiet --collect --pipe --wait --unit={UNIT} beonux-install --write"
+    ))
+    .reads(asked)
+}
+
+/// Ends well while that unit is at work.
+#[must_use]
+pub fn writes_now() -> Call {
+    call(&format!("systemctl is-active --quiet {UNIT}"))
+}
+
+/// Say that Beonux is on the disk, or forget it.
+#[must_use]
+pub fn mark(done: bool) -> Call {
+    let how = if done { "touch" } else { "rm --force" };
+    call(&format!("{how} {DONE}"))
 }
 
 /// Let programs write to the start files of the key, or not. systemd takes

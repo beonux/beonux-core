@@ -63,9 +63,12 @@ class InstallWordsTests(unittest.TestCase):
         for english, french in table().items():
             self.assertEqual(english.count("{}"), french.count("{}") + french.count("{*}"), english)
 
-    def window(self, installer, wide=60):
+    def window(self, installer, wide=60, installed=False):
         """What a person sees in a window of this width, with this in place of the installer."""
         with tempfile.TemporaryDirectory() as folder:
+            mark = Path(folder, "installed")
+            if installed:
+                mark.touch()
             for name, does in (("dms", ":"), ("sudo", installer)):
                 program = Path(folder, name)
                 program.write_text(f"#!/bin/sh\n{does}\n", encoding="utf-8")
@@ -73,7 +76,8 @@ class InstallWordsTests(unittest.TestCase):
             ours, theirs = pty.openpty()
             fcntl.ioctl(theirs, termios.TIOCSWINSZ, struct.pack("4H", 24, wide, 0, 0))
             os.write(ours, b"\n")  # the key that closes the window
-            env = dict(os.environ, PATH=f"{folder}:{os.environ['PATH']}", LC_ALL="fr_FR.UTF-8")
+            env = dict(os.environ, PATH=f"{folder}:{os.environ['PATH']}", LC_ALL="fr_FR.UTF-8",
+                       BEONUX_INSTALLED=str(mark))
             done = subprocess.run(  # noqa: S603
                 ["bash", str(WINDOW)], stdin=theirs, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,  # noqa: S607
                 env=env, check=False, timeout=20,
@@ -93,9 +97,17 @@ class InstallWordsTests(unittest.TestCase):
 
     def test_the_window_says_that_it_was_stopped(self):
         """Control and C before the disk is written; the window stays open."""
-        seen = self.window("kill -INT $PPID; exit 1")
-        self.assertIn("Rien n’a été modifié.", seen)
-        self.assertIn("fermer cette fenêtre", seen)
+        for stops in ("kill -INT $PPID; exit 1", "exit 130"):
+            seen = self.window(stops)
+            self.assertIn("Rien n’a été modifié.", seen, stops)
+            self.assertIn("fermer cette fenêtre", seen)
+        self.assertNotIn("Rien n’a été modifié.", self.window("exit 1"))
+
+    def test_the_window_does_not_deny_an_installation(self):
+        """Control and C at the recovery key: the disk is written by then."""
+        seen = " ".join(self.window("exit 130", installed=True).split())
+        self.assertIn("Beonux est installé", seen)
+        self.assertNotIn("Rien n’a été modifié", seen)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,8 @@ const OTHER: &str =
 /// What is written about a keyboard.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Keyboard {
+    /// Its short name.
+    pub name: String,
     /// For the question of the passphrase, at every start.
     pub start: String,
     /// For the sign-in screen and the desktop.
@@ -35,11 +37,13 @@ pub fn named(name: &str) -> Option<Keyboard> {
     let line = |layout: &str| format!("XKBLAYOUT={layout}\n");
     if is_in(LATIN) {
         return Some(Keyboard {
+            name: name.into(),
             start: line(name),
             desktop: line(name),
         });
     }
     is_in(OTHER).then(|| Keyboard {
+        name: name.into(),
         start: line("us"),
         desktop: line(&format!("us,{name}")) + "XKBOPTIONS=grp:alt_shift_toggle\n",
     })

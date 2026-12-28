@@ -9,6 +9,7 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez EFFACER.'
     password='Tapez votre mot de passe et appuyez sur Entrée. Il ne s’affiche pas.'
     stopped='L’installation a été arrêtée. Rien n’a été modifié.'
+    installed='Beonux est installé et votre phrase secrète l’ouvre. Vous n’avez pas confirmé la clé de récupération.'
     close='Appuyez sur Entrée pour fermer cette fenêtre. '
     ;;
   *)
@@ -17,6 +18,7 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     choice='You choose the disk, and nothing is written before you type ERASE.'
     password='Type your password and press Return. It is not shown.'
     stopped='The installation was stopped. Nothing was changed.'
+    installed='Beonux is installed and your passphrase opens it. You have not confirmed the recovery key.'
     close='Press Return to close this window. '
     ;;
 esac
@@ -44,9 +46,16 @@ folded "$erased"
 folded "$choice"
 echo
 folded "$password"
-# Control and C stop it until the disk is written; beonux-install turns them off for that time.
+# Control and C stop the questions, never the writing. sudo gives beonux-install a terminal of its own, so they reach
+# this window only at the password; after that the exit status says it: 130.
 early=''
 trap 'early=1' INT
-sudo /usr/bin/beonux-install || [[ -z "$early" ]] || printf '\n%s\n' "$stopped"
+sudo /usr/bin/beonux-install
+code=$?
+if [[ -n "$early" ]] || ((code == 130)); then
+  [[ -e "${BEONUX_INSTALLED:-/run/beonux-installed}" ]] && stopped="$installed"
+  echo
+  folded "$stopped"
+fi
 echo
 read -rp "$close" _

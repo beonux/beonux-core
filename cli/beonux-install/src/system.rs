@@ -4,7 +4,12 @@ use crate::plan::Call;
 use crate::words::{folded, said};
 use beonux_settings_core::texts::Language;
 use std::io::{self, BufRead, Write};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{channel, RecvTimeoutError};
+use std::time::Duration;
+
+/// How long a program may be silent before a person sees that it still works.
+const SILENT: Duration = Duration::from_secs(3);
 
 /// What an installation needs from the computer.
 pub trait System {
@@ -14,6 +19,14 @@ pub trait System {
     ///
     /// When it cannot start or does not end well: its name and what it said.
     fn run(&mut self, call: &Call) -> Result<String, String>;
+
+    /// Run a program that takes minutes: each line it prints is shown at once,
+    /// but the one that starts with `secret` is given back, without that word.
+    ///
+    /// # Errors
+    ///
+    /// When it cannot start or does not end well: what it said.
+    fn watch(&mut self, call: &Call, secret: &str) -> Result<String, String>;
 
     /// The text of a file.
     ///
@@ -59,37 +72,74 @@ fn columns(size: &str) -> usize {
     wide.and_then(|n| n.parse().ok()).unwrap_or(0)
 }
 
-/// Give `call` to a program, and what it said if it failed.
-fn start(call: &Call) -> Result<String, String> {
-    let name = &call.words[0];
-    let failed = |e: io::Error| format!("{name}: {e}");
-    let mut child = Command::new(name)
+/// Start a program and give it what it reads.
+fn begin(call: &Call) -> io::Result<Child> {
+    let mut child = Command::new(&call.words[0])
         .args(&call.words[1..])
         .env("LC_ALL", "C")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
-        .map_err(failed)?;
+        .spawn()?;
     let text = call.input.as_ref().map_or("", |s| s.reveal());
     // A program that needs no input may be gone already; its result tells.
     let _ = child
         .stdin
         .take()
         .map(|mut pipe| pipe.write_all(text.as_bytes()));
-    child.wait_with_output().map_err(failed).and_then(|done| {
-        let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
-        match done.status.success() {
-            true => Ok(text(&done.stdout)),
-            false => {
-                // One that was ended by a signal has said nothing.
-                let said = text(&done.stderr);
-                let how = done.status.to_string();
-                let said = Some(said.trim()).filter(|said| !said.is_empty());
-                Err(format!("{name}: {}", said.unwrap_or(&how)))
+    Ok(child)
+}
+
+/// What a program printed, or what it said if it did not end well.
+fn end(child: Child) -> Result<String, String> {
+    let done = child.wait_with_output().map_err(|e| e.to_string())?;
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
+    if done.status.success() {
+        return Ok(text(&done.stdout));
+    }
+    // One that was ended by a signal has said nothing.
+    let said = text(&done.stderr);
+    let said = Some(said.trim()).filter(|said| !said.is_empty());
+    Err(said.map_or_else(|| done.status.to_string(), String::from))
+}
+
+/// Show something. A window that is gone shows nothing, which stops no work.
+fn show(text: &str) {
+    let mut out = io::stdout();
+    drop(out.write_all(text.as_bytes()).and_then(|()| out.flush()));
+}
+
+impl Host<'_> {
+    /// Watch a program, with a dot for each time that it was `silent` so long.
+    fn follow(&mut self, call: &Call, secret: &str, silent: Duration) -> Result<String, String> {
+        let mut child = begin(call).map_err(|e| format!("{}: {e}", call.words[0]))?;
+        let (tell, told) = channel();
+        let lines = child.stdout.take().map(io::BufReader::new);
+        std::thread::spawn(move || {
+            let lines = lines.into_iter().flat_map(BufRead::lines);
+            lines
+                .map_while(Result::ok)
+                .try_for_each(|line| tell.send(line))
+        });
+        let (mut kept, mut dots) = (String::new(), false);
+        loop {
+            let next = told.recv_timeout(silent);
+            if next == Err(RecvTimeoutError::Timeout) {
+                show(".");
+                dots = true;
+                continue;
+            }
+            if std::mem::take(&mut dots) {
+                show("\n");
+            }
+            let Ok(line) = next else { break };
+            match line.strip_prefix(secret) {
+                Some(rest) => kept = rest.into(),
+                None => self.say(&line),
             }
         }
-    })
+        end(child).map(|_| kept)
+    }
 }
 
 /// The next line of `input`, without its end.
@@ -103,7 +153,13 @@ fn line(input: &mut dyn BufRead) -> Result<String, String> {
 
 impl System for Host<'_> {
     fn run(&mut self, call: &Call) -> Result<String, String> {
-        start(call)
+        let name = &call.words[0];
+        let child = begin(call).map_err(|e| format!("{name}: {e}"))?;
+        end(child).map_err(|e| format!("{name}: {e}"))
+    }
+
+    fn watch(&mut self, call: &Call, secret: &str) -> Result<String, String> {
+        self.follow(call, secret, SILENT)
     }
 
     fn read(&mut self, path: &str) -> Result<String, String> {
@@ -111,12 +167,11 @@ impl System for Host<'_> {
     }
 
     fn say(&mut self, line: &str) {
-        println!("{}", folded(&said(self.words, line), self.width));
+        show(&(folded(&said(self.words, line), self.width) + "\n"));
     }
 
     fn ask(&mut self, question: &str) -> Result<String, String> {
-        print!("{} ", folded(&said(self.words, question), self.width));
-        let _ = io::stdout().flush();
+        show(&(folded(&said(self.words, question), self.width) + " "));
         line(self.answers)
     }
 }
@@ -151,6 +206,29 @@ mod tests {
             .run(&call("no-such-program"))
             .unwrap_err()
             .starts_with("no-such-program: "));
+    }
+
+    #[test]
+    fn a_long_work_is_shown_and_its_secret_is_not() {
+        let mut nobody = io::empty();
+        let mut host = Host {
+            answers: &mut nobody,
+            words: &Language::default(),
+            width: 80,
+        };
+        let shell = |script: &str| Call {
+            words: ["sh", "-c", script].map(String::from).into(),
+            input: Some(Secret::new("abc")),
+        };
+        let long = shell("echo Checking; sleep 0.2; echo key $(cat); echo Done");
+        let quick = Duration::from_millis(20);
+        assert_eq!(host.follow(&long, "key ", quick), Ok("abc".into()));
+        assert_eq!(host.watch(&shell("echo Well"), "key "), Ok(String::new()));
+        let why = |script: &str, host: &mut Host| host.watch(&shell(script), "key ").unwrap_err();
+        assert_eq!(why("echo It broke. >&2; exit 1", &mut host), "It broke.");
+        assert!(why("kill -9 $$", &mut host).contains("signal: 9"));
+        let none = host.watch(&call("no-such-program"), "key ").unwrap_err();
+        assert!(none.starts_with("no-such-program: "));
     }
 
     #[test]

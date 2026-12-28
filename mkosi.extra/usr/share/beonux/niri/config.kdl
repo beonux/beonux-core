@@ -4,7 +4,7 @@
 input {
     keyboard {
         // No layout here: it is the one of the system, which the installation asks for.
-        repeat-delay 250
+        repeat-delay 400
         repeat-rate 40
         // Super and a letter goes to the app as Control and that letter: Super+C copies.
         // What is listed under binds never reaches an app.

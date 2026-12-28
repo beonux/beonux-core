@@ -31,6 +31,8 @@ struct Fake {
     /// The words that the kernel was started with.
     words: String,
     file: &'static str,
+    /// The unit of an earlier start is at work.
+    writing: bool,
 }
 
 impl Fake {
@@ -47,6 +49,7 @@ impl Fake {
             user: "0\n",
             words: format!("root=gpt-auto usrhash={HASH}"),
             file: "/efi/EFI/Linux/beonux-v3_0.0.1.efi\n",
+            writing: false,
         }
     }
 
@@ -75,11 +78,21 @@ impl System for Fake {
             "lsblk" => self.disks[0].into(),
             "sfdisk" => self.table.into(),
             "id" => self.user.into(),
+            "systemctl" if !self.writing => return Err("systemctl: exit status: 3".into()),
             "bootctl" if line.ends_with("esp-path") => "/efi\n".into(),
             "bootctl" => self.file.into(),
             "systemd-cryptenroll" => format!("{KEY}\n"),
             _ => String::new(),
         })
+    }
+
+    /// The unit runs this same program, so here it does its part at once.
+    fn watch(&mut self, call: &Call, secret: &str) -> Result<String, String> {
+        self.run(call)?;
+        assert_eq!(call.words.last().map(String::as_str), Some("--write"));
+        write(self, call.input.as_ref().unwrap().reveal())?;
+        let told = self.said.pop().unwrap();
+        Ok(told.strip_prefix(secret).unwrap().into())
     }
 
     fn read(&mut self, path: &str) -> Result<String, String> {
@@ -360,5 +373,28 @@ fn a_recovery_key_that_nobody_wrote_down_is_said_to_be_so() {
     let mut sys = Fake::new(&start);
     assert!(install(&mut sys, &want(Some("/dev/sda")))
         .unwrap_err()
-        .contains("Nobody"));
+        .contains("not confirmed"));
+    let marks = |sys: &Fake| sys.ran("touch /run/beonux-installed");
+    assert!(
+        marks(&sys),
+        "the window knows it, whatever ends the question"
+    );
+    let mut sys = Fake::new(&start);
+    sys.fails = "cryptsetup luksFormat";
+    assert!(install(&mut sys, &want(Some("/dev/sda"))).is_err() && !marks(&sys));
+    assert!(sys.ran("rm --force /run/beonux-installed"));
+}
+
+#[test]
+fn a_disk_that_is_still_written_is_left_alone() {
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
+    sys.writing = true;
+    let why = install(&mut sys, &want(Some("/dev/sda"))).unwrap_err();
+    assert!(why.starts_with("Beonux is still being written"));
+    assert!(!sys.written() && !sys.ran("rm") && !sys.ran("cryptsetup close"));
+    assert_eq!(
+        write(&mut sys, ""),
+        Err("There is nothing to write.".into())
+    );
+    assert!(!sys.written());
 }

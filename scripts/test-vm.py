@@ -276,6 +276,7 @@ def case_signin(machine, _release):
     machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
     # The shell sees the first app that a person installs.
     machine.run("test -d /home/beonux/.local/share/flatpak/exports/share/applications")
+    machine.run("test -d /var/lib/flatpak/exports/share/applications")
     # This disk is as the image was written, like a USB key: the installer is among the apps.
     machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)

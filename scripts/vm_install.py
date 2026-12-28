@@ -22,7 +22,7 @@ PERSON = r"""
 import os, pty, re, sys, time
 pid, fd = pty.fork()
 if not pid:
-    os.execvp(sys.argv[2], sys.argv[2:])
+    os.execvp(sys.argv[3], sys.argv[3:])
 seen, sent = "", 0
 def wait(what):
     global seen, sent
@@ -44,6 +44,11 @@ for question in ("Passphrase:", "Again:"):
     tell(sys.argv[1])
 wait("to go on:")
 tell("ERASE")
+if sys.argv[2] == "closes":
+    wait("recovery key at the end")
+    time.sleep(1)
+    os.close(fd)  # the window is gone, and with it the terminal
+    sys.exit()
 key = wait(r"\n  ([a-z-]{40,})\r")[1]
 wait("have it:")
 tell(key)
@@ -71,8 +76,14 @@ def install(machine):
     # Only the language does. This shell keeps the one it started with.
     machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
     person = base64.b64encode(PERSON.encode()).decode()
-    key = machine.run(f"echo {person} | base64 -d > /run/person.py && python3 /run/person.py '{PASS}' "
-                      "beonux-install --keyboard de --disk /dev/vda", 900)
+    machine.run(f"echo {person} | base64 -d > /run/person.py")
+    person = f"python3 /run/person.py '{PASS}' {{}} beonux-install --keyboard de --disk /dev/vda"
+    # Nothing that happens to the window may leave half a system on the disk.
+    machine.run(person.format("closes"), 900)
+    machine.run("systemctl is-active beonux-writing")
+    machine.run("! beonux-install --dry-run --disk /dev/vda")
+    machine.run("while systemctl is-active --quiet beonux-writing; do sleep 1; done; test -e /run/beonux-installed", 900)
+    key = machine.run(person.format("stays"), 900)
     if not re.fullmatch(r"[a-z-]{40,}", key):
         raise Failure(f"The installer gave no recovery key:\n{key}")
     machine.run("test ! -e /run/beonux-install")

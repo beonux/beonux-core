@@ -9,6 +9,9 @@ pub struct Options {
     pub keyboard: Option<String>,
     /// Check everything and write nothing.
     pub dry_run: bool,
+    /// Write the disk, as the program asks itself to in a unit of its own. It
+    /// is not for a person, so the text below does not name it.
+    pub write: bool,
     /// Only say how the program is used.
     pub help: bool,
 }
@@ -40,6 +43,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Options, String>
             "--disk" => found.disk = Some(value()?),
             "--keyboard" => found.keyboard = Some(value()?),
             "--dry-run" => found.dry_run = true,
+            "--write" => found.write = true,
             "--help" | "-h" => found.help = true,
             _ => return Err(format!("There is no option {name}.")),
         }
@@ -62,11 +66,13 @@ mod tests {
             disk: Some("/dev/sda".into()),
             keyboard: Some("gb".into()),
             dry_run: true,
+            write: false,
             help: true,
         };
         assert_eq!(found, Ok(wanted));
         assert_eq!(read("").unwrap().disk, None);
         assert!(read("-h").unwrap().help);
+        assert!(read("--write").unwrap().write && !USAGE.contains("--write"));
     }
 
     #[test]

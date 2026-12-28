@@ -9,6 +9,8 @@ use crate::source::{self, Source};
 use crate::system::System;
 use crate::words;
 
+/// What stands before the recovery key when the unit says it.
+pub const KEY: &str = "key ";
 /// How often a person may try an answer again.
 const TRIES: usize = 5;
 
@@ -21,12 +23,18 @@ fn disks<S: System>(sys: &mut S) -> Result<Vec<Disk>, String> {
 
 /// The system that is running, once the kernel has read all of it.
 fn running<S: System>(sys: &mut S) -> Result<Source, String> {
-    let hash = source::hash(&sys.read("/proc/cmdline")?)?;
-    let start = sys.run(&call("bootctl --print-esp-path"))?;
-    let name = source::name(&sys.run(&call("bootctl --print-stub-path"))?)?;
+    let found = source(sys)?;
     sys.say("Checking this copy of Beonux. This takes a minute or two.");
     sys.run(&plan::read_all())
         .map_err(|e| format!("This copy of Beonux is damaged. Write the USB key again. {e}"))?;
+    Ok(found)
+}
+
+/// Where the system that is running comes from.
+fn source<S: System>(sys: &mut S) -> Result<Source, String> {
+    let hash = source::hash(&sys.read("/proc/cmdline")?)?;
+    let start = sys.run(&call("bootctl --print-esp-path"))?;
+    let name = source::name(&sys.run(&call("bootctl --print-stub-path"))?)?;
     Ok(Source {
         hash,
         start: start.trim().into(),
@@ -123,20 +131,22 @@ fn passphrase<S: System>(sys: &mut S) -> Result<Secret, String> {
     Err("No passphrase was chosen. Nothing was changed.".into())
 }
 
+/// The disk is ready, but the last question has no answer.
+const UNCONFIRMED: &str =
+    "Beonux is installed and the passphrase opens it, but the recovery key was not confirmed.";
+
 /// Show the recovery key until a person has typed it once.
 fn keep<S: System>(sys: &mut S, key: &Secret) -> Result<(), String> {
     sys.say("Write this recovery key on paper. It opens the disk if you forget the passphrase:");
     for _ in 0..TRIES {
         sys.say(&format!("\n  {}\n", key.reveal()));
-        if key.is_typed(&sys.ask("Type it to show that you have it:")?) {
+        let answer = sys.ask("Type it to show that you have it:");
+        if key.is_typed(&answer.map_err(|_| UNCONFIRMED)?) {
             return Ok(());
         }
         sys.say("That is not the same. Please look again.");
     }
-    Err(
-        "Beonux is installed and the passphrase opens it, but the recovery key was not confirmed."
-            .into(),
-    )
+    Err(UNCONFIRMED.into())
 }
 
 /// Copy the running system to the disk. Nothing writes to the start files of
@@ -158,15 +168,14 @@ fn copy<S: System>(sys: &mut S, system: &Source, target: &str) -> Result<(), Str
     Ok(())
 }
 
-/// Everything after the last question that can still say no.
+/// Everything that changes the disk.
 fn change<S: System>(
     sys: &mut S,
-    system: &Source,
     target: &str,
     keys: &Keyboard,
     pass: &Secret,
 ) -> Result<Secret, String> {
-    sys.say("Writing Beonux to the disk. This takes some minutes and cannot be stopped.");
+    let system = &source(sys)?;
     copy(sys, system, target)?;
     let table = sys.run(&call(&format!("sfdisk --dump {target}")))?;
     let root = disk::root(&table, target)?;
@@ -186,7 +195,28 @@ fn change<S: System>(
     }
     let key = sys.run(&plan::recovery(&root, pass))?;
     sys.run(&call("sync"))?;
+    sys.run(&plan::mark(true))?;
     Ok(Secret::new(key.trim()))
+}
+
+/// The part of the unit: write the disk as `asked`, which is the disk, the
+/// keyboard and the passphrase, each on its line. It says the recovery key last.
+///
+/// # Errors
+///
+/// What went wrong. Nothing stays open then.
+pub fn write<S: System>(sys: &mut S, asked: &str) -> Result<(), String> {
+    let mut lines = asked.lines();
+    let mut next = || lines.next().unwrap_or_default();
+    let (target, keys, pass) = (next(), next(), Secret::new(next()));
+    let keys = keyboard::named(keys).ok_or("There is nothing to write.")?;
+    let done = change(sys, target, &keys, &pass);
+    if done.is_err() {
+        // What was never opened cannot be closed, and that is fine.
+        plan::tidy().iter().for_each(|step| drop(sys.run(step)));
+    }
+    sys.say(&format!("{KEY}{}", done?.reveal()));
+    Ok(())
 }
 
 /// Change the disk while Control and C is no more than two keys: the disk is
@@ -194,8 +224,8 @@ fn change<S: System>(
 /// terminal that cannot be told so does not stop the installation.
 fn unstopped<S: System>(
     sys: &mut S,
-    work: impl FnOnce(&mut S) -> Result<Secret, String>,
-) -> Result<Secret, String> {
+    work: impl FnOnce(&mut S) -> Result<String, String>,
+) -> Result<String, String> {
     drop(sys.run(&terminal("-isig -echo")));
     let done = work(sys);
     drop(sys.run(&terminal("isig echo")));
@@ -209,12 +239,16 @@ fn unstopped<S: System>(
 /// What went wrong, in words for a person. Before the disk is written it
 /// says that nothing was changed.
 pub fn install<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
-    let done = steps(sys, want);
-    if done.is_err() {
-        // What was never opened cannot be closed, and that is fine.
-        plan::tidy().iter().for_each(|step| drop(sys.run(step)));
+    if sys.run(&call("id --user"))?.trim() != "0" {
+        return Err("Only an administrator can install Beonux. Open Install Beonux from the launcher, or put sudo before the command. Nothing was changed.".into());
     }
-    done
+    if sys.run(&plan::writes_now()).is_ok() {
+        return Err(
+            "Beonux is still being written to a disk. Wait some minutes, then try again.".into(),
+        );
+    }
+    sys.run(&plan::mark(false))?;
+    steps(sys, want)
 }
 
 /// A disk that was only partly written does not start.
@@ -223,9 +257,6 @@ fn half(why: String) -> String {
 }
 
 fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
-    if sys.run(&call("id --user"))?.trim() != "0" {
-        return Err("Only an administrator can install Beonux. Open Install Beonux from the launcher, or put sudo before the command. Nothing was changed.".into());
-    }
     let start = sys
         .read("/sys/firmware/efi/fw_platform_size")
         .unwrap_or_default();
@@ -262,9 +293,11 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
             "The disks have changed. Nothing was changed on them; please start again.".into(),
         );
     }
-    let key = unstopped(sys, |sys| change(sys, &system, &target.path, &keys, &pass));
-    let key = key.map_err(half)?;
-    keep(sys, &key)?;
+    sys.say("Writing Beonux to the disk. This takes some minutes and cannot be stopped. Keep this window open: it shows the recovery key at the end.");
+    let asked = [target.path.as_str(), &keys.name, pass.reveal()];
+    let asked = Secret::new(&asked.join("\n"));
+    let key = unstopped(sys, |sys| sys.watch(&plan::write(&asked), KEY)).map_err(half)?;
+    keep(sys, &Secret::new(&key))?;
     sys.say("Beonux is installed. Take the USB key out and start the computer again.");
     Ok(())
 }

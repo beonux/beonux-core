@@ -115,7 +115,7 @@ class Guest(vm_machine.Machine):
 
     def install(self, command):
         """The disk opens with the passphrase and the recovery key from now on."""
-        self.secrets = {re.search(r"person.py '([^']+)' beonux-install", command)[1], RECOVERY}
+        self.secrets = {re.search(r"person.py '([^']+)' \w+ beonux-install", command)[1], RECOVERY}
         return RECOVERY
 
     def allow_files(self, command):
