@@ -48,6 +48,11 @@ def expect_overview(machine):
     time.sleep(PATIENCE)
     if is_open():
         raise Failure("Escape did not leave the overview")
+    # What can be done with the window is offered while Super is held.
+    machine.press("meta_l", hold=3 * PATIENCE)
+    time.sleep(2 * PATIENCE)
+    machine.picture("pill")
+    time.sleep(2 * PATIENCE)
 
 
 def expect_app(machine):

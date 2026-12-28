@@ -200,9 +200,10 @@ class Machine:
             keys = ["shift", *keys] if char.isupper() else keys
             self.press(*keys)
 
-    def press(self, *keys):
-        """Press keys together, by the names that qemu has for them."""
-        self.ask("send-key", keys=[{"type": "qcode", "data": key} for key in keys])
+    def press(self, *keys, hold=0.1):
+        """Press keys together for `hold` seconds, by the names that qemu has for them, and go on at once."""
+        known = [{"type": "qcode", "data": key} for key in keys]
+        self.ask("send-key", keys=known, **{"hold-time": round(hold * 1000)})
         time.sleep(0.1)
 
     def try_run(self, command, seconds=30):
