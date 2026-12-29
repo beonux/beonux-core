@@ -79,6 +79,8 @@ class BootPolicyTests(unittest.TestCase):
         self.assertIn("root=gpt-auto", settings["Content"]["KernelCommandLine"].split())
         # With "always" the window manager held 114 MB after the second sign-in, in place of 59.
         self.assertIn("transparent_hugepage=madvise", settings["Content"]["KernelCommandLine"].split())
+        # Without it a serial port turns the picture at the start and at the end into text.
+        self.assertIn("plymouth.ignore-serial-consoles", settings["Content"]["KernelCommandLine"].split())
 
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.
