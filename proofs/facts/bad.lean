@@ -103,7 +103,7 @@ def windows : List Window := [⟨"System Settings", 1100, 940⟩]
 def order : List String := [
   "bluetooth", "wifi", "network", "power",
   "general", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
-  "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users",
+  "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users", "passkeys",
   "keyboard", "mouse", "printers", "ai", "plugins", "windows"]
 /-- Measured on the running image; none until that has been done. -/
 def screen : Option Screen :=

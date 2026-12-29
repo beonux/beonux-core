@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run repository checks
         run: bash scripts/check.sh
+      - name: The pages of Settings are the approved ones
+        run: python3 scripts/check-settings-pages.py
 
   # x86-64-v3 builds on GitHub's runners. x86-64-v4 and znver4 run
   # AVX-512 code while installing packages, which hosted runners have only
