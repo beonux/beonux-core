@@ -123,6 +123,31 @@ class DefaultAppsTests(unittest.TestCase):
         offer = login[login.index("    /dev/*)"):login.index("esac", login.index("    /dev/*)"))]
         self.assertLess(offer.index("id -nG | grep -qw wheel"), offer.index("install -Dm0644"))
 
+    def test_a_laptop_on_battery_rests(self):
+        """The screen goes off after five minutes and the computer sleeps after fifteen. On the cable it does neither."""
+        chosen = json.loads((ROOT / "mkosi.extra/usr/share/beonux/dms/settings.json").read_text(encoding="utf-8"))
+        self.assertEqual((chosen.get("batteryMonitorTimeout"), chosen.get("batterySuspendTimeout")), (300, 900))
+        self.assertTrue(chosen["lockBeforeSuspend"])
+        self.assertFalse({"acMonitorTimeout", "acSuspendTimeout"} & set(chosen))
+
+    def test_an_empty_field_is_no_wrong_password(self):
+        """Return on an empty field went to PAM, and the fifth one locked the account for ten minutes."""
+        folder = ROOT / "packages/dux-greeter"
+        patch = (folder / "keys.patch").read_text(encoding="utf-8")
+        self.assertRegex(patch, r'(?m)^\+        if \(GreeterState\.passwordBuffer !== ""\)\n\+            root\.host\.startAuthSession\(true\);')
+        self.assertEqual(len(re.findall(r"(?m)^-.*root\.host\.startAuthSession\(true\);", patch)), 2, "the key and the button")
+        self.assertEqual(len(re.findall(r"(?m)^\+ .*root\.submitTyped\(\);", patch)), 2)
+        recipe = (folder / "PKGBUILD").read_text(encoding="utf-8")
+        self.assertIn('patch -p1 -i "${srcdir}/keys.patch"', recipe)
+        self.assertIn(hashlib.sha256(patch.encode()).hexdigest(), recipe)
+
+    def test_the_list_of_people_works_without_a_mouse(self):
+        """The arrows, Tab, Return and Escape did nothing in it."""
+        patch = (ROOT / "packages/dux-greeter/keys.patch").read_text(encoding="utf-8")
+        for key in ("Down", "Up", "Tab", "Backtab", "Return", "Enter", "Space", "Escape"):
+            self.assertIn(f"+        case Qt.Key_{key}:", patch)
+        self.assertIn("+                            if (event.key === Qt.Key_Backtab && root.pickerAvailable", patch)
+
     def test_five_passwords_may_be_wrong(self):
         """The sign-in screen says how many there are, and reads the number in this file."""
         rules = [line.split("=") for line in (ROOT / "mkosi.extra/etc/security/faillock.conf").read_text(

@@ -32,7 +32,9 @@
     { "id": "volumeSlider", "enabled": true, "w": 4, "h": 1, "small": true }
   ],
   "lockBeforeSuspend": true,
+  "batteryMonitorTimeout": 300,
   "batteryLockTimeout": 300,
+  "batterySuspendTimeout": 900,
   "acLockTimeout": 900,
   "batteryNotifyLow": true,
   "wallpaperFillMode": "Fill",

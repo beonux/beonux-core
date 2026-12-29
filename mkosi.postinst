@@ -131,6 +131,9 @@ if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; the
 fi
 python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"
 
+# 7d. Files offers no search over the whole computer: no index service answers it.
+python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
+
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
 ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
+- The list of people at the sign-in screen works by keyboard: the arrows, Return and Escape, and Shift and Tab to come back to it from the password.
+- A laptop on battery turns its screen off after 5 minutes and sleeps after 15. Both were "Never".
+- Files no longer offers "Search Everywhere", which found nothing. Searching inside a folder stays.
 - Every colour of the terminal can be read, in both looks: 7 to 1 on its ground. The prompt had the colours of the dark look on the light one. The text editor's default colours reach it too; a colour scheme that a person chose stays.
 - The installer takes a "yes" for a yes when it asks whether the letters came out right, and says when it asks again.
 - The assistant knows more ways to ask what Beonux sends over the internet.
