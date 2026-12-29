@@ -19,4 +19,7 @@ prepare() {
 
 package() {
     make -C "$srcdir/wallpapers" install DESTDIR="$pkgdir"
+    # Those that the Wallpaper page of System Settings shows. The others would only take room.
+    cd "${pkgdir:?}/usr/share/beonux/wallpapers"
+    rm boat-dark.jpg boat-light.jpg jetty-dark.jpg jetty-light.jpg
 }

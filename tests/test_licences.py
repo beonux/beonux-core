@@ -22,12 +22,17 @@ WALLPAPERS = """
 our_licence = "CC0-1.0"
 [wallpapers.boat]
 title = "Boat"
-source = "Dog Adventures, by Teddy Kelley"
+photo = "Dog Adventures"
+author = "Teddy Kelley"
 address = "https://example.org/boat"
 licence = "CC0-1.0"
 [wallpapers.gold]
 title = "Golden light"
 source = "Drawn by our own program"
+author = "Ada"
+[wallpapers.jetty]
+title = "Jetty"
+author = "Nobody, as it is not in the image"
 """
 
 
@@ -52,6 +57,10 @@ class Licences(unittest.TestCase):
         for name in ("MIT", "GPL-3.0-only", "LGPL-3.0-only", "exceptions/Linux-syscall-note"):
             self.write(f"spdx/{name}.txt", name)
         self.write("beonux-wallpapers/wallpapers.toml", WALLPAPERS)
+        pictures = self.root / "usr/share/beonux/wallpapers"
+        pictures.mkdir(parents=True)
+        for name in ("boat", "gold"):
+            (pictures / f"{name}-dark.jpg").touch()
 
     def write(self, name, words):
         """A file among the licences."""
@@ -143,11 +152,16 @@ class Licences(unittest.TestCase):
             self.write(f"{name}/parts.tsv", "toml\t1\tMIT\thttps://t\tTom\t0.txt\n")
         self.assertEqual(self.image(), [
             ["library", "toml", "1", "MIT", "https://t", "Tom", "beonux-shell/texts/0.txt"],
-            ["picture", "Boat", "", "CC0-1.0", "https://example.org/boat", "Dog Adventures, by Teddy Kelley",
+            ["picture", "Boat", "", "CC0-1.0", "https://example.org/boat", "Teddy Kelley", "spdx/CC0-1.0.txt"],
+            ["picture", "Golden light", "", "CC0-1.0", "https://github.com/beonux/beonux-wallpapers", "Ada",
              "spdx/CC0-1.0.txt"],
-            ["picture", "Golden light", "", "CC0-1.0", "https://github.com/beonux/beonux-wallpapers",
-             "Drawn by our own program", "spdx/CC0-1.0.txt"],
         ])
+
+    def test_a_wallpaper_without_a_name_stops_the_image(self):
+        """Image 193 stopped here with a word of Python and no reason."""
+        self.write("beonux-wallpapers/wallpapers.toml", WALLPAPERS.replace('author = "Teddy Kelley"\n', ""))
+        with self.assertRaisesRegex(licences.Missing, "Boat in beonux-wallpapers: nobody is named"):
+            self.image()
 
     def test_only_libraries_that_are_in_the_program_count(self):
         """Not ours, and not those that only build it or test it."""

@@ -203,12 +203,16 @@ def parts(root, lost):
     return [lines[key] for key in sorted(lines)]
 
 
-def pictures(root):
-    """One line for each wallpaper, with the person who took the photograph."""
+def pictures(root, lost):
+    """One line for each wallpaper of the image, with the person who took the photograph or drew it."""
     listing = root / LICENCES / "beonux-wallpapers/wallpapers.toml"
     about = tomllib.loads(listing.read_text(encoding="utf-8"))
-    for picture in about["wallpapers"].values():
-        by = picture.get("author", picture["source"])
+    for name, picture in about["wallpapers"].items():
+        if not (root / f"usr/share/beonux/wallpapers/{name}-dark.jpg").exists():
+            continue
+        by = picture.get("author", "")
+        if not by:
+            lost.append(f"{picture['title']} in beonux-wallpapers: nobody is named")
         address = picture.get("address", "https://github.com/beonux/beonux-wallpapers")
         yield row("picture", picture["title"], "", picture.get("licence", about["our_licence"]), address, by, "spdx/CC0-1.0.txt")
 
@@ -218,7 +222,7 @@ def image(root):
     lost = []
     for text in (OURS / "spdx").glob("*.txt"):
         shutil.copyfile(text, root / LICENCES / "spdx" / text.name)
-    lines = [*packages(root, lost), *parts(root, lost), *pictures(root)]
+    lines = [*packages(root, lost), *parts(root, lost), *pictures(root, lost)]
     if lost:
         raise Missing("\n".join(lost))
     return lines
