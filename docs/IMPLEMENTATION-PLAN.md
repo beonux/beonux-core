@@ -254,6 +254,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D146 | Beside the GEEKOM A9 the owner can test on a Mac with Intel; its model is not named yet. The plan wants four computers and one with NVIDIA, so two or three are missing | 2026-12-29 | P1.39 |
 | D147 | `main` is empty before the first release in every repository but `.github`, whose `main` GitHub shows as the page of the organisation. The owner, by form: "Yes, all seven" | 2026-12-29 | P1.31; beonux-icons and beonux-makiniri remain |
 | D148 | D105 to D114 and D117 to D122, which came through the other sessions, are confirmed. The owner, by form: "Yes, all correct" | 2026-12-29 | none |
+| D149 | `gst-plugin-va` and `gst-plugin-dav1d` are approved by name too, beside D139, and go into the image together with the Video app. Measured by the A9 session on the GEEKOM, 4K at 60 pictures a second: 5 to 6 % of one core and 78 MB with the graphics chip, 105 to 108 % and 428 to 625 MB without; AV1 shows no picture with D139 alone. `gst-plugin-dav1d` was not tried yet. Not `gst-plugins-ugly`, so .wmv and .wma do not open. The owner, by form: "Yes, both" | 2026-12-29 | P1.37 |
 
 ## 3. Snapshot
 
