@@ -25,13 +25,15 @@ def drawn(person):
 
 
 def note(machine, what, since):
-    """Print and keep the seconds from `since` until now."""
-    line = f"{time.monotonic() - since:6.1f} s  {what}"
+    """Print, keep and return the seconds from `since` until now."""
+    seconds = time.monotonic() - since
+    line = f"{seconds:6.1f} s  {what}"
     print(line, flush=True)
     with (machine.results / "times").open("a", encoding="utf-8") as file:
         if file.tell() == 0:
             file.write(f"Virtual computer, 4 processors, 4 GB, {'KVM' if KVM else 'emulated'}, on {platform.machine()}\n")
         file.write(line + "\n")
+    return seconds
 
 
 def restart(machine, what):
@@ -39,7 +41,7 @@ def restart(machine, what):
     begin = time.monotonic()
     machine.restart()
     until(machine, drawn("greeter"))
-    note(machine, f"{what}, until the sign-in screen", begin)
+    return note(machine, f"{what}, until the sign-in screen", begin)
 
 
 def sign_in(machine, password):
@@ -48,7 +50,7 @@ def sign_in(machine, password):
     machine.type(password)
     begin = time.monotonic()
     until(machine, drawn("beonux"))
-    note(machine, "from the password to the desktop", begin)
+    return note(machine, "from the password to the desktop", begin)
 
 
 def open_app(machine):
@@ -60,4 +62,4 @@ def open_app(machine):
     machine.type("kitty")
     begin = time.monotonic()
     until(machine, asked, 30)
-    note(machine, "from Return in the launcher to the window of an app", begin)
+    return note(machine, "from Return in the launcher to the window of an app", begin)

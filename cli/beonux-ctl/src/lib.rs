@@ -230,8 +230,8 @@ pub fn parse_sysupdate_transfer(input: &str) -> Result<SysupdateTransfer, String
                     .parse::<u32>()
                     .map_err(|_| format!("invalid InstancesMax: {val}"))?;
                 instances_max = Some(parsed);
-            },
-            _ => {},
+            }
+            _ => {}
         }
     }
 
@@ -352,7 +352,7 @@ pub fn escape_json(input: &str) -> String {
             '\t' => out.push_str("\\t"),
             c if (c as u32) < 0x20 => {
                 out.push_str(&format!("\\u{:04x}", c as u32));
-            },
+            }
             c => out.push(c),
         }
     }

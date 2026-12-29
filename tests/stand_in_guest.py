@@ -53,6 +53,10 @@ class Shell:
         self.sent.append(text)
 
 
+STARTED = ("Startup finished in 1.5s (firmware) + 512ms (loader) + 1.250s (kernel) + 2s (initrd) + 1min 3s (userspace) = 1min 8.262s\n"
+           "graphical.target reached after 1min 1s in userspace.")
+
+
 class Guest(vm_machine.Machine):
     """A computer whose own methods are real where they only build on `ask`, `try_run` and `screenshot`."""
 
@@ -84,6 +88,7 @@ class Guest(vm_machine.Machine):
             (r"^ss -Htulnp", ""),
             (r"^pgrep -u beonux$", (1, "")),
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),
+            (r"cgroup.procs", "20480\n15360"),
             (r"smaps_rollup", "2048 /usr/bin/python3\n102400 /usr/bin/quickshell\n1024 python3\n51200 kernel:Slab"),
             (r"^systemctl start beonux-health", lambda _: self.check_health()),
             (r"^cat /var/lib/beonux/failed-version", lambda _: f"{self.failed}\nthe login screen keeps restarting"),
@@ -95,6 +100,8 @@ class Guest(vm_machine.Machine):
             (r"kill --signal=KILL dms", lambda _: self.stop_desktop()),
             (r"^! .*DesktopStopped", lambda _: self.is_told(False)),
             (r"DesktopStopped$", lambda _: self.is_told(True)),
+            (r"^systemd-analyze time$", STARTED),
+            (r"date \+%s%N", "250"),
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),

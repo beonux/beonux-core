@@ -61,7 +61,7 @@ impl Options {
                 "--lang" => {
                     let missing = || fill(options.locale.texts().missing_value, &[word]);
                     options.locale = language(words.next().ok_or_else(missing)?, options.locale)?;
-                },
+                }
                 _ => match word.strip_prefix("--lang=") {
                     Some(code) => options.locale = language(code, options.locale)?,
                     None => plain.push(word),
@@ -358,7 +358,7 @@ pub fn execute(words: &[&str], locale: Locale, probe: &dyn Probe) -> Reply {
                 wrong,
                 ..Reply::default()
             };
-        },
+        }
     };
     let texts = options.locale.texts();
     match &options.command {
@@ -366,7 +366,7 @@ pub fn execute(words: &[&str], locale: Locale, probe: &dyn Probe) -> Reply {
         Command::Help => {
             let header = fill(texts.header, &[VERSION]);
             Reply::of(format!("{header}\n\n{}", texts.usage))
-        },
+        }
         Command::Status if options.json => Reply::of(Status::of(probe).to_json(options.locale)),
         Command::Status => Reply::of(Status::of(probe).text(texts)),
         Command::Doctor => doctor(&options, &Doctor::of(probe)),
@@ -375,7 +375,7 @@ pub fn execute(words: &[&str], locale: Locale, probe: &dyn Probe) -> Reply {
         Command::Update => Reply::ended(probe.run("sudo", &["beonux-upgrade", "apply"])),
         Command::Dotfiles(repo) => {
             Reply::ended(probe.run("chezmoi", &["init", "--apply", "--", repo]))
-        },
+        }
     }
 }
 

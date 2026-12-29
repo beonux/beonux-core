@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The window manager lets an agent see the desktop once a person said yes to it. The question is not in the shell yet, so the image keeps it off.
+- Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
+- `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it.
+- Two services for homes that can be carried away no longer run: nothing used them.
 - `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and its updates check both signatures. The shell script is gone.
 - On a touch screen, buttons that an app made taller keep their height.
 - A new version that did not start well is remembered: Beonux says which one it was, does not offer it again, and offers the one after it.

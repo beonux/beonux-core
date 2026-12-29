@@ -253,7 +253,11 @@ def expect_vpn(machine):
 
 
 def expect_names(machine):
-    """The network looks up names. With private lookups on, Cloudflare does, encrypted; off again, nothing is left."""
+    """The network looks up names. With private lookups on, Cloudflare does, encrypted; off again, nothing is left.
+
+    The privacy text says that no service asks the internet where the computer is.
+    """
+    machine.run("! pacman -Q geoclue 2>/dev/null && ! busctl list --activatable | grep -i geoclue")
     shipped = "! resolvectl status | grep -E '1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback'"
     machine.run(shipped)
     machine.run(f"{HELPER} names private")

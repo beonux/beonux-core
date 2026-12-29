@@ -30,6 +30,7 @@ from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
 from vm_second import expect_two_signatures
 from vm_settings import expect_settings
+from vm_starts import five_starts
 from vm_times import open_app
 from vm_times import restart as timed_restart
 from vm_times import sign_in as timed_sign_in
@@ -464,7 +465,7 @@ def log_of(machine):
         return f"No answer: {silent}\n"
 
 
-CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")}
+CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts}
 
 
 def main():

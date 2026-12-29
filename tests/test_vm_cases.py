@@ -19,7 +19,7 @@ from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
 vm_failed, vm_preview, vm_screens, vm_settings, vm_times = (sys.modules[f"vm_{name}"] for name in ("failed", "preview", "screens", "settings", "times"))
-Failure = vm_machine.Failure
+Failure, vm_memory = vm_machine.Failure, load("vm_memory")
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
 RUN = subprocess.run
@@ -161,11 +161,18 @@ class TestSignIn(WithGuest):
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
         self.assertIn("Memory with an idle desktop", self.said.getvalue())
         self.assertIn("   100.0 MB  quickshell\n    50.0 MB  kernel:Slab\n     3.0 MB  python3 ×2\n", self.said.getvalue())
-        self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 3)
+        self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 4)
         times = (guest.results / "times").read_text(encoding="utf-8").splitlines()
         self.assertRegex(times[0], "^Virtual computer, 4 processors, 4 GB, (KVM|emulated), on ")
         self.assertEqual([line.split("  ")[-1] for line in times[1:]], [
             *["from the password to the desktop"] * 2, "from Return in the launcher to the window of an app"])
+
+    def test_services_that_nobody_uses_do_not_run(self):
+        """Homes that can be carried away come after 0.0.1."""
+        guest = mock.Mock()
+        guest.run.side_effect = ["free", "9000 /usr/lib/systemd/systemd-homed\n50 /usr/bin/sh"]
+        with self.assertRaisesRegex(Failure, "Nobody uses these programs, and they run: systemd-homed"):
+            vm_memory.report(guest)
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""

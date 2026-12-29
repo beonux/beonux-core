@@ -30,3 +30,8 @@ disable systemd-sysupdate-reboot.timer
 disable cups.service
 disable avahi-daemon.service
 disable avahi-daemon.socket
+# Homes that a person can carry to another computer come after 0.0.1. Nothing uses these until then.
+disable systemd-homed.service
+disable systemd-homed-activate.service
+disable systemd-nsresourced.service
+disable systemd-nsresourced.socket
