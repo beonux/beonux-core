@@ -34,4 +34,5 @@ package() {
         install -Dm644 "$srcdir/$project/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$project/LICENSE"
         install -Dm644 "$srcdir/$project/LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/$project/"
     done
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/upgrade" "$pkgdir/usr/share/licenses/$pkgname"
 }

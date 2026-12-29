@@ -36,4 +36,5 @@ package() {
     install -Dm644 linux/session/beonux.desktop -t "$pkgdir/usr/share/wayland-sessions/"
     install -Dm644 linux/session/beonux-portals.conf -t "$pkgdir/usr/share/xdg-desktop-portal/"
     install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/makiniri/linux" "$pkgdir/usr/share/licenses/$pkgname"
 }

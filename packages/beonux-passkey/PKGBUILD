@@ -32,4 +32,5 @@ package() {
     install -Dm644 data/70-beonux-passkey.rules -t "$pkgdir/usr/lib/udev/rules.d/"
     install -Dm644 data/org.beonux.passkey.policy -t "$pkgdir/usr/share/polkit-1/actions/"
     install -Dm644 LICENSES/{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/passkey" "$pkgdir/usr/share/licenses/$pkgname"
 }

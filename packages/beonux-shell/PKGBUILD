@@ -48,4 +48,5 @@ package() {
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE LICENSE-APACHE LICENSE-MIT
     install -Dm644 dux-qml-common/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-DCommon"
     install -Dm644 -t "$pkgdir/usr/share/licenses/beonux-icons" "$srcdir/icons/"{LICENSE,TRADEMARK.md}
+    python3 "$startdir/../../scripts/licences.py" go "$srcdir/shell/core/cmd/dms" "$pkgdir/usr/share/licenses/$pkgname"
 }

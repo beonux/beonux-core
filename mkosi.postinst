@@ -142,6 +142,9 @@ python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}
 # 7d. Files offers no search over the whole computer: no index service answers it.
 python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
 
+# 7e. Everything in the image has its licence text, which System Settings shows.
+python3 "${SRCDIR}/scripts/licences.py" image "${ROOT}"
+
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
 ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"

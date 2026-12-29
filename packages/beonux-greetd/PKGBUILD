@@ -49,4 +49,5 @@ package() {
     install -Dm644 "$srcdir/greetd.conf" "$pkgdir/usr/lib/systemd/system/greetd.service.d/10-beonux.conf"
     install -Dm644 "$srcdir/greetd/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
     install -Dm644 "$srcdir/change-expired-password.patch" -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/greetd/greetd" "$pkgdir/usr/share/licenses/$pkgname"
 }

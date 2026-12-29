@@ -25,4 +25,5 @@ build() {
 package() {
     make -C "$srcdir/settings" app-install DESTDIR="$pkgdir"
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/settings/LICENSE"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/settings" "$pkgdir/usr/share/licenses/$pkgname"
 }
