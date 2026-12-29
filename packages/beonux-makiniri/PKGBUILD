@@ -13,7 +13,7 @@ provides=('niri')
 conflicts=('niri')
 # The program is stripped by Cargo's own profile, and its optimiser joins the crates.
 options=('!debug' '!lto')
-_makiniri=65c43d9ec7f8ffd023f4fd12a83e7343e1bfa3e4
+_makiniri=bce4fbc0886d602489a0fb36373d2f3da7c8bc28
 source=("makiniri::git+https://github.com/beonux/beonux-makiniri.git#commit=${_makiniri}")
 sha256sums=('SKIP')
 
