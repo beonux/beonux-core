@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Windows that ask for a password are never seen by others while you share the screen.
+- Tab reaches every control of System Settings, and the sign-in test of the image looks at that.
+- 0.0.1 has no date any more: it comes out when everything in the plan is ready.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).
 - Four new wallpapers come with the system: Balloon, Peak, Bay and Golden light, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.

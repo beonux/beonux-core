@@ -90,6 +90,8 @@ window-rule {
 
 window-rule {
     match app-id="^org\\.beonux\\.Security$"
+    // The window that asks for the password of the saved passwords. The shell writes a rule for its own.
+    match app-id="^gcr-prompter$"
     block-out-from "screencast"
 }
 
