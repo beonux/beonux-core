@@ -4,9 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
+- The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).
 - Four new wallpapers come with the system: Balloon, Peak, Bay and Golden light, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.
 - Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
-- The list of people at the sign-in screen works by keyboard: the arrows, Return and Escape, and Shift and Tab to come back to it from the password.
+- Tests read every settings file of the image, and hold the firewall, the kernel's protection and the choice of keys for SSH. They used to check copies in another repository.
+- The list of people at the sign-in screen works by keyboard: the arrows, Return and Escape. Tab reaches it after the password and the keyboard button, Shift and Tab at once. Its last row is 44 high, enough for a finger.
 - A laptop on battery turns its screen off after 5 minutes and sleeps after 15. Both were "Never".
 - Files no longer offers "Search Everywhere", which found nothing. Searching inside a folder stays.
 - Every colour of the terminal can be read, in both looks: 7 to 1 on its ground. The prompt had the colours of the dark look on the light one. The text editor's default colours reach it too; a colour scheme that a person chose stays.

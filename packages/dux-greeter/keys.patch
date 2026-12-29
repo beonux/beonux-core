@@ -1,6 +1,6 @@
 --- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
 +++ b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
-@@ -64,9 +64,18 @@
+@@ -64,7 +64,16 @@
      }
  
      function focusInput() {
@@ -9,17 +9,15 @@
 +            userPicker.forceActiveFocus();
 +        else
 +            inputField.forceActiveFocus();
-     }
- 
++    }
++
 +    // An empty field sends nothing: PAM would count it as a wrong password, and five lock the account.
 +    function submitTyped() {
 +        if (GreeterState.passwordBuffer !== "")
 +            root.host.startAuthSession(true);
-+    }
-+
+     }
+ 
      onLockHostChanged: {
-         if (!lockHost)
-             return;
 @@ -447,6 +456,7 @@
                      autoLoginVisible: root.host?.autoLoginAvailable ?? false
                      autoLoginChecked: root.host?.autoLoginOnSuccess ?? false
@@ -59,7 +57,20 @@
                              return;
                          }
                          if (!text.trim())
-@@ -763,7 +779,7 @@
+@@ -717,8 +733,11 @@
+                     id: virtualKeyboardButton
+ 
+                     Accessible.name: I18n.tr("Keyboard")
+-                    KeyNavigation.tab: root.host?.sessionDropdownItem ?? inputField
++                    readonly property Item sessions: root.host?.sessionDropdownItem?.visible ? root.host.sessionDropdownItem : null
++                    KeyNavigation.tab: sessions ?? (root.pickerAvailable ? null : inputField)
+                     KeyNavigation.backtab: inputField
++                    // After the last control comes the list of people.
++                    Keys.onTabPressed: root.host.returnToUserPicker()
+                     Keys.onEscapePressed: {
+                         keyboardController.hide();
+                         inputField.forceActiveFocus();
+@@ -763,7 +782,7 @@
                      visible: !root.minimal && !root.authenticating && !GreeterState.unlocking && (!root.pickerPhase || GreeterState.showPasswordInput)
                      onClicked: {
                          if (GreeterState.showPasswordInput) {
@@ -68,6 +79,18 @@
                              return;
                          }
                          if (!inputField.text.trim())
+--- a/quickshell/Modules/Greetd/GreeterSessionWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
+@@ -56,7 +56,8 @@
+         id: sessionDropdown
+         anchors.fill: parent
+         focusReturnTarget: root.authInput
+-        KeyNavigation.tab: root.authInput ?? sessionDropdown
++        KeyNavigation.tab: root.lockHost?.pickerAvailable ? null : (root.authInput ?? sessionDropdown)
++        Keys.onTabPressed: root.lockHost.returnToUserPicker()
+         KeyNavigation.backtab: root.authInput ?? sessionDropdown
+         text: ""
+         description: ""
 --- a/quickshell/Modules/Greetd/GreeterUserPicker.qml
 +++ b/quickshell/Modules/Greetd/GreeterUserPicker.qml
 @@ -16,6 +16,59 @@
@@ -130,7 +153,15 @@
      signal userSelected(string username)
      signal toggleRequested
      signal autoLoginToggled
-@@ -29,6 +82,7 @@
+@@ -23,12 +76,14 @@
+ 
+     readonly property int rowHeight: Theme.listItemHeight
+     readonly property int collapsedBarHeight: Theme.buttonHeightXS
+-    readonly property int actionRowHeight: Theme.menuItemHeight
++    // A finger needs 44.
++    readonly property int actionRowHeight: Math.max(44, Theme.menuItemHeight)
+ 
+     component StateRow: Rectangle {
          id: stateRow
  
          property bool selected: false
@@ -138,7 +169,7 @@
          readonly property color contentColor: selected ? Theme.onSecondaryContainer : Theme.surfaceText
          readonly property color iconColor: selected ? Theme.onSecondaryContainer : Theme.surfaceVariantText
          default property alias content: rowLayout.data
-@@ -36,6 +90,8 @@
+@@ -36,6 +91,8 @@
          signal clicked
  
          width: parent ? parent.width : 0
@@ -147,7 +178,7 @@
          radius: rowArea.pressed ? Theme.cornerRadiusS : Theme.fullRadius(width, height)
          color: selected ? Theme.secondaryContainer : Theme.withAlpha(Theme.surfaceText, rowArea.pressed ? Theme.stateLayerPressed : (rowArea.containsMouse ? Theme.stateLayerHover : 0))
  
-@@ -105,6 +161,17 @@
+@@ -105,6 +162,17 @@
          height: collapsedBarHeight
          visible: !expanded
  
@@ -165,7 +196,7 @@
          RowLayout {
              anchors.fill: parent
              spacing: Theme.spacingM
-@@ -159,6 +226,7 @@
+@@ -159,6 +227,7 @@
                  width: userListView.width
                  height: root.rowHeight
                  selected: GreeterState.username === modelData.username
@@ -173,7 +204,7 @@
                  onClicked: root.userSelected(modelData.username)
  
                  DCircularImage {
-@@ -181,6 +249,7 @@
+@@ -181,6 +250,7 @@
          StateRow {
              height: root.actionRowHeight
              visible: root.manualEntryVisible

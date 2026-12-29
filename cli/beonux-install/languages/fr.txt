@@ -42,7 +42,7 @@ No passphrase was chosen. = Aucune phrase secrète n’a été choisie.
 Everything on {} will be erased. = Tout le contenu de {} sera effacé.
 Type ERASE to go on: = Tapez EFFACER pour continuer :
 The disks have changed. Nothing was changed on them; please start again. = Les disques ne sont plus les mêmes. Rien n’y a été modifié ; veuillez recommencer.
-Writing Beonux to the disk. This takes some minutes and cannot be stopped. Keep this window open: it shows the recovery key at the end. = Copie de Beonux sur le disque. Cela prend quelques minutes et ne peut pas être interrompu. Gardez cette fenêtre ouverte : elle affichera la clé de récupération à la fin.
+Writing Beonux to the disk. This takes some minutes and cannot be stopped. Keep this window open: it shows the recovery key at the end. = Copie de Beonux sur le disque. Cela prend quelques minutes et ne peut pas être interrompu. Gardez cette fenêtre ouverte : elle affichera la clé de récupération à la fin.
 Beonux is still being written to a disk. Wait some minutes, then try again. = Beonux est encore en cours de copie sur un disque. Attendez quelques minutes, puis réessayez.
 There is nothing to write. = Il n’y a rien à écrire.
 Checking what was written. = Vérification de la copie.
@@ -57,4 +57,4 @@ Beonux is installed and the passphrase opens it, but the recovery key was not co
 The disk is not ready. Please start the installation again. = Le disque n’est pas prêt. Veuillez recommencer l’installation.
 Beonux is installed. Take the USB key out and start the computer again. = Beonux est installé. Retirez la clé USB et redémarrez l’ordinateur.
 Only an administrator can install Beonux. = Seul un administrateur peut installer Beonux.
-Open Install Beonux from the launcher, or put sudo before the command. = Ouvrez « Installer Beonux » depuis le lanceur, ou tapez sudo devant la commande.
+Open Install Beonux from the launcher, or put sudo before the command. = Ouvrez « Installer Beonux » depuis le lanceur, ou tapez sudo devant la commande.

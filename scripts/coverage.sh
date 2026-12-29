@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Coverage of the Rust program, measured with LLVM. scripts/coverage.py measures the Python programs.
-# Enforces 100% region, function and line coverage of every program in cli/.
+# Enforces 100% region, function and line coverage of every program in cli/ and tools/.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,12 +27,13 @@ fi
 
 # Every line, function and region of one program must run in its tests.
 cover() {
-    local crate=$1 work="$TMP_COV/$1" total bin
+    local folder=$1 crate=${1##*/} total bin
+    local work="$TMP_COV/$crate"
     local objects=()
-    echo "=== [coverage] Rust cli/$crate LLVM coverage ==="
+    echo "=== [coverage] Rust $folder LLVM coverage ==="
     CARGO_TARGET_DIR="$work/target" RUSTFLAGS="-C instrument-coverage" \
         LLVM_PROFILE_FILE="$work/%p-%m.profraw" \
-        cargo test --manifest-path "cli/$crate/Cargo.toml" --quiet
+        cargo test --manifest-path "$folder/Cargo.toml" --quiet
     "$LLVM_PROFDATA" merge -sparse "$work"/*.profraw -o "$work/all.profdata"
     while IFS= read -r bin; do
         objects+=(--object "$bin")
@@ -47,11 +48,12 @@ cover() {
     # Columns 4, 7 and 10: regions, functions and lines.
     total=$(awk '/^TOTAL[[:space:]]/ { print $4, $7, $10 }' "$work/report")
     if [ "$total" != "100.00% 100.00% 100.00%" ]; then
-        echo "[coverage] FAIL: cli/$crate has regions, functions and lines at: ${total:-unknown}; 100.00% each is needed" >&2
+        echo "[coverage] FAIL: $folder has regions, functions and lines at: ${total:-unknown}; 100.00% each is needed" >&2
         exit 1
     fi
-    echo "[coverage] PASS: cli/$crate has 100.00% of regions, functions and lines."
+    echo "[coverage] PASS: $folder has 100.00% of regions, functions and lines."
 }
 
-cover beonux-ctl
-cover beonux-install
+cover cli/beonux-ctl
+cover cli/beonux-install
+cover tools/kyber-judge

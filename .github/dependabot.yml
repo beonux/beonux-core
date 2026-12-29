@@ -3,6 +3,7 @@ updates:
   - package-ecosystem: cargo
     directories:
       - /cli/beonux-ctl
+      - /tools/kyber-judge
       - /fuzz
     schedule:
       interval: weekly

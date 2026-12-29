@@ -10,6 +10,7 @@ path = [
     "cli/beonux-install/src/**",
     "cli/beonux-install/tests/**",
     "fuzz/fuzz_targets/**",
+    "tools/kyber-judge/**",
     "proofs/BeonuxProofs.lean",
     "proofs/BeonuxProofs/**",
     "scripts/observability.py",
