@@ -23,6 +23,20 @@ Endpoint = 192.0.2.1:51820
 """
 
 
+def photos(machine):
+    """Take each photo of Beonux as the wallpaper, as the tiles of the page do, and then the standard pair again."""
+    folder = "/usr/share/beonux/wallpapers"
+    pairs = [(f"{name}-dark.jpg", f"{name}-light.jpg") for name in ("balloon", "peak", "bay", "gold")]
+    for dark, light in [*pairs, ("beonux-dark.png", "beonux-light.png")]:
+        machine.run(f"test -s {folder}/{dark} && test -s {folder}/{light}")
+        said = machine.run(f"{SESSION} dms ipc call wallpaper setPair {folder}/{dark} {folder}/{light}")
+        shown = machine.run(f"{SESSION} dms ipc call wallpaper get").strip()
+        if not said.startswith("SUCCESS") or shown != f"{folder}/{dark}":
+            raise Failure(f"The desktop shows {shown!r} and not {dark}: {said!r}")
+        time.sleep(PATIENCE)
+        machine.picture(f"wallpaper-{dark.partition('-')[0]}")
+
+
 def windows(machine):
     """Return the windows that the window manager has."""
     return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
@@ -148,6 +162,7 @@ def expect_app(machine):
     machine.run(f"{SESSION} dms ipc call settings openWith wallpaper_folders")
     machine.wait_for("System Settings", f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings", 30)
     machine.picture("settings")
+    photos(machine)
     # It keeps one window, also when it is asked for another page.
     machine.run(f"{SESSION} dms ipc call settings openWith users")
     machine.picture("settings-users")

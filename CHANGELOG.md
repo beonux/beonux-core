@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Four new wallpapers come with the system: Balloon, Peak, Bay and Golden light, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.
 - Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
 - The list of people at the sign-in screen works by keyboard: the arrows, Return and Escape, and Shift and Tab to come back to it from the password.
 - A laptop on battery turns its screen off after 5 minutes and sleeps after 15. Both were "Never".

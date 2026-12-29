@@ -67,7 +67,7 @@ class Guest(vm_machine.Machine):
         self.windows = [self.window(1, "welcome")]
         self.alerts = []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
-        self.aside, self.sign_until = False, 0
+        self.aside, self.sign_until, self.wallpaper = False, 0, ""
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -104,6 +104,8 @@ class Guest(vm_machine.Machine):
             (r"^beonux-system-settings pages", "wifi\nsound"),
             (r"^beonux-system-settings catalogue", json.dumps(["setting"] * 120)),
             (r"settings values", json.dumps(DESKTOP)),
+            (r"wallpaper setPair (\S+) \S+$", self.hang),
+            (r"wallpaper get$", lambda _: self.wallpaper),
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
             (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
             (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
@@ -123,6 +125,11 @@ class Guest(vm_machine.Machine):
     def allow_files(self, command):
         """The switch "Read your files"."""
         self.files = command.endswith("true")
+
+    def hang(self, command):
+        """The dark look is on, so the first picture shows."""
+        self.wallpaper = command.split()[-2]
+        return "SUCCESS: Wallpapers set"
 
     def write_plain(self, command):
         """The partition that starts the computer is not encrypted."""

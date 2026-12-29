@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/generate-wallpapers.py"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts/generate-wallpapers.py"
 HAS_IMAGING = all(importlib.util.find_spec(name) for name in ("numpy", "PIL"))
 
 
@@ -74,6 +75,18 @@ class TestWallpapers(unittest.TestCase):
         for width, height, mode, path in found:
             across, down = map(int, re.fullmatch(rf"out/beonux-{mode}-\w+-(\d+)x(\d+)\.png", path).groups())
             self.assertAlmostEqual(width / height, across / down, delta=0.06, msg=path)
+
+
+class TestPhotos(unittest.TestCase):
+    """The four pictures from beonux-wallpapers."""
+
+    def test_the_package_is_in_the_image_and_pinned(self):
+        """One full commit names the pictures, and the package checks every file."""
+        self.assertIn("\n    beonux-wallpapers\n", (ROOT / "mkosi.conf").read_text(encoding="utf-8"))
+        recipe = (ROOT / "packages/beonux-wallpapers/PKGBUILD").read_text(encoding="utf-8")
+        self.assertRegex(recipe, r"(?m)^_wallpapers=[0-9a-f]{40}$")
+        self.assertNotIn("0" * 40, recipe)
+        self.assertIn("sha256sum --quiet -c SHA256SUMS", recipe)
 
 
 if __name__ == "__main__":

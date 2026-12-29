@@ -10,7 +10,7 @@ repository = "https://github.com/beonux/beonux-core"
 # Our own, and proved: what may be erased.
 beonux-decisions = { git = "https://github.com/beonux/beonux-decisions", rev = "581fb8a31997a3bbf32bbf30f724ad6f09d2bda0" }
 # Our own: finds a text in the language of the person.
-beonux-settings-core = { git = "https://github.com/beonux/beonux-settings", rev = "10a7552e7284938072cae29ba7d055baff05328e" }
+beonux-settings-core = { git = "https://github.com/beonux/beonux-settings", rev = "372fdd8e5743059e475bf219d2c1a0a3cbd80897" }
 
 [profile.release]
 lto = "thin"
