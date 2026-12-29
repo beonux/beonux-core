@@ -230,12 +230,17 @@ class TestSignIn(WithGuest):
         shown, changed = "Super and Tab did not show all windows, or changed them", iter(range(9))
         for words, broken in (
             (shown, {"overview-state": '{"is_open": false}'}),
-            (shown, {"niri msg --json windows": lambda _: f'[{{"layout": {next(changed)}}}]'}),
+            (shown, {"niri msg --json windows": lambda _: f'[{{"layout": {{"at": {next(changed)}}}}}]'}),
             ("Escape did not leave the overview", {"overview-state": '{"is_open": true}'}),
             ("does not soften", {"dms blur check": "unsupported"}),
         ):
             with self.subTest(words=words), self.assertRaisesRegex(Failure, words):
                 vm_settings.expect_overview(self.guest(f"overview-{len(list(self.folder.iterdir()))}", **broken))
+        # Where a window stands is not said while all are shown, and is no change.
+        places = iter(["[8, 42]", "null"])
+        window = '[{"layout": {"tile_size": [610, 700], "tile_pos_in_workspace_view": %s}}]'
+        guest = self.guest("place", **{"niri msg --json windows": lambda _: window % next(places)})
+        self.assertEqual(vm_settings.shapes(guest), vm_settings.shapes(guest))
         guest = self.guest("pill")
         with (mock.patch.object(guest, "press"), self.assertRaisesRegex(Failure, "nothing was offered for the window")):
             vm_settings.expect_pill(guest)

@@ -25,8 +25,9 @@
     { "id": "doNotDisturb", "enabled": true, "w": 2, "h": 1 },
     { "id": "darkMode", "enabled": true, "w": 2, "h": 1 },
     { "id": "screenshot", "enabled": true, "w": 2, "h": 1 },
-    { "id": "lock", "enabled": true, "w": 1, "h": 1, "small": true },
-    { "id": "power", "enabled": true, "w": 1, "h": 1, "small": true },
+    { "id": "edit", "enabled": true, "w": 2, "h": 1 },
+    { "id": "lock", "enabled": true, "w": 2, "h": 1 },
+    { "id": "power", "enabled": true, "w": 2, "h": 1 },
     { "id": "brightnessSlider", "enabled": true, "w": 4, "h": 1, "small": true },
     { "id": "volumeSlider", "enabled": true, "w": 4, "h": 1, "small": true }
   ],

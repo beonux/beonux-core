@@ -28,6 +28,12 @@ def windows(machine):
     return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
 
 
+def shapes(machine):
+    """Return the size and column of each window. Where one stands on the screen is not said while all are shown."""
+    layouts = [window["layout"] for window in windows(machine)]
+    return [{key: value for key, value in layout.items() if key != "tile_pos_in_workspace_view"} for layout in layouts]
+
+
 def screen(machine, *wishes):
     """Give the screen another size or scale. At first the window shows its narrow layout, without the list."""
     for wish in wishes:
@@ -38,11 +44,11 @@ def screen(machine, *wishes):
 def expect_overview(machine):
     """The welcome promises all windows at once on Super and Tab. No window changes for it."""
     is_open = lambda: json.loads(machine.run(f"{SESSION} niri msg --json overview-state"))["is_open"]
-    before = [window["layout"] for window in windows(machine)]
+    before = shapes(machine)
     machine.press("meta_l", "tab")
     time.sleep(PATIENCE)
     machine.picture("overview")
-    if not is_open() or [window["layout"] for window in windows(machine)] != before:
+    if not is_open() or shapes(machine) != before:
         raise Failure("Super and Tab did not show all windows, or changed them")
     machine.press("esc")
     time.sleep(PATIENCE)

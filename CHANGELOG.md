@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 - What lies behind the bar, the Dock and the menus is soft, like frosted glass.
 - The installer asks for the password itself, in English or French, and sudo adds no words of its own. After three wrong ones it says that nothing was changed.
 - The window that asks for a file starts in the home folder, and has larger lines and buttons on a computer with a touch screen.
-- The control centre has a tile for a picture of the screen, and every wide tile says its name.
+- The control centre has a tile for a picture of the screen, and every tile says its name.
 - The installer says when Beonux is on a disk already and its recovery key was not confirmed. Stopping it at the password no longer says that Beonux is installed.
 - What is typed right after Super and Space reaches the launcher. The first letters went to the window in use.
 - The launcher knows the assistant. The image had it in a folder where the shell did not look; the test of the image asks for it now.

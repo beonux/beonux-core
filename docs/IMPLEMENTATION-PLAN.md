@@ -227,7 +227,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D119 | Every repository follows the standards, has a correct README in the same form that lists the whole ecosystem, 100% coverage by unit tests, benchmarks, and Lean and Anneal for its Rust. The owner: "100% unit tests and benches is MANDATORY no compromise" | 2026-12-28 | P1.31, P1.43 |
 | D120 | The QR library moves to beonux/beonux-qr. The owner: "move the all repo to a new repo called beonux-qr within the beonux organization" | 2026-12-28 | P1.43 |
 | D121 | Everything works by touch. The owner: "you MUST make sure all elements are compliant with touch". The measure is ours: 44 by 44 pixels, and nothing only by hovering, a right click or a key | 2026-12-28 | P1.42 |
-| D122 | Four wallpapers, each dark and light: balloon, peak, bay and gold. Approved by the owner in the website's session. In which image is not said, and the licences of three are being checked | 2026-12-29 | P1.7 |
+| D122 | Four wallpapers, each dark and light: balloon, peak, bay and gold. Approved by the owner in the website's session. In which image is not said. Three start from photographs that are CC0; the licence of our own work on them is the owner's to choose, and no file ships before. The image takes JPEG, the masters stay PNG | 2026-12-29 | P1.7 |
 
 ## 3. Snapshot
 
@@ -737,9 +737,10 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F300 | Medium | Product, DX and Observability | "Search Everywhere" in Files finds nothing, and its button for the search settings shows an error of the message bus: no index service runs. Searching inside a folder works | the A9 session on 0.0.1-dev.166 | Verified | Open | P1.41 |
 | F301 | High | Product, DX and Observability | The installer asked "[sudo: Mot de passe : ] Password:", because sudo-rs adds its own words around any other, and after three wrong passwords nobody said that nothing was changed | the A9 session on 0.0.1-dev.168 with the real sudo-rs 0.2.16. Our own question goes through sudo's pipe now; tested on a terminal with a stand-in for sudo, the real one on the next image | Verified | Done | P1.41 |
 | F302 | Medium | Product, DX and Observability | After a tap that chose nothing, the bar of the picture tool was gone; a tap never chose a window of an app; and nothing without a keyboard started the tool | the A9 session on 0.0.1-dev.168 by finger alone. Repaired in beonux-shell and beonux-makiniri, with tests that failed before; the tap on a window is to be seen on the next image | Verified | Done | P1.42 |
-| F303 | Medium | Product, DX and Observability | The tiles of the control centre showed a symbol only, and their name when a pointer stood on them | pictures of the shell on the virtual screen, 2026-12-29. Each wide tile has its name on it | Verified | Done | P1.42 |
+| F303 | Medium | Product, DX and Observability | The tiles of the control centre showed a symbol only, and their name when a pointer stood on them | pictures of the shell on the virtual screen, 2026-12-29. Each tile has its name on it, and the Edit button has a pencil in place of two windows | Verified | Done | P1.42 |
 | F304 | Medium | Product, DX and Observability | In the window that asks for a file the lines were 23 high, too small for a finger, and it opened at "Recent", which is empty on a new computer | the A9 session on 0.0.1-dev.168, and measured in GTK 3: 24 before, 44 with the sheet for touch screens. It opens in the home folder | Verified | Done | P1.42 |
 | F305 | Low | Product, DX and Observability | The icons of the Dock took a finger on 39 points and the sliders on 36, though there was room for 44 | a script that lists every part that can be pressed with its size, 2026-12-29. Both are 44 after the first touch | Verified | Done | P1.42 |
+| F306 | Low | Performance and Resources | After signing out and in again makiniri holds 113 to 127 MB (PSS), above the 80 MB of the launch: the kernel gathers libLLVM into huge pages. After a fresh start it holds 59.9 MB, two minutes later 29. Its own memory is 15.2 to 15.6 MB, below the 25 MB | the A9 session on 0.0.1-dev.169, drawing without a graphics card; frosted glass on or off makes no difference to it. Our kernel line says `transparent_hugepage=always`, which nobody measured | Verified | Open | P1.24 |
 
 ## 7. The Plan
 
@@ -1821,7 +1822,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** Many controls were made for a mouse: too small for a finger, or reached only by a right click or a key (F280 to F282).
 - **Change:** Controls of 44 by 44 pixels, a long press where a right click works, and a keyboard on the screen in the person's own layout that opens in a field and nowhere else.
-- **State:** Partial. Written and tried with touches on a virtual screen: menus, launcher, clock, System Settings, GTK apps, lock and sign-in screen. Missing: the bar and the window's pill, which wait for the study (D89), the picture tool by finger alone, and a real touch screen.
+- **State:** Partial. Written and tried with touches on a virtual screen: menus, launcher, clock, System Settings, GTK apps, lock and sign-in screen. Measured on 2026-12-29: every part of the launcher, control centre, notifications, clipboard, clock, power menu, processes and notes is at least 44 by 44, the Dock too. Missing: the bar (34 high), the workspace dots and the window's pill, which wait for the study (D89), and a real touch screen.
 - **Files:** beonux-shell, beonux-settings `style.css`, beonux-makiniri `linux/src/{touch,typing,asks}.rs`, `mkosi.extra/usr/share/beonux/theme/gtk-4.0/gtk.css`.
 - **Interface:** none new.
 - **Test first:** `touch_test.py`, `fingers_test.py` and `typing_test.py` of beonux-makiniri; `touch-room.test.mjs` of beonux-shell.
