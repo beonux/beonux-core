@@ -26,7 +26,7 @@ from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
 from vm_password import expect_fair_count
-from vm_preview import expect_preview
+from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
 from vm_second import expect_two_signatures
@@ -292,7 +292,7 @@ def case_signin(machine, _release):
     show_a_window(machine)
     expect_settings(machine)
     expect_editor(machine)
-    expect_preview(machine)
+    expect_open_and_print(machine)
     expect_closed_network(machine)
     keep_the_store(machine)
     time.sleep(2 * PATIENCE)

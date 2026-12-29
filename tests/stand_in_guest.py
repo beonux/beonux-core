@@ -135,7 +135,8 @@ class Guest(vm_machine.Machine):
             (r"settings about Attributions", lambda _: setattr(self, "about", True)),
             (r"^cat .*names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
-            (r"gio open", lambda _: self.open_once("org.beonux.Preview")),
+            (r"org.freedesktop.appearance color-scheme$", "v u 1"),
+            (r"gio open|GDK_DEBUG=portals", lambda _: self.open_once("org.beonux.Preview")),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),
             (r"close-window --id (\d+)$", self.close_window),
@@ -276,7 +277,7 @@ class Guest(vm_machine.Machine):
             self.overview = self.aside = False
         if keys == ["meta_l", "alt", "d"]:
             self.aside, self.sign_until = True, vm_machine.time.monotonic() + 1
-        if keys == ["ctrl", "p"]:
+        if keys in (["ctrl", "p"], ["ctrl", "o"]):
             self.open_once("print")
         closes = {"ret": "org.beonux.DesktopStopped", "esc": "print", "w": "org.beonux.Preview"}
         if keys in (["ret"], ["esc"], ["ctrl", "w"]):

@@ -9,7 +9,7 @@ url="https://github.com/beonux/beonux-shell"
 license=('MIT' 'Apache-2.0 OR MIT' 'GPL-3.0-only' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=3cac564a3c7f25f11055e7bfb7bc1e8667446b9b
+_shell=f2a9ca0323da37bffbfb4ee241fc64be1bdf3ac8
 _icons=58cc85da1966a1a86281233cbdce030cbadf2616
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")
@@ -49,5 +49,7 @@ package() {
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE LICENSE-APACHE LICENSE-MIT
     install -Dm644 dux-qml-common/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-DCommon"
     install -Dm644 -t "$pkgdir/usr/share/licenses/beonux-icons" "$srcdir/icons/"{LICENSE,TRADEMARK.md}
+    # Once more beside the others, so that Attributions shows it for the package.
+    install -Dm644 "$srcdir/icons/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE-Icons"
     python3 "$startdir/../../scripts/licences.py" go "$srcdir/shell/core/cmd/dms" "$pkgdir/usr/share/licenses/$pkgname"
 }

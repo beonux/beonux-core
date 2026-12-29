@@ -29,6 +29,8 @@ OLD = {
 }
 # An offer that Beonux does not take: it uses Qt under the LGPL.
 NOT_TAKEN = {"LicenseRef-Qt-Commercial"}
+# Names that tell a reader nothing. The text beside them does.
+NAMELESS = re.compile(r"custom\b.*|LicenseRef-(custom|None)")
 # What a text without a name says. The first one that fits counts.
 SAYS = (
     ("GPL-3.0-only", r"^GNU GENERAL PUBLIC LICENSE Version 3"),
@@ -140,6 +142,12 @@ def names_in(licence):
     return [name for name in re.split(r"\s+(?:AND|OR|WITH)\s+|[()]", licence) if name.strip()]
 
 
+def shown(licences):
+    """The names of a package's licences as a person reads them: today's names, and only the offers that Beonux takes."""
+    names = [NAMELESS.sub("See the licence text", OLD.get(name, name)) for name in licences if name not in NOT_TAKEN]
+    return ", ".join(dict.fromkeys(names))
+
+
 def hold(root, folder):
     """Put the text itself where a package only links to it: the image leaves the manuals out, and the link would lead nowhere."""
     for link in [path for path in folder.rglob("*") if path.is_symlink()]:
@@ -187,7 +195,7 @@ def packages(root, lost):
             continue
         places = " ".join(str(text.relative_to(root / LICENCES)) for text in texts)
         address = about.get("URL", [""])[0]
-        yield row("package", name, about["VERSION"][0], ", ".join(licences), address, "", places)
+        yield row("package", name, about["VERSION"][0], shown(licences), address, "", places)
 
 
 def parts(root, lost):

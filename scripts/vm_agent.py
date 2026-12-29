@@ -62,7 +62,7 @@ def expect_agent(machine):
     start_agent(machine)
     expect_heard(machine, "off", "the refusal while agents may not ask", "head")
     machine.run(f"{SESSION} systemctl --user stop test-agent")
-    machine.run(f"echo 'agents \"ask\"' | runuser -u beonux -- install -Dm600 /dev/stdin {ALLOWED}")
+    machine.run(f"echo 'agents \"ask\"' | runuser -u beonux -- sh -c 'mkdir -p ${{0%/*}} && cat > $0' {ALLOWED}")
     time.sleep(2 * PATIENCE)
     start_agent(machine)
     expect_heard(machine, "asking", "the agent that waits for an answer")

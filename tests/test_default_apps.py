@@ -62,7 +62,9 @@ class DefaultAppsTests(unittest.TestCase):
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
         self.assertIn("disable gnome-keyring-daemon.service", preset)
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
-        self.assertIn("disable gcr-ssh-agent.socket", preset)
+        for idle in ("gcr-ssh-agent.socket", "gcr-ssh-agent.service", "filter-chain.service", "p11-kit-server.service",
+                     "podman-restart.service"):
+            self.assertIn(f"disable {idle}\n", preset)
 
     def test_the_keys_of_the_keyboard_light_do_something(self):
         """No key was bound to it, so on a laptop they did nothing."""

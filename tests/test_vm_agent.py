@@ -21,7 +21,7 @@ class Computer(Guest):
         return (
             (r"ls /tmp/(\w+)\.png", lambda command: command.split("/")[2] if command.split("/")[2].split(".")[0] in self.looks else ""),
             (r"unit=test-agent", lambda _: self.hear("asking" if self.allowed else "off")),
-            (r"install -Dm600", lambda _: setattr(self, "allowed", True)),
+            (r"agents .ask", lambda _: setattr(self, "allowed", True)),
             (r"grep -qx (\w+)", lambda command: 0 if command.endswith(f" {self.heard}") else (1, "")),
             (r"base64 -w0", base64.b64encode(b"a picture").decode()),
             *super().model(),

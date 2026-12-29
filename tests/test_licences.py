@@ -104,6 +104,15 @@ class Licences(unittest.TestCase):
         text.write_text("   GNU GENERAL PUBLIC LICENSE\n   Version 3, 29 June 2007\n", encoding="utf-8")
         self.assertEqual(licences.said_by([text]), "GPL-3.0-only")
 
+    def test_a_person_reads_names_that_say_something(self):
+        """Today's names, no offer that Beonux does not take, and a word in place of "custom"."""
+        for licences_of, wanted in ((["GPL3", "BSD", "custom"], "GPL-3.0-only, BSD, See the licence text"),
+                                    (["custom:none"], "See the licence text"),
+                                    (["LicenseRef-None", "LicenseRef-custom"], "See the licence text"),
+                                    (["LGPL-3.0-only", "LicenseRef-Qt-Commercial"], "LGPL-3.0-only"),
+                                    (["LicenseRef-Beonux-Icons"], "LicenseRef-Beonux-Icons")):
+            self.assertEqual(licences.shown(licences_of), wanted)
+
     def test_a_package_comes_with_its_own_texts(self):
         """Its patches and the lists of its libraries are no licences."""
         self.package("greetd", "GPL-3.0-only")

@@ -3,6 +3,12 @@ import json
 
 from vm_machine import Failure
 
+DESKTOP = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host dms ipc call"
+WEATHER = "api.open-meteo.com"
+# They turn a place into a name, or an address on the internet into a place.
+TELL_A_PLACE = ("nominatim.openstreetmap.org", "photon.komoot.io", "api.bigdatacloud.net", "geocoding-api.open-meteo.com",
+                "api.beacondb.net", "ipapi.co", "ip-api.com", "ipinfo.io")
+
 LISTEN = "/run/beonux-names-asked"
 # Asked by the test itself. An empty list says something only when this name was heard.
 OWN = "listening.example.org"
@@ -28,6 +34,17 @@ def names_in(told):
     return sorted(found)
 
 
+def expect_private_weather(machine):
+    """With the weather on and the place found by itself, one service hears of the city of the clock, and none is asked where this computer is."""
+    for setting in ("weatherEnabled", "useAutoLocation"):
+        machine.run(f"{DESKTOP} settings set {setting} true | grep -q SUCCESS")
+    machine.run(f"{DESKTOP} dash open weather")
+    machine.wait_for("the question for the weather", f"grep -q {WEATHER} {LISTEN}", 60)
+    machine.picture("weather")
+    machine.run(f"{DESKTOP} dash close")
+    machine.run(f"{DESKTOP} settings set useAutoLocation false | grep -q SUCCESS")
+
+
 def write_names(machine):
     """Stop listening, and keep the names with the pictures of this test."""
     machine.run(f"resolvectl query {OWN} || true", 60)
@@ -36,4 +53,6 @@ def write_names(machine):
     if OWN not in names:
         raise Failure("Nobody heard which names the system looks up")
     names.remove(OWN)
+    if asked := sorted(set(names) & set(TELL_A_PLACE)):
+        raise Failure(f"The desktop asks where this computer is: {', '.join(asked)}")
     (machine.results / "names-asked").write_text("".join(f"{name}\n" for name in names), encoding="utf-8")

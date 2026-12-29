@@ -54,6 +54,12 @@ class Names(unittest.TestCase):
                 vm_names.write_names(Machine(folder, ASKED))
             self.assertFalse((Path(folder) / "names-asked").exists())
 
+    def test_nobody_may_ask_where_the_computer_is(self):
+        """A service that turns an address into a place was asked."""
+        place = '{"question":[{"class":1,"type":1,"name":"ipinfo.io"}]}\n'
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(vm_names.Failure, "where this computer is: ipinfo.io"):
+            vm_names.write_names(Machine(folder, ASKED + place + OWN))
+
     def test_a_quiet_computer_asked_for_nothing(self):
         """No line is no name."""
         self.assertEqual(vm_names.names_in("\n"), [])

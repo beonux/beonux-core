@@ -37,6 +37,11 @@ class StartPartition:
         said = tool("mdir", "-/", "-b", "-i", self.place, "::/EFI")
         return [line.strip() for line in said.splitlines() if line.strip().lower().endswith(".efi")]
 
+    def make_folder(self, above, name):
+        """Make a folder, unless the image has it: mmd counts one that is there as a failure, whatever it was told."""
+        if f"{above}/{name}/" not in tool("mdir", "-b", "-i", self.place, f"{above}/").split("\n"):
+            tool("mmd", "-i", self.place, f"{above}/{name}")
+
     def take(self, name, to):
         """Copy a file out of it."""
         tool("mcopy", "-o", "-n", "-i", self.place, name, to)
@@ -73,8 +78,8 @@ def sign_all(partition, folder, key, cert):
 
 def offer_keys(partition, folder):
     """Lay the keys where the start menu finds them, and let it hand them to the firmware."""
-    for name in ("::/loader/keys", "::/loader/keys/auto"):
-        tool("mmd", "-D", "s", "-i", partition.place, name)
+    partition.make_folder("::/loader", "keys")
+    partition.make_folder("::/loader/keys", "auto")
     for name in ("PK", "KEK", "db"):
         partition.put(folder / f"{name}.auth", f"::/loader/keys/auto/{name}.auth")
     settings = folder / "loader.conf"

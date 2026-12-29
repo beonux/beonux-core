@@ -34,8 +34,8 @@ class Tools:
         return json.dumps({"partitiontable": {"partitions": [{"type": "0FC6", "start": 8}, {"type": trial.ESP.upper(), "start": 2048}]}})
 
     def mdir(self, _):
-        """The names of all files, and a folder."""
-        return "\n".join(["::/EFI/Linux/", *self.files])
+        """The names of all files, and two folders that every image has."""
+        return "\n".join(["::/EFI/Linux/", "::/loader/keys/", *self.files])
 
     def mcopy(self, words):
         """A file out of the partition, or into it."""
@@ -118,6 +118,13 @@ class SecureBootTests(unittest.TestCase):
         with mock.patch.object(trial, "FIRMWARE", ("/nowhere",)), self.assertRaisesRegex(Failure, "Install OVMF"):
             (self.folder / "keys").rename(self.folder / "old-keys")
             trial.secure_boot(self.guest, None)
+
+    def test_a_folder_that_the_image_has_is_not_made_again(self):
+        """The image has the one for keys, and mmd fails for a folder that is there."""
+        for name in ("PK", "KEK", "db"):
+            (self.folder / f"{name}.auth").write_text(name, encoding="utf-8")
+        trial.offer_keys(trial.StartPartition("disk"), self.folder)
+        self.assertEqual([words[-1] for words in self.tools.asked if words[0] == "mmd"], ["::/loader/keys/auto"])
 
 
 class ToolTests(unittest.TestCase):

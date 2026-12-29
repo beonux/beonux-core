@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class BootPolicyTests(unittest.TestCase):
     """Test suite `BootPolicyTests`."""
+    def test_no_step_of_the_image_build_hides_its_failure(self):
+        """A step that fails stops the build, and a person looks at it."""
+        for script in ("mkosi.postinst", "mkosi.finalize"):
+            self.assertNotRegex((ROOT / script).read_text(encoding="utf-8"), r"\|\| *(true|:)", script)
+
     def test_transfer_payloads_only_write_usr_slots(self):
         """Run `test_transfer_payloads_only_write_usr_slots`."""
         found = {}

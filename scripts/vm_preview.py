@@ -93,9 +93,14 @@ def wait_for_windows(machine, wanted, what):
     raise Failure(f"{what}: there are {count(machine)} windows and not {wanted}")
 
 
+def write(machine, name, content):
+    """Put a file into the home folder of the person."""
+    machine.run(f"{SESSION} sh -c 'echo {base64.b64encode(content).decode()} | base64 -d > ~/{name}'")
+
+
 def show(machine, name, content):
     """Open a file the way Files does, and look for its colours on the screen."""
-    machine.run(f"{SESSION} sh -c 'echo {base64.b64encode(content).decode()} | base64 -d > ~/{name}'")
+    write(machine, name, content)
     machine.run(f"{OPEN} /home/beonux/{name}")
     machine.wait_for(f"Preview with {name}", f"{WINDOWS} | grep -q org.beonux.Preview", 30)
     time.sleep(2 * PATIENCE)
