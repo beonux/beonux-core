@@ -109,6 +109,10 @@ class InstallWordsTests(unittest.TestCase):
         self.assertIn("Beonux est installé", seen)
         self.assertNotIn("Rien n’a été modifié", seen)
 
+    def test_the_window_asks_for_the_password_in_french(self):
+        """sudo asked with "Password:"."""
+        self.assertIn("(Mot de passe : )", self.window('echo "($SUDO_PROMPT)"'))
+
     def test_the_window_says_which_installation_it_means(self):
         """The one before may have ended without its key; Control and C at the password stops only this one."""
         for installed in (False, True):
