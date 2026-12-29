@@ -26,6 +26,7 @@ from vm_memory import report as report_memory
 from vm_password import expect_fair_count
 from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
+from vm_second import expect_two_signatures
 from vm_settings import expect_settings
 from vm_times import open_app
 from vm_times import restart as timed_restart
@@ -311,22 +312,14 @@ def case_screens(machine, _release):
 
 
 def case_update(machine, release):
-    """An update that is not signed by the trusted key is refused; a signed one starts and stays."""
+    """An update without both signatures of the trusted keys is refused; a signed one starts and stays."""
     machine.start()
     old = version(machine)
     leave_file(machine)
     expect_trial(machine, passes=True)
-    trusted = release.sign("trusted")
-    release.sign("stranger")
-    release.offer(machine, trusted)
-    status, output = machine.try_run("beonux-update --try-once", 600)
-    if status == 0 or slots(machine) != ["_empty", f"usr_{old}"]:
-        raise Failure(f"An update signed by a stranger was not refused:\n{output}")
-    if "No public key" not in output or "in the future" in output:
-        raise Failure(f"The update was refused, but not for its signature:\n{output}")
-    print("Refused an update signed by a stranger")
-
-    release.offer(machine, release.sign("trusted-again"))
+    if slots(machine) != ["_empty", f"usr_{old}"]:
+        raise Failure(f"The second place for a system is not empty: {slots(machine)}")
+    expect_two_signatures(machine, release, slots)
     # What the button of the update window starts, after the password.
     machine.run("/usr/libexec/beonux-settings-helper version try", 600)
     timed_restart(machine, "an update")

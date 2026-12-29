@@ -283,7 +283,8 @@ class TestUpdates(WithGuest):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
         self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 4, b"trusted-again"))
-        self.assertIn("Refused an update signed by a stranger", self.said.getvalue())
+        for signer in ("a stranger", "a stranger the second time"):
+            self.assertIn(f"Refused an update signed by {signer}\n", self.said.getvalue())
         times = (guest.results / "times").read_text(encoding="utf-8")
         for what in ("an update", "a plain restart", "going back"):
             self.assertRegex(times, rf" s  {what}, until the sign-in screen\n")
@@ -292,7 +293,8 @@ class TestUpdates(WithGuest):
         """Each step has its own reason."""
         for words, broken in (
             ("An update signed by a stranger was not refused", {"beonux-update --try-once": "installed"}),
-            ("An update signed by a stranger was not refused", {"PARTTYPE,PARTLABEL": "usr_0.0.1\nusr_0.0.2"}),
+            ("The second place for a system is not empty", {"PARTTYPE,PARTLABEL": "usr_0.0.1\nusr_0.0.2"}),
+            ("signed by a stranger the second time was not refused", {"-out second-trusted": ""}),
             ("refused, but not for its signature:\nno room", {"beonux-update --try-once": (1, "no room")}),
             ("refused, but not for its signature", {"beonux-update --try-once": (1, "No public key, made in the future")}),
             ("Expected 0.0.2 to start, found 0.0.1", {"echo $IMAGE_VERSION": "0.0.1"}),

@@ -63,7 +63,7 @@ class Guest(vm_machine.Machine):
         self.screens = 1
         self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
-        self.blessed, self.key, self.site = {"0.0.1"}, b"", None
+        self.blessed, self.key, self.site, self.second = {"0.0.1"}, b"", None, b""
         self.windows = [self.window(1, "welcome")]
         self.alerts = []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
@@ -87,6 +87,8 @@ class Guest(vm_machine.Machine):
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
+            (r"-out second-(\w+) .*update-key.pem", self.trust_again),
+            (r"pkeyutl -sign", lambda command: base64.b64encode(re.search(r"-inkey second-(\w+)", command)[1].encode()).decode()),
             (r"^beonux-(update --try-once|upgrade apply)|settings-helper version try",
              lambda command: self.update(once="apply" not in command)),
             (r"settings-helper version back", lambda _: self.go_back()),
@@ -177,11 +179,17 @@ class Guest(vm_machine.Machine):
         """Take over the key for updates."""
         self.key = base64.b64decode(command.split()[1])
 
+    def trust_again(self, command):
+        """Take over the key for the second signature."""
+        self.second = re.search(r"-out second-(\w+)", command)[1].encode()
+
     def update(self, once):
-        """Install what the site offers, if the trusted key signed it. It gets one start, or three."""
+        """Install what the site offers, if the trusted keys signed it. It gets one start, or three."""
         signed = (self.site / "SHA256SUMS.gpg").read_bytes()
         if signed != b"signed by " + self.key:
             return 1, "gpg: Can't check signature: No public key"
+        if self.second and (self.site / "SHA256SUMS.mldsa").read_bytes() != self.second:
+            return 3, "[ERROR] The second signature of this update is not right. The update was not installed."
         self.next, self.tries = "0.0.2", 1 if once else 3
         return "installed"
 
