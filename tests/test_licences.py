@@ -73,6 +73,28 @@ class Licences(unittest.TestCase):
         listing = (self.root / "usr/share/beonux/attributions.tsv").read_text(encoding="utf-8")
         return [line.split("\t") for line in listing.splitlines()]
 
+    def test_a_text_that_is_a_link_becomes_the_text(self):
+        """xz and systemd link to their manuals, which the image leaves out."""
+        self.package("xz", "custom")
+        manual = self.root / "usr/share/doc/xz"
+        manual.mkdir(parents=True)
+        for name in ("COPYING", "COPYING.0BSD"):
+            (manual / name).write_text(name, encoding="utf-8")
+        own = self.texts / "xz"
+        own.mkdir()
+        (own / "COPYING").symlink_to("/usr/share/doc/xz/COPYING")
+        (own / "COPYING.0BSD").symlink_to("../../doc/xz/COPYING.0BSD")
+        (own / "LOST").symlink_to("/usr/share/doc/xz/LOST")
+        self.assertEqual(self.image()[0][6], "xz/COPYING xz/COPYING.0BSD")
+        self.assertFalse((own / "COPYING").is_symlink())
+        self.assertEqual((own / "COPYING.0BSD").read_text(encoding="utf-8"), "COPYING.0BSD")
+
+    def test_the_gpl_is_known_by_its_title(self):
+        """A library inside the desktop's program has it, and says so only in its text."""
+        text = self.root / "LICENSE"
+        text.write_text("   GNU GENERAL PUBLIC LICENSE\n   Version 3, 29 June 2007\n", encoding="utf-8")
+        self.assertEqual(licences.said_by([text]), "GPL-3.0-only")
+
     def test_a_package_comes_with_its_own_texts(self):
         """Its patches and the lists of its libraries are no licences."""
         self.package("greetd", "GPL-3.0-only")

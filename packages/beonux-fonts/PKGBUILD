@@ -22,4 +22,10 @@ prepare() {
 
 package() {
     make -C "$srcdir/fonts" install DESTDIR="$pkgdir"
+    # Each family has its own copyright line. A folder with the name of the package holds them all.
+    local family
+    for family in "$srcdir"/fonts/fonts/beonux-*/; do
+        family=$(basename "$family")
+        install -Dm644 "$srcdir/fonts/fonts/$family/OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/$family.txt"
+    done
 }

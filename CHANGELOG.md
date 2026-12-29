@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [0.0.1] - Unreleased
 
 - Everything in Beonux comes with its licence, also the libraries inside our own programs: each package, library and wallpaper is listed with the text that a person can read without a network. An image with one text missing is not built.
+- System Settings has a page About: everyone whose work is in Beonux, with the whole text of every licence, without a network. An image with one text missing is not built.
+- The licences of xz, systemd and others are in the image. They were links into manuals that the image leaves out.
 - An update needs two signatures: OpenPGP, and ML-DSA, which a quantum computer cannot forge. With a wrong one nothing is installed, and the window for updates says why.
 - Passkeys: on a computer with a security chip (TPM 2.0), Beonux keeps passkeys for websites itself. System Settings shows and erases them.
 - Windows that ask for a password stay out of shared screens and of pictures of the screen, always.

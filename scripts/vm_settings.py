@@ -3,6 +3,7 @@ import json
 import time
 
 from vm_machine import PATIENCE, Failure
+from vm_names import listen, write_names
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
@@ -166,6 +167,10 @@ def expect_app(machine):
     # It keeps one window, also when it is asked for another page.
     machine.run(f"{SESSION} dms ipc call settings openWith users")
     machine.picture("settings-users")
+    # The list of everybody whose work is in Beonux. The check above has read every licence in it.
+    machine.run(f"{SESSION} {APP} about Attributions")
+    machine.press("ret")
+    machine.picture("settings-attributions")
     # Such a screen of 15 inches draws everything half as large again, and the bar must stay whole.
     screen(machine, "mode 1920x1080", "scale 1.5")
     machine.picture("scaled")
@@ -294,6 +299,9 @@ def expect_calm(machine):
 
 
 def expect_settings(machine):
-    """Everything above, one after the other."""
-    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
+    """Everything above, one after the other, and which names the system looks up while the desktop is used."""
+    listen(machine)
+    expect_app(machine)
+    write_names(machine)
+    for check in (expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
         check(machine)

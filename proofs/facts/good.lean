@@ -102,7 +102,7 @@ def windows : List Window := [⟨"System Settings", 1165, 720⟩]
 /-- The pages that System Settings shows, in order; empty when it is not in the image. -/
 def order : List String := [
   "wifi", "bluetooth", "network", "power",
-  "general", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
+  "general", "about", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
   "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users", "passkeys",
   "keyboard", "mouse", "printers", "ai", "plugins", "windows"]
 /-- Measured on the running image; none until that has been done. -/

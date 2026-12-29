@@ -90,7 +90,7 @@ def App.icon (a : App) : Bool := a.ownLight && a.ownDark && a.tileLight && a.til
 /-- The approved order of System Settings. -/
 def pageOrder : List String := [
   "wifi", "bluetooth", "network", "power",
-  "general", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
+  "general", "about", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
   "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users", "passkeys",
   "keyboard", "mouse", "printers", "ai", "plugins", "windows"]
 

@@ -31,6 +31,7 @@ OLD = {
 NOT_TAKEN = {"LicenseRef-Qt-Commercial"}
 # What a text without a name says. The first one that fits counts.
 SAYS = (
+    ("GPL-3.0-only", r"^GNU GENERAL PUBLIC LICENSE Version 3"),
     ("FTL OR GPL-2.0-or-later", r"Freetype-Go software is subject to your choice"),
     ("Apache-2.0", r"Apache License\s+Version 2\.0"),
     ("MPL-2.0", r"Mozilla Public License,? [Vv]ersion 2\.0"),
@@ -139,9 +140,20 @@ def names_in(licence):
     return [name for name in re.split(r"\s+(?:AND|OR|WITH)\s+|[()]", licence) if name.strip()]
 
 
+def hold(root, folder):
+    """Put the text itself where a package only links to it: the image leaves the manuals out, and the link would lead nowhere."""
+    for link in [path for path in folder.rglob("*") if path.is_symlink()]:
+        target = link.readlink()
+        text = root / target.relative_to("/") if target.is_absolute() else link.parent / target
+        if text.is_file():
+            link.unlink()
+            shutil.copyfile(text, link)
+
+
 def texts_of(root, name, licences):
     """The texts of a package: its own ones, or the common ones of its licences."""
     own, manual = root / LICENCES / name, root / "usr/share/doc" / name
+    hold(root, own)
     kept = [OURS / "packages" / f"{name}.txt", *(manual.iterdir() if manual.is_dir() and not own.is_dir() else ())]
     for text in kept:
         # The image leaves the manuals out, and some packages have their licence only there.
