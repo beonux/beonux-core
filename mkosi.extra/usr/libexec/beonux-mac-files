@@ -1,0 +1,37 @@
+#!/usr/bin/bash
+# On a Mac: take in the Wi-Fi and Bluetooth files that scripts/mac-wifi.sh put on the start partition.
+#
+# The kernel looks for them in /var/lib/beonux/firmware (firmware_class.path in mkosi.conf). The start partition is
+# not signed, so only plain files with the names of these two drivers are taken, and only once: when the folder is
+# there, this never reads the partition again. To take in newer files, remove the folder and start again.
+set -euo pipefail
+root=${BEONUX_ROOT:-}
+to="$root/var/lib/beonux/firmware"
+largest=$((4 * 1024 * 1024))
+most=1000
+
+[[ "$(cat "$root/sys/class/dmi/id/sys_vendor" 2>/dev/null)" == "Apple Inc." && ! -e "$to" ]] || exit 0
+start=${BEONUX_START:-$(bootctl --print-esp-path)} || exit 0
+[[ -d "$start/beonux/mac-files" ]] || exit 0
+
+name='^brcm(fmac43[0-9]{2}[a-z][0-9]-pcie\.|bt43[0-9]{2}[a-z][0-9]-)apple,[A-Za-z0-9.-]+\.(bin|txt|clm_blob|txcap_blob|sig|ptb)$'
+rm -rf "$to.new"
+mkdir -p "$to.new/brcm"
+count=0
+for file in "$start"/beonux/mac-files/*; do
+  [[ "${file##*/}" =~ $name && -f "$file" && ! -L "$file" && $(stat --format=%s "$file") -le $largest ]] || continue
+  ((++count <= most)) || break
+  install -m 0644 "$file" "$to.new/brcm/${file##*/}"
+done
+if ((count == 0)); then
+  rm -r "$to.new"
+  echo "None of the files on the start partition is one for the Wi-Fi of a Mac."
+  exit 0
+fi
+sync --file-system "$to.new"
+mv "$to.new" "$to"
+echo "Took in $count files for the Wi-Fi and Bluetooth of this Mac."
+[[ -z "$root" ]] || exit 0
+# Both drivers have looked for their files already, and look again when they start.
+for driver in brcmfmac_wcc brcmfmac hci_bcm4377; do modprobe --remove "$driver" 2>/dev/null || true; done
+for driver in brcmfmac hci_bcm4377; do modprobe "$driver" || true; done

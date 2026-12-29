@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB key ([guide](docs/MAC.md)). Not tried on such a Mac yet.
 - Windows that ask for a password are never seen by others while you share the screen.
 - Tab reaches every control of System Settings, and the sign-in test of the image looks at that.
 - 0.0.1 has no date any more: it comes out when everything in the plan is ready.
