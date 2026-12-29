@@ -297,6 +297,9 @@ class TestUpdates(WithGuest):
             ("signed by a stranger the second time was not refused", {"-out second-trusted": ""}),
             ("refused, but not for its signature:\nno room", {"beonux-update --try-once": (1, "no room")}),
             ("refused, but not for its signature", {"beonux-update --try-once": (1, "No public key, made in the future")}),
+            # Run 52569755336 took these words for a refusal, though no signature had arrived.
+            ("refused, but not for its signature:\nNo public key. The second signature of this update is not right.", {
+                "beonux-update --try-once": (1, "No public key. The second signature of this update is not right.")}),
             ("Expected 0.0.2 to start, found 0.0.1", {"echo $IMAGE_VERSION": "0.0.1"}),
             ("the update is still on trial", {"ls /efi/EFI/Linux": "beonux_0.0.2+2-1.efi"}),
         ):

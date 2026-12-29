@@ -45,6 +45,8 @@ grep -qE '^ +beonux-greetd$' mkosi.conf ||
     fail "the image lacks the greetd that can replace an expired password"
 grep -qx 'ExecStart=/usr/lib/beonux/greetd' packages/beonux-greetd/greetd.conf ||
     fail "the image starts a greetd that refuses an expired password"
+[[ "$(grep -cE '^ +beonux-plymouthd$' mkosi.conf)" == 2 ]] ||
+    fail "the image or its start system lacks the plymouth that does not crash as the start picture ends"
 if grep -rnE '^enable (sshd|sshd.*[.]socket)' mkosi.extra/usr/lib/systemd/system-preset; then
     fail "SSH would accept connections before the first password is replaced"
 fi

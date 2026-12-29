@@ -189,7 +189,7 @@ class Guest(vm_machine.Machine):
         if signed != b"signed by " + self.key:
             return 1, "gpg: Can't check signature: No public key"
         if self.second and (self.site / "SHA256SUMS.mldsa").read_bytes() != self.second:
-            return 3, "[ERROR] The second signature of this update is not right. The update was not installed."
+            return 3, "beonux-upgrade apply: the second signature is not right: Signature Verification Failure"
         self.next, self.tries = "0.0.2", 1 if once else 3
         return "installed"
 

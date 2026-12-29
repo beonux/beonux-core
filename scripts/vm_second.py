@@ -41,5 +41,5 @@ def expect_two_signatures(machine, release, slots):
     expect_refused(machine, slots, "a stranger", "No public key")
     release.offer(machine, release.sign("trusted-again"))
     sign_again(machine, release.site, "stranger")
-    expect_refused(machine, slots, "a stranger the second time", "The second signature of this update is not right.")
+    expect_refused(machine, slots, "a stranger the second time", "the second signature is not right: ")
     sign_again(machine, release.site, "trusted")
