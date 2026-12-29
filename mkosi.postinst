@@ -87,7 +87,7 @@ systemctl --root="${ROOT}" disable systemd-sysupdate-update.timer
 
 # Boot assessment is required on disk images. Failure must stop the build.
 if [ -f "${ROOT}/usr/lib/systemd/system/systemd-bless-boot.service" ]; then
-    systemctl --root="${ROOT}" enable beonux-health.service
+    systemctl --root="${ROOT}" enable beonux-health.service beonux-failed-version.service
 fi
 
 # 6. Generate en_GB.UTF-8 and en_US.UTF-8 locales so LC_ALL/LANG never warn

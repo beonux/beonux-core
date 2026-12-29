@@ -68,6 +68,7 @@ class Guest(vm_machine.Machine):
         self.windows = [self.window(1, "welcome")]
         self.alerts = []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
+        self.failed, self.gone, self.stops = "", False, 0
         self.aside, self.sign_until, self.wallpaper, self.about = False, 0, "", False
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
@@ -85,6 +86,15 @@ class Guest(vm_machine.Machine):
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),
             (r"smaps_rollup", "2048 /usr/bin/python3\n102400 /usr/bin/quickshell\n1024 python3\n51200 kernel:Slab"),
             (r"^systemctl start beonux-health", lambda _: self.check_health()),
+            (r"^cat /var/lib/beonux/failed-version", lambda _: f"{self.failed}\nthe login screen keeps restarting"),
+            (r"beonux-update </dev/null", lambda _: f"Version {self.failed} did not start well on this computer."),
+            (r"^rm \$\(ls /efi/EFI/Linux", lambda _: setattr(self, "gone", True)),
+            (r"sysupdate check-new", lambda _: 0 if self.gone else (1, "")),
+            (r"^beonux-upgrade check$", lambda _: f"Version {self.failed} did not pass its trial. It is not offered again."),
+            (r"show -p ActiveState --value dms", lambda _: "failed" if self.stops > 4 else "active"),
+            (r"kill --signal=KILL dms", lambda _: self.stop_desktop()),
+            (r"^! .*DesktopStopped", lambda _: self.is_told(False)),
+            (r"DesktopStopped$", lambda _: self.is_told(True)),
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
@@ -203,9 +213,21 @@ class Guest(vm_machine.Machine):
         self.blessed.discard(self.next)
         self.tries = 0
 
+    def stop_desktop(self):
+        """After the fifth time a window says so."""
+        self.stops += 1
+        if self.stops == 5:
+            self.open_once("org.beonux.DesktopStopped")
+
+    def is_told(self, wanted):
+        """Whether that window is there, or is gone."""
+        there = "org.beonux.DesktopStopped" in [window["app_id"] for window in self.windows]
+        return (0, "") if there == wanted else (1, "")
+
     def check_health(self):
-        """A healthy version is approved and stays."""
+        """A healthy version is approved and stays. The other one is noted."""
         if self.version not in self.healthy:
+            self.failed = self.version
             return 1, ""
         self.blessed.add(self.version)
         return ""
@@ -248,8 +270,9 @@ class Guest(vm_machine.Machine):
             self.aside, self.sign_until = True, vm_machine.time.monotonic() + 1
         if keys == ["ctrl", "p"]:
             self.open_once("print")
-        if keys in (["esc"], ["ctrl", "w"]):
-            gone = "print" if keys == ["esc"] else "org.beonux.Preview"
+        closes = {"ret": "org.beonux.DesktopStopped", "esc": "print", "w": "org.beonux.Preview"}
+        if keys in (["ret"], ["esc"], ["ctrl", "w"]):
+            gone = closes[keys[-1]]
             self.windows = [window for window in self.windows if window["app_id"] != gone]
         if keys == ["meta_l"]:
             self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000

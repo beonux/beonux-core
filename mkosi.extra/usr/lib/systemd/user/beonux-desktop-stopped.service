@@ -1,0 +1,9 @@
+[Unit]
+Description=Say that the desktop stopped, and offer ways on
+# Without the desktop there is no bar, no launcher and no message.
+ConditionEnvironment=WAYLAND_DISPLAY
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/beonux-system-settings desktop-stopped

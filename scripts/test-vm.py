@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 from vm_drivers import expect_drivers
+from vm_failed import expect_failed_version, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
@@ -296,6 +297,7 @@ def case_signin(machine, _release):
     keep_the_store(machine)
     time.sleep(2 * PATIENCE)
     open_app(machine)
+    expect_stopped_desktop(machine)
 
 
 def case_screens(machine, _release):
@@ -364,6 +366,7 @@ def case_trial(machine, release):
         if found != expected:
             raise Failure(f"Expected {expected} to start, found {found}")
         expect_trial(machine, passes=passes)
+    expect_failed_version(machine, release.version)
     machine.run("grep -qx keep /home/beonux/file")
 
 
@@ -388,6 +391,7 @@ def case_rollback(machine, release):
     if version(machine) != old:
         raise Failure(f"Expected {old} to return, found {version(machine)}")
     expect_trial(machine, passes=True)
+    expect_failed_version(machine, release.version)
     machine.run("grep -qx keep /home/beonux/file")
 
 
