@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- What lies behind the bar, the Dock and the menus is soft, like frosted glass.
 - The installer asks for the password in French on a French computer.
 - The installer says when Beonux is on a disk already and its recovery key was not confirmed. Stopping it at the password no longer says that Beonux is installed.
 - What is typed right after Super and Space reaches the launcher. The first letters went to the window in use.

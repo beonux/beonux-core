@@ -107,6 +107,7 @@ class Guest(vm_machine.Machine):
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
             (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
             (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
+            (r"dms blur check", "supported"),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),

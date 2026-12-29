@@ -48,6 +48,9 @@ def expect_overview(machine):
     time.sleep(PATIENCE)
     if is_open():
         raise Failure("Escape did not leave the overview")
+    # Then the shell asks for soft glass behind its bar and dock.
+    if machine.run(f"{SESSION} dms blur check").strip() != "supported":
+        raise Failure("The window manager does not soften what lies behind the panels")
     expect_pill(machine)
     expect_desktop(machine)
 

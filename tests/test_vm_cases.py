@@ -232,6 +232,7 @@ class TestSignIn(WithGuest):
             (shown, {"overview-state": '{"is_open": false}'}),
             (shown, {"niri msg --json windows": lambda _: f'[{{"layout": {next(changed)}}}]'}),
             ("Escape did not leave the overview", {"overview-state": '{"is_open": true}'}),
+            ("does not soften", {"dms blur check": "unsupported"}),
         ):
             with self.subTest(words=words), self.assertRaisesRegex(Failure, words):
                 vm_settings.expect_overview(self.guest(f"overview-{len(list(self.folder.iterdir()))}", **broken))
