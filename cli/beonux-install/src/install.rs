@@ -298,6 +298,8 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     let asked = Secret::new(&asked.join("\n"));
     let key = unstopped(sys, |sys| sys.watch(&plan::write(&asked), KEY)).map_err(half)?;
     keep(sys, &Secret::new(&key))?;
+    // The mark is for a key that nobody has on paper.
+    drop(sys.run(&plan::mark(false)));
     sys.say("Beonux is installed. Take the USB key out and start the computer again.");
     Ok(())
 }

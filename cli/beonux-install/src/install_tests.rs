@@ -380,6 +380,15 @@ fn a_recovery_key_that_nobody_wrote_down_is_said_to_be_so() {
         marks(&sys),
         "the window knows it, whatever ends the question"
     );
+    let forgets = |sys: &Fake| {
+        let mut ran = sys.ran.iter().map(|c| c.words.join(" "));
+        ran.rfind(|line| line.ends_with("/run/beonux-installed"))
+            .is_some_and(|line| line.starts_with("rm"))
+    };
+    assert!(!forgets(&sys));
+    let mut sys = Fake::new(&[&start[..], &[KEY]].concat());
+    assert_eq!(install(&mut sys, &want(Some("/dev/sda"))), Ok(()));
+    assert!(forgets(&sys), "the key is on paper");
     let mut sys = Fake::new(&start);
     sys.fails = "cryptsetup luksFormat";
     assert!(install(&mut sys, &want(Some("/dev/sda"))).is_err() && !marks(&sys));

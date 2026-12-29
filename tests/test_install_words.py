@@ -109,6 +109,14 @@ class InstallWordsTests(unittest.TestCase):
         self.assertIn("Beonux est installé", seen)
         self.assertNotIn("Rien n’a été modifié", seen)
 
+    def test_the_window_says_which_installation_it_means(self):
+        """The one before may have ended without its key; Control and C at the password stops only this one."""
+        for installed in (False, True):
+            seen = " ".join(self.window("kill -INT $PPID; exit 1", installed=installed).split())
+            self.assertIn("Rien n’a été modifié.", seen)
+            self.assertNotIn("Beonux est installé et", seen)
+            self.assertEqual("Beonux est déjà sur un disque" in seen, installed)
+
 
 if __name__ == "__main__":
     unittest.main()

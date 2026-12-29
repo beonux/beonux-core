@@ -10,6 +10,7 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     password='Tapez votre mot de passe et appuyez sur Entrée. Il ne s’affiche pas.'
     stopped='L’installation a été arrêtée. Rien n’a été modifié.'
     installed='Beonux est installé et votre phrase secrète l’ouvre. Vous n’avez pas confirmé la clé de récupération.'
+    again='Beonux est déjà sur un disque de cet ordinateur, mais sa clé de récupération n’a pas été confirmée. Une nouvelle installation en donne une autre.'
     close='Appuyez sur Entrée pour fermer cette fenêtre. '
     ;;
   *)
@@ -19,6 +20,7 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     password='Type your password and press Return. It is not shown.'
     stopped='The installation was stopped. Nothing was changed.'
     installed='Beonux is installed and your passphrase opens it. You have not confirmed the recovery key.'
+    again='Beonux is on a disk of this computer already, but its recovery key was not confirmed. Installing it again gives a new one.'
     close='Press Return to close this window. '
     ;;
 esac
@@ -42,6 +44,8 @@ folded() {
 }
 
 printf '\e]2;%s\a' "$title"
+mark="${BEONUX_INSTALLED:-/run/beonux-installed}"
+[[ -e "$mark" ]] && folded "$again" && echo
 folded "$erased"
 folded "$choice"
 echo
@@ -53,7 +57,8 @@ trap 'early=1' INT
 sudo /usr/bin/beonux-install
 code=$?
 if [[ -n "$early" ]] || ((code == 130)); then
-  [[ -e "${BEONUX_INSTALLED:-/run/beonux-installed}" ]] && stopped="$installed"
+  # At the password this run has done nothing, and the mark is from the one before.
+  [[ -z "$early" && -e "$mark" ]] && stopped="$installed"
   echo
   folded "$stopped"
 fi

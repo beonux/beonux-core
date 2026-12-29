@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The installer says when Beonux is on a disk already and its recovery key was not confirmed. Stopping it at the password no longer says that Beonux is installed.
 - What is typed right after Super and Space reaches the launcher. The first letters went to the window in use.
 - The launcher knows the assistant. The image had it in a folder where the shell did not look; the test of the image asks for it now.
 - Super with S, Z, A, F and X reaches the text editor and nothing else in the terminal, where it would paste, scroll or move a window.

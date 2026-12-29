@@ -61,7 +61,7 @@ pub fn writes_now() -> Call {
     call(&format!("systemctl is-active --quiet {UNIT}"))
 }
 
-/// Say that Beonux is on the disk, or forget it.
+/// Say that Beonux is on the disk and its recovery key on no paper, or forget it.
 #[must_use]
 pub fn mark(done: bool) -> Call {
     let how = if done { "touch" } else { "rm --force" };
