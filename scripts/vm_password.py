@@ -5,10 +5,20 @@ answer once counted too, so five closed windows locked a person out.
 """
 from vm_machine import Failure
 
-# Questions are asked on a terminal of their own. It ends with Control+D, which sudo takes as no answer.
-ASK = "runuser -u beonux -- script -qec 'sudo -K; sudo true' /dev/null"
-CLOSED = f"for i in 1 2 3 4 5; do sleep 2 | {ASK}; done; true"
-MISTAKE = f"(sleep 2; echo wrong; sleep 6) | {ASK}; true"
+# Questions are asked on a terminal of their own. It ends with Control+D, which sudo takes as no answer. sudo
+# forgets what was typed before its question, so an answer waits until the question is there.
+SEEN = "/tmp/asked"
+ASK = f"runuser -u beonux -- script -qfec 'sudo -K; sudo true' {SEEN}"
+
+
+def asked(times):
+    """Wait until the password was asked for so many `times`, for 20 seconds at most."""
+    count = f"$(grep -o assword {SEEN} 2>/dev/null | wc -l)"
+    return f"for t in $(seq 100); do [ {count} -ge {times} ] && break; sleep 0.2; done"
+
+
+CLOSED = f"for i in 1 2 3 4 5; do rm -f {SEEN}; ({asked(1)}) | {ASK}; done; true"
+MISTAKE = f"rm -f {SEEN}; ({asked(1)}; echo wrong; {asked(2)}) | {ASK}; true"
 ENTRIES = "faillock --user beonux | grep -cE '^[0-9]{4}-'; true"
 
 
