@@ -152,10 +152,10 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "abcdefg", "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "dyz", "ixszsaccorrecthorse", "batterystaple", "spckitty"])
+                                         "correcthorse", "dteayz", "ixszsaccorrecthorse", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
         self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "too-short", "slip"])
-        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out",
+        self.assertLessEqual({"empty", "window", "settings", "settings-attributions", "notepad", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out",
                               "wallpaper-balloon", "wallpaper-gold", "wallpaper-beonux"}, set(shots))
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
@@ -187,6 +187,7 @@ class TestSignIn(WithGuest):
             ("does not tell the values of its settings: ''", {"settings values": ""}),
             (r"The desktop shows '/old.png' and not balloon-dark.jpg", {"wallpaper get": "/old.png"}),
             ("does not know this, so a key does nothing:\nno action of ours", {"niri validate": "no action of ours"}),
+            ("the letters in the notepad", {"grep -qx tea": (1, "")}),
             ("System Settings should be 900 wide", {"beonux-system-settings size": "900 556"}),
         ):
             self.fails("signin", words, broken)

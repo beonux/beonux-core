@@ -130,6 +130,17 @@ def expect_files(machine):
     machine.run(f"{SESSION} beonux-assist policy --allow-read false")
 
 
+def expect_notepad(machine):
+    """The notepad takes the first letter without a click, and keeps what was written."""
+    machine.run(f"{SESSION} dms ipc call notepad open")
+    time.sleep(2 * PATIENCE)
+    for key in ("t", "e", "a"):
+        machine.press(key)
+    machine.picture("notepad")
+    machine.wait_for("the letters in the notepad", "grep -qx tea /home/beonux/.local/state/dms/notepad-files/*.txt", 15)
+    machine.run(f"{SESSION} dms ipc call notepad close")
+
+
 def expect_help(machine):
     """Without the model, the assistant answers how Beonux is used. The model once invented an app drawer and an App Store."""
     found = machine.run(f"{SESSION} dms ipc call plugins list")
@@ -185,6 +196,7 @@ def expect_app(machine):
         raise Failure(f"System Settings has {len(own)} windows")
     expect_overview(machine)
     expect_files(machine)
+    expect_notepad(machine)
     expect_help(machine)
     # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
     # screen both come to 1165 and a part, which one may round up and the other down.
