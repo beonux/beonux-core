@@ -36,7 +36,19 @@ ExecStart=/usr/bin/bash -c 'exec /usr/bin/bash <>/dev/virtio-ports/{PORT} >&0 2>
 """
 # The login screen and the desktop write why they did or did not load here.
 INTERFACE_LOG = "/run/user/*/quickshell/by-id/*/*.log"
-SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service\n"
+SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service beonux-test-journal.service\n"
+# Without a serial line nobody would know why a start stopped half way, so the journal is written down outside, from
+# the start system on. It is sent again from its beginning whenever the port was not ready.
+JOURNAL_UNIT = f"""[Unit]
+DefaultDependencies=no
+After=systemd-journald.socket
+StartLimitIntervalSec=0
+[Service]
+Restart=always
+RestartSec=500ms
+StandardError=null
+ExecStart=/bin/sh -c 'test -c /dev/virtio-ports/{PORT}.journal && exec journalctl -b -f -n all -o short-monotonic >/dev/virtio-ports/{PORT}.journal'
+"""
 
 
 class Failure(Exception):
@@ -85,6 +97,12 @@ def vnc_client():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.VncClient
+
+
+def journal_to(path):
+    """Write the journal of the guest into this file, while it runs."""
+    return ["-chardev", f"file,id=journal,path={path}", "-device", f"virtserialport,chardev=journal,name={PORT}.journal",
+            *credential("systemd.extra-unit.beonux-test-journal.service", JOURNAL_UNIT)]
 
 
 class Machine:
@@ -142,6 +160,7 @@ class Machine:
             "-device", "virtio-serial",
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
             "-device", f"virtserialport,chardev=shell,name={PORT}",
+            *([] if self.serial else journal_to(self.results / f"journal-{self.starts}.log")),
             "-qmp", f"unix:{sockets['monitor']},server=on,wait=off",
             # Accelerated pictures can only be read over VNC.
             *(["-device", "virtio-tablet-pci"] if RENDER else []),
