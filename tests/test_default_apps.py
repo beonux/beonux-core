@@ -293,6 +293,9 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r"min-height: (\d+)px", large)), {"34", "44"})
         for control in ("headerbar button", "windowcontrols > button", "window .navigation-sidebar > row", "popover modelbutton"):
             self.assertIn(control, large)
+        # The rule for every button outranks the app's own height, so it leaves those out that are large already.
+        self.assertIn("window button:not(.round):not(.plain):not(.main):not(.own-size) {", large)
+        self.assertNotRegex(large, r"window button \{")
 
     def test_the_launcher_sees_the_first_app(self):
         """The shell watches only folders that are there when it starts, and Flatpak makes this one with its first app."""

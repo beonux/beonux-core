@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and its updates check both signatures. The shell script is gone.
+- On a touch screen, buttons that an app made taller keep their height.
 - A new version that did not start well is remembered: Beonux says which one it was, does not offer it again, and offers the one after it.
 - When the desktop stops five times in two minutes, a window says so and offers to start it again, to go back to the version before or to restart the computer. It was started again for ever.
 - The sign-in test of the image opens the list of everyone whose work is in Beonux, and proves that it heard which names the system looks up. An empty list could have meant that nobody listened.

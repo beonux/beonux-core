@@ -1,159 +1,114 @@
-//! Zero-dependency performance benchmark harness covering 100% of `beonux-ctl`
-//! features and control-plane operations.
+//! How long each answer of `beonux-ctl` takes, without the programs that it asks. Each one has a limit.
 
-#![forbid(unsafe_code)]
-#![deny(clippy::all)]
-#![deny(missing_docs)]
-
-use beonux_ctl::i18n::{format_message, translate, Locale, MessageKey};
+use beonux_ctl::cli::{Doctor, Options, State, Status};
+use beonux_ctl::i18n::{fill, Locale};
 use beonux_ctl::{
     compare_versions, derive_account_name, escape_json, parse_os_release, parse_sha256sums,
-    parse_sysupdate_transfer, valid_account_name, BootHealth, BootSlot, BootState, CliOptions,
-    DoctorSnapshot, PowerMode, StatusSnapshot,
+    parse_sysupdate_transfer, valid_account_name, BootHealth, BootSlot, BootState,
 };
 use std::hint::black_box;
 use std::time::Instant;
 
-fn bench<F: FnMut()>(name: &str, iterations: u64, mut f: F) {
-    // Warm-up
-    for _ in 0..(iterations / 10).max(1) {
-        f();
-    }
+/// None of them may take a tenth of a millisecond, on any computer.
+const LIMIT: f64 = 100_000.0;
+
+fn bench(name: &str, mut work: impl FnMut()) {
+    let times = 20_000;
+    (0..times / 10).for_each(|_| work());
     let start = Instant::now();
-    for _ in 0..iterations {
-        f();
-    }
-    let elapsed = start.elapsed();
-    let ns_per_op = elapsed.as_nanos() as f64 / iterations as f64;
-    let ops_per_sec = if elapsed.as_secs_f64() > 0.0 {
-        iterations as f64 / elapsed.as_secs_f64()
-    } else {
-        0.0
+    (0..times).for_each(|_| work());
+    let each = start.elapsed().as_nanos() as f64 / f64::from(times);
+    println!("  {name:<30} {each:>9.1} ns");
+    assert!(
+        each < LIMIT,
+        "{name} took {each:.0} ns; {LIMIT} is the limit"
+    );
+}
+
+fn readers(release: &str) {
+    let sums = format!("{}  beonux_0.0.1.efi\n", "0123456789abcdef".repeat(4)).repeat(5);
+    let transfer = "[Source]\nMatchPattern=%M_@v.raw.zst\n[Target]\nType=partition\nMatchPartitionType=usr\nInstancesMax=2\n";
+    bench("read os-release", || {
+        drop(black_box(parse_os_release(black_box(release))))
+    });
+    bench("read SHA256SUMS", || {
+        drop(black_box(parse_sha256sums(black_box(&sums))))
+    });
+    bench("read a transfer", || {
+        drop(black_box(parse_sysupdate_transfer(black_box(transfer))))
+    });
+    bench("compare two versions", || {
+        let _ = black_box(compare_versions(black_box("0.0.999"), black_box("0.1.0")));
+    });
+    bench("make an account name", || {
+        black_box(valid_account_name(&derive_account_name(black_box(
+            "Zoë Ångström",
+        ))));
+    });
+    let start = BootState {
+        active: BootSlot::SlotA,
+        blessed: BootSlot::SlotA,
+        tries_left: 0,
     };
-    println!("  {name:<36} {ns_per_op:>10.1} ns/op  ({ops_per_sec:>12.0} ops/s)");
+    let ill = BootHealth {
+        greetd_active: true,
+        failed_units: 1,
+        shell_ready: false,
+    };
+    bench("three failed starts", || {
+        black_box(
+            start
+                .stage_update(3)
+                .step_boot(ill)
+                .step_boot(ill)
+                .step_boot(ill),
+        );
+    });
+}
+
+fn answers(release: &str) {
+    let status = Status {
+        release: release.to_string(),
+        kernel: Some("6.19.0-cachyos".to_string()),
+        verity: State::Active,
+        apparmor: None,
+        firewall: State::Unknown,
+        time: State::Inactive,
+        driver: None,
+    };
+    let ports = "udp UNCONN 0 0 127.0.0.54:53 0.0.0.0:*\n".repeat(20);
+    let doctor = Doctor {
+        ports: Some(ports),
+        secure_boot: None,
+        mise: None,
+        sudo: None,
+    };
+    bench("read what was typed", || {
+        drop(black_box(Options::parse(
+            black_box(&["--lang", "fr", "--json", "status"]),
+            Locale::EnGb,
+        )));
+    });
+    bench("fill a text", || {
+        drop(black_box(fill(
+            Locale::JaJp.texts().locale,
+            black_box(&["ja-JP", "日本語"]),
+        )))
+    });
+    bench("escape a text", || {
+        drop(black_box(escape_json(black_box("a \"quoted\"\npath\\usr"))))
+    });
+    bench("status as JSON", || {
+        drop(black_box(status.to_json(Locale::EnGb)))
+    });
+    bench("doctor as JSON", || {
+        drop(black_box(doctor.to_json(Locale::EnGb)))
+    });
 }
 
 fn main() {
-    println!("=== beonux-ctl Native Rust Benchmarks (100% Feature Coverage) ===");
-
-    let os_release = "\
-NAME=\"beonux\"\n\
-PRETTY_NAME=\"beonux\"\n\
-ID=beonux\n\
-ID_LIKE=arch\n\
-VERSION_ID=\"0.0.1\"\n\
-IMAGE_ID=\"beonux-znver4\"\n\
-IMAGE_VERSION=\"0.0.1\"\n";
-
-    let digest = "0123456789abcdef".repeat(4);
-    let sha_manifest = format!(
-        "{digest}  beonux-znver4_0.0.1.efi\n\
-         {digest}  beonux-znver4_0.0.1.usr.raw.zst\n\
-         {digest}  beonux-znver4_0.0.1.usr-verity.raw.zst\n\
-         {digest}  beonux-znver4_0.0.1.usr-verity-sig.raw.zst\n\
-         {digest}  beonux-znver4_0.0.1.raw.zst\n"
-    );
-    let transfer_ini = "\
-[Transfer]\nProtectVersion=%A\n\
-[Source]\nType=url-file\nMatchPattern=%M_@v.usr.raw.zst\n\
-[Target]\nType=partition\nMatchPartitionType=usr\nInstancesMax=2\n";
-
-    let status_snap = StatusSnapshot {
-        pretty_name: "beonux".to_string(),
-        image_id: "beonux-znver4".to_string(),
-        image_version: "0.0.1".to_string(),
-        kernel: "6.19.0-cachyos".to_string(),
-        dm_verity_active: true,
-        apparmor: "Yes".to_string(),
-        firewall_active: true,
-        nts_active: true,
-        amd_epp: "amd-pstate-epp".to_string(),
-        locale: Locale::EnGb,
-    };
-
-    let doctor_snap = DoctorSnapshot {
-        sudo_version: "sudo-rs 0.2.8".to_string(),
-        mise_version: "2026.12.0".to_string(),
-        chezmoi_available: true,
-        listening_sockets: 0,
-        default_browser: "com.google.Chrome.desktop".to_string(),
-        default_files: "yazi.desktop".to_string(),
-        locale: Locale::EnGb,
-    };
-
-    bench("parse_os_release", 50_000, || {
-        black_box(parse_os_release(black_box(os_release)));
-    });
-
-    bench("parse_sha256sums (5 entries)", 25_000, || {
-        let _ = black_box(parse_sha256sums(black_box(&sha_manifest)));
-    });
-
-    bench("compare_versions (rollover)", 100_000, || {
-        let _ = black_box(compare_versions(black_box("0.0.999"), black_box("0.1.0")));
-    });
-
-    bench("power_mode parse+cycle+epp", 200_000, || {
-        let pm = PowerMode::parse(black_box("balanced")).unwrap();
-        black_box(pm.next().epp_hint());
-    });
-
-    bench("cli_options parse", 50_000, || {
-        let _ = black_box(CliOptions::parse(
-            black_box(["beonux-ctl", "--lang", "fr-FR", "--json", "status"]),
-            Locale::EnGb,
-        ));
-    });
-
-    bench("i18n all 6 locales x 31 keys", 10_000, || {
-        for loc in Locale::ALL {
-            for key in MessageKey::ALL {
-                black_box(translate(loc, key));
-            }
-        }
-    });
-
-    bench("i18n format_message", 50_000, || {
-        black_box(format_message(
-            Locale::JaJp,
-            MessageKey::PowerModeSet,
-            black_box(&["省電力", "power"]),
-        ));
-    });
-
-    bench("account derive+validate", 50_000, || {
-        let derived = derive_account_name(black_box("Zoë Ångström"));
-        black_box(valid_account_name(&derived));
-    });
-
-    bench("parse_sysupdate_transfer", 50_000, || {
-        let _ = black_box(parse_sysupdate_transfer(black_box(transfer_ini)));
-    });
-
-    bench("ab_boot_state rollback cycle", 200_000, || {
-        let s = BootState {
-            active: BootSlot::SlotA,
-            blessed: BootSlot::SlotA,
-            tries_left: 0,
-        };
-        let staged = s.stage_update(3);
-        let bad = BootHealth {
-            greetd_active: true,
-            failed_units: 1,
-            shell_ready: false,
-        };
-        black_box(staged.step_boot(bad).step_boot(bad).step_boot(bad));
-    });
-
-    bench("status_snapshot to_json", 50_000, || {
-        black_box(status_snap.to_json());
-    });
-
-    bench("doctor_snapshot to_json", 50_000, || {
-        black_box(doctor_snap.to_json());
-    });
-
-    bench("escape_json", 100_000, || {
-        black_box(escape_json(black_box("beonux \"immutable\"\npath\\usr")));
-    });
+    let release =
+        "PRETTY_NAME=\"Beonux 0.0.1 (Prodigy)\"\nIMAGE_ID=beonux-x86-64-v3\nIMAGE_VERSION=0.0.1\n";
+    readers(release);
+    answers(release);
 }

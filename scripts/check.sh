@@ -8,7 +8,6 @@ echo "[check] Validating shell script syntax..."
 for script in \
     mkosi.postinst \
     mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh \
-    mkosi.extra/usr/bin/beonux-ctl \
     mkosi.extra/usr/libexec/beonux-first-login \
     mkosi.extra/usr/libexec/beonux-create-account \
     mkosi.extra/usr/libexec/beonux-install-window \
@@ -55,7 +54,7 @@ required_files=(
     "mkosi.extra/usr/share/beonux/theme/kitty-beonux.conf"
     "mkosi.extra/usr/share/beonux/theme/starship.toml"
     "mkosi.extra/usr/share/beonux/mise/config.toml"
-    "mkosi.extra/usr/bin/beonux-ctl"
+    "packages/beonux-ctl/PKGBUILD"
     "mkosi.extra/usr/libexec/beonux-first-login"
 )
 

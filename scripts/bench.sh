@@ -9,7 +9,7 @@ cd "$ROOT_DIR"
 
 echo "=== beonux Full-Coverage Benchmark Suite ==="
 
-echo "[bench 1/5] Native Rust beonux-ctl micro-benchmarks (14 feature suites)"
+echo "[bench 1/5] The answers of beonux-ctl, each with a limit"
 if command -v cargo >/dev/null 2>&1; then
     cargo bench --manifest-path cli/beonux-ctl/Cargo.toml --bench beonux_bench
 else

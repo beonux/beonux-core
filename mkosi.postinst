@@ -29,7 +29,7 @@ EOF
 fi
 
 # 3. Ensure Beonux CLI & first-login bootstrap are executable + sudoers perms
-chmod 0755 "${ROOT}/usr/bin/beonux-ctl" "${ROOT}/usr/libexec/beonux-first-login" "${ROOT}/usr/libexec/beonux-create-account"
+chmod 0755 "${ROOT}/usr/libexec/beonux-first-login" "${ROOT}/usr/libexec/beonux-create-account"
 chmod 0440 "${ROOT}/etc/sudoers.d/10-wheel"
 
 mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"

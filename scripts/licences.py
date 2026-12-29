@@ -241,6 +241,10 @@ def main(words):
     else:
         to = asked.out / "parts.tsv"
         lines = list({"rust": rust, "go": go}[asked.what](asked.folder, asked.out))
+        # Seen here, a gap costs the packaging of one program; image() would see it at the end of the whole build.
+        without = [line.split("\t")[0] for line in lines if not line.split("\t")[-1]]
+        if without:
+            raise Missing("\n".join(without))
     to.parent.mkdir(parents=True, exist_ok=True)
     to.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
     print(f"{to.name}: {len(lines)} lines")

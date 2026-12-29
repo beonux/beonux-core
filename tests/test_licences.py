@@ -204,6 +204,13 @@ class Licences(unittest.TestCase):
         self.assertEqual({row[5] for row in rows}, {path.name for path in (out / "texts").iterdir()})
         self.assertEqual(rows[1][5], rows[2][5])
 
+    def test_a_program_with_a_library_without_a_text_is_not_packaged(self):
+        """The build of image 196 ended with this gap after everything else was done."""
+        rows = {"rust": lambda *_: iter([licences.row("a", "1", "MIT", "", "", "0.txt"), licences.row("b", "2", "MIT", "", "", "")])}
+        with mock.patch.multiple(licences, **rows), self.assertRaisesRegex(licences.Missing, "^b$"):
+            licences.main(["rust", ".", str(self.root)])
+        self.assertFalse((self.root / "parts.tsv").exists())
+
     def test_the_list_of_a_go_program_has_the_language_too(self):
         """Its own library is in every program."""
         for name, words in (("go", "Redistribution and use. Neither the name of Google"), ("toml", "Nothing known")):

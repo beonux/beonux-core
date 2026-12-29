@@ -1,0 +1,10 @@
+=== Beonux System Status ===
+PRETTY_NAME="Beonux 0.0.1 (Prodigy)"
+IMAGE_ID=beonux-x86-64-v3
+IMAGE_VERSION=0.0.1
+Kernel:    6.19.0-cachyos
+dm-verity: active
+AppArmor:  Yes
+Firewall:  active
+NTS Time:  inactive
+AMD EPP:   amd-pstate-epp
