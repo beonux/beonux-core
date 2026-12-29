@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -164,6 +165,12 @@ class GitTests(unittest.TestCase):
         """It never asks a question."""
         self.assertEqual(collect.git("--version"), "")
         self.assertIn("no-such-command", collect.git("no-such-command"))
+
+    def test_it_says_how_it_is_used(self):
+        """Started without a folder, it does nothing else."""
+        done = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("usage: collect-sources.py", done.stderr)
 
 
 if __name__ == "__main__":

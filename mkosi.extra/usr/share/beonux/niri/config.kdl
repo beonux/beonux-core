@@ -96,6 +96,12 @@ window-rule {
     block-out-from "screen-capture"
 }
 
+// The window of a film has the shape of the film, without black bars. It asks for its size itself.
+window-rule {
+    match app-id="^org\\.beonux\\.Video$"
+    open-floating true
+}
+
 window-rule {
     match app-id="^gcr-prompter$"
     open-floating true
@@ -257,4 +263,9 @@ include optional=true "beonux/windows.kdl"
 include optional=true "beonux/input.kdl"
 include optional=true "beonux/displays.kdl"
 include optional=true "beonux/shortcuts.kdl"
+// Who takes pictures of the screen without a question: the keys above, the shell, and what the
+// question of a video call starts. Other programs ask through that question.
+pictures-by "/usr/bin/dms" "/usr/bin/quickshell" "/usr/lib/xdg-desktop-portal-wlr"
+// Whether an agent may ask to see the desktop. Without this file it is refused.
+include optional=true "beonux/agents.kdl"
 include optional=true "dms/outputs.kdl"

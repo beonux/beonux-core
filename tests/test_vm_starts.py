@@ -54,7 +54,7 @@ class StartTests(unittest.TestCase):
         self.assertEqual(guest.starts, 5)
         self.assertIn("from Return in the launcher to the terminal", self.said.getvalue())
 
-    def test_each_command_must_work(self):
+    def test_a_failed_command_leaves_no_table(self):
         """A system on which one of them fails gives no table."""
         guest = self.guest()
         vm_starts.five_starts(guest, None)

@@ -237,6 +237,15 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("Exec=kitty -e nvim %F", entry)
         self.assertIn("Terminal=false", entry)
 
+    def test_pictures_and_text_open_in_an_app_that_is_there(self):
+        """The first one that is named is in the image, or is Chrome, which the welcome installs."""
+        defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
+        first = dict(line.split(";")[0].split("=") for line in defaults.splitlines() if "=" in line)
+        kinds = [kind for kind in first if kind.startswith("image/") or kind in ("text/plain", "text/html", "application/pdf")]
+        self.assertGreater(len(kinds), 8)
+        there = {"org.beonux.Preview.desktop", "org.neovim.nvim.desktop", "com.google.Chrome.desktop"}
+        self.assertEqual({kind: first[kind] for kind in kinds if first[kind] not in there}, {})
+
     @unittest.skipUnless(shutil.which("nvim"), "needs Neovim")
     def test_neovim_shows_the_background_of_the_terminal(self):
         """In both modes. The colours a person chose stay."""

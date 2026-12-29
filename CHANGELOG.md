@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
-- The window manager lets an agent see the desktop once a person said yes to it. The question is not in the shell yet, so the image keeps it off.
+- An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It cannot click or type yet. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
+- Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
+- WebP and SVG pictures open in Chrome. The apps that were named for them are not in Beonux.
+- While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
+- The window of Video Player takes the shape of the film, without black bars.
 - Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
 - `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it.
 - Two services for homes that can be carried away no longer run: nothing used them.

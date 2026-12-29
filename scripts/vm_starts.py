@@ -83,6 +83,8 @@ def table(starts):
 def five_starts(machine, _release):
     """Five starts, each with a sign-in and four apps. The table is kept as starts.tsv."""
     machine.start()
+    # The account is made during the first start, before this screen.
+    machine.wait_for("the login screen", "systemctl is-active -q greetd")
     machine.run(f"echo beonux:{PASSWORD} | chpasswd")
     starts = [one_start(machine, number == 0) for number in range(STARTS)]
     said = table(starts)
