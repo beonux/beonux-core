@@ -64,6 +64,12 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
         self.assertIn("disable gcr-ssh-agent.socket", preset)
 
+    def test_the_keys_of_the_keyboard_light_do_something(self):
+        """No key was bound to it, so on a laptop they did nothing."""
+        rules = niri_config()
+        for key, way in (("Up", "up"), ("Down", "down")):
+            self.assertRegex(rules, rf'(?m)^    XF86KbdBrightness{key} allow-when-locked=true .*"brightness" "keyboard" "{way}"; }}$')
+
     def test_a_new_password_is_long_enough(self):
         """One letter was accepted (F274). The rule comes before the one that saves, and the factory password goes past it."""
         etc = ROOT / "mkosi.extra/etc"

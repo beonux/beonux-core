@@ -234,6 +234,8 @@ binds {
     XF86AudioPrev repeat=false allow-when-locked=true hotkey-overlay-title="Previous track" { spawn "dms" "ipc" "call" "mpris" "previous"; }
     XF86MonBrightnessUp { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
     XF86MonBrightnessDown { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+    XF86KbdBrightnessUp allow-when-locked=true hotkey-overlay-title="Brighter keyboard light" { spawn "dms" "ipc" "call" "brightness" "keyboard" "up"; }
+    XF86KbdBrightnessDown allow-when-locked=true hotkey-overlay-title="Darker keyboard light" { spawn "dms" "ipc" "call" "brightness" "keyboard" "down"; }
 
     Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
     // Signing out ends every app, so a key only opens the menu that asks.

@@ -7,7 +7,7 @@ arch=('any')
 url="https://github.com/beonux/beonux-wallpapers"
 license=('CC0-1.0 AND (MIT OR Apache-2.0)')
 makedepends=('git' 'make')
-_wallpapers=7887d96e76ce70191aab4fa288ba754eddb7e4b6
+_wallpapers=d917b37918f9ed52d228e29c0875e0812085318f
 source=("wallpapers::git+https://github.com/beonux/beonux-wallpapers.git#commit=${_wallpapers}")
 sha256sums=('SKIP')
 
