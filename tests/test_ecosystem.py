@@ -118,7 +118,7 @@ class TestMain(unittest.TestCase):
             runpy.run_path(ecosystem.__file__, run_name="__main__")
         self.assertRegex(said.getvalue(), r"The list has \d+ repositories")
 
-    def test_online_and_other_words(self):
+    def test_the_branch_is_handed_on_and_other_words_are_refused(self):
         """The branch is handed on."""
         with mock.patch.object(ecosystem, "faults", return_value=["a", "b"]) as asked, self.assertRaisesRegex(SystemExit, "a\nb"):
             ecosystem.main(["online", "night"])

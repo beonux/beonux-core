@@ -99,7 +99,7 @@ class TestScreens(WithGuest):
         found.fault, found.broken = fault, broken
         return found
 
-    def test_the_case(self):
+    def test_the_case_of_two_screens_comes_to_the_end(self):
         """It signs in, opens four windows and comes to the end."""
         desk = self.desk()
         with mock.patch.object(test_vm, "close_welcome"):
@@ -109,7 +109,7 @@ class TestScreens(WithGuest):
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
 
-    def test_each_fault_is_told(self):
+    def test_each_fault_of_two_screens_is_told(self):
         """With where the windows are."""
         for fault, words in (("first", "opens on the screen in use"), ("deaf", "Two screens: from window 2 the keys"),
                              ("wide", "Two screens: the windows were at"), ("alone", "With Control, window 3 should be in use"),

@@ -8,7 +8,7 @@ fn bin() -> &'static str {
 }
 
 #[test]
-fn binary_version_help_and_error_exit_codes() {
+fn the_program_tells_its_version_and_fails_on_a_wrong_word() {
     let out = Command::new(bin()).arg("--version").output().unwrap();
     assert!(out.status.success());
     assert!(String::from_utf8_lossy(&out.stdout).contains("beonux-ctl 0.0.1"));
@@ -22,7 +22,7 @@ fn binary_version_help_and_error_exit_codes() {
 }
 
 #[test]
-fn binary_json_observability_and_all_locales() {
+fn the_program_answers_in_every_language_and_in_json() {
     for (lang, expected_token) in [
         ("en-GB", "Supported beonux locales:"),
         ("en-US", "Supported beonux locales:"),

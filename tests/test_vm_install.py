@@ -171,7 +171,7 @@ class TestPerson(unittest.TestCase):
         """That is while the disk is written, before there is a key."""
         self.assertEqual(self.answer("none", "closes"), (0, "", ""))
 
-    def test_each_fault_is_told(self):
+    def test_each_fault_of_an_install_is_told(self):
         """An early end, a passphrase on the screen, and an exit status."""
         status, _, said = self.answer("stops")
         self.assertEqual(status, 1)

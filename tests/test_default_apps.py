@@ -31,7 +31,7 @@ def niri_config():
 class DefaultAppsTests(unittest.TestCase):
     """The desktop of a new account."""
 
-    def test_one_files_app(self):
+    def test_folders_open_in_one_app(self):
         """GNOME Files opens folders. yazi stays, for the terminal."""
         self.assertIn("nautilus", packages())
         self.assertIn("NoDisplay=true", (SHARE / "applications/yazi.desktop").read_text(encoding="utf-8"))
@@ -198,7 +198,7 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("\nExec=dms ipc call welcome open\n", entry)
         self.assertIn("\nNoDisplay=true\n", entry)
 
-    def test_one_settings_entry(self):
+    def test_the_launcher_has_one_settings_app(self):
         """System Settings is the app of beonux-settings, from its own package. The shell offers none of its own."""
         self.assertFalse((SHARE / "applications/beonux-ctl.desktop").exists())
         self.assertIn("beonux-system-settings", packages())
@@ -217,7 +217,7 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertLess(files.index("dms/input.kdl"), files.index("beonux/input.kdl"), "the later one wins")
         self.assertLess(files.index("beonux/displays.kdl"), files.index("dms/outputs.kdl"), "the first one wins")
 
-    def test_apps_the_owner_asked_for(self):
+    def test_the_apps_the_owner_asked_for_are_there(self):
         """An app store, disks, documents and two editors. Chrome comes from the store, so no second browser."""
         self.assertLessEqual({"flatpak", "bazaar", "gnome-disk-utility", "papers", "neovim", "nano"}, packages())
         self.assertFalse({"brave-bin", "chromium", "firefox"} & packages())
@@ -244,12 +244,12 @@ class DefaultAppsTests(unittest.TestCase):
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
         self.assertIn("disable io.github.kolunmi.Bazaar.service", preset)
 
-    def test_no_x11_and_no_second_wallpaper(self):
+    def test_x11_and_a_second_wallpaper_are_left_out(self):
         """The shell draws the wallpaper, and X11 programs are not supported."""
         self.assertFalse(packages() & {"xwayland-satellite", "swaybg"})
         self.assertNotIn("spawn-at-startup", niri_config())
 
-    def test_icons_of_gtk_apps(self):
+    def test_gtk_apps_use_our_icons(self):
         """GTK takes its icon theme from this setting, not from settings.ini."""
         defaults = configparser.ConfigParser()
         defaults.read(SHARE / "glib-2.0/schemas/90_beonux.gschema.override")
@@ -372,7 +372,7 @@ class DefaultAppsTests(unittest.TestCase):
         names = set(re.findall(r'(?m)^    \w+\+.*hotkey-overlay-title="([^"]+?)(?: \d)?"', niri_config()))
         self.assertEqual([name for name in names if not re.search(rf"\| {re.escape(name)}(?:, by its number)? \|", manual)], [])
 
-    def test_the_corners_of_the_screen(self):
+    def test_three_corners_of_the_screen_do_something(self):
         """All windows, the windows of this app, and the desktop."""
         corners = re.search(r"hot-corners \{([^}]*)\}", niri_config())[1].split()
         self.assertEqual(corners, ["bottom-left", '"windows"', "bottom-right", '"app"', "top-right", '"desktop"'])

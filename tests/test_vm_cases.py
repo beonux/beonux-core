@@ -122,23 +122,23 @@ class TestEveryPromise(WithGuest):
             silent.append(command)
         return asked, silent
 
-    def test_the_first_sign_in_and_the_desktop(self):
+    def test_the_sign_in_case_asks_and_stops_at_a_failure(self):
         """Every command that fails there stops the case."""
         asked, silent = self.check("signin")
         self.assertGreater(len(asked), 70)
         self.assertEqual(silent, [])
 
-    def test_the_changed_system(self):
+    def test_the_tamper_case_ends_with_a_refusal(self):
         """The last command there must fail, so it is not tried here."""
         _, silent = self.check("tamper")
         self.assertEqual(silent, [])
 
-    def test_the_update(self):
+    def test_the_update_case_is_refused_once_and_then_works(self):
         """The first try must be refused, and the second must work."""
         _, silent = self.check("update")
         self.assertEqual(silent, [])
 
-    def test_the_way_back(self):
+    def test_the_rollback_case_fails_only_on_the_new_version(self):
         """The check of the login screen fails there on purpose, on the new version only."""
         _, silent = self.check("rollback")
         self.assertEqual(silent, [])

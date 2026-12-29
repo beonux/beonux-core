@@ -13,7 +13,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 class TestDocumentationCoverage(unittest.TestCase):
     """Ensure 100% of Python, Rust, and repository documentation is present."""
 
-    def test_python_100_percent_docstring_coverage(self):
+    def test_every_python_function_has_a_docstring(self):
         """Verify every module, class, and public function in scripts/ and tests/ has a docstring."""
         py_files = sorted(glob.glob(os.path.join(ROOT, "scripts/*.py")) + glob.glob(os.path.join(ROOT, "tests/*.py")))
         missing = []

@@ -1080,7 +1080,7 @@ mod tests {
     }
 
     #[test]
-    fn power_mode_cycle_parse_and_localization() {
+    fn a_power_mode_is_read_followed_by_the_next_and_translated() {
         assert_eq!(PowerMode::parse("saver"), Some(PowerMode::Saver));
         assert_eq!(PowerMode::parse("power-saver"), Some(PowerMode::Saver));
         assert_eq!(PowerMode::parse("Balanced"), Some(PowerMode::Balanced));
@@ -1166,7 +1166,7 @@ MALFORMED_LINE
     }
 
     #[test]
-    fn version_rollover_ordering() {
+    fn a_version_comes_before_the_one_after_it() {
         assert_eq!(compare_versions("0.0.1", "0.0.2").unwrap(), Ordering::Less);
         assert_eq!(
             compare_versions("0.0.999", "0.1.0").unwrap(),
@@ -1190,7 +1190,7 @@ MALFORMED_LINE
     }
 
     #[test]
-    fn account_name_derivation_and_validation() {
+    fn an_account_name_is_made_from_a_full_name() {
         assert_eq!(derive_account_name("Ana Moreno"), "ana");
         assert_eq!(derive_account_name("  Zoë Ångström"), "zoe");
         assert_eq!(derive_account_name("Ångström"), "angstrom");
@@ -1301,7 +1301,7 @@ InstancesMax=2
     }
 
     #[test]
-    fn localization_100_percent_completeness_and_placeholder_parity() {
+    fn six_languages_have_every_text_with_the_same_places() {
         assert_eq!(Locale::ALL.len(), 6);
         assert_eq!(Locale::parse(""), None);
         assert_eq!(Locale::parse("C"), None);
@@ -1352,7 +1352,7 @@ InstancesMax=2
     }
 
     #[test]
-    fn cli_parsing_and_execution_cover_all_commands_and_flags() {
+    fn every_command_is_read_and_runs() {
         assert_eq!(Command::parse(["beonux-ctl"]).unwrap(), Command::Help);
         assert_eq!(
             Command::parse(["beonux-ctl", "status"]).unwrap(),

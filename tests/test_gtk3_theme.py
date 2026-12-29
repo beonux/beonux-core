@@ -107,7 +107,7 @@ class Gtk3ThemeTests(unittest.TestCase):
             self.assertTrue((THEME / "gtk-4.0" / sheet).is_file())
 
 
-    def test_controls_are_large_on_a_touch_screen(self):
+    def test_gtk3_controls_are_large_on_a_touch_screen(self):
         """The lines of the window that asks for a file were 23 high."""
         here = "/run/beonux/touch-gtk3.css"
         for sheet in SHEETS.values():

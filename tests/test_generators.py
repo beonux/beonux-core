@@ -22,8 +22,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 class TestBeonuxGenerators(unittest.TestCase):
     """Test suite `TestBeonuxGenerators`."""
-    def test_tokens_json_valid_and_complete(self):
-        """Run `test_tokens_json_valid_and_complete`."""
+    def test_the_design_tokens_are_complete(self):
+        """Run `test_the_design_tokens_are_complete`."""
         tokens_path = os.path.join(ROOT, "mkosi.extra/usr/share/beonux/theme/tokens.json")
         with open(tokens_path, encoding="utf-8") as f:
             data = json.load(f)
@@ -37,8 +37,8 @@ class TestBeonuxGenerators(unittest.TestCase):
             + data["geometry"]["control_center_padding_px"],
         )
 
-    def test_icon_generator_xml_uniqueness_and_coverage(self):
-        """Run `test_icon_generator_xml_uniqueness_and_coverage`."""
+    def test_every_generated_icon_is_valid_and_different(self):
+        """Run `test_every_generated_icon_is_valid_and_different`."""
         with tempfile.TemporaryDirectory() as tmp:
             script = os.path.join(ROOT, "scripts/generate-icons.py")
             res = subprocess.run([sys.executable, script, tmp], capture_output=True, text=True, check=True)
@@ -93,8 +93,8 @@ class TestBeonuxGenerators(unittest.TestCase):
                 return py
         self.skipTest("No Python interpreter with numpy and pillow found")
 
-    def test_wallpaper_generator_multidisplay_and_wcag_contrast(self):
-        """Run `test_wallpaper_generator_multidisplay_and_wcag_contrast`."""
+    def test_every_wallpaper_fits_its_screen_and_text_stays_readable(self):
+        """Run `test_every_wallpaper_fits_its_screen_and_text_stays_readable`."""
         py = self._find_python_with_imaging()
         with tempfile.TemporaryDirectory() as tmp:
             script = os.path.join(ROOT, "scripts/generate-wallpapers.py")
@@ -117,8 +117,8 @@ class TestBeonuxGenerators(unittest.TestCase):
                 self.assertGreaterEqual(float(light_match.group(1)), 7.0)
 
 
-    def test_installer_and_clusterfuzzlite_files_present(self):
-        """Run `test_installer_and_clusterfuzzlite_files_present`."""
+    def test_the_files_of_the_installer_and_the_fuzzer_are_there(self):
+        """Run `test_the_files_of_the_installer_and_the_fuzzer_are_there`."""
         required = [
             "mkosi.finalize",
             "mkosi.extra/usr/share/beonux/install/40-root.conf",
@@ -132,8 +132,8 @@ class TestBeonuxGenerators(unittest.TestCase):
         for rel in required:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), f"missing {rel}")
 
-    def test_shipped_beonux_icons_and_theme_references(self):
-        """Run `test_shipped_beonux_icons_and_theme_references`."""
+    def test_every_icon_a_theme_names_is_there(self):
+        """Run `test_every_icon_a_theme_names_is_there`."""
         icons_dir = os.path.join(ROOT, "mkosi.extra/usr/share/icons")
         expected_themes = [
             "beonux",

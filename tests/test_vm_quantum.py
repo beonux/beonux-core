@@ -50,7 +50,7 @@ class Quantum(unittest.TestCase):
         self.assertEqual(len(image.asked), 5)
         self.assertIn(base64.b64encode(FORM + KEY).decode(), image.asked[-1])
 
-    def test_each_gap_is_named(self):
+    def test_each_gap_in_quantum_safety_is_named(self):
         """An older exchange, no answer at all, and a secret that differs."""
         for other, words in (({"web": "openssl X25519\n"}, "web connection"), ({"web": ""}, "web connection"),
                              ({"web": f"openssl {vm_quantum.TLS}\ncurl x25519\n"}, "web connection"),

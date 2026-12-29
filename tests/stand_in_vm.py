@@ -56,6 +56,7 @@ class Socket(socketserver.ThreadingUnixStreamServer):
         class Handler(socketserver.StreamRequestHandler):
             """One connection."""
 
+            # Name asked for by socketserver.
             def handle(self):
                 """Talk until one side ends. The other side may be gone before the end."""
                 try:
