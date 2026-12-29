@@ -9,6 +9,8 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez EFFACER.'
     password='Tapez votre mot de passe et appuyez sur Entrée. Il ne s’affiche pas.'
     question='Mot de passe : '
+    wrong='Ce mot de passe n’est pas le bon. Essayez encore.'
+    refused='Le mot de passe était faux trois fois.'
     stopped='L’installation a été arrêtée. Rien n’a été modifié.'
     installed='Beonux est installé et votre phrase secrète l’ouvre. Vous n’avez pas confirmé la clé de récupération.'
     again='Beonux est déjà sur un disque de cet ordinateur, mais sa clé de récupération n’a pas été confirmée. Une nouvelle installation en donne une autre.'
@@ -20,6 +22,8 @@ case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
     choice='You choose the disk, and nothing is written before you type ERASE.'
     password='Type your password and press Return. It is not shown.'
     question='Password: '
+    wrong='That password is not right. Try again.'
+    refused='The password was wrong three times.'
     stopped='The installation was stopped. Nothing was changed.'
     installed='Beonux is installed and your passphrase opens it. You have not confirmed the recovery key.'
     again='Beonux is on a disk of this computer already, but its recovery key was not confirmed. Installing it again gives a new one.'
@@ -56,8 +60,21 @@ folded "$password"
 # this window only at the password; after that the exit status says it: 130.
 early=''
 trap 'early=1' INT
-SUDO_PROMPT="$question" sudo /usr/bin/beonux-install
-code=$?
+notes="$(mktemp -d)"
+trap 'rm -rf "$notes"' EXIT
+touch "$notes/asked"
+# The password first, by itself: until it is right, nothing was done, whatever sudo says about it in English.
+if BEONUX_ASKED="$notes/asked" BEONUX_WRONG="$wrong" BEONUX_QUESTION="$question" \
+  SUDO_ASKPASS="${BEONUX_ASK:-/usr/libexec/beonux-ask}" sudo -A -v 2>"$notes/said"; then
+  sudo /usr/bin/beonux-install
+  code=$?
+else
+  code=130
+  if [[ -z "$early" ]]; then
+    if (($(wc -l <"$notes/asked") >= 3)); then folded "$refused"; else cat "$notes/said"; fi
+  fi
+  early=1
+fi
 if [[ -n "$early" ]] || ((code == 130)); then
   # At the password this run has done nothing, and the mark is from the one before.
   [[ -z "$early" && -e "$mark" ]] && stopped="$installed"

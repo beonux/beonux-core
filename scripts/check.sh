@@ -12,6 +12,7 @@ for script in \
     mkosi.extra/usr/libexec/beonux-first-login \
     mkosi.extra/usr/libexec/beonux-create-account \
     mkosi.extra/usr/libexec/beonux-install-window \
+    mkosi.extra/usr/libexec/beonux-ask \
     mkosi.finalize \
     initrd/usr/lib/beonux/keyboard \
     scripts/*.sh; do

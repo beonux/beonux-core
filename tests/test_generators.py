@@ -191,7 +191,7 @@ class TestBeonuxGenerators(unittest.TestCase):
         self.assertEqual(dms_settings["controlCenterColumns"], 4)
         self.assertEqual(
             [w["id"] for w in dms_settings["controlCenterWidgets"]],
-            ["wifi", "bluetooth", "doNotDisturb", "darkMode", "lock", "power", "brightnessSlider", "volumeSlider"],
+            ["wifi", "bluetooth", "doNotDisturb", "darkMode", "screenshot", "lock", "power", "brightnessSlider", "volumeSlider"],
         )
         self.assertTrue(dms_settings["updaterUseCustomCommand"])
         self.assertEqual(dms_settings["updaterCustomCommand"], "/usr/local/bin/beonux-update")

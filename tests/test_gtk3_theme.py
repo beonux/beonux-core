@@ -107,6 +107,26 @@ class Gtk3ThemeTests(unittest.TestCase):
             self.assertTrue((THEME / "gtk-4.0" / sheet).is_file())
 
 
+    def test_controls_are_large_on_a_touch_screen(self):
+        """The lines of the window that asks for a file were 23 high."""
+        here = "/run/beonux/touch-gtk3.css"
+        for sheet in SHEETS.values():
+            text = (THEME / "gtk-3.0" / sheet).read_text(encoding="utf-8")
+            self.assertLess(text.index(f'@import url("file://{here}");'), text.index("@define"), "only read at the start")
+        rule = (ROOT / "mkosi.extra/usr/lib/udev/rules.d/64-beonux-touch.rules").read_text(encoding="utf-8")
+        self.assertIn(f"/usr/share/themes/Beonux/gtk-3.0/touch.css {here}", rule)
+        always = (ROOT / "mkosi.extra/usr/lib/tmpfiles.d/beonux-touch.conf").read_text(encoding="utf-8")
+        self.assertIn(f"f {here} ", always)
+        large = (THEME / "gtk-3.0/touch.css").read_text(encoding="utf-8")
+        for control in ("treeview.view", "placessidebar list row", "button:backdrop", "entry", "popover modelbutton"):
+            self.assertIn(control, large)
+
+    def test_a_file_is_looked_for_at_home(self):
+        """The window for files opened at "Recent", which is empty on a new computer."""
+        settings = (SHARE / "glib-2.0/schemas/90_beonux.gschema.override").read_text(encoding="utf-8")
+        for schema in ("org.gtk.Settings.FileChooser", "org.gtk.gtk4.Settings.FileChooser"):
+            self.assertIn(f"\n[{schema}]\nstartup-mode='cwd'\n", settings)
+
     def test_the_dark_name_leads_to_the_dark_sheet(self):
         """The shell changes between two names, for windows that know nothing else."""
         for version in ("gtk-3.0", "gtk-4.0"):
