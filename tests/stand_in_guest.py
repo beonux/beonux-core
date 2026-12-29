@@ -63,7 +63,7 @@ class Guest(vm_machine.Machine):
     def __init__(self, image, work, results):
         """The system as it is built: one version, no windows but the welcome, and an unsigned-in person."""
         self.image, self.work, self.results = image, work, results
-        self.starts, self.asked, self.keys, self.shots, self.broken = 0, [], [], [], {}
+        self.starts, self.asked, self.keys, self.clicks, self.shots, self.broken = 0, [], [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
         self.screens = 1
         self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
@@ -283,6 +283,11 @@ class Guest(vm_machine.Machine):
             self.windows = [window for window in self.windows if window["app_id"] != gone]
         if keys == ["meta_l"]:
             self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000
+
+    def click(self, x, y):
+        """The place is noted."""
+        self.clicks.append((x, y))
+        self.draw()
 
     def screenshot(self, name, _which=0):
         """A picture that is large enough, and the same as long as nothing changes on the screen."""

@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 - An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It cannot click or type yet. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
 - Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
+- Video Player is there, and films open in it from Files. Its window has the shape of the film.
+- One click on the bell of a new message keeps its app quiet for an hour.
+- A build without a profile makes the `x86-64-v3` image, the one that is tested. It was the one for Zen 4.
 - WebP and SVG pictures open in Chrome. The apps that were named for them are not in Beonux.
 - While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
 - The window of Video Player takes the shape of the film, without black bars.

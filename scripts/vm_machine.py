@@ -116,6 +116,7 @@ class Machine:
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         self.usb = False  # whether the first disk is a USB key
         self.screens = 1
+        self.guard = ()  # what a firmware with Secure Boot asks of QEMU
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
         self.code, variables = firmware()
@@ -145,7 +146,7 @@ class Machine:
         log = self.results / f"serial-{self.starts}.log"
         sockets = {name: self.work / f"{name}-{self.starts}" for name in ("shell", "monitor")}
         qemu = [
-            "qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if KVM else "tcg,thread=multi",
+            "qemu-system-x86_64", "-machine", "q35,smm=on" if self.guard else "q35", *self.guard, "-accel", "kvm" if KVM else "tcg,thread=multi",
             "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",

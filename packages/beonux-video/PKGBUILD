@@ -1,0 +1,28 @@
+# Maintainer: Beonux
+pkgname=beonux-video
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Video Player, the app that shows films"
+arch=('x86_64')
+url="https://github.com/beonux/beonux-video"
+license=('MIT OR Apache-2.0')
+depends=('gst-libav' 'gst-plugin-dav1d' 'gst-plugin-va' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'gtk4')
+makedepends=('cargo' 'git' 'make')
+# The programs are stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_video=413a7f706393c0aea2d898bdfac7ca2f44c6252f
+source=("video::git+https://github.com/beonux/beonux-video.git#commit=${_video}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/video" rev-parse HEAD)" = "$_video"
+}
+
+build() {
+    make -C "$srcdir/video" app
+}
+
+package() {
+    make -C "$srcdir/video" install DESTDIR="$pkgdir"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/video" "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -8,6 +8,9 @@ from vm_names import listen, write_names
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
 HELPER = "/usr/libexec/beonux-settings-helper"
+SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
+# The bell of an alert, in thousandths of the screen.
+BELL = (916, 97)
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
 SHORTCUTS = """binds {
     Mod+Alt+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
@@ -309,13 +312,20 @@ def alerts(machine):
 
 
 def expect_calm(machine):
-    """Nothing asked for attention since the first sign-in. An alert of an app is shown and kept."""
+    """Nothing asked for attention since the first sign-in. An alert is shown and kept, and one click keeps its app quiet."""
     if alerts(machine):
         raise Failure(f"A new system interrupts the person: {alerts(machine)}")
-    machine.run(f"{SESSION} gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
-                "--method org.freedesktop.Notifications.Notify Chat 0 '' 'A test' 'Is anybody there?' '[]' '{}' 5000")
+    kept = "/home/beonux/.cache/dms/notification_history.json"
+    say = (f"{SESSION} gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
+           "--method org.freedesktop.Notifications.Notify Chat 0 '' '{}' 'Is anybody there?' '[]' '{{}}' 20000")
+    machine.run(say.format("A test"))
     machine.picture("alert")
-    machine.wait_for("the alert among those that were kept", "grep -q 'A test' /home/beonux/.cache/dms/notification_history.json", 15)
+    machine.wait_for("the alert among those that were kept", f"grep -q 'A test' {kept}", 15)
+    machine.click(*BELL)
+    machine.wait_for("the rule that keeps the app quiet", f"grep -A 12 notificationRules {SHELL_SETTINGS} | grep -q mute", 15)
+    machine.run(say.format("Another one"))
+    machine.wait_for("the quiet alert among those that were kept", f"grep -q 'Another one' {kept}", 15)
+    machine.picture("alert-quiet")
 
 
 def expect_settings(machine):

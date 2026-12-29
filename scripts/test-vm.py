@@ -19,6 +19,7 @@ import threading
 import time
 from pathlib import Path
 
+import vm_times
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
@@ -29,11 +30,9 @@ from vm_preview import expect_preview
 from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
 from vm_second import expect_two_signatures
+from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
 from vm_starts import five_starts
-from vm_times import open_app
-from vm_times import restart as timed_restart
-from vm_times import sign_in as timed_sign_in
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -205,7 +204,7 @@ def sign_in_again(machine, password):
                     "niri msg action quit --skip-confirmation")
     machine.wait_for("the end of the session", "! pgrep -u beonux")
     machine.picture("signed-out")
-    timed_sign_in(machine, password)
+    vm_times.sign_in(machine, password)
     machine.run("pgrep -u beonux -x makiniri")
     expect_open_store(machine)
 
@@ -297,7 +296,7 @@ def case_signin(machine, _release):
     expect_closed_network(machine)
     keep_the_store(machine)
     time.sleep(2 * PATIENCE)
-    open_app(machine)
+    vm_times.open_app(machine)
     expect_stopped_desktop(machine)
 
 
@@ -327,7 +326,7 @@ def case_update(machine, release):
     expect_two_signatures(machine, release, slots)
     # What the button of the update window starts, after the password.
     machine.run("/usr/libexec/beonux-settings-helper version try", 600)
-    timed_restart(machine, "an update")
+    vm_times.restart(machine, "an update")
     if version(machine) != release.version:
         raise Failure(f"Expected {release.version} to start, found {version(machine)}")
     expect_trial(machine, passes=True)
@@ -339,7 +338,7 @@ def case_update(machine, release):
         ("keep", release.version, "a plain restart", "The update did not stay after it was kept"),
         ("back", old, "going back", "The version before did not come back when it was asked for")):
         machine.run(f"/usr/libexec/beonux-settings-helper version {way}", 60)
-        timed_restart(machine, what)
+        vm_times.restart(machine, what)
         if version(machine) != expected:
             raise Failure(wrong)
     machine.run("grep -qx keep /home/beonux/file")
@@ -465,7 +464,7 @@ def log_of(machine):
         return f"No answer: {silent}\n"
 
 
-CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts}
+CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot}
 
 
 def main():

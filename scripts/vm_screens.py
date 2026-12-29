@@ -5,6 +5,7 @@ import time
 from vm_agent import expect_agent
 from vm_machine import PATIENCE, Failure
 from vm_times import SESSION
+from vm_video import expect_video
 
 GO, TAKE = ("meta_l", "alt"), ("meta_l", "ctrl", "alt")
 FIRST, SECOND = "Virtual-1", "Virtual-2"
@@ -119,7 +120,7 @@ def expect_left(machine):
 
 
 def expect_screens(machine):
-    """Two windows on each of two screens, as with a laptop and a display that is plugged in beside it. Then an agent asks to see them."""
+    """Two windows on each of two screens, as with a laptop and a display that is plugged in beside it. Then an agent asks to see them, and two films play."""
     machine.plug_in(1)
     time.sleep(2 * PATIENCE)
     found = json.loads(tell(machine, "--json outputs"))
@@ -143,3 +144,4 @@ def expect_screens(machine):
         expect_way(machine, f"The second screen with {wish}")
     expect_left(machine)
     expect_agent(machine)
+    expect_video(machine)

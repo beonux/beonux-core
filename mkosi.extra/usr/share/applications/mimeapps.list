@@ -34,5 +34,15 @@ image/png=org.beonux.Preview.desktop;ai.storyteller.photocraft.nightly.desktop;p
 image/jpeg=org.beonux.Preview.desktop;ai.storyteller.photocraft.nightly.desktop;photocraft.desktop;
 image/webp=com.google.Chrome.desktop;google-chrome.desktop;ai.storyteller.photocraft.nightly.desktop;photocraft.desktop;
 
+video/mp4=org.beonux.Video.desktop;
+video/x-m4v=org.beonux.Video.desktop;
+video/quicktime=org.beonux.Video.desktop;
+video/x-matroska=org.beonux.Video.desktop;
+video/webm=org.beonux.Video.desktop;
+video/ogg=org.beonux.Video.desktop;
+video/mpeg=org.beonux.Video.desktop;
+video/mp2t=org.beonux.Video.desktop;
+video/x-msvideo=org.beonux.Video.desktop;
+
 inode/directory=org.gnome.Nautilus.desktop;
 text/plain=org.neovim.nvim.desktop;

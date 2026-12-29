@@ -19,21 +19,23 @@ def ask(what):
         said = json.loads(line)
         if "BeonuxAgentState" not in said:
             return said
+def word(said, good):
+    return good if "Ok" in said else said["Err"].partition(":")[0]
 with open("{HEARD}", "w", buffering=1) as heard:
-    print("asks", ask({{"Ask": {{"name": "Test Agent", "use": False}}}}), file=heard)
+    print(word(ask({{"Ask": {{"name": "Test Agent", "use": False}}}}), "asked"), file=heard)
     while True:
         said = ask({{"See": {{"window": None, "largest": 1568}}}})
         if "Ok" in said:
             picture = said["Ok"]["Picture"]
             shutil.move(picture["path"], "{SEEN}")
-        print("sees" if "Ok" in said else said["Err"].partition(":")[0], file=heard)
+        print(word(said, "sees"), file=heard)
         time.sleep(0.5)
 """
 
 
-def expect_heard(machine, word, what):
-    """The last thing that the agent heard."""
-    machine.wait_for(what, f"tail -n 1 {HEARD} | grep -qx {word}", 15)
+def expect_heard(machine, word, what, end="tail"):
+    """The last thing that the agent heard, or with "head" the first: the answer to its question."""
+    machine.wait_for(what, f"{end} -n 1 {HEARD} | grep -qx {word}", 15)
 
 
 def expect_named_pictures(machine):
@@ -58,7 +60,7 @@ def expect_agent(machine):
     """It is refused until the person lets agents ask, sees nothing before a yes, waits after a key and ends with the stop keys."""
     expect_named_pictures(machine)
     start_agent(machine)
-    expect_heard(machine, "off", "the refusal while agents may not ask")
+    expect_heard(machine, "off", "the refusal while agents may not ask", "head")
     machine.run(f"{SESSION} systemctl --user stop test-agent")
     machine.run(f"echo 'agents \"ask\"' | runuser -u beonux -- install -Dm600 /dev/stdin {ALLOWED}")
     time.sleep(2 * PATIENCE)
