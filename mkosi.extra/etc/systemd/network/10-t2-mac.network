@@ -1,0 +1,6 @@
+# The chip of a Mac with T2 looks like a network cable. It leads nowhere, so nothing waits for it.
+[Match]
+MACAddress=ac:de:48:00:11:22
+
+[Link]
+Unmanaged=yes

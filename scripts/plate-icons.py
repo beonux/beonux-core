@@ -6,12 +6,14 @@ usage: plate-icons.py <root of the image>
 The logo itself is never changed: its drawing is copied whole, scaled to fit
 the tile's golden box, and written into both Beonux icon themes. An app whose
 logo cannot be found stops the build, so no app ships with a missing icon.
+
+Every icon is a drawing, which stays sharp at any size. An app that has only a
+picture made of pixels gets one of our own drawings (see OURS), and a picture
+in the themes stops the build.
 """
 
-import base64
 import configparser
 import re
-import struct
 import sys
 from pathlib import Path
 
@@ -19,6 +21,8 @@ THEMES = ("beonux", "beonux-dark")
 TILE = 108.0
 BOX = TILE * 0.618034  # the tile's first golden step
 CENTRE = 64.0
+# Apps whose own logo is only a picture, and the drawing of ours that says what they are for.
+OURS = {"nvim": "accessories-text-editor"}
 
 
 def visible_icons(applications: Path) -> list[str]:
@@ -34,21 +38,11 @@ def visible_icons(applications: Path) -> list[str]:
 
 
 def logo(share: Path, name: str) -> Path:
-    """The app's own icon: its SVG, or else its largest PNG."""
+    """The app's own icon, which must be a drawing."""
     drawn = share / "icons/hicolor/scalable/apps" / f"{name}.svg"
-    if drawn.is_file():
-        return drawn
-    pictures = [*share.glob(f"icons/hicolor/*/apps/{name}.png"), *share.glob(f"pixmaps/{name}.png")]
-    if not name or not pictures:
-        raise SystemExit(f"plate-icons: no logo found for the icon {name!r}")
-    return max(pictures, key=lambda file: size_of(file.read_bytes())[0])
-
-
-def size_of(png: bytes) -> tuple[int, int]:
-    """The width and height that a PNG states."""
-    if png[:8] != b"\x89PNG\r\n\x1a\n":
-        raise SystemExit("plate-icons: a logo is not a PNG file")
-    return struct.unpack(">II", png[16:24])
+    if not name or not drawn.is_file():
+        raise SystemExit(f"plate-icons: no drawn logo found for the icon {name!r}. Name a drawing of ours in OURS.")
+    return drawn
 
 
 def fit(x: float, y: float, width: float, height: float) -> str:
@@ -75,20 +69,18 @@ def drawing(svg: str) -> str:
     return f"<g {kept} {fit(*area)}>{body}</g>"
 
 
-def picture(png: bytes) -> str:
-    """A PNG logo, copied whole into the drawing."""
-    width, height = size_of(png)
-    data = base64.b64encode(png).decode()
-    return (
-        f'<image width="{width}" height="{height}" {fit(0, 0, width, height)} '
-        f'xlink:href="data:image/png;base64,{data}"/>'
-    )
-
-
 def plate(tile: str, mark: Path) -> str:
     """The bare tile with the logo on it."""
-    art = drawing(mark.read_text(encoding="utf-8")) if mark.suffix == ".svg" else picture(mark.read_bytes())
-    return tile.replace("</svg>", f"{art}</svg>")
+    return tile.replace("</svg>", f"{drawing(mark.read_text(encoding='utf-8'))}</svg>")
+
+
+def expect_drawings(icons: Path) -> None:
+    """Stop the build if an icon of our themes is a picture, or has one inside."""
+    for theme in THEMES:
+        for file in (icons / theme).rglob("*"):
+            is_drawing = file.suffix == ".svg" and "<image" not in file.read_text(encoding="utf-8")
+            if "." in file.name and file.is_file() and file.suffix not in {".theme", ".cache"} and not is_drawing:
+                raise SystemExit(f"plate-icons: {file} is made of pixels")
 
 
 def main(root: Path) -> None:
@@ -97,11 +89,19 @@ def main(root: Path) -> None:
     for name in visible_icons(share / "applications"):
         if (share / "icons/beonux/scalable/apps" / f"{name}.svg").exists():
             continue
-        mark = logo(share, name)
+        mark = None if name in OURS else logo(share, name)
         for theme in THEMES:
             folder = share / "icons" / theme / "scalable/apps"
+            if mark is None:
+                # The dark theme only holds what it draws differently, and takes the rest from the other.
+                if theme == THEMES[0] or (folder / f"{OURS[name]}.svg").exists():
+                    (folder / f"{name}.svg").symlink_to(f"{OURS[name]}.svg")
+                continue
             (folder / f"{name}.svg").write_text(plate((folder / "beonux-plate.svg").read_text(), mark), encoding="utf-8")
-        print(f"plate-icons: {name} from {mark.relative_to(root)}")
+        if mark is None and not (share / "icons" / THEMES[0] / "scalable/apps" / f"{name}.svg").exists():
+            raise SystemExit(f"plate-icons: there is no drawing {OURS[name]!r} for {name!r}")
+        print(f"plate-icons: {name} from {mark.relative_to(root) if mark else OURS[name]}")
+    expect_drawings(share / "icons")
 
 
 if __name__ == "__main__":

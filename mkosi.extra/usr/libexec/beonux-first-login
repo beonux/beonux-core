@@ -5,11 +5,14 @@
 # `beonux-ctl dotfiles <repository>`.
 set -euo pipefail
 
+# The shell watches the folder of Flatpak's apps from its start. Without the folder it would miss the first app that
+# a person installs until the next sign-in.
 mkdir -p \
     "${HOME}/Applications" \
     "${HOME}/.config/niri" \
     "${HOME}/.config/dms" \
     "${HOME}/.local/state/dms" \
+    "${HOME}/.local/share/flatpak/exports/share/applications" \
     "${HOME}/.config/kitty" \
     "${HOME}/.config/mise" \
     "${HOME}/.config/fontconfig/conf.d" \
@@ -63,6 +66,18 @@ done
 [ -f "${HOME}/.config/gtk-3.0/settings.ini" ] || \
     grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
         > "${HOME}/.config/gtk-3.0/settings.ini"
+
+# On a USB key the launcher and the welcome window offer to install Beonux. An installed system is always encrypted,
+# and a key never is, so that tells them apart. Only an administrator may install.
+installer="${HOME}/.local/share/applications/org.beonux.Install.desktop"
+case "$(findmnt --noheadings --output SOURCE / || true)" in
+    /dev/mapper/*) rm -f "$installer" ;;
+    /dev/*)
+        if id -nG | grep -qw wheel; then
+            install -Dm0644 /usr/share/beonux/install/org.beonux.Install.desktop "$installer"
+        fi
+        ;;
+esac
 
 # Optional default Flathub app (Chrome) — strictly opt-in
 # so first login produces zero unsolicited outbound network traffic by default.

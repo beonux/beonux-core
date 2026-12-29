@@ -1,5 +1,3 @@
-The login screen selects the only account, and lets a person replace an expired password.
-
 diff --git a/quickshell/Modules/Greetd/GreeterAuthWidget.qml b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
 index f94b79b..c54c878 100644
 --- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
@@ -14,10 +12,10 @@ index f94b79b..c54c878 100644
          horizontalAlignment: Text.AlignHCenter
          wrapMode: Text.WordWrap
 diff --git a/quickshell/Modules/Greetd/GreeterContent.qml b/quickshell/Modules/Greetd/GreeterContent.qml
-index 064cad3..a3b539d 100644
+index 064cad3..735c2ff 100644
 --- a/quickshell/Modules/Greetd/GreeterContent.qml
 +++ b/quickshell/Modules/Greetd/GreeterContent.qml
-@@ -319,6 +319,8 @@ Item {
+@@ -319,10 +319,12 @@ Item {
      }
  
      function currentAuthMessage() {
@@ -26,7 +24,20 @@ index 064cad3..a3b539d 100644
          if (GreeterState.pamState === "error")
              return I18n.tr("Authentication error - try again");
          if (GreeterState.pamState === "max")
-@@ -546,8 +548,10 @@ Item {
+-            return I18n.tr("Too many failed attempts - account may be locked");
++            return GreeterState.lockMessage || I18n.tr("Too many failed attempts - account may be locked");
+         if (GreeterState.pamState === "fail") {
+             if (passwordAttemptLimitHint > 0) {
+                 const attempt = Math.max(1, Math.min(passwordFailureCount, passwordAttemptLimitHint));
+@@ -338,6 +340,7 @@ Item {
+     }
+ 
+     function clearAuthFeedback() {
++        GreeterState.lockMessage = "";
+         GreeterState.pamState = "";
+         GreeterState.authFeedbackMessage = "";
+     }
+@@ -546,8 +549,10 @@ Item {
          if (!GreetdSettings.settingsLoaded || !GreetdSettings.rememberLastUser)
              return;
          const lastUser = GreetdMemory.lastSuccessfulUser;
@@ -39,7 +50,7 @@ index 064cad3..a3b539d 100644
          }
      }
  
-@@ -631,7 +635,9 @@ Item {
+@@ -631,7 +636,9 @@ Item {
          GreeterState.passwordSubmitRequested = false;
          GreeterState.awaitingExternalAuth = false;
          // Some PAM stacks expect an explicit empty response to advance U2F/fprint or fail normally.
@@ -50,7 +61,15 @@ index 064cad3..a3b539d 100644
          GreeterState.passwordBuffer = "";
          root.clearInput();
          return true;
-@@ -662,6 +668,32 @@ Item {
+@@ -656,12 +663,40 @@ Item {
+         }
+         if (!submitPassword && !hasPasswordBuffer && !root.greeterExternalAuthAvailable)
+             return;
++        // PAM says again whether the account is locked.
++        GreeterState.lockMessage = "";
+         GreeterState.pendingPasswordResponse = false;
+         GreeterState.passwordSubmitRequested = submitPassword;
+         GreeterState.awaitingExternalAuth = !submitPassword && !hasPasswordBuffer && root.greeterExternalAuthAvailable;
          Greetd.createSession(GreeterState.username);
      }
  
@@ -83,7 +102,7 @@ index 064cad3..a3b539d 100644
      function maybeAutoStartExternalAuth() {
          if (!GreeterState.showPasswordInput || !GreeterState.username)
              return;
-@@ -772,8 +804,10 @@ Item {
+@@ -772,8 +807,10 @@ Item {
      Connections {
          target: GreeterUsersService
          function onLoadedChanged() {
@@ -95,10 +114,17 @@ index 064cad3..a3b539d 100644
          }
          function onSyncedThemePathsChanged() {
              if (!isPrimaryScreen)
-@@ -1122,11 +1156,13 @@ Item {
+@@ -1121,12 +1158,19 @@ Item {
+             // greetd answers a cancelled session's pending request after cancelSession() already went Inactive.
              if (Greetd.state === GreetdState.Inactive)
                  return;
-             GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
+-            GreeterState.authPromptText = responseRequired ? (message || "").replace(/:\s*$/, "").trim() : "";
++            GreeterState.authPromptText = responseRequired ? I18n.tr((message || "").replace(/:\s*$/, "").trim()) : "";
++            if (!responseRequired && GreeterState.hearLock(message)) {
++                GreeterState.pamState = "max";
++                GreeterState.authFeedbackMessage = currentAuthMessage();
++                return;
++            }
 +            if (GreeterState.answerPasswordChange(message, responseRequired))
 +                return;
              if (responseRequired) {
@@ -110,7 +136,7 @@ index 064cad3..a3b539d 100644
                      GreeterState.passwordSubmitRequested = true;
                  if (GreeterState.passwordSubmitRequested && !root.submitBufferedPassword())
                      GreeterState.passwordSubmitRequested = false;
-@@ -1143,15 +1179,22 @@ Item {
+@@ -1143,15 +1187,22 @@ Item {
                  GreeterState.pendingPasswordResponse = false;
                  GreeterState.authPromptText = "";
                  GreeterState.passwordSubmitRequested = false;
@@ -133,7 +159,7 @@ index 064cad3..a3b539d 100644
              const sessionCmd = GreeterState.selectedSession || GreeterState.sessionExecs[GreeterState.currentSessionIndex];
              const sessionPath = GreeterState.selectedSessionPath || GreeterState.sessionPaths[GreeterState.currentSessionIndex];
              const sessionDesktopId = GreeterState.selectedSessionDesktopId || GreeterState.sessionDesktopIds[GreeterState.currentSessionIndex] || desktopIdFromPath(sessionPath);
-@@ -1189,6 +1232,8 @@ Item {
+@@ -1189,12 +1240,14 @@ Item {
          function onAuthFailure(message) {
              if (Greetd.state === GreetdState.Inactive)
                  return;
@@ -142,7 +168,14 @@ index 064cad3..a3b539d 100644
              GreeterState.awaitingExternalAuth = false;
              GreeterState.pendingPasswordResponse = false;
              GreeterState.passwordSubmitRequested = false;
-@@ -1210,6 +1255,8 @@ Item {
+             launchTimeout.stop();
+             GreeterState.unlocking = false;
+-            if (isLikelyLockoutMessage(message)) {
++            if (GreeterState.lockMessage !== "" || isLikelyLockoutMessage(message)) {
+                 GreeterState.pamState = "max";
+             } else {
+                 GreeterState.pamState = "fail";
+@@ -1210,6 +1263,8 @@ Item {
          function onError(error) {
              if (Greetd.state === GreetdState.Inactive)
                  return;
@@ -151,6 +184,19 @@ index 064cad3..a3b539d 100644
              GreeterState.awaitingExternalAuth = false;
              GreeterState.pendingPasswordResponse = false;
              GreeterState.passwordSubmitRequested = false;
+@@ -1262,7 +1317,11 @@ Item {
+     Timer {
+         id: placeholderDelay
+         interval: Timing.holdLong
+-        onTriggered: clearAuthFeedback()
++        // A locked account stays locked: its message leaves with the next try.
++        onTriggered: {
++            if (GreeterState.lockMessage === "")
++                clearAuthFeedback();
++        }
+     }
+ 
+     LockPowerMenu {
 diff --git a/quickshell/Modules/Greetd/GreeterSessionWidget.qml b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
 index 0e4dbc1..428ef5d 100644
 --- a/quickshell/Modules/Greetd/GreeterSessionWidget.qml
@@ -165,7 +211,7 @@ index 0e4dbc1..428ef5d 100644
      readonly property real minHeight: implicitHeight
      readonly property string currentSessionName: lockHost?.currentSessionName ?? ""
 diff --git a/quickshell/Modules/Greetd/GreeterState.qml b/quickshell/Modules/Greetd/GreeterState.qml
-index 6f3c443..4cad547 100644
+index 6f3c443..e831cdb 100644
 --- a/quickshell/Modules/Greetd/GreeterState.qml
 +++ b/quickshell/Modules/Greetd/GreeterState.qml
 @@ -2,6 +2,8 @@ pragma Singleton
@@ -177,7 +223,7 @@ index 6f3c443..4cad547 100644
  
  Singleton {
      id: root
-@@ -21,6 +23,16 @@ Singleton {
+@@ -21,6 +23,18 @@ Singleton {
      property bool passwordSubmitRequested: false
      property string authPromptText: ""
      property string authFeedbackMessage: ""
@@ -191,13 +237,27 @@ index 6f3c443..4cad547 100644
 +    property string oldPassword: ""
 +    property string changeHint: ""
 +    property bool resuming: false
++    // Why the right password does not work either, after too many wrong ones. Empty while the account is open.
++    property string lockMessage: ""
  
      property var sessionList: []
      property var sessionExecs: []
-@@ -30,6 +42,74 @@ Singleton {
+@@ -30,6 +44,96 @@ Singleton {
      property int currentSessionIndex: 0
      property bool sessionManuallySelected: false
  
++    // PAM tells of a locked account in two lines, the second with the time that is left. True for each of them.
++    function hearLock(message) {
++        const left = /\((\d+) minutes? left to unlock\)/i.exec(message || "");
++        if (left)
++            lockMessage = I18n.tr("Too many wrong passwords. Minutes until you can try again: %1").replace(" %1", "\u00a0%1").arg(left[1]);
++        else if (/account is (temporarily )?locked/i.test(message || ""))
++            lockMessage = I18n.tr("Too many wrong passwords. Wait before you try again");
++        else
++            return false;
++        return true;
++    }
++
 +    function rememberSent(password) {
 +        if (changingPassword)
 +            newPassword = password;
@@ -222,6 +282,9 @@ index 6f3c443..4cad547 100644
 +            Greetd.respond(oldPassword);
 +            return true;
 +        }
++        // The first of the two was taken, so what was wrong with the one before is over.
++        if (changingPassword && /retype/i.test(message))
++            authFeedbackMessage = "";
 +        if (changingPassword || !messageSincePassword)
 +            return false;
 +        oldPassword = sentPassword;
@@ -244,6 +307,13 @@ index 6f3c443..4cad547 100644
 +        // The passwords are compared here, because the words of PAM differ from system to system.
 +        if (newPassword !== "" && newPassword === oldPassword)
 +            return I18n.tr("Choose a password other than the current one");
++        const least = /shorter than (\d+)/i.exec(message);
++        if (least)
++            return I18n.tr("This password is too short. Characters it needs at least: %1").arg(least[1]);
++        if (/too simpl|dictionary|palindrome|too similar|case changes|rotated|username|user name|BAD PASSWORD/i.test(message))
++            return I18n.tr("This password is too easy to guess. Several words are harder to guess and easier to remember");
++        if (/no password/i.test(message))
++            return I18n.tr("Type a new password");
 +        return message;
 +    }
 +
@@ -269,10 +339,77 @@ index 6f3c443..4cad547 100644
      function reset() {
          showPasswordInput = false;
          username = "";
-@@ -41,5 +121,6 @@ Singleton {
+@@ -41,5 +145,7 @@ Singleton {
          passwordSubmitRequested = false;
          authPromptText = "";
          authFeedbackMessage = "";
++        lockMessage = "";
 +        endPasswordChange();
      }
  }
+diff --git a/quickshell/translations/poexports/fr.json b/quickshell/translations/poexports/fr.json
+index b959671..8efcfe9 100644
+--- a/quickshell/translations/poexports/fr.json
++++ b/quickshell/translations/poexports/fr.json
+@@ -1,4 +1,61 @@
+ {
++  "Hide keyboard": {
++    "key": "Masquer le clavier"
++  },
++  "Backspace": {
++    "key": "Retour arrière"
++  },
++  "Enter": {
++    "key": "Entrée"
++  },
++  "AltGr": {
++    "key": "AltGr"
++  },
++  "Shift": {
++    "key": "Maj"
++  },
++  "Space": {
++    "key": "Espace"
++  },
++  "Next layout": {
++    "key": "Disposition suivante"
++  },
++  "Too many wrong passwords. Minutes until you can try again: %1": {
++    "Too many wrong passwords. Minutes until you can try again: %1": "Trop de mots de passe incorrects. Minutes avant un nouvel essai : %1"
++  },
++  "Too many wrong passwords. Wait before you try again": {
++    "Too many wrong passwords. Wait before you try again": "Trop de mots de passe incorrects. Attendez avant de réessayer"
++  },
++  "New password": {
++    "New password": "Nouveau mot de passe"
++  },
++  "Retype new password": {
++    "Retype new password": "Nouveau mot de passe, encore une fois"
++  },
++  "This password is too short. Characters it needs at least: %1": {
++    "This password is too short. Characters it needs at least: %1": "Ce mot de passe est trop court. Nombre minimal de caractères : %1"
++  },
++  "This password is too easy to guess. Several words are harder to guess and easier to remember": {
++    "This password is too easy to guess. Several words are harder to guess and easier to remember": "Ce mot de passe est trop facile à deviner. Plusieurs mots sont plus difficiles à deviner et plus faciles à retenir"
++  },
++  "Type a new password": {
++    "Type a new password": "Saisissez un nouveau mot de passe"
++  },
++  "Choose a new password to continue": {
++    "Choose a new password to continue": "Choisissez un nouveau mot de passe pour continuer"
++  },
++  "Choose a password other than the current one": {
++    "Choose a password other than the current one": "Choisissez un autre mot de passe que l’actuel"
++  },
++  "The two passwords are not the same. Choose the new password again": {
++    "The two passwords are not the same. Choose the new password again": "Les deux mots de passe sont différents. Choisissez de nouveau le nouveau mot de passe"
++  },
++  "The new password was not saved. Choose another one": {
++    "The new password was not saved. Choose another one": "Le nouveau mot de passe n’a pas été enregistré. Choisissez-en un autre"
++  },
++  "The new password was not saved. Sign in and try again": {
++    "The new password was not saved. Sign in and try again": "Le nouveau mot de passe n’a pas été enregistré. Connectez-vous et réessayez"
++  },
+   "Authenticating...": {
+     "Authenticating...": "Authentification…"
+   },

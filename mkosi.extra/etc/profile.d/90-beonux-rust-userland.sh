@@ -3,26 +3,56 @@ export EDITOR="hx"
 export VISUAL="hx"
 export TERMINAL="kitty"
 
+# bat writes the text and leaves; it opens no page of its own.
+export BAT_PAGING=never
+
+# Modern tools do not know the options of the ones they stand in for. So a
+# command as people know it, such as "ps aux" or "cat -v", runs the program
+# that it names; a plain one runs the modern tool.
+_beonux_run() {
+    _beonux_new=$1 _beonux_old=$2
+    shift 2
+    for _beonux_word in "$@"; do
+        case "$_beonux_old $_beonux_word" in
+            "$_beonux_old -"* | "$_beonux_old +"* | "ps "* | "find "*)
+                command "$_beonux_old" "$@"
+                return
+                ;;
+        esac
+    done
+    command "$_beonux_new" "$@"
+}
+
+# The modern tool, and the command that it stands in for.
+_beonux_prefer() {
+    command -v "$1" >/dev/null 2>&1 || return 0
+    _beonux_new=$1
+    command -v "$2" >/dev/null 2>&1 && _beonux_new="_beonux_run $1 $2"
+    # shellcheck disable=SC2139 # Meant: the names are known now, and never change.
+    alias "$2=$_beonux_new"
+}
+
 case "$-" in
     *i*)
-        command -v eza >/dev/null 2>&1 && alias ls='eza' ll='eza -la' la='eza -a' lt='eza --tree'
-        command -v bat >/dev/null 2>&1 && alias cat='bat --paging=never'
-        command -v rg >/dev/null 2>&1 && alias grep='rg'
-        command -v fd >/dev/null 2>&1 && alias find='fd'
-        command -v dust >/dev/null 2>&1 && alias du='dust'
-        command -v duf >/dev/null 2>&1 && alias df='duf'
-        command -v procs >/dev/null 2>&1 && alias ps='procs'
-        command -v btop >/dev/null 2>&1 && alias top='btop'
-        command -v btm >/dev/null 2>&1 && alias htop='btm'
-        command -v gping >/dev/null 2>&1 && alias ping='gping'
-        command -v doggo >/dev/null 2>&1 && alias dig='doggo'
+        _beonux_prefer eza ls
+        _beonux_prefer bat cat
+        _beonux_prefer rg grep
+        _beonux_prefer fd find
+        _beonux_prefer dust du
+        _beonux_prefer duf df
+        _beonux_prefer procs ps
+        _beonux_prefer btop top
+        _beonux_prefer btm htop
+        _beonux_prefer gping ping
+        _beonux_prefer doggo dig
+        _beonux_prefer difft diff
+        _beonux_prefer lazydocker ld
+        command -v eza >/dev/null 2>&1 && alias ll='eza -la' la='eza -a' lt='eza --tree'
         command -v xh >/dev/null 2>&1 && alias http='xh'
-        command -v difft >/dev/null 2>&1 && alias diff='difft'
         command -v trash-put >/dev/null 2>&1 && alias rm='trash-put'
         command -v nvim >/dev/null 2>&1 && alias vim='nvim' vi='nvim'
         command -v yazi >/dev/null 2>&1 && alias fm='yazi'
         command -v lazygit >/dev/null 2>&1 && alias lg='lazygit'
-        command -v lazydocker >/dev/null 2>&1 && alias ld='lazydocker'
         command -v tldr >/dev/null 2>&1 && alias help='tldr'
 
         if [ -n "${BASH_VERSION:-}" ]; then

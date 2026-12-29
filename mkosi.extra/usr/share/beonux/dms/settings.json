@@ -24,6 +24,8 @@
     { "id": "bluetooth", "enabled": true, "w": 2, "h": 1 },
     { "id": "doNotDisturb", "enabled": true, "w": 2, "h": 1 },
     { "id": "darkMode", "enabled": true, "w": 2, "h": 1 },
+    { "id": "screenshot", "enabled": true, "w": 2, "h": 1 },
+    { "id": "edit", "enabled": true, "w": 2, "h": 1 },
     { "id": "lock", "enabled": true, "w": 2, "h": 1 },
     { "id": "power", "enabled": true, "w": 2, "h": 1 },
     { "id": "brightnessSlider", "enabled": true, "w": 4, "h": 1, "small": true },
@@ -94,7 +96,8 @@
       "borderOpacity": 0.16,
       "borderThickness": 1,
       "launcherEnabled": true,
-      "launcherLogoMode": "dank"
+      "launcherLogoMode": "dank",
+      "order": ["pin:org.gnome.Nautilus", "dock_launcher", "pin:kitty", "pin:io.github.kolunmi.Bazaar", "pin:org.beonux.Settings"]
     }
   ]
 }

@@ -75,7 +75,7 @@ macOS decides the arrangement and the order. The golden ratio decides every size
 
 - **Top Bar:** Symbolic icons only (`Wi-Fi`, `Bluetooth`, `Power Mode`, `Volume`) + clock as the sole text. **Quiet when healthy:** security status (`dm-verity` / Secure Boot) stays invisible when verified and surfaces an amber or red shield symbol only on failure.
 - **Control Center:** No redundant title heading. Clear binary tiles: **On** = accent fill + white glyph; **Off** = neutral translucent grey. Secondary lines show real user state (`Studio-5G`, `AirPods Pro`, `Balanced`), never raw daemon/hardware strings. Non-toggles (A/B slot info) live in System Status / About.
-- **Dock:** Exclusive-zone (never overlaps tiled windows or Control Center) with heavy frosting (`blur(40px) saturate(180%)`, 70% surface tint). Where a compositor does not blur behind layer-shell surfaces, DMS/Quickshell renders a pre-blurred copy of the active wallpaper under panels.
+- **Dock:** Exclusive-zone (never overlaps tiled windows or Control Center) with heavy frosting (blur of 40 pixels, 70% surface tint; the colours behind are not made stronger). Where a compositor does not blur behind layer-shell surfaces, DMS/Quickshell renders a pre-blurred copy of the active wallpaper under panels.
 - **Colour Restraint:** Wallpaper-derived theming (`matugen`) is restricted to the **accent colour only**. Neutrals and semantic status colours (green, amber, red) remain fixed, with a value per theme: at least 7:1 on every surface in both (AAA).
 - **Spring Motion (`niri`):** Critically damped (`damping-ratio=1.0`) workspace and horizontal column switches; brisk under-damped (`damping-ratio=0.85`, `stiffness=700`) window open/close; zero bounce on system UI.
 - **Accessibility (First-Class Settings):** `reduce_transparency`, `increase_contrast`, and `reduce_motion` are exposed as first-class tokens in `/usr/share/beonux/theme/tokens.json` and wired into `dux-shell` and `niri`.
@@ -84,7 +84,7 @@ macOS decides the arrangement and the order. The golden ratio decides every size
 
 ## 5. Palette: Dusk and Porcelain
 
-The palette comes from layered sheets lit along their edges, at two times of day. The full token set, contrast figures and component previews live in the beonux Design System artifact; `mkosi.extra/usr/share/beonux/theme/tokens.json` ships the values the desktop reads.
+The palette comes from layered sheets lit along their edges, at two times of day. The full token set, contrast figures and component previews live in the Beonux Design System artifact; `mkosi.extra/usr/share/beonux/theme/tokens.json` ships the values the desktop reads.
 
 | Role | Dusk (dark, primary) | Porcelain (light) |
 | :--- | :--- | :--- |
@@ -92,8 +92,8 @@ The palette comes from layered sheets lit along their edges, at two times of day
 | Glass panel | `rgba(22, 21, 35, 0.70)` | `rgba(250, 246, 240, 0.72)` |
 | Rim (outline) | `rgba(168, 172, 230, 0.16)` | `rgba(74, 58, 46, 0.12)` |
 | Rim light (top edge) | `rgba(169, 174, 234, 0.45)` | `rgba(255, 251, 244, 0.95)` |
-| Text primary / secondary | `#F1F0F8` / `#B4B4CE` | `#2A2320` / `#564B43` |
-| Accent / accent fill | `#9CA2FF` / `#4448C1` | `#3E429A` / `#3E429A` |
+| Text primary / secondary | `#F1F0F8` / `#B4B4CE` | `#2A2320` / `#4A403A` |
+| Accent / accent fill | `#ACB2FF` / `#4448C1` | `#3E429A` / `#3E429A` |
 | Success / warning / danger | `#5AD08F` / `#F2B451` / `#FF8D80` | `#175933` / `#724300` / `#961F17` |
 
 - **Light along the edge:** every raised surface (glass panels, tiles, headerbars) carries a 1px lit top edge (`rim_light`, CSS `inset 0 1px 0`) over its rim outline. Shadows are tinted: indigo-black in Dusk, warm umber in Porcelain.

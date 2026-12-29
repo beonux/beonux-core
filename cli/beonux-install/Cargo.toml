@@ -1,0 +1,20 @@
+[package]
+name = "beonux-install"
+version = "0.0.1"
+edition = "2021"
+description = "Puts the running Beonux on a disk and encrypts it"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/beonux/beonux-core"
+
+[dependencies]
+# Our own, and proved: what may be erased.
+beonux-decisions = { git = "https://github.com/beonux/beonux-decisions", rev = "581fb8a31997a3bbf32bbf30f724ad6f09d2bda0" }
+# Our own: finds a text in the language of the person.
+beonux-settings-core = { git = "https://github.com/beonux/beonux-settings", rev = "73c8efbf7e31c814a75f77713f318fa3dca04aa8" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+opt-level = "s"

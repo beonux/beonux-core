@@ -1,11 +1,12 @@
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+@import url("file:///run/beonux/touch-gtk3.css");
 @define-color bx_white #FFFFFF;
 @define-color bx_window #F2ECE3;
 @define-color bx_side #FBF8F3;
 @define-color bx_raised #FFFFFF;
 @define-color bx_top #F1EAE0;
 @define-color bx_fg #2A2320;
-@define-color bx_quiet #564B43;
+@define-color bx_quiet #4A403A;
 @define-color bx_accent #3E429A;
 @define-color bx_on #FFFFFF;
 @define-color bx_button #3E429A;

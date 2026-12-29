@@ -150,6 +150,33 @@ class TestBeonuxAISearch(unittest.TestCase):
         self.assertEqual(self.found("roadmap"), [])
         self.assertNotIn(b"Beonux AI notes", index.read_bytes())
 
+    def test_the_launcher_hears_whether_files_may_be_read(self):
+        """Nothing found and not allowed to look are two things, and a word that starts with a dash is a word."""
+        def answer(*words):
+            """What the launcher gets."""
+            command = [sys.executable, str(SEARCH_BIN), "--scope", "files", "--json", "--limit", "20", "--", *words]
+            return json.loads(subprocess.run(command, env=self.env(), capture_output=True, text=True, check=True).stdout)
+        self.assertEqual((answer("roadmap")["files_allowed"], answer("roadmap")["results"]), (False, []))
+        self.allow()
+        self.assertEqual((answer("--limit")["files_allowed"], answer("--limit")["results"]), (True, []))
+
+    def test_the_text_of_a_password_file_is_never_kept(self):
+        """Its name is enough to find it. The same goes for a link, which may lead to a closed folder."""
+        self.allow()
+        (self.home / "notes/my passwords.txt").write_text("walnut", encoding="utf-8")
+        (self.home / ".ssh/config.txt").write_text("walnut", encoding="utf-8")
+        (self.home / "notes/link.txt").symlink_to(self.home / ".ssh/config.txt")
+        self.assertEqual(self.found("walnut"), [])
+        self.assertNotIn(b"walnut", (self.home / ".local/share/beonux/search.db").read_bytes())
+        self.assertEqual((self.found("passwords"), self.found("link")), (["notes/my passwords.txt"], ["notes/link.txt"]))
+
+    def test_a_name_comes_before_a_text(self):
+        """Who types a word most often wants the file of that name."""
+        self.allow()
+        (self.home / "notes/a.md").write_text("walnut " * 50, encoding="utf-8")
+        (self.home / "notes/walnut.md").write_text("tree " * 400, encoding="utf-8")
+        self.assertEqual(self.found("walnut"), ["notes/walnut.md", "notes/a.md"])
+
     def test_search_knows_the_files_as_they_are_now(self):
         """A new file, a changed one and one that is gone, without being told."""
         self.allow()

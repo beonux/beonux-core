@@ -5,7 +5,7 @@
 
 **The image builds, verifies its own `/usr` and boots to the account prompt, but the Rust `beonux-ctl` that is tested, fuzzed and modelled in Lean never ships: users get a bash one, among 1,836 lines of first-party shell and Python.**
 
-This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of the beonux organisation. The lead repository averages 4.4 on Engineering and 5.2 on the Repository Standard, up from 2.2 on both on 2026-12-19. The route to 10 has four parts: ship one tested Rust code path (P0.20, P1.17), close the security gaps (P0.6, P0.7, P0.19, P0.21), prove update and rollback in a virtual machine (P0.11), and cut the package set (P1.24), where 978 MB of 3,229 MB installed is a candidate to leave the base image. It also covers five outside projects reviewed for ideas: Herizon Linux, PureDarwin, uutils, niri and petitcarnets (section 7, External Projects).
+This plan audits `feat/v0.0.1` on 2026-12-26 with the other 12 repositories of the Beonux organisation. The lead repository averages 4.4 on Engineering and 5.2 on the Repository Standard, up from 2.2 on both on 2026-12-19. The route to 10 has four parts: ship one tested Rust code path (P0.20, P1.17), close the security gaps (P0.6, P0.7, P0.19, P0.21), prove update and rollback in a virtual machine (P0.11), and cut the package set (P1.24), where 978 MB of 3,229 MB installed is a candidate to leave the base image. It also covers five outside projects reviewed for ideas: Herizon Linux, PureDarwin, uutils, niri and petitcarnets (section 7, External Projects).
 
 | Field | Value |
 | --- | --- |
@@ -44,21 +44,25 @@ Scored by Claude on 2026-12-26 for `beonux/beonux-core` at `498263d`; Verificati
 
 ## 1. Status
 
+### Status on 2026-12-29
+
+The night's work stands on `night/2026-12-29` in 13 repositories, unsigned, and waits for the owner. The last images that passed every test are 171, 172 and 173 (0.0.1-dev.173); the last push of the night builds 174, which differs in two texts. Image 163 must not go onto a real computer: closing the installer's window there stops it halfway (F275). Image 164 failed its sign-in test, because the editor had lost its keys (F292). Image 170 did not pass because a check of ours compared too much. Up to 171 a tap in the launcher opened a menu (F307). The start is about 1.2 seconds shorter (F288). F275 to F315 are what the night found.
+
 ### Status on 2026-12-28
 
-The owner signed the work of the night of 27 to 28 December this morning: it is merged into `feat/v0.0.1` in all 16 repositories, and GitHub reports every signature valid. Nothing is released. niri has left the image: our own window manager runs the desktop, and eight images with it passed every test, the last in run 52234026018. A second round is on `night/v0.0.1` and waits for a new image and a signature: Dux Shell up to `76e9e2cadc`, four updates of GitHub actions, a narrower permission of the fuzzing job in seven repositories, and the lights of the keyboard (F211). The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
+The owner signed the work of the night of 27 to 28 December this morning: it is merged into `feat/v0.0.1` in all 16 repositories, and GitHub reports every signature valid. Nothing is released. niri has left the image: our own window manager runs the desktop, and eight images with it passed every test, the last in run 52234026018. The owner signed a second round the same day: Dux Shell up to `76e9e2cadc`, four updates of GitHub actions, a narrower permission of the fuzzing job in seven repositories, and the lights of the keyboard (F211). A third is on `night/v0.0.1`: the two colours of D80, the menu of the Dock (F210), dragging by a title bar (F216), the place of Welcome (F215), the symbol on the lock screen (F217) and our own test page (F212). The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
-| P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; screen sharing; input methods; blur |
-| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the program for Spawn Agent (D79); the new place of the pill (D89); agents that report their status; a real touch screen |
-| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the two colours of D80; the print icons (D82) |
+| P1.35 Window manager | Partial | CI runs 52210025163 and 52213887856: sign-in, update, rollback and a changed `/usr` pass on it | memory on a real card; input methods |
+| P1.36 Rings, pills and clusters | Partial | the pill in a real image, CI run 52205595880; 18 test files on a virtual screen | the test of the new pill with people (D89), then: a list of the windows that wait which stands still while the keys are held, keys that never reach the window meanwhile, a number for each question so that an answer cannot meet another one, and whether a change can be undone; Spawn Agent seen in an image (D79: a person names the program under Windows in System Settings); agents that report their status; a real touch screen |
+| P1.32 One design | Partial | text on every light panel has 7:1 or more, by calculation and in pictures | the colours of D80 in the icons, press kit and website; two more pairs (F213) |
 | Coverage of Python | Partial | every line runs in a test in beonux-ai, settings, calamares, iso, recovery, upgrade, plymouth, decisions, press, wiki, icons (11,285 lines), fonts (1,841) and here (2,707); CI holds it; fuzz targets are not counted | the shell (QML and Go) has no gate |
-| Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 93.54 % of 3,716 lines as CI's compiler counts them, and CI holds 93.5 | the lines for a real graphics card, other consoles and faults of the system |
+| Coverage of the window manager | Partial | its logic has every line and region tested; its Linux part 98.84 % of the lines, and CI holds 97.8 | the lines for a real graphics card, other consoles and faults of the system |
 
 ### Status on 2026-12-26
 
-The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs beonux to a disk yet, it has not started on a physical machine, and nothing is released. The launch merge that `AGENTS.md` sets for 2027-01-01 waits for the image since 2026-12-28 (D84).
+The critical findings of plan version 2 (default root password, default user, autologin, personal dotfiles) are fixed in the code. CI on PR #8 is green. In CI run 52018691105, at `7efc189`, the built image reached the desktop, installed a signed update and kept it, returned to the old version after three failed starts, and refused a changed `/usr`. Sign-in also passed five times out of five in a virtual machine on the GEEKOM A9 Max. No test installs Beonux to a disk yet, it has not started on a physical machine, and nothing is released. The launch merge that `AGENTS.md` sets for 2027-01-01 waits for the image since 2026-12-28 (D84).
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
@@ -81,8 +85,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | P0.8 Updates | Partial | a signed update installs, starts, is approved and stays; a stranger's signature is refused (CI run 52018691105) | the update host (D12) |
 | P0.9 Health check | Partial | a crashed login screen is refused approval three times, then the old version returns with files in `/home` unchanged (same run) | report a shell crash loop; name the failed version |
 | P0.11 Virtual machine tests | Partial | four of five jobs pass on every image | the install job; the lock screen; required on main |
-| P0.7 Signing | Partial | `build-release-image.sh` and `sign-release-bundle.sh` exist, run by hand | a tag-triggered release; Secure Boot enrolment |
-| P0.24 Rust core | Partial | `beonux-decisions` at `66e9335` holds version order, rollback choice and the trial decision; beonux-upgrade calls all three | image match, disk and policy decisions |
+| P0.7 Signing | Partial | `build-release-image.sh` and `sign-release-bundle.sh` exist, run by hand | a tag-triggered release; Secure Boot enrolment. Then look again at two red lines on a serial console at the start: the kernel does not know our key yet and says ENOKEY, probably for that reason |
+| P0.24 Rust core | Partial | `beonux-decisions` at `581fb8a` holds all six decisions, each proved by Anneal (CI run 52281249964); beonux-upgrade calls three, the new installer two | search calls the last one, which needs its reader in Rust (P0.21) |
 | P1.31 Anneal | Partial | Anneal reports `CRATE VERIFIED (3/3)` for `beonux-decisions` ([CI run](https://github.com/beonux/beonux-decisions/actions/runs/51966291233), 2026-12-26) | the same for each new decision |
 
 **Next:** two lines of work that do not wait for each other: the rest of the Rust core (P0.24), each decision proved as it is added (P1.31); and the encrypted install (P0.6) with its test, the last job of P0.11. P0.19, P0.21, P0.16, P0.22 and P0.10 are small and run beside it.
@@ -123,12 +127,12 @@ The critical findings of plan version 2 (default root password, default user, au
 | D15 | Original Beonux code uses MIT OR Apache-2.0. Artwork and third-party components retain their own terms. | 2026-12-20 | P1.8 implementation starts in beonux-core |
 | D18 | Icon themes take the guide's lower-case names, `Inherits=Papirus,Adwaita,hicolor` | 2026-12-19 | P1.3, P1.12 |
 | D19 | Ceramic glyph ink reaches 3:1 on both tile stops, against the guide's hue map | 2026-12-19 | P1.3; recorded in beonux-icons docs/DESIGN-DELTA.md |
-| D20 | The Design Guidelines 0.0.4 and the Build Workbook 0.0.2 rule every beonux visual and how beonux is built | 2026-12-19 | every item; conformance audited in section 6 |
+| D20 | The Design Guidelines 0.0.4 and the Build Workbook 0.0.2 rule every Beonux visual and how Beonux is built | 2026-12-19 | every item; conformance audited in section 6 |
 | D21 | The guide and workbook PDFs are published on cloudcdn.pro, not committed | 2026-12-19 | none |
 | D22 | Tag beonux-icons v0.0.2 at `96cc264` now; the conformance fixes (F57 to F63) go in v0.0.3 | 2026-12-20 | P1.3 continues on feat/v0.0.3 |
 | D23 | The installer writes the verified disk image. Calamares is archived, or kept only as a front end that calls it | 2026-12-26 | P1.5, P1.22 |
 | D29 | x86-64-v3 is the default build | 2026-12-26 | P0.22; znver4 returns when a runner builds and boots it |
-| D33 | petitcarnets is the terminal interface of every beonux tool, and the one third-party crate allowed | 2026-12-26 | P1.28; exact version, never in `core` |
+| D33 | petitcarnets is the terminal interface of every Beonux tool, and the one third-party crate allowed | 2026-12-26 | P1.28; exact version, never in `core` |
 | D34 | 0.0.1 is a preview, and it has disk encryption and tested rollback | 2026-12-26 | P0.6, P0.8, P0.9 and P0.11 move into 0.0.1 |
 | D35 | First-party Rust is validated in Lean and must be green in [google/anneal](https://github.com/google/anneal) | 2026-12-26 | P1.31; approves `cargo-anneal` as a check tool, not a dependency of any program |
 | D28 | The product name is written as on the website: "Beonux" in text, and the lower-case drawing as the wordmark. Commands, packages, repositories and the account name stay `beonux` | 2026-12-27 | P1.14; changes the decision of 2026-12-26, which had lower case everywhere |
@@ -142,8 +146,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D42 | People add applications with Bazaar, from Flathub. `flatpak`, `bazaar`, `gnome-disk-utility`, `papers`, `neovim` and `nano` join the image. Brave does not, as Chrome is the browser | 2026-12-27 | P1.24; about 65 packages and 357 MB more, estimated on the A9, in a slot with 844 MB left; of that, Bazaar's web engine takes 143 MB. Chrome itself is not in the image: it comes from Flathub, on request |
 | D43 | Superseded by D77. Every window with a title bar gets red, yellow and green buttons at the top left, with Beonux symbols. Green fills the screen, and resting on it offers places for the window | 2026-12-27 | P1.34, P1.32; told to the A9 session. It replaces the first version, in which only System Settings had them. Only System Settings has them so far. Open: where a window goes when it is put away, and the Terminal, which has no title bar |
 | D44 | System Settings becomes a program of its own, written in Rust, in beonux-settings. It replaces the Settings in the shell, so there is one. It opens wide, with the list beside the page; 520 x 841 is the narrow layout; the colours are ours | 2026-12-27 | P1.34; the Settings in the shell stay until nothing is missing from the new one |
-| D47 | The desktop uses less than 500 MB at rest. The top bar is built in Rust first and measured; a wider rewrite waits for that figure | 2026-12-27 | P1.10, P1.24; "used" from `free -m`, 4 GB virtual machine, 20 seconds after sign-in, three runs. No protection is removed to reach it without asking the owner |
-| D48 | Every app has a beonux icon in one style that reads in light and dark. No letter stands in for a missing icon. Small symbols have one colour that follows the theme | 2026-12-27 | P1.32; the image build checks that each visible entry has a file in our own theme |
+| D47 | The desktop uses less than 500 MB at rest. The top bar is built in Rust first and measured; a wider rewrite waits for that figure. Confirmed on 28 December: "500 MB it must be" | 2026-12-27 | P1.10, P1.24; "used" from `free -m`, 4 GB virtual machine, 20 seconds after sign-in, three runs. No protection is removed to reach it without asking the owner |
+| D48 | Every app has a Beonux icon in one style that reads in light and dark. No letter stands in for a missing icon. Small symbols have one colour that follows the theme | 2026-12-27 | P1.32; the image build checks that each visible entry has a file in our own theme |
 | D49 | System Settings leads with the assistant: people ask in their own words, get the control itself or a checked repair, and choose what changes. It runs on the computer, sends nothing, and ordinary search works without it | 2026-12-27 | P1.34, P0.21; the model is loaded for a question and then leaves memory, so D47 holds at rest. The model can only name settings and checks from a fixed list; code, not the model, makes the change |
 | D45 | System Settings and the test of the top bar use GTK 4 through the `gtk4` crate, alone | 2026-12-27 | P1.34, P1.24; 62 packages in the lockfile, none with an advisory. This is an exception to D33 for these two programs only: an exact version, a committed lockfile, a count that may only go down, and never in a core |
 | D50 | The model for the assistant comes with the installer image and goes on the data partition | 2026-12-27 | P0.21, P1.34; 1.12 GB (Qwen2.5 1.5B, Apache-2.0). It does not fit in the 4 GiB `/usr` slot, which had 524 MB left in run 52085398383 |
@@ -182,22 +186,48 @@ The critical findings of plan version 2 (default root password, default user, au
 | D72 | The first image has our own window manager, and waits for all of it: screen sharing, input methods, blur and what else P1.35 lists. This ends the earlier plan to follow with them after the launch | 2026-12-28 | P1.35 |
 | D79 | Spawn Agent starts the program that the person names in Settings | 2026-12-28 | P1.36 |
 | D80 | The two colours change: quiet text `#4A403A` in light, and a lighter accent in dark, so that text has 7:1 under the pointer | 2026-12-28 | P1.32 |
-| D81 | `ruff` checks the Python of the other 14 repositories | 2026-12-28 | P0.1 |
+| D81 | `ruff` checks the Python of the other 14 repositories | 2026-12-28 | P0.1; in 13 repositories since 2026-12-28, beonux-press and beonux-wiki are with the website's session |
 | D82 | The two icons of the print window are drawn differently | 2026-12-28 | P1.32 |
 | D83 | The 80 MB count our share of the memory (PSS); the 25 MB that we write ourselves stay the hard limit | 2026-12-28 | P1.35 |
 | D84 | Nothing goes out on 1 January before the image is ready: source, website and image wait for each other. The owner, word for word: "Everything MUST be ready and 100% complete and validated" | 2026-12-28 | the release map; no new date is set |
 | D85 | All protection comes before any image, however long it takes: disk encryption, signing with Secure Boot, an enforced signature on `/usr`, a strict policy for search and assistant | 2026-12-28 | P0.6, P0.7, P0.21, P0.23 move into 0.0.1 |
 | D86 | A window dragged by its own title bar pops out where it is dropped. It is put away only with Super | 2026-12-28 | P1.35 |
-| D87 | The first start asks for the place of the clock | 2026-12-28 | P1.6, P1.34 |
-| D88 | Apps for pictures, videos and music, word for word: "viim for pictures, COSMIC Player for videos, and termusic for music". Each package joins after its size, licence and dependencies are known and the owner approves it by name | 2026-12-28 | P1.24 |
-| D89 | The place of the action pill: a new place is drawn first, then chosen | 2026-12-28 | P1.36 |
+| D87 | The first start asks for the time zone of the clock: the welcome window lets people choose a city, and the weather moves with it | 2026-12-28 | P1.6, P1.34; built in beonux-shell 1688a44a1, not seen on a screen yet |
+| D88 | Superseded by D97. Apps for pictures, videos and music, word for word: "viim for pictures, COSMIC Player for videos, and termusic for music". Each package joins after its size, licence and dependencies are known and the owner approves it by name | 2026-12-28 | P1.24 |
+| D89 | The place of the action pill: a badge on each window that waits; the full pill on the bar while Super and Alt are held, or as a menu at the badge for pointer and finger. It becomes the default when five to seven people have tried the prototype, choose the wrong window almost never and miss nothing under the badge. Until then the pill stays as it is | 2026-12-28 | P1.36 |
 | D90 | 0.0.1 waits for the whole Beonux font family | 2026-12-28 | P1.32 |
 | D91 | Recovery is made now, not after the launch | 2026-12-28 | P0.9 |
-| D92 | The first picture on the website is the Beonux desktop alone | 2026-12-28 | P1.33 |
+| D92 | The first picture on the website shows the laptop behind a row of windows. The owner corrected the first answer (the desktop alone) on the same day | 2026-12-28 | P1.33 |
 | D93 | The main branches are protected: checks must pass, and no second review is asked | 2026-12-28 | P0.15; the switch itself is the owner's step |
 | D94 | Opening Document Viewer from the launcher brings back its first window | 2026-12-28 | P1.34 |
 | D95 | Money: sponsorship for now; paid support is tested after the signed image | 2026-12-28 | section 8 |
 | D96 | The first image also needs, word for word: "Tests for everything ... All must be 100%", and "scorecards, golden ratio in all and translations" | 2026-12-28 | P0.11, P1.30, P1.32 |
+| D97 | Beonux makes its own apps for pictures, videos and music. The owner, word for word: "approved three new public repositories called beonux-preview, beonux-video and beonux-music, all fully done for v0.0.1", "all must share and reuse code as much as possible and be ultra optimised for beonux as well as ready to be decoupled for other distros". What they share is in beonux-common, under `MIT OR Apache-2.0` | 2026-12-28 | P1.37; supersedes D88. The four repositories were created on this day and are empty. New packages (`gstreamer`, `rusqlite`, a PDF library) still need the owner's approval by name |
+| D98 | Preview has an information button that shows what a PDF or a picture says about itself. In style it is close to GNOME's Image Viewer and Apple's Preview | 2026-12-28 | P1.37 |
+| D99 | The music app is built on the owner's own player, reamp, which works on Linux, Windows and macOS. It becomes public as `beonux-reamp`, from one signed commit, only once it meets the standards; the present repository stays private as an archive | 2026-12-28 | P1.37 |
+| D100 | The website waits for the signed image. The launch has no date | 2026-12-28 | P1.33; follows D84 |
+| D101 | Beonux is free. No support period is set, and the website says so and advises nobody to rely on Beonux as their only computer. The owner to the website's session | 2026-12-28 | P1.33, section 8 |
+| D102 | The drivers that are missing must be in the image, above all for the keyboard, trackpad and sound, and every missing test belongs in this plan. The owner to the website's session | 2026-12-28 | P1.38, P1.39; each package from outside still needs the owner's yes to its name |
+| D103 | Three packages for drivers are approved by name: `beonux-t2bce`, built from the driver of the t2linux project, `sof-firmware` and `wireless-regdb`. The owner, word for word: "yes, add all three packages and start Beonux from the USB key, I have an intel mac I can test later" | 2026-12-28 | P1.38; `beonux-t2bce` turned out not to be needed (F220) |
+| D104 | The USB key starts our own signed image, not a separate live system. Same words as D103 | 2026-12-28 | P1.25; replaces the archiso system of beonux-iso and the shell script on the key |
+| D105 | The network's own server looks up names, and nobody else. Cloudflare is a switch in System Settings, off at first. The owner, through the A9 session, to "use only the router's phone book by default, and to add Cloudflare as a switch in System Settings that is off at first?": "A" | 2026-12-28 | P1.34; "Private lookups" under Privacy & security. When on, the router is not asked, and nothing is asked in the clear |
+| D106 | The footer of the typography site names the licences instead of "All rights reserved". The owner, through the A9 session: "1) remove all rights reserved. Use the correct license wording" | 2026-12-28 | beonux-typography only |
+| D107 | Beonux 0.0.1 installs no update by itself. The owner, through the website's session, to "Should Beonux ever install updates by itself? I recommend no for 0.0.1.": "no" | 2026-12-28 | P1.5; built that way since beonux-core ab53bdb55 |
+| D108 | A normal search in the launcher finds files too. The owner, through the website's session, to "Should a normal launcher search find files in 0.0.1, without the ?, if it doesn't delay the image?": "yes" | 2026-12-28 | P0.21; only once "Read your files" is on, which stays off at first |
+| D109 | People download Beonux from the releases page of beonux-core. The owner, through the website's session: "yes" | 2026-12-28 | P1.25 |
+| D110 | The minimum product is what answers ten everyday problems of other systems "perfectly". The owner, through the website's session: "Tell @beonux-core that beonux MUST find a way to answers perfectly these 10 pain points this is the MVP" | 2026-12-28 | P1.40; the ten are those of the website's page "Everyday problems" |
+| D111 | Updates install only when the person starts them, and a clear message says when one is ready. The owner, through the A9 session, to that recommendation: "yes" | 2026-12-28 | P1.40; the notice is on since beonux-shell 1603848c7 |
+| D112 | The dock always shows a browser, in the order of Apple's: files, launcher, browser, terminal, store, settings. The owner, through the A9 session: "a browser is the minimum to display. Use the same order the way Apple has apps in its dock". Which browser is asked | 2026-12-28 | P1.40; beonux-shell 1ee1afdbb. Until one is installed, its place opens the welcome with the button for Chrome |
+| D113 | A window that is moved to another screen glides across: it is seen on both screens on its way. Each screen keeps its own row, and the two rows do not scroll together. The owner, through the website's session, to "Do you want me to tell beonux-core to add the gliding window to 0.0.1, accepting one more image build and a two-screen test": "yes, rewrite the rest of the site the same way but on the hero infinite scrolling is it really the behavious of the window manager?" | 2026-12-28 | P1.36; seen on two virtual screens by `test_a_window_glides_to_the_next_screen` in beonux-makiniri. The row ends at its first and its last window and never goes round |
+| D114 | The dock's browser and the button in the welcome are Chrome. The owner, through the A9 session: "Chrome, and yes accept the terms in the test machine". The second half is for the throwaway test machine of the A9 only | 2026-12-28 | D42 and D112 stay as they are |
+| D115 | Windows and the desktop answer to Super and Alt with a key, on Beonux and as Option and Command in the Mac app. Super with a letter is for apps, as Command is on a Mac. The owner: "My choice Option + Command everywhere Users will stay familliar with ⌘ C for copy etc" | 2026-12-28 | P1.41 |
+| D116 | Corners of the screen: lower left shows all windows, lower right the windows of the app in use, upper right the desktop. The windows leave for the desktop along the four arms of the X. The shortcut that was used is shown for a moment, on at first, with a switch. The owner, to the sketch and to that switch: "this is perfect! and yes" | 2026-12-28 | P1.41 |
+| D117 | A password has 8 characters or more, 12 are advised, and there is no upper limit. The owner, through the A9 session: "8-12 characters ideally, it would be great to provide support for passkey" | 2026-12-28 | P1.40, P2.10 |
+| D118 | Security keys and passkeys of phones are for websites only in 0.0.1. The owner, through the A9 session: "Yes websites only" | 2026-12-28 | P2.10 |
+| D119 | Every repository follows the standards, has a correct README in the same form that lists the whole ecosystem, 100% coverage by unit tests, benchmarks, and Lean and Anneal for its Rust. The owner: "100% unit tests and benches is MANDATORY no compromise" | 2026-12-28 | P1.31, P1.43 |
+| D120 | The QR library moves to beonux/beonux-qr. The owner: "move the all repo to a new repo called beonux-qr within the beonux organization" | 2026-12-28 | P1.43 |
+| D121 | Everything works by touch. The owner: "you MUST make sure all elements are compliant with touch". The measure is ours: 44 by 44 pixels, and nothing only by hovering, a right click or a key | 2026-12-28 | P1.42 |
+| D122 | Four wallpapers, each dark and light: balloon, peak, bay and gold. Approved by the owner in the website's session. In which image is not said. Three start from photographs that are CC0; the licence of our own work on them is the owner's to choose, and no file ships before. The image takes JPEG, the masters stay PNG | 2026-12-29 | P1.7 |
 
 ## 3. Snapshot
 
@@ -225,7 +255,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | --- | --- | --- |
 | Plan 2: lead is `sebastienrousseau/beonux`, four repositories | `beonux/beonux-core`, 16 repositories | Resolved by this plan |
 | THREAT_MODEL.md names five Lean theorems as evidence | none is in this repository; all five are in 10 siblings | P1.18 |
-| README and AGENTS.md: zero listening ports | `beonux-ai.service`, when enabled, listens on 127.0.0.1:11434 | P0.21 |
+| README and AGENTS.md: zero listening ports | `beonux-ai.service` listened on 127.0.0.1:11434 when enabled; a private socket since beonux-ai bffa0745d | P0.21 |
 | `offline_only: true` in the assistant's policy | the value is never read | P0.21 |
 | `make iso` builds an ISO | `scripts/buildiso.sh` needs an `archiso/` directory that moved to beonux-iso | P1.25 |
 | znver4 is the default | CI has never built it | P0.22 |
@@ -238,7 +268,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | --- | --- |
 | What | A Linux workstation that boots only verified code and undoes a broken update by itself. Free core: image, tools, shell. A paid tier could start at fleet update channels and enterprise key custody; nothing is built for it. |
 | Why us | One owner holds the design system, the icons and the build. The moat is the finish and a boot chain anyone can check, not the package set. |
-| Why now | KDE Linux already ships an image-based, Arch-derived desktop with atomic updates (Read, 2026-12-26). The update model alone no longer sets beonux apart; a verified boot chain with proof behind it still can. |
+| Why now | KDE Linux already ships an image-based, Arch-derived desktop with atomic updates (Read, 2026-12-26). The update model alone no longer sets Beonux apart; a verified boot chain with proof behind it still can. |
 | Why this investment | P0 decides whether the product's main claim is true. The Rust work is justified by one tested code path and fewer places to fail, not by speed. |
 | Expected returns | Adoption among developers on recent AMD and Intel machines. No revenue planned in 2027. |
 
@@ -246,27 +276,27 @@ The critical findings of plan version 2 (default root password, default user, au
 
 ### The 2027 Horizon
 
-- **Image-based desktops are now ordinary.** beonux has to be judged on verified boot, rollback and finish.
-- **Rust core tools are in mainstream distributions.** Ubuntu ships uutils as its default and kept GNU cp, mv and rm in 26.04 (search results, 2026-12-26, not opened). beonux installs both `uutils-coreutils` and `coreutils`; `base`, `pacman`, `util-linux` and others need the GNU package, so it cannot simply be removed.
+- **Image-based desktops are now ordinary.** Beonux has to be judged on verified boot, rollback and finish.
+- **Rust core tools are in mainstream distributions.** Ubuntu ships uutils as its default and kept GNU cp, mv and rm in 26.04 (search results, 2026-12-26, not opened). Beonux installs both `uutils-coreutils` and `coreutils`; `base`, `pacman`, `util-linux` and others need the GNU package, so it cannot simply be removed.
 
 ### Competitors
 
 Adoption was not measured.
 
-| Tool | Adoption | Best At | Where beonux Stands |
+| Tool | Adoption | Best At | Where Beonux Stands |
 | --- | --- | --- | --- |
-| KDE Linux | not measured | Arch packages, read-only `/usr`, atomic updates with cached older images | closest rival; its site makes no Secure Boot or verified-boot claim, which is beonux's opening |
+| KDE Linux | not measured | Arch packages, read-only `/usr`, atomic updates with cached older images | closest rival; its site makes no Secure Boot or verified-boot claim, which is Beonux's opening |
 | Fedora Atomic, Bazzite | not measured | container-built images, hardware support, NVIDIA | ahead on installation and users; Unverified, general knowledge |
-| Herizon Linux | 7 GitHub stars on 2026-12-26 | an offline assistant in the terminal, search and forms; manuals in many languages | Debian packages, no image or verified `/usr`; ahead of beonux on the assistant and on offline help |
+| Herizon Linux | 7 GitHub stars on 2026-12-26 | an offline assistant in the terminal, search and forms; manuals in many languages | Debian packages, no image or verified `/usr`; ahead of Beonux on the assistant and on offline help |
 | macOS | not measured | sealed system volume, finish | the reference for finish; Unverified, general knowledge |
 
-**Table stakes beonux lacks:** disk encryption (F21), an installation proven end to end, a release, an update that has been run.
+**Table stakes Beonux lacks:** disk encryption (F21), an installation proven end to end, a release, an update that has been run.
 
-**Advantages beonux can own:** a public test that breaks an update and shows the rollback; an SBOM that accounts for every megabyte; no listening socket, checked on every build.
+**Advantages Beonux can own:** a public test that breaks an update and shows the rollback; an SBOM that accounts for every megabyte; no listening socket, checked on every build.
 
 ### Research Baseline
 
-| Work | Idea | Use in beonux | Mark |
+| Work | Idea | Use in Beonux | Mark |
 | --- | --- | --- | --- |
 | Discoverable Partitions Specification | self-describing partitions | the layout (P0.4) | Kept |
 | systemd boot counting | fall back after failed boots | P0.9 | Kept |
@@ -337,7 +367,7 @@ Adoption was not measured.
 
 **Blockers.**
 
-- F21: nothing installs beonux to a disk in a test yet; sign-in, update, rollback and tampering are covered since 2026-12-26 (F73).
+- F21: nothing installs Beonux to a disk in a test yet; sign-in, update, rollback and tampering are covered since 2026-12-26 (F73).
 - F75, F76: Lean proves facts about hand-written models that no test compares with the code.
 - F78, F79: fuzzing covers unshipped functions and keeps no corpus.
 - F35: `|| true` still hides failures in `mkosi.postinst`.
@@ -427,14 +457,14 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F20 | High | Security and Supply Chain | No signing: `Sign=no`, a new key per CI job, no verity signature partition | `mkosi.conf:180-182`; `build-release.yml:76` | Read | Partial | P0.7 |
 | F21 | High | Architecture and Features | No LUKS2 or TPM2 although README, ADR D3 and the installer claim it | `usr/lib/repart.d/40-var-luks.conf:4-7` | Read | Open | P0.6 |
 | F22 | High | Architecture and Features | Updates cannot work: transfers fetch `root` images, the build makes `usr`; no second slot; no releases | `usr/lib/sysupdate.d/30-root.transfer:7,12`; CI artifact names `*.usr.raw.zst` | Verified | Partial | P0.8 |
-| F23 | High | Product, DX and Observability | The installer's filter never matches the `./`-prefixed lines of SHA256SUMS | `beonux-install:51`; `build-release.yml:86`; reproduced with awk | Verified | Partial | P1.5 |
+| F23 | High | Product, DX and Observability | The installer's filter never matches the `./`-prefixed lines of SHA256SUMS | `beonux-install:51`; `build-release.yml:86`; reproduced with awk; the shell installer is gone, and ours reads no list of images | Verified | Done | P1.5 |
 | F24 | High | Security and Supply Chain | REUSE.toml labels everything the owner's MIT, including all-rights-reserved icons and upstream DMS code shipped without its notice | `REUSE.toml:3-11` | Verified | Partial | P1.8 |
 | F25 | High | Architecture and Features | The image repository carries a copy of the beonux-icons themes and its own 895-line icon generator | `scripts/generate-icons.py`; `diff -rq` against beonux-icons: 2 lines | Verified | Partial | P1.12 |
 | F26 | High | Architecture and Features | The image repository holds the shell, wallpapers, Plymouth theme, fonts and tokens that WB p8 places in other repositories | `usr/share/beonux/shell/`, `scripts/generate-wallpapers.py`, `usr/share/beonux/theme/tokens.json` | Read | Partial | P1.13 |
 | F27 | High | Verification and Reliability | CI red: all 7 runs on main and every run on PR #1; PR #1 says "green CI" | `gh run list -R sebastienrousseau/beonux`, 2026-12-19 | Verified | Done | P0.15 |
 | F28 | High | Security and Supply Chain | The dux-greeter PKGBUILD builds `#branch=main` with `sha256sums=('SKIP')` and hides its first build error | `packages/dux-greeter/PKGBUILD:14-15,28` | Read | Done | P0.3 |
-| F29 | High | Security and Supply Chain | `security@beonux.org` cannot receive mail: the domain publishes a null MX | `dig +short MX beonux.org` = `0 .`; beonux and beonux-shell SECURITY.md | Verified | Done | P0.16 |
-| F30 | High | Verification and Reliability | beonux main has no ruleset or branch protection | `gh api repos/sebastienrousseau/beonux/rulesets` = `[]` | Verified | Open | P0.15 |
+| F29 | High | Security and Supply Chain | `security@beonux.org` cannot receive mail: the domain publishes a null MX | `dig +short MX beonux.org` = `0 .`; Beonux and beonux-shell SECURITY.md | Verified | Done | P0.16 |
+| F30 | High | Verification and Reliability | Beonux main has no ruleset or branch protection | `gh api repos/sebastienrousseau/beonux/rulesets` = `[]` | Verified | Open | P0.15 |
 | F31 | High | Security and Supply Chain | The image ships pacman front ends and an update notifier on a read-only `/usr` | `mkosi.conf:120-121`; `mkosi.postinst:30-33` | Read | Open | P0.12 |
 | F32 | Medium | Architecture and Features | Partition sizes disagree across repart (ESP 512 MiB), ADR D2, the repo plan and WB p99 | `mkosi.repart/00-esp.conf:6-7` | Read | Done | P0.4 |
 | F33 | Medium | Architecture and Features | NVIDIA is baked into an image profile, not a sysext | `mkosi.profiles/nvidia/mkosi.conf` | Read | Open | P1.9 |
@@ -471,8 +501,8 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F64 | High | Architecture and Features | The image ships a bash `beonux-ctl`; the tested Rust one is packaged by no recipe. Rust `update`, `check-update` and `dotfiles` only print "ready", and `power-mode` prints a mode without setting it, all with exit status 0 | ran the Rust binary, 2026-12-26; `mkosi.extra/usr/bin/beonux-ctl` | Verified | Open | P0.20 |
 | F65 | High | Security and Supply Chain | Rust `doctor` reports `listening_sockets: 0` when `ss` cannot run; the bash version and beonux-upgrade fail closed | `env PATH=/nonexistent beonux-ctl doctor --json` | Verified | Open | P0.20 |
 | F66 | High | Security and Supply Chain | A malformed `ai-policy.json` is ignored and defaults apply, including `allow_file_read: true`. With a policy that said false plus a trailing comma, `beonux-search` still indexed and returned a private file | reproduced 2026-12-26; since 2026-12-27 a file that cannot be read keeps all files closed, with a test in both repositories, not in an image yet | Verified | Partial | P0.21 |
-| F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124`, now in beonux-ai | Read | Open | P0.21 |
-| F68 | Medium | Security and Supply Chain | The search index keeps up to 4,096 bytes of each text file, in a database created with mode 0644 under the usual umask | `beonux-search`; `ls -l search.db` | Verified | Open | P0.21 |
+| F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124`, now in beonux-ai; since beonux-ai bffa0745d no address is read from a file, with a test | Read | Partial | P0.21 |
+| F68 | Medium | Security and Supply Chain | The search index keeps up to 4,096 bytes of each text file, in a database created with mode 0644 under the usual umask | `beonux-search`; `ls -l search.db`; the index is 0600 since 2026-12-27, and since 2026-12-28 the text of files named like a password, and of links, is not kept, with a test | Verified | Partial | P0.21 |
 | F69 | High | Security and Supply Chain | claude-squad is in the image from an unpinned source with `SKIP`, under a "Pinned-source" comment | `packages/claude-squad/PKGBUILD` and `mkosi.conf:191` at `546cce3`; removed, and `tests/test_package_sources.py` now rejects a source without a commit | Verified | Done | P0.3 |
 | F70 | High | Security and Supply Chain | Dependabot alerts and secret scanning were off on 10 of 13 repositories (only beonux-iso since 2026-12-26); 12 have no ruleset | `gh api repos/beonux/<repo>` | Verified | Partial | P0.19 |
 | F71 | High | Security and Supply Chain | Private vulnerability reporting is off on beonux-core and beonux-iso, though their SECURITY.md sends reporters there | `gh api .../private-vulnerability-reporting`; on for all 15 repositories since 2026-12-26; some SECURITY.md files still name a mailbox | Verified | Partial | P0.16 |
@@ -494,18 +524,18 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F87 | Medium | Performance and Resources | xdg-desktop-portal-gnome requires Nautilus, which brings localsearch, FFmpeg, Ghostscript, Graphviz and more: 141 packages, 516 MB, if niri's portal dependency is met by the gtk portal instead | dependency closure over the manifest | Inferred | Open | P1.24 |
 | F88 | Medium | Performance and Resources | Developer and AI tools take 462 MB in 23 packages; mise alone is 201 MB | same closure | Inferred | Open | P1.24 |
 | F89 | Medium | Performance and Resources | The UKI grew from 174.2 MiB (2026-12-20) to 205.7 MiB (2026-12-26), 18% | BENCHMARKS.md; CI artefact | Verified | Open | P1.10 |
-| F90 | Medium | Product, DX and Observability | `make iso` cannot work: `scripts/buildiso.sh` uses a directory that is not here | `scripts/buildiso.sh` | Read | Open | P1.25 |
+| F90 | Medium | Product, DX and Observability | `make iso` cannot work: `scripts/buildiso.sh` uses a directory that is not here | `scripts/buildiso.sh`; `make iso` and the script are gone (D104) | Read | Done | P1.25 |
 | F91 | Medium | Verification and Reliability | `test-container.sh` exits 0 without podman and looks for an old path; the "Container Smoke" workflow runs no container | `ci.yml`; `scripts/test-container.sh` | Verified | Done | P0.11 |
 | F92 | Medium | Architecture and Features | `lib.rs` is 1,618 lines (ceiling 500); `execute_cli` is 226 lines and `parse_owned` 83 (ceiling 60) | line count script | Verified | Open | P0.20 |
 | F93 | Medium | Architecture and Features | 1,523 lines of first-party shell and Python here and 313 in beonux-recovery, many run as root; two `beonux-search` functions exceed the complexity ceiling (12 and 15, limit 10) | `wc -l`; `ruff` C901 | Verified | Open | P1.17 |
 | F94 | Medium | Security and Supply Chain | `reuse lint` fails: 58 of 2,319 files carry copyright information | `reuse lint` | Verified | Open | P1.8 |
 | F95 | Low | Product, DX and Observability | No `rustfmt.toml`, so `cargo fmt --check` fails or passes by the developer's own settings | run with and without a user config | Verified | Open | P1.25 |
 | F96 | Medium | Security and Supply Chain | `build-release.yml` checkouts keep credentials; `ci.yml` installs with pip without hashes; `cflite-pr.yml` grants `security-events: write` to every job | workflows; Scorecard alerts | Verified | Open | P1.25 |
-| F97 | Medium | Security and Supply Chain | `beonux-ai.service` opens a TCP port on loopback when enabled, against the zero-ports rule; any local user can reach it | the unit | Read | Open | P0.21 |
+| F97 | Medium | Security and Supply Chain | `beonux-ai.service` opens a TCP port on loopback when enabled, against the zero-ports rule; any local user can reach it | the unit; since beonux-ai bffa0745d a socket in a 0700 folder, and `RestrictAddressFamilies=AF_UNIX`; not seen running in an image | Read | Partial | P0.21 |
 | F98 | Medium | Architecture and Features | All decisions share one ADR page; a core plan needs one per decision | `docs/adr/README.md` | Verified | Open | P0.1 |
 | F99 | Medium | Architecture and Features | The committed `/etc/pacman.conf` names znver4 repositories in every profile | `mkosi.extra/etc/pacman.conf` | Read | Open | P0.12 |
 | F100 | Low | Verification and Reliability | Four build scripts have functions above the complexity ceiling, up to 17 | `ruff` C901 | Verified | Open | P1.25 |
-| F101 | Medium | Verification and Reliability | The Rust installer selector takes the first match; the shipped shell requires exactly one | `lib.rs`; `beonux-install` | Read | Open | P1.5 |
+| F101 | Medium | Verification and Reliability | The Rust installer selector takes the first match; the shipped shell requires exactly one | `lib.rs`; `beonux-install`; both are gone: the installer copies the running system | Read | Done | P1.5 |
 | F102 | Low | Performance and Resources | `uutils-coreutils` (17 MB) is installed beside GNU coreutils and nothing in this repository calls it, so the Rust tools people are told about are not the ones that run | `mkosi.conf:173`; repository search. Whether the package's names are prefixed was not checked in a running image | Inferred | Open | P2.6 |
 | F103 | High | Product, DX and Observability | The keyboard layout is fixed to `us` in niri's configuration, and nothing sets one for the login screen, where the first new password is typed. niri would read the system's layout if the line were absent | `usr/share/beonux/niri/config.kdl`; repository search; niri, Integrating niri | Verified | Open | P0.10 |
 | F104 | High | Architecture and Features | First login copies ten default files into the home folder. Later images cannot change them, so a fix to niri's or the shell's defaults never reaches an existing account. `/etc` has no way to show what an update changed | `usr/libexec/beonux-first-login` | Read | Open | P1.27 |
@@ -521,7 +551,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F114 | High | Security and Supply Chain | llama.cpp's package starts `llama-server` for every account at sign-in. It listens on `127.0.0.1:9931` with no key and accepts requests from any web origin, against the zero-ports rule | `ss -tlnp` and the program's own log in the image of CI run 51982432509, 2026-12-26; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F115 | High | Product, DX and Observability | Neither our login screen nor the desktop shell loaded: both import `Qt5Compat.GraphicalEffects`, which the image does not install. Nobody could sign in to an image that held our greeter | the interface's own log in the image of CI run 51993071275, 2026-12-26; with `QtQuick.Effects` instead, both appear; fixed, seen in CI run 52018691105 | Verified | Done | P0.11 |
 | F116 | High | Architecture and Features | The first start can restart itself: systemd checks the root partition's entry while systemd-repart rewrites the partition table, and reboots if that fails | one of five starts in CI run 51993071275; its serial log. The overlap is seen in every log, the cause of the failure is inferred; not seen again in the first starts of CI run 52018691105 and five on the A9, which does not prove it gone | Inferred | Partial | P0.11 |
-| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key; the driver finds the disk in a virtual machine there, a start on the PC itself is still to come | Verified | Partial | P1.11 |
+| F117 | High | Architecture and Features | The start-up files lacked the `uas` driver, so Beonux would start from many USB 3 drives and then not find its own disk | drivers listed from the boot file of 0.0.1-dev.62; the A9 uses `uas` for its SanDisk key; the driver finds the disk in a virtual machine there, a start on the PC itself is still to come | Verified | Partial | P1.11 |
 | F118 | Critical | Architecture and Features | After any update the disk was read-only, the boot partition missing and the login screen crashed. systemd-sysupdate 263 leaves the NoAuto flag on the slot it fills, because it skips the flag while the slot has its "pending" type | CI run 52006744540; the same error made by setting the flag in a running image; `sysupdate-partition.c` at v263 | Verified | Done | P0.8 |
 | F119 | Critical | Verification and Reliability | A broken update would have started for ever and a good one was never approved: the boot file was written read-only, and the firmware cannot rename it to count attempts | CI run 52014383273; reproduced with `Mode=0444` and gone with `0644` | Verified | Done | P0.9 |
 | F120 | High | Security and Supply Chain | The signature on `/usr` is not enforced: the kernel lacks our certificate and systemd opens the volume without it. A changed `/usr` is still refused, because its hash is in the boot file, so trust rests on a signed boot file and Secure Boot | `-ENOKEY` in every serial log; `veritysetup.c` at v263 | Verified | Open | P0.7 |
@@ -532,10 +562,10 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F125 | High | Architecture and Features | curl, Go programs and the shell's plugin list could not look up any name: the filesystem package ships an empty `/etc/resolv.conf`, and nothing replaced it | the maintainer's report and a virtual machine on the A9, 2026-12-27; with a link to systemd-resolved's file, curl answers 200 | Verified | Partial | P0.11 |
 | F126 | High | Product, DX and Observability | The shell said there were no updates when its check had failed: `checkupdates` ends with 1 for a failure and 2 for none, and both counted as none. It also asked pacman, which cannot change a read-only `/usr` | `backend_pacman.go` in beonux-shell; a test that failed first | Verified | Partial | P0.8 |
 | F127 | Low | Architecture and Features | The first-login step also ran for the login screen's account, which has no home folder, and failed at every start | journal of 0.0.1-dev.62 and dev.67; skipped with `ConditionUser=!@system` | Verified | Partial | P0.11 |
-| F128 | Medium | Product, DX and Observability | The system check shows 8 warnings on a fresh image: beonux is not a known system, and accountsservice, cups-pk-helper, kimageformats, matugen, cava, a keyring service and a niri feature are missing | `dms doctor --json` on 0.0.1-dev.67, 2026-12-27 | Verified | Open | P1.24 |
+| F128 | Medium | Product, DX and Observability | The system check shows 8 warnings on a fresh image: Beonux is not a known system, and accountsservice, cups-pk-helper, kimageformats, matugen, cava, a keyring service and a niri feature are missing | `dms doctor --json` on 0.0.1-dev.67, 2026-12-27 | Verified | Open | P1.24 |
 | F129 | Low | Product, DX and Observability | Without administrator rights the update status says 0 boot slots, though it only may not look; the recovery image is reported missing to everybody | `beonux-update --about` as a user and as root on 0.0.1-dev.67 | Verified | Open | P0.8 |
 | F130 | Medium | Product, DX and Observability | The launcher showed two Files and two Settings: yazi and GNOME Files, and our entry beside the shell's own | the maintainer's report; `yazi.desktop`, `AppSearchService.qml` | Verified | Partial | P1.32 |
-| F131 | Medium | Product, DX and Observability | GTK apps used Adwaita's icons, because on Wayland GTK reads the icon theme from gsettings, not from `settings.ini` | Nautilus on the A9 shows beonux folders once the setting is made | Verified | Partial | P1.32 |
+| F131 | Medium | Product, DX and Observability | GTK apps used Adwaita's icons, because on Wayland GTK reads the icon theme from gsettings, not from `settings.ini` | Nautilus on the A9 shows Beonux folders once the setting is made | Verified | Partial | P1.32 |
 | F132 | Medium | Performance and Resources | An idle desktop uses 881 to 941 MB. Xwayland ran twice, `swaybg` drew a hidden wallpaper, and the Arch update icon ran for nothing; together about 40 MB. The shell itself takes 195 MB | `free -m` and process sizes in a 4 GB virtual machine on the A9, 2026-12-27 | Verified | Partial | P1.26 |
 | F133 | Medium | Product, DX and Observability | The shell's process is called `dms`, and About names `dux-qt-runtime` | System Monitor on the A9; `AboutTab.qml` | Verified | Open | P1.32 |
 | F134 | High | Architecture and Features | With a cable and no Wi-Fi device, Settings has no Network page. The shell gave up on the whole network when iwd reported no device | the shell's journal on the A9; a test in beonux-shell that failed first | Verified | Partial | P1.34 |
@@ -614,9 +644,112 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F207 | Medium | Product, DX and Observability | When a window came, left or moved under a pointer that rested, no program was told, so a click without a move went to what was there before | the A9 session saw the old pointer shape on dev.103; `programs_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F208 | Medium | Product, DX and Observability | At a new scale of the screen a floating window kept its distance from the left and top, so Welcome ended at the right edge | the A9 session saw it on dev.103; a test in `crates/makiniri-layout/src/strip_loose_tests.rs` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
 | F209 | Medium | Verification and Reliability | The check that beonux-shell builds on the newest Dux Shell runs for a pull request and once a day, not on the night branch. So 21 new commits of Dux Shell went unseen until the merge, whose check failed | CI run 52253725498, 2026-12-28 | Verified | Partial | P1.15 |
-| F210 | Low | Product, DX and Observability | The menu of a dock icon stays open after Escape and after a click on the empty desktop, and when a new window opens | the A9 session on image 0.0.1-dev.108, light, one run each, 2026-12-28; the same click closes the weather panel; `DockContextMenuBase.qml` takes no keyboard focus. Cause of the click, from the A9's trace: our window manager gives the keyboard to the window behind when a bar without keys is clicked, and the shell then drops the click; a trial repair closes the menu 9 times of 9 on the A9 | Read | Next | P1.35 |
+| F210 | Low | Product, DX and Observability | The menu of a dock icon stays open after Escape and after a click on the empty desktop, and when a new window opens | the A9 session on image 0.0.1-dev.108, light, one run each, 2026-12-28; the same click closes the weather panel; `DockContextMenuBase.qml` takes no keyboard focus. Cause of the click, from the A9's trace: our window manager gives the keyboard to the window behind when a bar without keys is clicked, and the shell then drops the click; a trial repair closes the menu 9 times of 9 on the A9. Repaired in beonux-makiniri `094c34f98`, with a test that fails before it | Verified | Partial | P1.35 |
 | F211 | Medium | Product, DX and Observability | The lights for Caps Lock, Num Lock and Scroll Lock stayed dark on every keyboard, so the shell's sign in the bar could not show either | the A9 session on image 0.0.1-dev.108; `lights_test.py` in beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
-| F212 | Low | Product, DX and Observability | The shell still holds the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Read | Open | P1.34 |
+| F212 | Low | Product, DX and Observability | The shell held the test page of Dux, in US Letter and under its name, and prints it on the request `cups.printTestPage`. System Settings prints our own page | `core/internal/config/testpage.go` and `quickshell/Services/CupsService.qml` in beonux-shell; found by the A9 session, 2026-12-28 | Verified | Partial | P1.34 |
+| F213 | Medium | Product, DX and Observability | Two pairs of colours stay below 7:1 after D80: the accent in light on a row straight on the page (6.78), and quiet text in dark on a raised panel with the tint of the accent (6.90) | calculated by `panel-contrast.test.mjs` in beonux-shell, 2026-12-28 | Verified | Open | P1.32 |
+| F214 | High | Verification and Reliability | Some starts hang for 90 seconds in the first stage. A service there waits for a message bus that has already ended | the A9 session in virtual machines with a slowed processor, 0.0.1-dev.111: 13 of 113 starts, and 0 of 72 when the bus does not start in the initrd; `KillMode=mixed` does not help (5 of 54). The rule is built in since core `b9e854f21`, not yet seen in an image. The owner had it reported as bus1/dbus-broker issue 486, with the fix in pull request 487, 2026-12-28 | Verified | Partial | P1.24 |
+| F215 | Low | Product, DX and Observability | Welcome opened 28 pixels too low at some sign-ins, because it opened before the bars had their space | the A9 session: 3 of 9 sign-ins on 0.0.1-dev.108, 5 of 9 on dev.111; a test in `strip_loose_tests.rs` of beonux-makiniri has the rule now; not yet seen in an image, 2026-12-28 | Inferred | Partial | P1.35 |
+| F216 | Medium | Product, DX and Observability | A window dragged by its own title bar was put away, where a person expects it to move (D86) | the A9 session on 0.0.1-dev.111; a test in `linux/tests/programs_test.py` of beonux-makiniri fails before the repair and passes after, 2026-12-28 | Verified | Partial | P1.35 |
+| F217 | Low | Product, DX and Observability | The lock screen had an empty circle where the Beonux symbol belongs, when an account names a picture that is not there; its password field had corners of another size | the A9 session on 0.0.1-dev.111; the repair shows the symbol in Quickshell on a virtual screen; not yet seen in an image, 2026-12-28 | Verified | Partial | P1.32 |
+| F218 | Low | Performance and Resources | `ldconfig.service` takes about 3 seconds at the first start | the A9 session on 0.0.1-dev.111, 2026-12-28 | Read | Open | P1.24 |
+| F219 | Medium | Product, DX and Observability | Text copied from a PDF in Beonux Sans lost colons, brackets and hyphens beside capitals and digits, because Inter's alternates carry numbers for private use | the website's session, 2026-12-28; a test in `tests/test_sans.py` of beonux-fonts fails before the repair and passes after, and a PDF from XeTeX gives the line back | Verified | Partial | P1.32 |
+| F220 | High | Architecture and Features | On a Mac with a T2 chip nobody can type the passphrase of the disk with the built-in keyboard, nor on some other keyboards that need a driver of their own: the start system lacks these drivers. The earlier text of this finding, that the image has no T2 driver at all, was wrong: the search had looked for the old name only | `linux-cachyos` 7.4.0-6 has `t2bce_core`, `t2bce_vhci`, `t2bce_audio` and the T2 trackpads in `hid-magicmouse`, all signed by the kernel's own key, read in the package 2026-12-28; `KernelModulesInitrdInclude` named none of them; nobody has started it on such a Mac | Verified | Partial | P1.38 |
+| F221 | High | Architecture and Features | Sound and microphone fail on many recent laptops with Intel processors: the image has the driver (SOF) but not its firmware, the package `sof-firmware`. The firmware for AMD laptops is there | the package lists of 2026-12-28: `amd/sof` is in `linux-firmware-amd`, `intel/sof` in no package of the image; not seen on a real laptop | Inferred | Partial | P1.38 |
+| F222 | Medium | Product, DX and Observability | The image has no rules for the radio of each country, `wireless-regdb`, so Wi-Fi keeps to the channels that every country allows, and may not see a 5 GHz network. The package is in since D103 | the same list had no `wireless-regdb`; not tried with a real card, 2026-12-28 | Inferred | Partial | P1.38 |
+| F223 | Medium | Product, DX and Observability | In the dark mode the text on what is chosen, such as a tab of the launcher, had 6.6 to 1 since the accent became lighter | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-shell `d2c64cf4d` with a test that fails at the old tint (6.58); not yet seen in an image | Verified | Partial | P1.32 |
+| F224 | Low | Product, DX and Observability | A window that comes loose had the proportion of the screen, 1187 by 609, and not golden sides | measured by the A9 session on 0.0.1-dev.114, 2026-12-28; repaired in beonux-makiniri `f0177c37e` with a test for three screens; not yet seen in an image | Verified | Partial | P1.32 |
+| F225 | High | Product, DX and Observability | On an encrypted disk the start screen shows the logo and never says that it wants the passphrase. The copy of the theme in this repository had no such field; the one in beonux-plymouth has. After three wrong answers the question does not come back | the A9 session on a disk that `beonux-install` had made from 0.0.1-dev.114, without a serial line, 2026-12-28; with a serial line Plymouth asks there in plain text, which hides the fault | Verified | Partial | P0.6 |
+| F226 | Medium | Product, DX and Observability | Nobody has installed an app from Bazaar in this image, although it is the way to get one | question of the website's session, 2026-12-28; no test and no report of it | Unverified | Open | P1.39 |
+| F227 | Medium | Verification and Reliability | The way that people take, `beonux-update --try-once`, had no test with a version that fails. It gives that version one start, while the test covered `beonux-upgrade apply`, which gives three | question of the website's session, 2026-12-28; read in `beonux-update`: `set-default` on the running version, then `set-oneshot`; the new CI test `trial` has not run on an image yet | Verified | Partial | P0.11 |
+| F228 | Critical | Verification and Reliability | A person who takes longer than 90 seconds to type the passphrase lands in a screen that nobody can leave, even when the passphrase is right: the time limit of the disk runs while the question stands | the A9 session, 0.0.1-dev.114 on an encrypted disk, 2026-12-28; answered after 95 seconds it starts with the new rules in `initrd/` | Verified | Partial | P0.6 |
+| F229 | High | Product, DX and Observability | The question for the passphrase knows only the US keyboard, so a person with another one can be locked out | the A9 session: with `fr` in the start system's `vconsole.conf`, a passphrase that only a French keyboard gives opened the disk; `beonux-install` now asks for the keyboard and writes it to the EFI partition, where `beonux-keyboard.service` takes it; not run on an image yet | Verified | Partial | P0.10 |
+| F230 | High | Architecture and Features | The image installed new versions by itself. `systemd-sysupdate-update.timer` was on, and it downloads and installs 15 minutes to a few hours after a start. The website and System Settings say that a person starts an update | question of the website's session; read in systemd v263: the service runs `systemd-sysupdate update`. Now off, with a check in the image test `signin`, which has not run yet. The owner has yet to say whether this is meant | Verified | Partial | P0.8 |
+| F231 | Medium | Verification and Reliability | `scripts/check-start-drivers.py` could not fail: the lists of drivers in the start system name every driver of the kernel, also those that are not there | the A9 session, start files of dev.114 and dev.117; the check now reads the names of files, and its new test fails on the old check | Verified | Partial | P1.38 |
+| F232 | Medium | Product, DX and Observability | The first app that a person installs is not in the launcher, and has a letter instead of its picture in the Dock, until the next sign-in. The folder of Flatpak's apps does not exist when the shell starts | the A9 session, dev.117 with Chrome: with the folder made before, all is right. `beonux-first-login` now makes it; not run on an image yet | Verified | Partial | P1.39 |
+| F233 | Low | Product, DX and Observability | The first opening of the launcher after a start shows the list saved on disk, without an app installed since | the A9 session, read in `Controller.qml` and seen once; the real list now follows at once, beonux-shell 4feb24c43 | Verified | Partial | P1.39 |
+| F234 | Medium | Architecture and Features | The Caps Lock light of a keyboard that joins could stay dark: Linux sets the lights of a new keyboard itself, at times after the window manager | beonux-makiniri CI and a virtual machine under load, about one run in 15; mended in e44fbbad0, 25 runs of 25 good, and a test that fails on the old program | Verified | Done |P1.35 |
+| F235 | Medium | Architecture and Features | The overview did not show windows that were put away, and their size was told as 0 by 0 | the A9 session, dev.117; mended in beonux-makiniri e44fbbad0 with a test on a real screen | Verified | Done |P1.35 |
+| F236 | Medium | Product, DX and Observability | The text size in System Settings changes the shell only. No app follows it | the A9 session: `text-scaling` is nowhere in our sources; the shell now sets it for apps too, beonux-shell 7d1dd901e, and the image test looks | Read | Partial | P1.39 |
+| F237 | High | Architecture and Features | Signing out can hang: Podman's restart service starts a new process while the session ends, and that process keeps the session open | image test `signin` of 08965d2c1, run 52291487308, its journal; it did not happen in the runs of the four images before. Podman's two services now start only for a person who has containers; for them the fault can remain | Verified | Partial | P0.10 |
+| F238 | High | Architecture and Features | A key and a disk with the same version of Beonux have partitions with the same numbers. The computer took `/usr` from the disk although it started from the key, so the installer did not offer the disk | the A9 session, dev.117 in a virtual machine, 5 starts of 5. With `systemd.verity_usr_data=` and `systemd.verity_usr_hash=` set to the names that udev gives the disk of the start: all from the key, 6 of 6. Both are in `mkosi.conf` now; no image has them yet | Verified | Partial | P1.5 |
+| F239 | Medium | Architecture and Features | A disk that is an exact copy of the key has the same numbers everywhere. Started from the key, all came from the disk, also the part for files | the A9 session, 2 starts of 2. Only copying a key by hand makes such a disk: `beonux-install` gives each disk numbers of its own (`--seed=random`) | Verified | Open | P1.5 |
+| F240 | Medium | Architecture and Features | After a second screen went and came back, the first showed an empty workspace although a window was open there | the A9 session, dev.117; mended in beonux-makiniri 34d69bf2b with a test that fails without it | Verified | Done | P1.35 |
+| F241 | Medium | Architecture and Features | A new window opened on the screen of the pointer, and without the keyboard when another screen was in use | the A9 session, dev.117; mended in beonux-makiniri 34d69bf2b with a test on a real screen | Verified | Done | P1.35 |
+| F242 | Low | Product, DX and Observability | No key moved a window to another screen | the A9 session; now Super, Control and the left or right arrow | Verified | Partial | P1.35 |
+| F243 | High | Architecture and Features | The installer could not make a start partition: `systemd-repart` needs `mkfs.vfat`, which the image does not have | CI run 52297819379; the partition is copied by blocks now, tried by the A9 session on dev.117 with exit status 0 at every step | Verified | Partial | P1.25 |
+| F244 | High | Security and Supply Chain | A copied start partition would give every computer made from one key the same `random-seed` and `boot-secret-mixin` | the A9 session, dev.117; both are deleted on the disk, and the image test compares them | Verified | Partial | P1.25 |
+| F245 | Medium | Product, DX and Observability | The launcher asked `dsearch` for files, a program that the image does not have, so it never found one | `quickshell/Services/DSearchService.qml` before beonux-shell 9b33626c0; it asks beonux-search now | Read | Partial | P0.21 |
+| F246 | Medium | Product, DX and Observability | The text size still did not reach the apps: the setting read `isGreeterMode`, a name that left the shell with its start screen | CI runs 52301364993 and 52302861767, sign-in test; removed in beonux-shell 1603848c7 | Verified | Partial | P1.34 |
+| F247 | High | Architecture and Features | After an installation that ended well, the computer did not start from the new disk but went on to the network: nobody told the firmware of the disk, and it put it last in its list | CI runs 52301364993, 52302861767 and 52304683855; the cause found by the A9 session, which saw the disk start once `bootctl install` had entered it. For Secure Boot (P0.7) the start program in `/usr` must be the signed one, because this step copies it | Verified | Partial | P1.5 |
+| F248 | Medium | Product, DX and Observability | Nobody was told that an update is ready: the notice was off | `updaterNotify` in `SettingsSpec.js`; on since beonux-shell 1603848c7 | Read | Partial | P1.40 |
+| F249 | Medium | Product, DX and Observability | In the launcher the question mark belonged to the search of settings, so Beonux AI was never asked | the A9 session, dev.126; it belongs to Beonux AI alone since beonux-shell 6dd4d36c2 | Verified | Partial | P0.21 |
+| F250 | Medium | Product, DX and Observability | In the overview no key reached a window that was put away, and the cards behind the workspaces stayed dark in light mode | the A9 session, dev.126; mended in beonux-makiniri c5aa6534e and beonux-shell 0b613f31e, the keys seen on a virtual screen | Verified | Partial | P1.35 |
+| F251 | Low | Product, DX and Observability | The first window of Chrome, its terms of service, has a plain picture in the Dock: Chrome gives that window no name | the A9 session, dev.126; `/proc/PID/cgroup` names the app of a Flatpak window. The window manager now takes the name from there; proven with a stand-in in such a unit, not yet with Chrome | Verified | Partial | P1.35 |
+| F252 | High | Security and Supply Chain | The switch for private lookups (D105) was never shown: its text was missing from the list of settings, and the page leaves such a row out without a word | `src/core/src/settings.rs` in beonux-settings before 598dce0f4; a test there now compares the pages with the list. Seen on 0.0.1-dev.139 by the A9 session: off, the router is asked; on, only 1.1.1.1 on port 853; it survives a restart. A network that blocks port 853 was not tried | Verified | Done | P1.34 |
+| F253 | Medium | Product, DX and Observability | After each sign-in Beonux AI answered from its built-in list for some seconds, because the model was still being read into memory | the A9 session, with the real model; the question waits since beonux-ai 2fb7c7bd7 | Verified | Partial | P0.21 |
+| F254 | Medium | Architecture and Features | The model takes 1.9 GB of memory from sign-in on, also when nobody asks. It was 2.7 GB before beonux-ai 2fb7c7bd7, and five minutes after the last question it is 79 MB now | the A9 session, one run each; 79 MB asleep, 5.2 s to wake with the file cached | Verified | Partial | P1.26 |
+| F255 | High | Architecture and Features | No call could show a screen: requests went to the portal of GNOME, which speaks only to the window manager of GNOME | beonux-portals.conf before beonux-makiniri 8ac377e1c. In a container, `xdg-desktop-portal-wlr` 0.9.0 and PipeWire received a screen and a single window from ours, 2026-12-28; not yet tried in a real call | Verified | Partial | P1.35, P1.40 |
+| F256 | Medium | Product, DX and Observability | The installer spoke only English, and the installed system forgot the language that was chosen on the USB key | the texts were written in `cli/beonux-install/src`; the new system got its settings from the image alone, 2026-12-28. Now French from the reader of texts of System Settings; a test fails for a text without French; the disk keeps the language, tested on the next image | Verified | Partial | P1.5, P1.40 |
+| F257 | High | Security and Supply Chain | A person with a keyboard that is not a US one was locked out of the disk they had just encrypted: the installer asked for the keyboard but went on reading the old one, and the start screen reads the chosen one | the A9 session with real keys on 0.0.1-dev.139: "de" chosen, the same keys refused at the start. Now the chosen layout is in use before the question for the passphrase (beonux-makiniri 6ed2d1a58), and the sign-in test types with a German layout; to be seen on the next image | Verified | Partial | P0.6, P1.5 |
+| F258 | High | Verification and Reliability | An installation that had written the whole disk ended with "The disk is not ready", because `ls` on the start partition of the USB key failed without a word | the A9 session, once in two runs on 0.0.1-dev.139; no failure in 600 repeats. The step only serves the key, so it can no longer stop the disk, and a program that ends without a word is named with its signal. The cause is not known | Verified | Partial | P1.5 |
+| F259 | Low | Product, DX and Observability | The installer ended after one wrong answer for the disk, asked when there was only one, lay under the welcome, had two prompts for the password in one line, and had a grey picture | the A9 session on 0.0.1-dev.139, 2026-12-28; all five changed, to be seen on the next image | Verified | Partial | P1.5 |
+| F260 | Medium | Product, DX and Observability | The tile of Neovim held a picture of 128 pixels, the only one among 21,410 icon files of the image. It blurs when it is drawn larger | the owner's rule of 2026-12-28 that all icons are vector graphics; every file of both themes of 0.0.1 in run 52317264634 read. Neovim has our drawing of a text editor now, and an icon made of pixels stops the build of the image. An app that a person installs brings its own icon; the shell takes its drawing, or its largest picture | Verified | Partial | P1.5 |
+| F261 | Medium | Product, DX and Observability | System Settings said that the computer is up to date before anything was released, opened a page at its top when a setting of it was found, did not move with Page Down or End on such a page, squeezed the line about the version, and asked for a password with a sentence of the system | the A9 session on 0.0.1-dev.139, 2026-12-28; all five changed with tests, the page seen in pictures at 1165 by 720; to be seen on the next image. The time zone keeps the system's sentence for a person who is no administrator | Verified | Partial | P1.5 |
+| F262 | Medium | Product, DX and Observability | The question for a password grew after a wrong one and lay outside its frame: the window manager read the size of such a window only when it opened | the A9 session on 0.0.1-dev.139, 2026-12-28; the test `test_a_window_of_one_size_may_change_it` in beonux-makiniri failed before the repair and passes after it | Verified | Partial | P1.36 |
+| F263 | Low | Product, DX and Observability | The cards of the overview stayed dark in light mode. In French the launcher said "Choose", sizes read "4.0 GB", and "reseau" found a setting before the page of that name | the A9 session on 0.0.1-dev.139, 2026-12-28; all four changed with tests, to be seen on the next image | Verified | Partial | P1.5 |
+| F264 | High | Security and Supply Chain | After a choice from a list, the first letter typed into the window that opened next went to the window below. For a password it meant a refusal, and one letter of it in another program | the A9 session on 0.0.1-dev.139 and dev.142, 2026-12-28, three times out of three. A closed menu kept the keyboard until the next key. `test_the_first_letter_after_a_menu_is_not_lost` in beonux-makiniri failed before the repair, with the letter in the first window, and passes after it | Verified | Partial | P1.36 |
+| F265 | High | Product, DX and Observability | After three wrong passwords the account is locked for ten minutes, and the sign-in screen refused the right password without a reason | the A9 session on 0.0.1-dev.139 and dev.142, 2026-12-28. The sign-in screen and the question for a password say it now, with the minutes that are left; to be seen on the next image. It is five tries now (`faillock.conf`), and the owner may still choose another number | Verified | Partial | P1.5 |
+| F266 | Low | Verification and Reliability | The test of the installed disk pressed a key while the start program came up. That opens its menu, which waits for ever, and the test could fail by chance | the A9 session on 0.0.1-dev.146, 2026-12-28: with no key pressed, three of three starts asked for the passphrase. The test now waits for the start screen. A person who holds a key there sees the menu too, and Return goes on | Verified | Done | P0.6 |
+| F267 | High | Security and Supply Chain | Nothing in the bar said that the screen was shared: the bar asked the window manager for its own recordings, and calls go another way | the A9 session, a real call from Chrome on 0.0.1-dev.142, 2026-12-28. The bar and the lock screen now use the state that keeps alerts quiet meanwhile; not yet seen on an image | Verified | Partial | P1.35 |
+| F268 | Low | Product, DX and Observability | A browser asks for a window twice, and the question said only "Home" for a window of Files and had a letter for Chrome's picture | the same call. The question now says "Files: Home" with the app's picture, and the window chosen in the last minute comes first and says so. Two windows of one title are told apart by their workspace and place since 29 December. Open: Chrome's own notice is in the list, and its preview of a window that stands still is empty | Verified | Partial | P1.35 |
+| F269 | Low | Product, DX and Observability | Two devices at home cannot connect straight to each other by names that end in .local. The firewall has no rule for UDP 5353, probably the cause | the same call; with the address in place of the name it connects. Calls through a server do not need it. A change of the firewall is the owner's | Inferred | Open | P1.35 |
+| F270 | High | Product, DX and Observability | A window that stands still arrives as nothing when it is shared: one picture comes in the first 60 ms, and the next only when the window changes | the A9 session, Chrome on 0.0.1-dev.154, 2026-12-28; reproduced: `share_test.py` asked for four pictures and got one; beonux-makiniri 59d80a9f4 sends the same picture again after a second | Verified | Done | P1.35 |
+| F271 | Medium | Product, DX and Observability | The dock shows Chrome twice while it runs, the launcher's search for files never offers itself because a code for a phone answers every word, and the welcome lies over every window that opens after it | the same session; beonux-shell d0312aa64: the dock reads the names of windows from the entry of the app, the code answers only `qr`, a long first search says so, and the welcome goes when an app opens | Read | Partial | P1.40 |
+| F272 | Medium | Security and Supply Chain | Private lookups on a network that blocks port 853 leave the computer without names, and nothing says so | the same session; beonux-settings: switching it on asks for one name and goes back when the network blocks it; a network that blocks it later is still open | Read | Partial | P1.40 |
+| F273 | Low | Product, DX and Observability | In French a key repeated "40 a seconde", and "Every 5 minutes" stayed English: a shorter text with a gap answered before their own | a picture of the page, 2026-12-28; beonux-settings 89e7716cb, whose test tries every such text | Verified | Done | P1.41 |
+| F274 | High | Security and Supply Chain | A new password of one letter was accepted at the first sign-in and in System Settings: no rule asked for a length | the A9 session, measured on 0.0.1-dev.154, 2026-12-28; `pam_pwquality` with 8 characters in `pwquality.conf.d/beonux.conf`, and the sign-in image test types a short one | Read | Partial | P1.40 |
+| F275 | High | Verification and Reliability | Control and C, or closing its window, ended the installer in the middle of writing. The disk was half written and nothing said so | the A9 session on 0.0.1-dev.163, 2026-12-28; the disk is written in a unit of the system since beonux-core 48f1dfd1d, and the install image test closes the window meanwhile and installs again | Verified | Done | P1.5 |
+| F276 | High | Product, DX and Observability | Beonux AI never started in images built after 14:11 on 28 December: the condition in its service held a comment, which systemd read as part of the path | `beonux-ai.service`, repaired the same evening; a test reads the whole line | Verified | Done | P1.40 |
+| F277 | High | Product, DX and Observability | The launcher left out nearly every answer of Beonux AI, because it keeps only rows that hold the words that were typed, and it was never told that an answer had come | a trace on the virtual screen, 2026-12-28; beonux-ai d1c654621 and beonux-shell 4fbe54fe0; not yet seen on an image | Verified | Partial | P1.40 |
+| F278 | Medium | Product, DX and Observability | Beonux AI answered "I do not know" to 27 of 50 everyday questions, and before that invented menus and promised that nothing is sent | the A9 session on 0.0.1-dev.163, 2026-12-28; beonux-ai 31bac3470 answers from a sheet of facts, with the 24 questions as a test | Read | Partial | P1.40 |
+| F279 | Medium | Security and Supply Chain | The store asks usebazaar.org when it opens. No page of ours named that server | the A9 session on 0.0.1-dev.163, 2026-12-28, from a recording of the network; the address is fixed in the program and has no setting; Beonux AI names it since beonux-ai d299233d3, the privacy page has to follow | Read | Partial | P1.40 |
+| F280 | Medium | Product, DX and Observability | A touch on any part of a Qt window opened the keyboard of the screen, and it did not come back in a field after it was closed | the virtual screen; beonux-makiniri 0b21fda64 opens it only for a field that is in use | Verified | Done | P1.42 |
+| F281 | Medium | Product, DX and Observability | Controls smaller than a finger: rows of menus, the parts of the launcher, sliders, switches and lists of System Settings, buttons of GTK apps | measured on the virtual screen, 2026-12-28; they are 44 high now. The bar (33), the workspaces (26 by 12) and the window's pill (34 to 42) wait for the study of D89 | Verified | Partial | P1.42 |
+| F282 | Low | Product, DX and Observability | On a screen with the keyboard open the clock's panel lay over the bar, and the launcher and a field for a task lay under the keyboard | the virtual screen; beonux-shell 558468bf3 | Verified | Done | P1.42 |
+| F283 | Medium | Product, DX and Observability | 75 French texts of the shell were empty and the test counted them as translated | beonux-shell 558468bf3; the test refuses empty ones, and failed on the old file | Verified | Done | P1.32 |
+| F284 | Medium | Product, DX and Observability | With two people the sign-in screen did not say whose password it wants. It also offered an automatic sign-in that did nothing, to anyone who stood there | the A9 session on 0.0.1-dev.163, 2026-12-28, tried three times; `people.patch` of dux-greeter, seen on the virtual screen | Verified | Partial | P1.40 |
+| F285 | Low | Product, DX and Observability | Zoë got the name "zo" to sign in with, the first password of a new person needed only 6 characters, and the line with one's own name in System Settings did nothing | the A9 session on 0.0.1-dev.163, 2026-12-28; beonux-settings 90b7673f1 | Verified | Done | P1.34 |
+| F286 | Low | Product, DX and Observability | The first apps that a person installed were missing from the launcher until the next start: the folder for them did not exist when the shell started | the A9 session on 0.0.1-dev.162, 2026-12-28; `tmpfiles.d/beonux-apps.conf` in beonux-core 48f1dfd1d | Read | Partial | P1.40 |
+| F287 | Low | Product, DX and Observability | Letters came twice on a busy computer, because a key repeated after 250 ms | the A9 session on 0.0.1-dev.162, 2026-12-28; 400 ms since beonux-core 48f1dfd1d | Read | Partial | P1.41 |
+| F288 | Medium | Performance and Resources | The first stage of the start unpacked 19,829 files of documentation, and the rules of AppArmor were translated at every start | four starts each on a quiet computer: 13.3 to 13.8 s to the sign-in screen on 0.0.1-dev.161, 12.1 to 12.5 s on dev.162 | Verified | Done | P1.26 |
+| F289 | Medium | Performance and Resources | A laptop on battery never turns its screen off and never sleeps by itself: both are "Never". It locks after 5 minutes | `dms/settings.json` sets only the lock, and the defaults of `SettingsSpec.js` are 0 | Verified | Open | P1.39 |
+| F290 | Low | Product, DX and Observability | The accessibility choices were saved in a folder "Unknown Organization", the picture tool was light blue, buttons that cannot be used looked like others, and the Sound page had English words in French | the A9 session on 0.0.1-dev.163, 2026-12-28; beonux-shell 23bc795b8 and beonux-settings b7d6216cf | Verified | Done | P1.32 |
+| F291 | Low | Architecture and Features | beonux-settings holds about 20 files that differ from the copies in beonux-core, and about 20 that exist only there. The image takes only those of beonux-core | a comparison of the two folders, 2026-12-28; the owner decides whether they go | Verified | Blocked | P1.20 |
+| F292 | High | Product, DX and Observability | Super with S, Z, A, F and X did nothing in the text editor on image 164: the window manager let only the keys of a terminal through, and the editor runs in one | the sign-in image test failed at the saving twice, CI run 52411047504; repaired in beonux-makiniri, with a unit test that failed before, and `kitty.conf` keeps the five from every other program; image 165 passed the test, and the A9 tried all five in the editor and in a plain terminal | Verified | Done | P1.41 |
+| F293 | High | Product, DX and Observability | What a person types right after Super and Space went to the window in use, and the first letters were lost to the launcher | reproduced on the virtual screen; `linux/tests/early_test.py` in beonux-makiniri failed before; the letters wait for the first picture of the launcher and 50 ms more, because Qt drops keys until its question is answered; with the real launcher "sett", typed at once, stands in the field; tried by hand on 0.0.1-dev.166: 148 of 149 openings right, also with twelve programs on four processors | Verified | Done | P1.41 |
+| F294 | High | Product, DX and Observability | The launcher on image 165 never offers Beonux AI: the shell looked for plugins in two folders where the image has none, and would have left the assistant off | the A9 on 0.0.1-dev.165, `plugins list` says "No plugins available"; repaired in beonux-shell, and the sign-in image test asks for "beonuxAI [loaded]"; seen on 0.0.1-dev.166 for a new account, by finger | Verified | Done | P1.41 |
+| F295 | Low | Product, DX and Observability | After an installation whose window was closed, Control and C at the next password question says that Beonux is installed, although that run did nothing; and nothing says that the recovery key of the first was never confirmed | the A9 on 0.0.1-dev.165, English and French; both sentences repaired, with tests that failed before | Verified | Partial | P1.41 |
+| F296 | Medium | Performance and Resources | About 280 MB of "used" in `free -m` are pages that the kernel keeps free for itself and counts as used | the A9 on 0.0.1-dev.163 with 4 GB: 826 MB with the setting of today, 713 and 545 with smaller reserves, while the programs stay at 218 to 220 MB; with 8 GB the same picture. The smaller reserves made waits no shorter (54 to 64 ms against 43 to 56), so the setting stays. Another allocator for the shell was tried in three forms and saves nothing (134 to 137 MB as today, 154 to 175 with jemalloc). How the 500 MB of D47 are counted is the owner's to say | Verified | Open | P1.24 |
+| F297 | Medium | Product, DX and Observability | A WebP picture as wallpaper shows a substitute with the logo on it: the image has no reader for WebP in the shell | the A9 on 0.0.1-dev.165. System Settings keeps a copy as PNG now, and the shell offers only what it can draw. Seen on 0.0.1-dev.168, as wallpaper and as lock picture | Verified | Done | P1.32 |
+| F298 | Medium | Product, DX and Observability | A finger could choose the area of a picture of the screen, but not take it or cancel: both needed a key | reading the code, 2026-12-29. The entries of the bar can be pressed now, tried on a virtual screen with a touch device, and by touch on 0.0.1-dev.170 | Verified | Done | P1.42 |
+| F299 | Low | Product, DX and Observability | Once in 149 openings of the launcher on a busy computer, the last letter was written fourteen times | the A9 session on 0.0.1-dev.166, not seen again in 170 tries; reading the code shows no way to lose a release, and the time of that release was not measured | Verified | Open | P1.41 |
+| F300 | Medium | Product, DX and Observability | "Search Everywhere" in Files finds nothing, and its button for the search settings shows an error of the message bus: no index service runs. Searching inside a folder works | the A9 session on 0.0.1-dev.166 | Verified | Open | P1.41 |
+| F301 | High | Product, DX and Observability | The installer asked "[sudo: Mot de passe : ] Password:", because sudo-rs adds its own words around any other, and after three wrong passwords nobody said that nothing was changed | the A9 session on 0.0.1-dev.168 with the real sudo-rs 0.2.16. Our own question goes through sudo's pipe now; tested on a terminal with a stand-in for sudo, and with the real one on 0.0.1-dev.170 | Verified | Done | P1.41 |
+| F302 | Medium | Product, DX and Observability | After a tap that chose nothing, the bar of the picture tool was gone; a tap never chose a window of an app; and nothing without a keyboard started the tool | the A9 session on 0.0.1-dev.168 by finger alone. Repaired in beonux-shell and beonux-makiniri, with tests that failed before; the tap on a window was seen on 0.0.1-dev.170 | Verified | Done | P1.42 |
+| F303 | Medium | Product, DX and Observability | The tiles of the control centre showed a symbol only, and their name when a pointer stood on them | pictures of the shell on the virtual screen, 2026-12-29. Each tile has its name on it, and the Edit button has a pencil in place of two windows | Verified | Done | P1.42 |
+| F304 | Medium | Product, DX and Observability | In the window that asks for a file the lines were 23 high, too small for a finger, and it opened at "Recent", which is empty on a new computer | the A9 session on 0.0.1-dev.168, and measured in GTK 3: 24 before, 44 with the sheet for touch screens. It opens in the home folder | Verified | Done | P1.42 |
+| F305 | Low | Product, DX and Observability | The icons of the Dock took a finger on 39 points and the sliders on 36, though there was room for 44 | a script that lists every part that can be pressed with its size, 2026-12-29. Both are 44 after the first touch | Verified | Done | P1.42 |
+| F306 | Low | Performance and Resources | After signing out and in again makiniri holds 113 to 127 MB (PSS), above the 80 MB of the launch: the kernel gathers libLLVM into huge pages. After a fresh start it holds 59.9 MB, two minutes later 29. Its own memory is 15.2 to 15.6 MB, below the 25 MB | the A9 session on 0.0.1-dev.169, drawing without a graphics card; frosted glass on or off makes no difference to it. The kernel line said `transparent_hugepage=always`. With `madvise` the second to fourth sessions hold 58.8 to 58.9 MB, with `always` 114.4 to 120.5; a fresh start holds 55.6 to 59.9 with both | Verified | Done | P1.24 |
+| F307 | High | Product, DX and Observability | A tap on an app in the launcher opened its menu and did not start it; a tap on a tab could close it. Qt gives a finger to a handler of the right button too, and nine of them did not say that they are for the mouse | the A9 session on 0.0.1-dev.170, 7 of 7 taps; repeated on the virtual screen, where the app starts now. The test goes through the whole shell as it is built and failed before | Verified | Done | P1.42 |
+| F308 | Medium | Product, DX and Observability | On a busy computer a short tap counted as a long one: makiniri measured when it handled the finger, not when it happened | the virtual screen, with makiniri stopped for a moment in the middle of a tap; failed before | Verified | Done | P1.42 |
+| F309 | Medium | Product, DX and Observability | The keyboard of the screen rose into the picture that a person took from the control centre, because the window behind came back into use | the A9 session on 0.0.1-dev.170; the finger must have been in that window now, with a test that failed before. Seen on 0.0.1-dev.172 | Verified | Done | P1.42 |
+| F310 | Medium | Product, DX and Observability | After choosing another keyboard and closing the question for the password, System Settings said that nothing was changed, while the session had the new keyboard and the sign-in screen the old one | the A9 session on 0.0.1-dev.170; the page says both now. Seen on 0.0.1-dev.172 | Verified | Done | P0.10 |
+| F311 | Low | Product, DX and Observability | In French the percent sign stands without the space before it in the shell, in more than 70 places (the degrees have theirs now); and the cities of the time zones have their English names | the A9 session on 0.0.1-dev.170 | Verified | Open | P1.32 |
+| F312 | Low | Product, DX and Observability | The installer took "yes" for a no when it asked whether the letters came out right, and began again without a word | the A9 session on 0.0.1-dev.171; repaired with a test that failed before | Verified | Done | P1.41 |
+| F313 | Medium | Product, DX and Observability | Asked "What does Beonux send?" or "Is Beonux private?", the assistant did not know | the A9 session on 0.0.1-dev.171; eight questions in two languages are a test now | Verified | Done | P1.32 |
+| F314 | Medium | Product, DX and Observability | In the light look the prompt of the terminal stood at 1.6 to 2.1 to 1 on its ground, and seven of its colours below 7 to 1; one in the dark look | the A9 session on 0.0.1-dev.171, calculated again here. A test calculates every colour of both looks, and every text of Neovim's default look, of which some stood at 2.3 to 6.7 | Verified | Done | P1.5 |
+| F315 | Medium | Product, DX and Observability | The French text for what a temperature feels like ended in °C also for a person who reads Fahrenheit | reading the texts, 2026-12-29; it has the bare degree now, with a test that failed before | Verified | Done | P1.32 |
 
 ## 7. The Plan
 
@@ -631,7 +764,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P0.3 Frozen, reproducible inputs | Modified | Partial | dated package snapshot; every source by commit and hash | two builds give the same `/usr` root hash |
 | P0.4 Partition layout | Kept | Done | two slots, verity, signatures | `check-image-layout.py` passes in CI |
 | P0.5 Kernel command line and scheduler | Kept | Partial | benchmark for D5 | D5 recorded with numbers |
-| P0.6 Disk encryption and recovery key | Modified | Next | LUKS2 with a passphrase and a recovery key, made by the installer (D34) | the installed disk opens with either and with nothing else |
+| P0.6 Disk encryption and recovery key | Modified | Partial | LUKS2 with a passphrase and a recovery key, made by the installer (D34) | the installed disk opens with either and with nothing else |
 | P0.7 Signing and Secure Boot | Modified | Partial | keys outside CI; enrolment | the released UKI verifies against the release certificate |
 | P0.8 Updates | Modified | Partial | settle the host; the A to B update passes in CI | the new version boots from the idle slot |
 | P0.9 Health check and blessing | Modified | Partial | report a shell crash loop; name the failed version; the virtual machine test passes | a crashed greeter leaves the slot unblessed |
@@ -646,7 +779,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P0.18 Retire beonux-builder | Kept | Blocked | archive (D14) | archived with a pointer here |
 | P0.19 Organisation settings as code | Added | Partial | scanners, rulesets, reporting on in all 13; a script that checks them | the audit reports 0 differences |
 | P0.20 One `beonux-ctl`, in Rust | Added | Next | finish it, ship it, delete the bash | the image holds one, and every command acts or fails |
-| P0.21 Search and assistant fail closed | Added | Next | strict policy, loopback enforced, private storage | a broken policy stops the program |
+| P0.21 Search and assistant fail closed | Added | Partial | strict policy, loopback enforced, private storage | a broken policy stops the program |
 | P0.22 Publish only what CI boots | Added | Next | default to x86-64-v3 (D29) | the default profile equals a built and booted one |
 | P0.24 Rust core | Added | Partial | one crate with every decision the preview makes, written for Anneal (D37) | the installer and updater call it and decide nothing themselves |
 | P0.23 Unlock with the TPM | Added | Open | TPM2 as a third way to open the disk, once Secure Boot is enrolled | unlock survives a UKI update; an unsigned boot gets the passphrase prompt |
@@ -668,7 +801,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.11 Certified hardware | Modified | Next | first machine | install, boot, update and health pass |
 | P1.12 Icons as a package | Modified | Partial | delete the 900-line generator | one source of icons |
 | P1.13 Repository layout | Modified | Partial | the split exists; restore beonux-shell's upstream history | upstream changes can be merged |
-| P1.14 One product name | Modified | Next | "Beonux" in text, as on the website (D28), with a lint | the lint finds no other spelling |
+| P1.14 One product name | Modified | Partial | "Beonux" in text, as on the website (D28), with a lint | the lint finds no other spelling |
 | P1.15 beonux-shell CI and protected main | Modified | Partial | CI exists; add the ruleset and fix the failures on main | main green and protected |
 | P1.16 beonux-icons to 9 | Kept | Partial | package, coverage, REUSE | Scorecard at its ceiling |
 | P1.17 Rust workspace for all first-party tools | Added | Next | port the 10 programs, delete them one by one | no first-party shell or Python program in the image |
@@ -676,7 +809,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.19 ClusterFuzzLite on shipped code | Added | Next | new targets, corpus, prune, coverage, replay | every shipped parser has a target |
 | P1.20 Remove copies | Added | Partial | vendored shell, duplicated settings | every first-party file has one owner |
 | P1.21 Family lock file | Added | Next | one file pins all members | image and ISO build from the same commits |
-| P1.22 One installer path | Added | Next | apply D23 | one documented way to install |
+| P1.22 One installer path | Added | Partial | apply D23 | one documented way to install |
 | P1.23 Useful SBOM and size report | Added | Next | sizes, licences, package URLs | each megabyte has an owner |
 | P1.24 Package diet | Added | Next | apply D27 and D31 | the base is under its budget |
 | P1.25 Working tools and tidy CI | Added | Next | targets, formatting, permissions, complexity | every `make` target runs |
@@ -690,6 +823,13 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.34 System Settings | Added | Next | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
 | P1.35 Our own window manager | Added | Next | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
 | P1.36 Rings, pills and clusters | Added | Next | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
+| P1.37 Preview, Video and Music | Added | Next | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
+| P1.38 Drivers for every computer we name | Added | Next | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
+| P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
+| P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
+| P1.41 Keys, corners and the X | Added | Partial | the owner's keys, corners and sign (D115, D116) | the sign-in image test shows the desktop and the sign, and the owner's keyboard proves the keys |
+| P1.42 Touch everywhere | Added | Partial | every control 44 by 44, and nothing only by hovering, a right click or a key (D121) | a person does the ten problems of P1.40 with fingers alone on a real touch screen |
+| P1.43 beonux-qr | Added | Partial | the owner's QR library as a member of the family (D119, D120) | it meets the standards, and the shell draws its codes with it |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -704,6 +844,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P2.5 HDR | Kept | Open | when niri supports it | HDR content shows |
 | P2.6 Third-party replacements by benchmark | Added | Open | the table below | each swap has numbers and approval |
 | P2.8 Terminal suggestions | Added | Open | a key that suggests a command and never runs it | works with no network and no model |
+| P2.10 Passkeys kept on this computer | Added | Open | a store sealed by the TPM, behind the system's own window (D118) | a website signs a person in with a passkey of this computer |
 | P2.7 Lean from Rust source | Cut | Dropped | replaced by P1.31 | none |
 
 ### Rust Programme
@@ -766,7 +907,7 @@ Read from source on 2026-12-26. Ideas are taken, not code, unless a row says oth
 | [PureDarwin](https://github.com/PureDarwin/PureDarwin) at `bc192982`, mixed licences | a Darwin system from Apple's open source, built with Nix | remember a version that failed to start and say so (P0.9); check signature, size and availability before erasing anything (P1.5); keep a person's `/etc` file and put the new one beside it (P1.27); signing by a key on hardware, with a private draft before publishing (P0.7); a check that only the maintainer changes signing files (P0.15) | the kernel, drivers and macOS frameworks: a different operating system. Its updater cannot detect a system that starts but offers no login; P0.9 must |
 | [uutils/coreutils](https://github.com/uutils/coreutils) at `662e479`, 0.13.0 released, MIT | Rust version of GNU coreutils; already in the image | the multi-call layout and the path-race tests (P1.17); its build guided by recorded profiles as an experiment (P1.26); its method of comparing with GNU (P2.6) | replacing GNU coreutils for the system today; its 464 locked packages are why nothing of it is linked into our tools |
 | [niri](https://github.com/niri-wm/niri) at `d6754e6`, GPL-3.0 | the compositor; 26.04 is in the image | layout from the system, includes, built-in Xwayland start, the filtered socket for sandboxed programs in its next release (P0.10, P1.27) | a fork or rewrite now (D32) |
-| [petitcarnets](https://github.com/sebastienrousseau/petitcarnets) at `229b97e`, 0.0.12, MIT or Apache-2.0 | your terminal interface library: no dependencies, plain-line mode for screen readers, tests on a virtual clock | the interface of every beonux terminal screen (P1.28) | its own release may break the API at 0.0.x, so pin an exact version |
+| [petitcarnets](https://github.com/sebastienrousseau/petitcarnets) at `229b97e`, 0.0.12, MIT or Apache-2.0 | your terminal interface library: no dependencies, plain-line mode for screen readers, tests on a virtual clock | the interface of every Beonux terminal screen (P1.28) | its own release may break the API at 0.0.x, so pin an exact version |
 
 **Our own, not a fork (D70).** A fork of niri would take on about 77,000 lines outside tests, 461 locked packages and every upstream fix, and none of it could be proven. The layout core of beonux-makiniri has 305 functions and no dependencies. It is written from niri's behaviour, not from its code. What it lacks is everything that draws, reads input and speaks to programs. Anneal 0.2.0-alpha.19 refuses the core as it is (597 items outside what it supports: text, closures, generic functions, lists and decimal numbers), so what is to be proven is written with whole numbers, fixed arrays and plain loops. The parts that touch the graphics card and input devices cannot be proven with it; they are tested.
 
@@ -854,7 +995,8 @@ Seed=<uuid>
 
 - **Problem:** F1, F2, F21: a stolen disk is readable. `beonux-install` writes the image as it is, and nothing in this repository encrypts.
 - **Change:** The installer copies the verified ESP, `/usr`, verity and signature partitions, then creates the root partition as LUKS2 with Btrfs inside and fills it from the image. It never writes personal data to an unencrypted partition. It asks for a passphrase twice, creates a recovery key, shows it once and asks for it back. The TPM is not used yet: with Secure Boot off, a TPM would open the disk for someone who starts the machine from another system (P0.23). `beonux-recovery` learns to open the disk with the recovery key. The key must never reach a log.
-- **Files:** `beonux-install`, `mkosi.repart/40-root-rw.conf`, `usr/lib/repart.d/40-var-luks.conf`, `mkosi.conf` (initrd), beonux-recovery.
+- **State:** Partial. `cli/beonux-install` does all of this, with no other crate: it checks the signature, the checksum, the processor and the disk, writes the image, encrypts the last partition before anything personal exists, and asks for the recovery key back. There is no option to leave the encryption out. Every line and region runs in a test. On a pretend disk of 40 GB in a virtual machine, with a small image, it took 12 seconds; the passphrase and the recovery key open the disk, a wrong one does not, and a changed list of images is refused (2026-12-28). The program is in the image now. The A9 put 0.0.1-dev.114 on an empty 40 GB disk in 24 seconds and started from it with the passphrase, typed blind: the start screen did not ask (F225). The image takes the theme with the question from beonux-plymouth, and the test `install` in CI reads the question on the screen, types wrong answers and then the right one, and starts once with the recovery key; it passed on the image of `be118ba8b` (CI run 52285567019, 2026-12-28). On its own machine the A9 also saw four wrong answers and then the right one, an answer after 95 seconds, an update in 118 seconds and the return to the old version after three broken starts, all on an encrypted disk. The German keyboard and the 95 seconds joined the CI test later and have not run there yet. Not seen: a TPM, a real computer, a large screen. The question returns after three wrong answers and has no time limit (F228). Since 2026-12-28 the program copies the system that it runs from instead of unpacking an image (D104, P1.5); the results above are from before that. Open: variants of a keyboard, such as Dvorak, in the question.
+- **Files:** `cli/beonux-install`, `mkosi.repart/40-root-rw.conf`, `usr/lib/repart.d/40-var-luks.conf`, `mkosi.conf` (initrd), beonux-recovery.
 - **Interface:**
 
 ```text
@@ -906,7 +1048,7 @@ systemd-cryptenroll --recovery-key <partition>
 - **Change:** Done: before a start is approved, `beonux-upgrade health` checks that greetd, which exits when its greeter does, has run for 10 seconds without a restart and that no unit failed. Left: the user session reports a shell crash loop separately; it cannot block blessing, because nobody may have signed in yet.
 - **Files:** `beonux-health.service`, beonux-upgrade `src/trial.rs`.
 - **Interface:** `beonux-upgrade health`, with no options: exit status 0 keeps the system.
-- **Test first:** Replace the greeter with `/bin/false`: the old service approved it in a container; the same test on a beonux image is P0.11's.
+- **Test first:** Replace the greeter with `/bin/false`: the old service approved it in a container; the same test on a Beonux image is P0.11's.
 - **Done when:** That slot is not blessed, the machine returns to the old one, and `beonux-ctl update` names the failed version and does not offer it again.
 - **Gate:** the virtual machine job, required.
 - **Breaking:** none.
@@ -917,6 +1059,7 @@ systemd-cryptenroll --recovery-key <partition>
 
 - **Problem:** F103, F105; F41, not rechecked.
 - **Change:** Delete the fixed layout from niri's configuration, so niri takes the system's. Ask for the layout on the first screen, before any password, and set it for console and desktop with systemd-localed. Remove the hand-started `xwayland-satellite`. Compare the binds with the Workbook table.
+- **State:** Partial. The installer asks for the keyboard before the passphrase and writes it to `/etc/vconsole.conf` of the new system. The window manager and System Settings read it there, and no layout is fixed in `config.kdl` any more. A person with a layout without Latin letters gets `us` for the question and both on the desktop, changed with Alt and Shift. Open: variants such as Dvorak and bépo; an image with all of it.
 - **Files:** `niri/config.kdl`, `beonux-create-account`, greeter configuration.
 - **Interface:** `localectl set-x11-keymap <layout>`, which also sets the console.
 - **Test first:** In a virtual machine choose French and press the key marked A on that layout: `q` appears today.
@@ -1039,13 +1182,14 @@ enum Probe<T> { Known(T), Unavailable(String) }
 #### P0.21. Search and Assistant Fail Closed
 
 - **Problem:** F66, F67, F68, F97.
-- **Change:** If a policy file exists and cannot be read in full, stop with a message naming the file and line. Refuse any endpoint that is not loopback or a Unix socket when `offline_only` is set. Create storage as 0600 inside a 0700 directory. Never store the contents of files that look like credentials. Open files without following links. Run the model server with `IPAddressDeny=any`, so systemd enforces offline whatever the program does. Move the model server to a Unix socket (D26). Fix the Python now; P1.17 ports the fixed behaviour.
+- **Change:** A policy file that cannot be read in full closes all files; search and the assistant go on without them, so that a typing error does not take the launcher away. No address is read from the policy. Storage is 0600. The text of files that look like passwords, and of links, is never kept. The model listens on a private Unix socket (D26), and systemd refuses it every other address family (`IPAddressDeny=` has no effect for a service of a person).
+- **State:** Partial. Written and tested in beonux-core and beonux-ai on 2026-12-28; no image has it, and no model has answered through the socket.
 - **Files:** `usr/bin/beonux-search` here and in beonux-settings; `usr/bin/beonux-assist` and `beonux-ai.service` in beonux-ai.
-- **Interface:** exit status 3: policy unreadable.
+- **Interface:** the socket `$XDG_RUNTIME_DIR/beonux-ai/model.sock`.
 - **Test first:** The malformed policy from F66: today the private file is returned.
-- **Done when:** That run exits 3 and reads nothing; an outside endpoint is refused; `ss -tuln` stays empty with the model running.
+- **Done when:** That run reads nothing; the model answers in an image, and `ss -tuln` stays empty meanwhile.
 - **Gate:** `make check`, required.
-- **Breaking:** a broken policy file now stops the tool.
+- **Breaking:** programs that used the port 11434 find nothing there.
 - **Rollback:** revert.
 - **Effort:** S · **Depends on:** D25, D26 · **Owner:** Sebastien Rousseau
 
@@ -1151,11 +1295,12 @@ pub fn has_passed_trial(failures_known: bool, failed_services: u32, login_runnin
 #### P1.5. Installer
 
 - **Problem:** F23, F101; no installation has been tested.
-- **Change:** Port to Rust in the workspace: list disks, verify the signature, select exactly one image, confirm that it is complete and fits, and only then write, grow, enrol, encrypt. Show the disk's model and size before erasing. Refuse a mounted disk.
-- **Files:** `mkosi.profiles/installer/extra/usr/bin/beonux-install`, beonux-iso `bin/beonux-install`.
-- **Interface:** `beonux-install --disk /dev/X --image-dir DIR [--dry-run]`.
-- **Test first:** A manifest with two matching images: Rust accepts it today and must refuse.
-- **Done when:** USB image to installed disk to desktop in QEMU; a corrupt image and a wrong signature are refused before the disk is touched.
+- **Change:** The USB key holds the normal image of a release, and nothing else (D104). `beonux-install` copies the system that is running. It first reads all of `/usr`, so that the kernel compares every block with its hash. `systemd-repart` then divides the disk and copies the system, its hashes and the signature. `veritysetup` compares the copy with the signed hash. The start partition is copied too, and keeps only the version that runs. The settings of a new system come from an archive in the signed `/usr`, never from what somebody did on the key. The last partition is encrypted before a file goes in (P0.6). A disk in use is not offered.
+- **State:** Partial. Written on 2026-12-28, with every region and line of the program in a test. The image test `install` now starts from a virtual USB key. Its first run (CI run 52297819379) failed: `systemd-repart` needs `mkfs.vfat`, which the image does not have. The start partition is copied by blocks since then and gets a number of its own; not run yet. On a key the welcome window has a button for it, with a note that nothing on the key is encrypted, and the launcher has Install Beonux; both go away on an installed system. Open: which programs for Windows and macOS write the image to a key, and the least memory.
+- **Files:** `cli/beonux-install`, `usr/share/beonux/install/`, `mkosi.finalize`, `scripts/vm_install.py`.
+- **Interface:** `beonux-install [--disk DEVICE] [--keyboard NAME] [--dry-run]`.
+- **Test first:** `scripts/test-vm.py install` with the image as a USB key: the installer finds no image there today.
+- **Done when:** USB image to installed disk to desktop in QEMU; a damaged key is refused before the disk is touched, and nothing from the key's own settings is on the disk.
 - **Gate:** install job, required.
 - **Breaking:** none before a release.
 - **Rollback:** ship the shell version.
@@ -1177,8 +1322,8 @@ pub fn has_passed_trial(failures_known: bool, failed_services: u32, login_runnin
 #### P1.7. Boot Continuity, Sound and Wallpapers
 
 - **Problem:** F40, not rechecked in full; the theme here still uses the script module.
-- **Change:** Install beonux-plymouth as a package and delete the local theme.
-- **Files:** `mkosi.extra/usr/share/plymouth/`, `packages/`.
+- **Change:** Done in the source: `packages/beonux-plymouth` brings the theme, and Beonux Sans alone for the initrd; the local theme is gone. Open: a recording that shows no flash.
+- **Files:** `packages/beonux-plymouth`, `mkosi.conf`.
 - **Interface:** none.
 - **Test first:** The origin check (P1.20) reports the theme as unowned.
 - **Done when:** One theme, from the package; a recording shows no flash.
@@ -1265,7 +1410,7 @@ max_mib = 210
 - **Files:** beonux-shell.
 - **Interface:** none.
 - **Test first:** Merge one upstream fix today and count the conflicts.
-- **Done when:** An upstream release merges with conflicts only in files beonux changed.
+- **Done when:** An upstream release merges with conflicts only in files Beonux changed.
 - **Gate:** a monthly upstream merge check.
 - **Breaking:** none.
 - **Rollback:** keep the present history.
@@ -1274,10 +1419,11 @@ max_mib = 210
 #### P1.14. One Product Name
 
 - **Problem:** F39.
-- **Change:** Write "beonux" in lower case, also at the start of a sentence, in os-release, Plymouth, desktop entries, shell strings and documents.
+- **Change:** Write "Beonux" in text and keep the lower case for the drawn name, commands, packages and repositories (D28).
+- **State:** Partial. `scripts/check-name.py` or a copy of it runs in thirteen repositories and the three of the websites. Missing: the `AGENTS.md` files, which only the owner changes.
 - **Files:** `mkosi.postinst` and all members.
 - **Interface:** none.
-- **Test first:** A lint for any other spelling fails today on every README. Font and icon family names follow the guide; package, file and command names are already lower case.
+- **Test first:** the lint failed on the texts it was written for.
 - **Done when:** It finds none in any repository.
 - **Gate:** `make check`, required.
 - **Breaking:** the visible name changes.
@@ -1438,13 +1584,13 @@ beonux-upgrade <40-character commit>
 #### P1.25. Working Tools and Tidy CI
 
 - **Problem:** F90, F95, F96, F100.
-- **Change:** Remove `make iso` or have it call beonux-iso. Commit `rustfmt.toml`. Set `persist-credentials: false`, hash-pinned pip and per-job permissions. Rename the container workflow. Bring the four build scripts under the complexity ceiling and check it.
+- **Change:** Commit `rustfmt.toml`. Set `persist-credentials: false`, hash-pinned pip and per-job permissions. Rename the container workflow. Bring the four build scripts under the complexity ceiling and check it.
 - **Files:** `Makefile`, `scripts/`, `.github/workflows/`, `rustfmt.toml`.
 - **Interface:** none.
-- **Test first:** A smoke test that runs each `make` target with `--dry-run` and checks the files it names; `iso` fails today.
+- **Test first:** A smoke test that runs each `make` target with `--dry-run` and checks the files it names. `make iso` is gone (D104).
 - **Done when:** It passes, and Scorecard's Pinned-Dependencies and Token-Permissions alerts close.
 - **Gate:** `make check`, required.
-- **Breaking:** `make iso` changes.
+- **Breaking:** `make iso` is gone.
 - **Rollback:** revert.
 - **Effort:** S · **Depends on:** none · **Owner:** Sebastien Rousseau
 
@@ -1558,7 +1704,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** F188 and F189. niri cannot put a window away, draws its own screens in a style and in words that are not ours, and uses 100 MB.
 - **Change:** Five steps, each useful alone. (1) The core gets floating windows, full screen, put away, and positions in whole numbers of 1/256 pixel, with proofs from the first function. (2) A trial that is thrown away starts on a virtual graphics card and shows our bar and dock. It says what the real one needs. (3) The window manager answers the messages our shell already uses and reads the same configuration file, so that the shell, Settings and the tests stay as they are. (4) It passes every test that niri passes, side by side. (5) It replaces niri in the image. The switcher, the list of shortcuts, sign-out and messages are drawn by the shell.
-- **State:** Partial. Since 2026-12-28 the image starts our own window manager, and every test of the image passes on it: sign-in with a new password, lock, start of apps, update, rollback and a changed `/usr` (CI run 52210025163, core `4e457a9e0`). It reads the same configuration file and answers the same messages as niri, and it adds what niri does not do: put away and back, with the Dock as the way back. It has floating windows and dialogs, full screen, an overview, more than one screen with every turn and scale, a night light, pictures of the screen, touchpad gestures, a touch screen (tested with a virtual one only) and the pointer of the chosen theme. Eighteen test files run with real input events on a virtual screen, and the logic (`makiniri-desk`, `makiniri-ipc`) has every line and region tested. Missing: screen sharing, blur, programs for X11, input methods, a second graphics card, the list of shortcuts and moving a window with a finger. The switch between workspaces is a cut, not a movement. `linux/` runs 93.54 % of its 3,716 lines in tests, and CI holds 93.5. Memory is not proven: on a virtual screen with drawing in software it uses 180 MB in total and 90 MB written by itself, of which the heap is 54.7 MB, and 0.22 MB of that is ours. On a real AMD card a bare program with one context and one shader writes 16 to 17 MB and holds 68 to 71 MB, so about 8 and 9 to 12 MB are left of the limits (the A9 session, 2026-12-28); the window manager itself was not measured there (F200).
+- **State:** Partial. Since 2026-12-28 the image starts our own window manager, and every test of the image passes on it: sign-in with a new password, lock, start of apps, update, rollback and a changed `/usr` (CI run 52210025163, core `4e457a9e0`). It reads the same configuration file and answers the same messages as niri, and it adds what niri does not do: put away and back, with the Dock as the way back. It has floating windows and dialogs, full screen, an overview, more than one screen with every turn and scale, a night light, pictures of the screen, touchpad gestures, a touch screen (tested with a virtual one only) and the pointer of the chosen theme. Thirty-one test files run with real input events on a virtual screen, and the logic (`makiniri-desk`, `makiniri-ipc`) has every line and region tested. A real call from Chrome showed the screen on 0.0.1-dev.142 (F267), and since 2026-12-29 what lies behind a bar, the Dock, a menu or a window is soft where its program asks for it (`linux/tests/blur_test.py`, seen with the shell on the virtual screen; not measured on a real card). Missing: input methods, programs for X11 (left out by the owner) and a second graphics card. The screen tests run 98.56 % of the 4,808 lines of `linux/` in our virtual machine, and CI holds 97.5. Glass comes back to a window only when it has arrived from the corners. Memory is not proven: on a virtual screen with drawing in software it uses 180 MB in total and 90 MB written by itself, of which the heap is 54.7 MB, and 0.22 MB of that is ours. On a real AMD card a bare program with one context and one shader writes 16 to 17 MB and holds 68 to 71 MB, so about 8 and 9 to 12 MB are left of the limits (the A9 session, 2026-12-28); the window manager itself was not measured there (F200).
 - **Files:** `crates/` in beonux-makiniri; `docs/benchmarks/niri-26.04.json` here for the comparison.
 - **Interface:** the messages on `NIRI_SOCKET`, the configuration file, and the Wayland protocols that the shell uses. Step 3 begins with their list.
 - **Test first:** For each rule of the core, a test that fails without it: a window that is put away is on no desktop, its dialogs go and return with it, and it returns to the desktop in use.
@@ -1581,6 +1727,133 @@ petitcarnets = "=0.0.12"
 - **Breaking:** the window buttons go.
 - **Rollback:** the buttons of System Settings, which stay until this is done.
 - **Effort:** L · **Depends on:** D77, P1.35 · **Owner:** Sebastien Rousseau
+
+#### P1.37. Preview, Video and Music
+
+- **Problem:** The image has no app of ours for pictures, videos or music.
+- **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
+- **State:** Next. The four repositories exist and are empty. The code starts when the owner has approved the packages by name.
+- **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
+- **Interface:** each app opens the files given on its command line; MPRIS for what plays.
+- **Test first:** a picture, a PDF, a video and a song opened from Files start no app of ours today.
+- **Done when:** each app opens its files from Files in the image; memory and start are measured against a written limit; every decision has a test, a benchmark and a proof; Papers leaves when Preview shows every PDF of the test set.
+- **Gate:** the checks of each repository; the sign-in image test here.
+- **Breaking:** Preview replaces Papers.
+- **Rollback:** install Papers.
+- **Effort:** L · **Depends on:** D45, D97, D98, D99 · **Owner:** Sebastien Rousseau
+
+#### P1.38. Drivers for Every Computer We Name
+
+- **Problem:** F220, F221, F222: parts of Macs and laptops cannot work, and nothing would notice if a driver went missing.
+- **Change:** the drivers of every keyboard join the start system, so that a person can type the passphrase; `intel_iommu=on` and sleep one part after the other, as the T2 driver asks; `sof-firmware`; `wireless-regdb`. The package `beonux-t2bce` is not needed (F220). The Wi-Fi files of Macs belong to Apple and are not shipped, so a small tool copies them from the person's own macOS.
+- **State:** Partial. All of it is written except the tool for the Wi-Fi files and the sound profiles of T2 Macs: `alsa-ucm-conf` 1.2.16 has none, so their speakers may sound wrong. `scripts/vm_drivers.py` looks for the drivers in the sign-in image test, `scripts/check-start-drivers.py` for the keyboards in the start file of every image. No image has it yet.
+- **Files:** `mkosi.conf`, `mkosi.profiles/x86-64-v3/mkosi.conf`, `scripts/vm_drivers.py`, `scripts/check-start-drivers.py`, `mkosi.extra/usr/lib/udev/rules.d/63-beonux-t2-mac.rules`.
+- **Interface:** none.
+- **Test first:** `check-start-drivers.py` fails on the start file of 0.0.1-dev.117.
+- **Done when:** the check finds every part in the image, and P1.39 has seen them work.
+- **Gate:** the sign-in image test.
+- **Breaking:** none.
+- **Rollback:** leave the package out; the website then names the computer as not supported.
+- **Effort:** M · **Depends on:** D60, D102, D103 · **Owner:** Sebastien Rousseau
+
+#### P1.39. Proof on Real Computers
+
+- **Problem:** Everything so far ran in virtual machines. The website may state only what was seen.
+- **Change:** at least four computers: a PC with Intel, a PC with AMD, a Mac with Intel without a T2 chip, and one with it. Each runs these tests, and each test has one line in a report:
+  1. start from USB, install to the computer's own disk, start from that disk;
+  2. keyboard, trackpad and the keys for brightness and sound;
+  3. Wi-Fi and Bluetooth;
+  4. sound, microphone and camera;
+  5. sleep, and waking with the lid and with a key;
+  6. one printed page;
+  7. going back by itself after three failed starts, and choosing the older version in the start menu;
+  8. starting from an encrypted disk, with the passphrase and with the recovery key (P0.6);
+  9. a screen reader on the desktop;
+  10. what a fresh system sends over the network, for one hour, by address;
+  11. the least memory: starting with 2, 4 and 8 GB, with the browser open. In a virtual machine, 0.0.1-dev.114
+      with 2 GB used 934 MB with Files, Document Viewer and a terminal open,
+      without swap (2026-12-28); a browser was not tried;
+  12. Secure Boot: signed files, or the exact words that tell people to turn it off (P0.7);
+  13. an app from Bazaar, such as LibreOffice or Firefox, installed and opened without a command (F226).
+- **State:** Next. Tests 7, 8, 10 and 11 can first pass in a virtual machine; that does not replace the computers.
+- **Files:** `docs/HARDWARE.md`, `scripts/`.
+- **Interface:** a report that people can read, one row for each computer and test.
+- **Test first:** the report is empty today.
+- **Done when:** every test has a result on every one of the four computers, also when the result is that it does not work.
+- **Gate:** the release preflight reads the report. The website's session marks a statement as proven only with a line of it.
+- **Breaking:** none.
+- **Rollback:** a computer without a passing test is not named as supported.
+- **Effort:** L · **Depends on:** P0.6, P1.38, D102 · **Owner:** Sebastien Rousseau
+
+#### P1.40. Ten Everyday Problems
+
+- **Problem:** The owner made these ten the minimum product (D110). Three are answered and wait for proof; the others lack a part.
+- **Change:** what the table calls missing.
+
+| Problem | There Today | Missing | Done When, on the Image |
+| --- | --- | --- | --- |
+| 1. Too many windows | a row that scrolls, an overview, groups | nothing known | a window on a second screen returns to it after the cable was out |
+| 2. Files tied to an account | no account online, ordinary folders | nothing known | a new account signs in and saves a file without a network |
+| 3. Ads and tracking | none in the desktop; names go to the router only | the record of the first hour, repeated | one hour of traffic holds only addresses that the privacy page names |
+| 4. An assistant nobody asked for | off until asked, on this computer, files only with permission | a run with a real model on the private socket | before the first yes no model runs; after it, an answer comes with the network off |
+| 5. Updates at a bad time | nothing installs by itself; a notice when one is ready; Keep it and Go back in System Settings | the four seen on an image: install (without a terminal since beonux-shell 13397a244), restart, Keep it, Go back | the three are done with the mouse alone, and files in the home folder are unchanged |
+| 6. Constant alerts | Do Not Disturb, rules for each app | the menu of an alert silences its app ("Mute popups for"), to be seen on an image. Since 28 December the sign-in test fails when a new system shows any alert | one click on an alert silences its app; a new system shows no alert in its first ten minutes that needs nothing from the person |
+| 7. Settings nobody finds | one app, its search, and its settings in the launcher, in English and in French | French seen on an image; its wording confirmed by the owner (the A9 session read all of it and changed 60 texts); more languages | a French word finds its setting, in the app and in the launcher |
+| 8. A slow computer | 881 to 941 MB without a program open | start, battery and sleep on a laptop; less memory (P1.26) | numbers of one real laptop, against written limits |
+| 9. Files nobody finds | the launcher finds them once "Read your files" is on | seen on an image: an empty search offers "Find my files too" since beonux-shell 1eadfda9b | the first search offers the switch, and the next one finds the file |
+| 10. Phones and other devices | a screen or one window can be shared, chosen in the launcher | a real call in Chrome; a link to phones; Steam from Bazaar | a call shows a screen; a photo comes from a phone; a game starts |
+
+- **State:** Next. The notice of updates is written. Screen sharing has passed the trial with `xdg-desktop-portal-wlr` (D31) as far as a virtual machine can show, and waits for a real call. A link to phones waits for the owner's choice.
+- **Files:** beonux-shell, beonux-settings, beonux-upgrade, `scripts/vm_*.py`.
+- **Interface:** Updates in System Settings: Try it once, Keep it, Go back.
+- **Test first:** each line of the table fails on 0.0.1-dev.126 or has no test.
+- **Done when:** each of the ten has passed its test on the image, and problems 8 and 10 on a real computer too.
+- **Gate:** the sign-in image test; the report of P1.39. The website changes a verdict only after that.
+- **Breaking:** none.
+- **Rollback:** the website names the part that does not work.
+- **Effort:** L · **Depends on:** D79, D107, D108, D110, D111 · **Owner:** Sebastien Rousseau
+
+#### P1.41. Keys, Corners and the X
+
+- **Problem:** The keys followed niri, so Super and C did not copy, and nothing in the system showed why the X in the name of Beonux has four arms (D115, D116).
+- **Change:** Super with a letter is for apps. Super and Alt is for windows. Three corners show all windows, the windows of this app, and the desktop; for the desktop the picture of the windows parts in four and leaves along the arms of the X. The shell shows the shortcut that was used, for a second.
+- **State:** Partial. Written and tested on a virtual screen: beonux-makiniri 84a1b97ca and ded600ba7, beonux-shell 652a8ef96, beonux-settings 89e7716cb. Missing: a run on an image, the keys on an English, a German and a French keyboard, the corners in the Mac app, and a proof in Lean of the four parts.
+- **Files:** `mkosi.extra/usr/share/beonux/niri/config.kdl`, `docs/USER-MANUAL.md`, beonux-makiniri `part.rs`, `spring.rs`, `corners.rs`, beonux-shell `ShortcutOSD.qml`, beonux-settings `corners.rs`.
+- **Interface:** `show-desktop`, `show-app-windows`, `gestures { hot-corners { ... } }`, the event `BeonuxShortcutUsed`, the setting `osdShortcutEnabled`.
+- **Test first:** `parts_test.py` and the sign test in `hand_test.py` of beonux-makiniri; `expect_desktop` in `scripts/vm_settings.py`.
+- **Done when:** the image test passes, and a person copies, moves a window and opens each corner on a real computer.
+- **Gate:** the sign-in image test; the test that every shortcut has a name; the test that the manual lists them all.
+- **Breaking:** the keys of the development builds before it.
+- **Rollback:** the key table of 0.0.1-dev.154.
+- **Effort:** M · **Depends on:** D57, D115, D116 · **Owner:** Sebastien Rousseau
+
+#### P1.42. Touch Everywhere
+
+- **Problem:** Many controls were made for a mouse: too small for a finger, or reached only by a right click or a key (F280 to F282).
+- **Change:** Controls of 44 by 44 pixels, a long press where a right click works, and a keyboard on the screen in the person's own layout that opens in a field and nowhere else.
+- **State:** Partial. Written and tried with touches on a virtual screen: menus, launcher, clock, System Settings, GTK apps, lock and sign-in screen. Measured on 2026-12-29: every part of the launcher, control centre, notifications, clipboard, clock, power menu, processes and notes is at least 44 by 44, the Dock too. Missing: the bar (34 high), the workspace dots and the window's pill, which wait for the study (D89), and a real touch screen.
+- **Files:** beonux-shell, beonux-settings `style.css`, beonux-makiniri `linux/src/{touch,typing,asks}.rs`, `mkosi.extra/usr/share/beonux/theme/gtk-4.0/gtk.css`.
+- **Interface:** none new.
+- **Test first:** `touch_test.py`, `fingers_test.py` and `typing_test.py` of beonux-makiniri; `touch-room.test.mjs` of beonux-shell.
+- **Done when:** a person does the ten problems of P1.40 with fingers alone on a real touch screen.
+- **Gate:** those tests, and the report of P1.39.
+- **Breaking:** none.
+- **Rollback:** each control by itself.
+- **Effort:** M · **Depends on:** D89, D121 · **Owner:** Sebastien Rousseau
+
+#### P1.43. beonux-qr
+
+- **Problem:** The shell draws QR codes with two Go modules of others, while the owner has a QR library in Rust. Its repository stood outside the family.
+- **Change:** The library lives in beonux/beonux-qr and meets the standards (D119). When its 0.0.9 is ready, the shell calls it, with the text on standard input, in place of `yeqown/go-qrcode/v2` and its writer.
+- **State:** Partial. The repository exists since 2026-12-28, and Anneal proves one function of it. Before a release crates.io has to trust the new repository, which is a step of the owner.
+- **Files:** beonux-qr; beonux-shell `core/internal/qrcode`.
+- **Interface:** a program that reads the text and writes a picture.
+- **Test first:** the codes of both are read by the same reader and give the same text.
+- **Done when:** it meets the standards, and the shell draws its codes with it.
+- **Gate:** the checks of both repositories.
+- **Breaking:** none.
+- **Rollback:** the Go modules.
+- **Effort:** M · **Depends on:** D119, D120, P1.31 · **Owner:** Sebastien Rousseau
 
 #### P1.26. Tune and Measure
 
@@ -1717,13 +1990,27 @@ strip = true
 - **Rollback:** a platform without a passing test is not announced.
 - **Effort:** L · **Depends on:** D75, D76, P2.4 · **Owner:** Sebastien Rousseau
 
+#### P2.10. Passkeys Kept on This Computer
+
+- **Problem:** A website can ask for a passkey. In 0.0.1 a security key or a phone should answer in Chrome (by reading; not tested, so not promised). Beonux itself keeps none.
+- **Change:** Start from credentialsd (Rust, LGPL-3.0-only). We write the store that is missing there, sealed by the TPM, as a program of its own that speaks D-Bus, and our shell draws the window. `zbus` is the library to look at for D-Bus. Each new package needs the owner's approval by name, with the number of packages it brings.
+- **State:** Open. The portal for credentials was merged into xdg-desktop-portal on 2026-11-06 as an experiment and is not in the version of our image. Chrome does not use credentialsd.
+- **Files:** a repository of its own, which the owner has to create.
+- **Interface:** the portal for credentials; until Chrome uses it, a virtual USB key.
+- **Test first:** a test website in a virtual machine with a software TPM.
+- **Done when:** a website signs a person in with a passkey of this computer.
+- **Gate:** no program of the person opens the TPM or `/dev/uhid`, and a click alone never counts as proof of who it is.
+- **Breaking:** none.
+- **Rollback:** leave the program out; security keys and phones go on working.
+- **Effort:** L · **Depends on:** D117, D118, P1.40 · **Owner:** Sebastien Rousseau
+
 ### Release Map
 
 The owner decided on 2026-12-28 that nothing goes out before the image is ready (D84), so 1 January 2027 is no longer the date of 0.0.1, and `AGENTS.md` still names it. The targets after 0.0.1 are proposals that move with it. Versions step by 0.0.1.
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -1732,7 +2019,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 | 0.0.7 | P1 | P1.10, P1.26, P0.5 | Yes (tools move) | Performance and Resources | 2027-07 to 2027-08 |
 | 0.0.8 | P1 | P1.30, P1.1, P1.3, P1.4, P1.6, P1.7, P1.13, P1.16 | No | Product, DX and Observability; C1 | 2027-09 to 2027-10 |
 | 0.0.9 | P1 | P1.11 | No | Performance and Resources | 2027-11 to 2027-12 |
-| 2028 | P2 | P2.1, P2.2, P2.3, P2.4, P2.5, P2.6, P2.8, P2.9 | No | all | 2028 |
+| 2028 | P2 | P2.1, P2.2, P2.3, P2.4, P2.5, P2.6, P2.8, P2.9, P2.10 | No | all | 2028 |
 
 **Preview gates (D34, D37).** An image is published only when all six are green, the first five on the exact file being published:
 
@@ -1743,11 +2030,11 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 5. Tamper: a changed byte in `/usr` stops the start or is refused on reading.
 6. Core: Anneal verifies the whole `core` crate, with no taint and nothing excluded, at the commit the image was built from.
 
-**If a gate is red,** nothing goes out: source, website and image wait for each other (D84). Do not weaken a gate to meet a date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds three decisions of six. Anneal has now verified one real function, but a simple one: choosing a slot and permitting a disk to be erased will take more. No image date is given until those are proved and the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; since D85 the signing pipeline and Secure Boot belong to 0.0.1 too.
+**If a gate is red,** nothing goes out: source, website and image wait for each other (D84). Do not weaken a gate to meet a date. Update, rollback and tamper pass on the test image of CI run 52018691105, and sign-in passes except for the lock screen; install and core do not. The core holds all six decisions, and Anneal has verified each. No image date is given until the encrypted install passes in a virtual machine. The preview's bundle is signed by hand with the existing script; since D85 the signing pipeline and Secure Boot belong to 0.0.1 too.
 
 **On the launch day,** run the link checks of every repository again. Until then every address under beonux.com answers with the founder's homepage, so a link to a page that does not exist looks fine (the website's session, 2026-12-27).
 
-**This week:** version order, rollback choice and the trial decision are done and in use; next in P0.24, image match and permission to erase a disk; P0.6 and its install test, now that P0.8 and P0.9 pass in a virtual machine; beside them P0.22, P1.14, P0.10's keyboard fix, P0.21, P0.16, P0.19 and P1.25. No answer is needed from the owner for these.
+**This week:** all six decisions are proved, and five are in use; P0.6 and its install test, now that P0.8 and P0.9 pass in a virtual machine; beside them P0.22, P1.14, P0.10's keyboard fix, P0.21, P0.16, P0.19 and P1.25. No answer is needed from the owner for these.
 
 ## 8. Risks and Trade-offs
 
@@ -1795,7 +2082,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | UKI | 205.7 MiB | 150 MiB or less | 210 MiB |
 | Packages in the base | 584 | 420 or fewer | 590, then lowered with each cut |
 | Kernel, initrd and userspace to greeter | not measured | 3.0 s or less | 4.5 s |
-| Idle memory after sign-in | not measured | 650 MB or less | 900 MB |
+| Idle memory after sign-in | 881 to 941 MB (F132); each sign-in test now keeps a list of what every program takes (PSS) beside the total of `free -m` | less than 500 MB, counted as D47 says | 900 MB, once the list has shown what to cut |
 | Processes after sign-in | not measured | 90 or fewer | 120 |
 | Listening TCP and UDP sockets | not measured in the image | 0 | 1 |
 | Rollback after a broken update | not tested | automatic | more than 3 boots |
@@ -1838,7 +2125,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux-shell` | desktop shell, fork of DankMaterialShell | package at `e2c4522`, 6 behind; plus a vendored copy | two copies; 2 of the last 8 main runs failed | P1.13, P1.15, P1.20 |
 | `beonux-makiniri` | window manager: a Mac app, and the core of our own for Linux | not used yet | joined on 2026-12-27, not audited; its plan has its own scores | P1.35 |
 | `beonux-icons` | icon themes | package at `3fd23ae`, 3 behind | old generator still here | P1.12, P1.16 |
-| `beonux-decisions` | every decision, in Rust, with proofs | beonux-upgrade, by commit | holds version order, rollback choice and the trial decision | P0.24, P1.31 |
+| `beonux-decisions` | every decision, in Rust, with proofs | beonux-upgrade, by commit | holds version order, rollback choice, the trial, the disk, the image and the file decision | P0.24, P1.31 |
 | `beonux-fonts` | all fonts | the image takes its fonts from it since `a2f7f71` | not audited | P1.21 |
 | `beonux-upgrade` | update tool, Rust, 2,691 lines, no dependencies | package at `5dfb88c`, 8 behind, not on main | overlaps beonux-ctl; duplicates transfers and the health unit | P1.17, P1.21 |
 | `beonux-recovery` | recovery tool, bash | package at `b72c56a`, 5 behind | 313 lines of untyped shell for the worst moment | P1.17 |
@@ -1851,6 +2138,10 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux-press` | press kit | none | template proofs and fuzzing | P1.18, P1.19 |
 | `beonux.github.io` | website | none | template proofs and fuzzing | P1.18, P1.19 |
 | `.github` | organisation defaults | none | no settings file | P0.19 |
+| `beonux-common` | code that the apps share, in Rust | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-preview` | pictures and PDFs | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-video` | videos | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-music` | music | none yet | created on 2026-12-28, empty | P1.37 |
 
 **Order of dependency:** beonux-decisions feeds beonux-upgrade. beonux-fonts, beonux-icons, beonux-shell, beonux-settings, beonux-ai, beonux-plymouth, beonux-upgrade and beonux-recovery feed beonux-core; beonux-core feeds beonux-iso; the wiki, press kit and website describe the result. Release in that order.
 
@@ -1878,8 +2169,8 @@ Found by search and not opened, so Unverified:
 
 Carried from version 2, not reopened:
 
-- beonux Design Guidelines 0.0.4, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-design-guidelines-0.0.4.pdf
-- beonux Build Workbook 0.0.2, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-build-workbook-0.0.2.pdf
+- Beonux Design Guidelines 0.0.4, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-design-guidelines-0.0.4.pdf
+- Beonux Build Workbook 0.0.2, https://cloudcdn.pro/beonux-icons/v1/documents/beonux-build-workbook-0.0.2.pdf
 
 ## 14. Plan History
 

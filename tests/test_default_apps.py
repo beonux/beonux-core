@@ -3,6 +3,7 @@
 """Which programs a new account sees, and which ones run without being asked."""
 
 import configparser
+import hashlib
 import json
 import os
 import re
@@ -52,7 +53,7 @@ class DefaultAppsTests(unittest.TestCase):
         rules = ROOT / "mkosi.extra/etc/pam.d"
         login = (rules / "greetd").read_text(encoding="utf-8").splitlines()
         # The login screen itself never has a password to replace.
-        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired", "# It only"))]
+        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired", "# How long", "# It only"))]
         self.assertEqual([line.split() for line in login if "keyring" in line],
                          [["auth", "optional", "pam_gnome_keyring.so"], ["password", "optional", "pam_gnome_keyring.so", "use_authtok"],
                           ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])
@@ -62,6 +63,18 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("disable gnome-keyring-daemon.service", preset)
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
         self.assertIn("disable gcr-ssh-agent.socket", preset)
+
+    def test_a_new_password_is_long_enough(self):
+        """One letter was accepted (F274). The rule comes before the one that saves, and the factory password goes past it."""
+        etc = ROOT / "mkosi.extra/etc"
+        for name in ("greetd", "passwd"):
+            rules = [line.split()[1:3] for line in (etc / "pam.d" / name).read_text(encoding="utf-8").splitlines() if line.startswith("password")]
+            self.assertEqual([rule[0] for rule in rules], ["requisite", "include", "optional"], name)
+            self.assertEqual(rules[0][1], "pam_pwquality.so", name)
+        rule = (etc / "security/pwquality.conf.d/beonux.conf").read_text(encoding="utf-8")
+        self.assertRegex(rule, r"(?m)^minlen = 8$")
+        self.assertRegex(rule, r"(?m)^enforce_for_root$")
+        self.assertFalse((etc / "pam.d/chpasswd").exists())
 
     def test_the_store_gets_the_new_password(self):
         """PAM keeps the public password after a forced change, so the login screen signs in again with the new one."""
@@ -78,6 +91,58 @@ class DefaultAppsTests(unittest.TestCase):
         steps = [again.index(step) for step in ('GreeterState.newPassword === ""', "Greetd.cancelSession();", "Qt.callLater(", "startAuthSession(true);")]
         self.assertEqual(steps, sorted(steps))
 
+    def test_the_sign_in_screen_names_who_signs_in(self):
+        """With two people only the picture was there, and both had the same one. A box offered to sign in by itself."""
+        folder = ROOT / "packages/dux-greeter"
+        patch = (folder / "people.patch").read_text(encoding="utf-8")
+        self.assertIn("+                text: GreeterUsersService.displayName(GreeterState.username)", patch)
+        self.assertIn("+            visible: (root.host?.multipleUsersAvailable ?? false) && GreeterState.showPasswordInput", patch)
+        self.assertIn("+    readonly property bool autoLoginAvailable: false", patch)
+        recipe = (folder / "PKGBUILD").read_text(encoding="utf-8")
+        self.assertIn('patch -p1 -i "${srcdir}/people.patch"', recipe)
+        self.assertIn(hashlib.sha256(patch.encode()).hexdigest(), recipe)
+
+    def test_the_sign_in_screen_has_the_keyboard_of_the_desktop(self):
+        """Its own one had English letters only, so a password with an accent could not be typed by touch."""
+        folder = ROOT / "packages/dux-greeter"
+        recipe = (folder / "PKGBUILD").read_text(encoding="utf-8")
+        for file in ("overlay/Keyboard.qml", "quickshell/Common/TouchBoard.qml", "quickshell/Common/TouchKeyboard.js"):
+            name = file.rsplit("/", 1)[1]
+            self.assertIn(f'"{name}::https://raw.githubusercontent.com/beonux/beonux-shell/${{_shell}}/{file}"', recipe)
+            self.assertIn(f'"${{srcdir}}/{name}"', recipe)
+        sums = re.search(r"sha256sums=\((.*?)\)", recipe, re.DOTALL)[1].split()
+        self.assertEqual(len(sums), recipe.count("::https://raw") + recipe.count("::git+") + len(list(folder.glob("*.patch"))))
+
+    def test_the_group_of_the_wifi_service_exists(self):
+        """Without it a person who is no administrator could not join a network."""
+        self.assertIn("g network - -", (ROOT / "mkosi.extra/usr/lib/sysusers.d/beonux.conf").read_text(encoding="utf-8").splitlines())
+
+    def test_only_an_administrator_is_offered_the_installer(self):
+        """Others were told in the words of sudo that they may not."""
+        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
+        offer = login[login.index("    /dev/*)"):login.index("esac", login.index("    /dev/*)"))]
+        self.assertLess(offer.index("id -nG | grep -qw wheel"), offer.index("install -Dm0644"))
+
+    def test_five_passwords_may_be_wrong(self):
+        """The sign-in screen says how many there are, and reads the number in this file."""
+        rules = [line.split("=") for line in (ROOT / "mkosi.extra/etc/security/faillock.conf").read_text(
+            encoding="utf-8").splitlines() if line and not line.startswith("#")]
+        self.assertEqual([[word.strip() for word in rule] for rule in rules], [["deny", "5"]])
+
+    def test_a_locked_account_says_so(self):
+        """After five wrong passwords the right one is refused too. The login screen gave no reason (F265)."""
+        patch = (ROOT / "packages/dux-greeter/sign-in.patch").read_text(encoding="utf-8")
+        left, locked = (re.search(form, patch)[1] for form in (r"const left = /(.+)/i\.exec", r"else if \(/(.+)/i\.test"))
+        # The two lines of pam_faillock.
+        self.assertRegex("The account is locked due to 5 failed logins.", locked)
+        self.assertEqual(re.search(left, "(10 minutes left to unlock)")[1], "10")
+        self.assertEqual(re.search(left, "(1 minute left to unlock)")[1], "1")
+        heard = patch[patch.index("+            if (!responseRequired && GreeterState.hearLock(message)) {"):]
+        self.assertLess(heard.index("currentAuthMessage()"), heard.index("answerPasswordChange(message"))
+        theirs = "Too many failed attempts - account may be locked"  # its French is there already
+        for text in set(re.findall(r'^\+.*I18n\.tr\("([^"]+)"\)', patch, re.MULTILINE)) - {theirs}:
+            self.assertIn(f'+  "{text}": {{', patch, "it has no French text")
+
     def test_common_wifi_cards_have_their_firmware(self):
         """Without it the card is there and no network ever shows (D60)."""
         cards = {f"linux-firmware-{maker}" for maker in ("atheros", "broadcom", "mediatek", "realtek")}
@@ -86,7 +151,17 @@ class DefaultAppsTests(unittest.TestCase):
     def test_dock_holds_only_installed_apps(self):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))
-        self.assertEqual(session["dockPins"]["dock"], ["org.gnome.Nautilus", "kitty", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
+        pins = session["dockPins"]["dock"]
+        self.assertEqual(pins, ["org.gnome.Nautilus", "org.beonux.Browser", "kitty", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
+
+    def test_dock_keeps_a_place_for_a_browser(self):
+        """The order is the owner's: files, the launcher, the browser. Without a browser, the place opens the welcome."""
+        settings = json.loads((SHARE / "beonux/dms/settings.json").read_text(encoding="utf-8"))
+        order = settings["dockConfigs"][0]["order"]
+        self.assertEqual(order[:3], ["pin:org.gnome.Nautilus", "dock_launcher", "pin:kitty"])
+        entry = (SHARE / "applications/org.beonux.Browser.desktop").read_text(encoding="utf-8")
+        self.assertIn("\nExec=dms ipc call welcome open\n", entry)
+        self.assertIn("\nNoDisplay=true\n", entry)
 
     def test_one_settings_entry(self):
         """System Settings is the app of beonux-settings, from its own package. The shell offers none of its own."""
@@ -162,6 +237,29 @@ class DefaultAppsTests(unittest.TestCase):
         login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
         self.assertIn('@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");', login)
 
+    def test_controls_are_large_on_a_touch_screen(self):
+        """A finger needs 44. Lines of Files were 34, and its X 24."""
+        here = "/run/beonux/touch.css"
+        theme = SHARE / "beonux/theme/gtk-4.0"
+        sheet = (theme / "gtk.css").read_text(encoding="utf-8")
+        self.assertLess(sheet.index(f'@import url("file://{here}");'), sheet.index("{"), "GTK reads an import only at the start")
+        rule = (ROOT / "mkosi.extra/usr/lib/udev/rules.d/64-beonux-touch.rules").read_text(encoding="utf-8")
+        self.assertIn('ENV{ID_INPUT_TOUCHSCREEN}=="1"', rule)
+        self.assertIn(f"/usr/share/beonux/theme/gtk-4.0/touch.css {here}", rule)
+        always = (ROOT / "mkosi.extra/usr/lib/tmpfiles.d/beonux-touch.conf").read_text(encoding="utf-8")
+        self.assertIn(f"f {here} ", always)
+        large = (theme / "touch.css").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"min-height: (\d+)px", large)), {"34", "44"})
+        for control in ("headerbar button", "windowcontrols > button", "window .navigation-sidebar > row", "popover modelbutton"):
+            self.assertIn(control, large)
+
+    def test_the_launcher_sees_the_first_app(self):
+        """The shell watches only folders that are there when it starts, and Flatpak makes this one with its first app."""
+        made = (ROOT / "mkosi.extra/usr/lib/tmpfiles.d/beonux-apps.conf").read_text(encoding="utf-8")
+        folder = "/var/lib/flatpak/exports/share/applications"
+        for path in (folder, *map(str, Path(folder).parents[:3])):
+            self.assertIn(f"d {path} 0755 root root -\n", made)
+
     def test_terminal_opens_ready(self):
         """A window of Terminal is no login shell, so it had no prompt of ours, and zsh asked a new person questions."""
         zshrc = (ROOT / "mkosi.extra/etc/zsh/zshrc").read_text(encoding="utf-8")
@@ -188,11 +286,11 @@ class DefaultAppsTests(unittest.TestCase):
     def test_software_update_opens_one_window(self):
         """Its entry named a terminal and asked for another one, so two opened."""
         postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
-        command = postinst[postinst.index("sed -i -e 's/^Name=.*/Name=Software Update/'"):]
+        command = postinst[postinst.index("sed -i -e", postinst.index("applications/arch-update.desktop")):]
         rules = command[:command.index('"${ROOT}/usr/share/applications/arch-update.desktop"')].removeprefix("sed -i ")
         entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
         done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
-        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update",
+        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update", "Name[fr]=Mise à jour logicielle",
                                                     "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
 
     def test_headings_of_a_table_can_be_read(self):
@@ -205,12 +303,44 @@ class DefaultAppsTests(unittest.TestCase):
 
     def test_no_key_ends_the_session_at_once(self):
         """Signing out closes every app with what is not saved, so a key only opens the menu that asks."""
-        keys = dict(re.findall(r"(?m)^    (\S+)[^{\n]*\{ (.*); \}$", niri_config()))
+        keys = self.keys()
         self.assertNotIn("quit", keys.values())
-        self.assertEqual(keys["Mod+Shift+E"], keys["Ctrl+Alt+Delete"])
+        self.assertEqual(keys["Mod+Shift+Q"], keys["Ctrl+Alt+Delete"])
         self.assertIn('"lock" "lock"', keys["Mod+Escape"])
         for number in "12345":
-            self.assertEqual(keys[f"Mod+Shift+{number}"], f"move-column-to-workspace {number}")
+            self.assertEqual(keys[f"Mod+Alt+Ctrl+{number}"], f"move-column-to-workspace {number}")
+
+    @staticmethod
+    def keys():
+        """Every key of the desktop and what it does."""
+        return dict(re.findall(r"(?m)^    ((?:\w+\+)*\w+)(?: [a-z-]+=(?:\w+|\"[^\"]*\"))* \{ (.*); \}$", niri_config()))
+
+    def test_super_alone_stays_free_for_apps(self):
+        """Super and a letter is Control and that letter in an app, so only these few are the desktop's."""
+        self.assertIn("super-for-apps", niri_config())
+        alone = {key for key in self.keys() if re.fullmatch(r"Mod\+\w+", key)}
+        self.assertEqual(alone, {"Mod+Space", "Mod+Return", "Mod+Tab", "Mod+Q", "Mod+M", "Mod+H", "Mod+Escape"})
+
+    def test_what_is_typed_at_once_reaches_the_launcher(self):
+        """The key says that it opens something to type into; the letters wait for it."""
+        self.assertRegex(niri_config(), r"(?m)^    Mod\+Space .*types-into=true")
+
+    def test_every_shortcut_has_a_name(self):
+        """The sign on the screen and the page in Settings say what a key does."""
+        binds = niri_config().split("\nbinds {", 1)[1]
+        nameless = [line for line in binds.splitlines() if re.match(r"    \S*\+", line) and "hotkey-overlay-title" not in line]
+        self.assertEqual(nameless, [])
+
+    def test_the_manual_lists_every_shortcut(self):
+        """By the same names, so that a new key is not forgotten there."""
+        manual = (ROOT / "docs/USER-MANUAL.md").read_text(encoding="utf-8")
+        names = set(re.findall(r'(?m)^    \w+\+.*hotkey-overlay-title="([^"]+?)(?: \d)?"', niri_config()))
+        self.assertEqual([name for name in names if not re.search(rf"\| {re.escape(name)}(?:, by its number)? \|", manual)], [])
+
+    def test_the_corners_of_the_screen(self):
+        """All windows, the windows of this app, and the desktop."""
+        corners = re.search(r"hot-corners \{([^}]*)\}", niri_config())[1].split()
+        self.assertEqual(corners, ["bottom-left", '"windows"', "bottom-right", '"app"', "top-right", '"desktop"'])
 
     def test_nothing_checks_arch_packages(self):
         """beonux is updated as a whole image."""

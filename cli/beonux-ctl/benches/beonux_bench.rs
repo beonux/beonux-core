@@ -8,8 +8,8 @@
 use beonux_ctl::i18n::{format_message, translate, Locale, MessageKey};
 use beonux_ctl::{
     compare_versions, derive_account_name, escape_json, parse_os_release, parse_sha256sums,
-    parse_sysupdate_transfer, select_installer_image, valid_account_name, BootHealth, BootSlot,
-    BootState, CliOptions, DoctorSnapshot, PowerMode, StatusSnapshot,
+    parse_sysupdate_transfer, valid_account_name, BootHealth, BootSlot, BootState, CliOptions,
+    DoctorSnapshot, PowerMode, StatusSnapshot,
 };
 use std::hint::black_box;
 use std::time::Instant;
@@ -53,10 +53,6 @@ IMAGE_VERSION=\"0.0.1\"\n";
          {digest}  beonux-znver4_0.0.1.usr-verity-sig.raw.zst\n\
          {digest}  beonux-znver4_0.0.1.raw.zst\n"
     );
-    let installer_manifest = format!(
-        "{digest}  ./beonux-znver4_0.0.1.usr.raw.zst\n\
-         {digest}  ./beonux-znver4_0.0.1.raw.zst\n"
-    );
     let transfer_ini = "\
 [Transfer]\nProtectVersion=%A\n\
 [Source]\nType=url-file\nMatchPattern=%M_@v.usr.raw.zst\n\
@@ -91,13 +87,6 @@ IMAGE_VERSION=\"0.0.1\"\n";
 
     bench("parse_sha256sums (5 entries)", 25_000, || {
         let _ = black_box(parse_sha256sums(black_box(&sha_manifest)));
-    });
-
-    bench("select_installer_image", 25_000, || {
-        let _ = black_box(select_installer_image(
-            black_box(&installer_manifest),
-            black_box("beonux-znver4"),
-        ));
     });
 
     bench("compare_versions (rollover)", 100_000, || {

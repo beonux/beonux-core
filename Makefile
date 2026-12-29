@@ -1,7 +1,7 @@
 PROFILE ?= znver4
 VERSION ?= 0.0.1
 
-.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter iso test-vm clean
+.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter test-vm clean
 
 help:
 	@echo "Beonux Engineering & Build Targets:"
@@ -11,17 +11,19 @@ help:
 	@echo "  make test-vm            Boot Beonux in QEMU + OVMF + swtpm (PROFILE=$(PROFILE))"
 	@echo "  make test-vm CASE=...   Test signin, update, rollback or tamper on IMAGE=disk.raw (NEXT=folder)"
 	@echo "  make build              Build mkosi image (PROFILE=$(PROFILE), VERSION=$(VERSION))"
-	@echo "  make iso                Build Beonux Live/Install ISO (archiso, Desktop Edition)"
 	@echo "  make build-dux-greeter  Build pinned-source dux-greeter into mkosi.localrepo/"
 	@echo "  make clean              Remove build outputs and caches"
 
 check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
+	@python3 scripts/check-name.py
+	@python3 scripts/ecosystem.py check
 	@bash scripts/check.sh
 
 rustdoc:
 	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-ctl/Cargo.toml --no-deps
+	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-install/Cargo.toml --no-deps
 
 coverage:
 	@bash scripts/coverage.sh
@@ -31,6 +33,8 @@ test: check rustdoc
 	@python3 -m unittest discover -s tests -v
 	@cargo clippy --manifest-path cli/beonux-ctl/Cargo.toml --all-targets -- -D warnings
 	@cargo test --manifest-path cli/beonux-ctl/Cargo.toml --all-targets
+	@cargo clippy --manifest-path cli/beonux-install/Cargo.toml --all-targets -- -D warnings
+	@cargo test --manifest-path cli/beonux-install/Cargo.toml --all-targets
 
 docs:
 	@bash scripts/build-manual.sh
@@ -51,9 +55,6 @@ build-dux-greeter:
 
 build:
 	@bash scripts/build-local.sh "$(PROFILE)" "$(VERSION)"
-
-iso:
-	@sudo bash scripts/buildiso.sh -p desktop -v -w /tmp/beonux-archiso-work
 
 clean:
 	@rm -rf mkosi.output mkosi.builddir mkosi.cache mkosi.localrepo

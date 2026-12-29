@@ -4,7 +4,7 @@ Name=en* eth*
 [Network]
 DHCP=yes
 IPv6PrivacyExtensions=yes
-DNSOverTLS=opportunistic
+DNSOverTLS=no
 
 [DHCPv4]
 RouteMetric=100

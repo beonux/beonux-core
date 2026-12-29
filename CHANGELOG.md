@@ -4,4 +4,29 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Every colour of the terminal can be read, in both looks: 7 to 1 on its ground. The prompt had the colours of the dark look on the light one. The text editor's default colours reach it too; a colour scheme that a person chose stays.
+- The installer takes a "yes" for a yes when it asks whether the letters came out right, and says when it asks again.
+- The assistant knows more ways to ask what Beonux sends over the internet.
+- A tap on an app in the launcher starts it. It opened the menu of the right button.
+- The keyboard of the screen no longer rises into a picture of the screen.
+- System Settings says which keyboard the sign-in screen keeps when the password question is closed, and a search in a long list says when nothing matches.
+- Hold half as much memory in the window manager after signing in again: large pages of memory only where a program asks for them.
+- What lies behind the bar, the Dock and the menus is soft, like frosted glass.
+- The installer asks for the password itself, in English or French, and sudo adds no words of its own. After three wrong ones it says that nothing was changed.
+- The window that asks for a file starts in the home folder, and has larger lines and buttons on a computer with a touch screen.
+- The control centre has a tile for a picture of the screen, and every tile says its name.
+- The installer says when Beonux is on a disk already and its recovery key was not confirmed. Stopping it at the password no longer says that Beonux is installed.
+- What is typed right after Super and Space reaches the launcher. The first letters went to the window in use.
+- The launcher knows the assistant. The image had it in a folder where the shell did not look; the test of the image asks for it now.
+- Super with S, Z, A, F and X reaches the text editor and nothing else in the terminal, where it would paste, scroll or move a window.
+- With more than one person the sign-in screen names who signs in, and a touch on the name chooses someone else. Its box for an automatic sign-in, which did nothing, is gone.
+- The installer writes the disk in a unit of the system. Closing its window, or a terminal that fails, left half a system on the disk and said nothing. A dot every three seconds shows that it works.
+- The installer says the truth when it is stopped: that nothing was changed, or that Beonux is installed and the recovery key was not confirmed.
+- The launcher shows the first apps that a person installs without starting again.
+- A held key repeats after 400 ms, no longer 250.
+- Nothing stops the installer while it writes the disk: Control and C left a half-written disk and no word about it. Before that, its window says that nothing was changed. Its lines break between words, and its French is whole.
+- Start sooner: the first stage leaves out 19,829 files of documentation that were unpacked at every start, and the rules of AppArmor are translated once and then kept.
+- Write the name Beonux one way in every page, and check it with the other tests.
+- In the terminal a command with options, such as `cat -v`, `ps aux` or `find . -name`, runs the program that it names. The modern tools, which do not know those options, answer the plain commands.
+- Make lines, buttons and menus of GTK apps large enough for a finger on a computer with a touch screen.
 - Measure every Python script, also the ones that a test starts, and run each of their lines in a test. The scripts that test the image are run against a stand-in for QEMU.

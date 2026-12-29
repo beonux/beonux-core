@@ -22,7 +22,7 @@ fi
 cd "$ROOT_DIR"
 
 case "$PROFILE" in
-    x86-64-v3|x86-64-v4|znver4|installer) ;;
+    x86-64-v3|x86-64-v4|znver4) ;;
     *) echo "Unknown disk profile: $PROFILE" >&2; exit 2 ;;
 esac
 IMAGE_ID=$(sed -n 's/^ImageId=//p' "mkosi.profiles/$PROFILE/mkosi.conf")

@@ -14,6 +14,7 @@ Beonux Golden-Ratio (phi = 1.61803398875) Procedural 3D Architectural Wallpaper 
 import math
 import os
 import sys
+
 import numpy as np
 from PIL import Image
 

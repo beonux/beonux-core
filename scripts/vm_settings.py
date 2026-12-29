@@ -9,7 +9,7 @@ APP = "beonux-system-settings"
 HELPER = "/usr/libexec/beonux-settings-helper"
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
 SHORTCUTS = """binds {
-    Mod+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
+    Mod+Alt+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
     Mod+Shift+F9 hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
 }
 """
@@ -28,6 +28,12 @@ def windows(machine):
     return json.loads(machine.run(f"{SESSION} niri msg --json windows"))
 
 
+def shapes(machine):
+    """Return the size and column of each window. Where one stands on the screen is not said while all are shown."""
+    layouts = [window["layout"] for window in windows(machine)]
+    return [{key: value for key, value in layout.items() if key != "tile_pos_in_workspace_view"} for layout in layouts]
+
+
 def screen(machine, *wishes):
     """Give the screen another size or scale. At first the window shows its narrow layout, without the list."""
     for wish in wishes:
@@ -38,32 +44,88 @@ def screen(machine, *wishes):
 def expect_overview(machine):
     """The welcome promises all windows at once on Super and Tab. No window changes for it."""
     is_open = lambda: json.loads(machine.run(f"{SESSION} niri msg --json overview-state"))["is_open"]
-    before = [window["layout"] for window in windows(machine)]
+    before = shapes(machine)
     machine.press("meta_l", "tab")
     time.sleep(PATIENCE)
     machine.picture("overview")
-    if not is_open() or [window["layout"] for window in windows(machine)] != before:
+    if not is_open() or shapes(machine) != before:
         raise Failure("Super and Tab did not show all windows, or changed them")
     machine.press("esc")
     time.sleep(PATIENCE)
     if is_open():
         raise Failure("Escape did not leave the overview")
+    # Then the shell asks for soft glass behind its bar and dock.
+    if machine.run(f"{SESSION} dms blur check").strip() != "supported":
+        raise Failure("The window manager does not soften what lies behind the panels")
     expect_pill(machine)
+    expect_desktop(machine)
+
+
+def expect_desktop(machine):
+    """A shortcut moves the windows aside and shows its own name for a second. Escape brings them back."""
+    names = ("desktop-before", "shortcut-sign", "desktop", "desktop-after")
+    machine.screenshot(names[0])
+    machine.press("meta_l", "alt", "d")
+    # Each key goes down a tenth of a second after the one before.
+    time.sleep(0.5)
+    machine.screenshot(names[1])
+    time.sleep(3 * PATIENCE)
+    machine.screenshot(names[2])
+    machine.press("esc")
+    time.sleep(PATIENCE)
+    machine.screenshot(names[3])
+    before, sign, desktop, after = ((machine.results / f"{name}.png").read_bytes() for name in names)
+    if desktop in (before, after):
+        raise Failure("Super, Alt and D did not show the desktop, or Escape did not bring the windows back")
+    if sign == desktop:
+        raise Failure("The shortcut that was used was not shown")
 
 
 def expect_pill(machine):
     """What can be done with the window is offered while Super is held, and only then."""
     shots = {}
     machine.picture("pill-before")
-    machine.press("meta_l", hold=6 * PATIENCE)
+    # QEMU keeps the next key back for twice as long: once while this one is held, and once more after it.
+    machine.press("meta_l", hold=4 * PATIENCE)
     # One picture, not two that are the same: by the second the key may be up.
-    for name, wait in (("pill", 3), ("pill-after", 5)):
+    for name, wait in (("pill", 2), ("pill-after", 7)):
         time.sleep(wait * PATIENCE)
         machine.screenshot(name)
     for name in ("pill-before", "pill", "pill-after"):
         shots[name] = (machine.results / f"{name}.png").read_bytes()
     if shots["pill"] in (shots["pill-before"], shots["pill-after"]):
         raise Failure("Super was held and nothing was offered for the window")
+
+
+def expect_files(machine):
+    """The launcher finds a file by name, and only once a person lets Beonux read files."""
+    machine.run(f"{SESSION} sh -c 'mkdir -p ~/Documents && echo tree > ~/Documents/walnut.txt'")
+    asked = f"{SESSION} beonux-search --scope files --json --limit 20 -- walnut"
+    if json.loads(machine.run(asked, 60))["files_allowed"]:
+        raise Failure("Files are read before a person allows it")
+    for word, allowed in (("files-closed", "false"), ("files-open", "true")):
+        machine.run(f"{SESSION} beonux-assist policy --allow-read {allowed}")
+        machine.run(f"{SESSION} dms ipc call spotlight openQuery walnut")
+        time.sleep(2 * PATIENCE)
+        machine.picture(word)
+        machine.press("esc")
+        time.sleep(PATIENCE)
+    if not json.loads(machine.run(asked, 60))["results"]:
+        raise Failure("A file was not found after it was allowed")
+    machine.run(f"{SESSION} beonux-assist policy --allow-read false")
+
+
+def expect_help(machine):
+    """Without the model, the assistant answers how Beonux is used. The model once invented an app drawer and an App Store."""
+    found = machine.run(f"{SESSION} dms ipc call plugins list")
+    if "beonuxAI [loaded]" not in found:
+        raise Failure(f"The launcher cannot ask the assistant: {found}")
+    for question, right in (("How do I open an app?", "Super+Space"), ("How do I lock the screen?", "Super+Escape"),
+                            ("How do I close a window?", "Super+Q"), ("How do I install an app?", "Bazaar"),
+                            ("How do I update Beonux?", "Software Update")):
+        answer = json.loads(machine.run(f"{SESSION} beonux-assist ask --json '{question}'"))
+        if answer["source"] != "help" or right not in answer["answer"]:
+            raise Failure(f"{question} {answer}")
 
 
 def expect_app(machine):
@@ -76,6 +138,11 @@ def expect_app(machine):
     told = machine.run(f"{SESSION} dms ipc call settings values clockFormat,appearance,weatherPlace")
     if json.loads(told or "{}") != {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}:
         raise Failure(f"The desktop does not tell the values of its settings: {told!r}")
+    # Apps follow the size of text, there and back. gsettings writes 1.15 as 1.1499999999999999, and 1.25 as it is.
+    for size in ("1.25", "1"):
+        machine.run(f"{SESSION} dms ipc call settings set fontScale {size}")
+        machine.wait_for("the size of text in apps",
+                         f"{SESSION} gsettings get org.gnome.desktop.interface text-scaling-factor | grep -qE '^{size}([.]0)?$'", 15)
     machine.run(f"{SESSION} {APP} check", 60)
     before = len(windows(machine))
     machine.run(f"{SESSION} dms ipc call settings openWith wallpaper_folders")
@@ -97,6 +164,8 @@ def expect_app(machine):
     if len(own) != 1 or len(windows(machine)) != before + 1:
         raise Failure(f"System Settings has {len(own)} windows")
     expect_overview(machine)
+    expect_files(machine)
+    expect_help(machine)
     # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
     # screen both come to 1165 and a part, which one may round up and the other down.
     wide = machine.run(f"{APP} size").split()[0]
@@ -121,6 +190,10 @@ def expect_people(machine):
     """An administrator can add and remove people. A new person must choose a password of their own."""
     machine.run(f"printf welcome1 | {HELPER} people add dora 'Dora Test' person", 60)
     machine.run("passwd -S dora | grep -q 1970-01-01 && ! id -nG dora | grep -qw wheel && test -d /home/dora")
+    # Everybody can join a Wi-Fi network, and only an administrator is offered the installer.
+    machine.run("runuser -u dora -- busctl call net.connman.iwd / org.freedesktop.DBus.ObjectManager GetManagedObjects")
+    machine.run("runuser -u dora -- env HOME=/home/dora USER=dora /usr/libexec/beonux-first-login")
+    machine.run("test -d /home/dora/.config && test ! -e /home/dora/.local/share/applications/org.beonux.Install.desktop")
     machine.run(f"printf welcome1 | {HELPER} people add nadia 'Nadia Test' administrator", 60)
     machine.run("id -nG nadia | grep -qw wheel")
     machine.run(f"! printf welcome1 | {HELPER} people add ../x Bad person")
@@ -143,7 +216,69 @@ def expect_vpn(machine):
     machine.run("! ls /etc/systemd/network | grep beonux-vpn")
 
 
+def expect_names(machine):
+    """The network looks up names. With private lookups on, Cloudflare does, encrypted; off again, nothing is left."""
+    shipped = "! resolvectl status | grep -E '1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback'"
+    machine.run(shipped)
+    machine.run(f"{HELPER} names private")
+    machine.run("resolvectl dns | grep '^Global:' | grep -q '1.1.1.1#cloudflare-dns.com'")
+    machine.run("resolvectl domain | grep -q '^Global:.*~[.]' && resolvectl dnsovertls | grep -q '^Global: yes'")
+    machine.run(f"{HELPER} names network && test ! -e /etc/systemd/resolved.conf.d/20-beonux-private.conf")
+    machine.run(shipped)
+    machine.run("pkaction --verbose --action-id org.beonux.settings.names | grep -q 'implicit active: *auth_admin_keep'")
+
+
+def expect_keyboard(machine):
+    """A layout chosen in System Settings is the one of the sign-in screen too, and counts at once.
+
+    The installer needs this for the passphrase, which the disk hears next.
+    """
+    machine.run("cp -a /etc/vconsole.conf /run/vconsole.conf")
+    machine.run(f"! {HELPER} keyboard german && {HELPER} keyboard ru && grep -qx XKBLAYOUT=us,ru /etc/vconsole.conf")
+    machine.run(f"{HELPER} keyboard de && grep -qx XKBLAYOUT=de /etc/vconsole.conf")
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host "
+                "kitty --class typed sh -c 'read -r keys; echo \"$keys\" > ~/typed'")
+    machine.wait_for("the window for the keys", f"{SESSION} niri msg --json windows | grep -q '\"typed\"'", 30)
+    time.sleep(2 * PATIENCE)
+    for key in ("y", "z", "ret"):
+        machine.press(key)
+    machine.wait_for("the letters of a German keyboard", "grep -qx zy /home/beonux/typed", 15)
+    machine.run("cp -a /run/vconsole.conf /etc/vconsole.conf && rm /run/vconsole.conf /home/beonux/typed")
+
+
+def expect_sharing(machine):
+    """A call may show a screen or one window. The person chooses in the launcher, where a window comes before everything."""
+    asked = (f"{SESSION} busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop "
+             "org.freedesktop.portal.ScreenCast AvailableSourceTypes")
+    machine.wait_for("the offer of screens and windows to share", f"{asked} | grep -qx 'u 3'", 30)
+    machine.run("test -x \"$(sed -n 's/^chooser_cmd=//p' /etc/xdg/xdg-desktop-portal-wlr/config)\"")
+    session = f"{SESSION} sh -c"
+    machine.run(f"{session} 'printf \"Monitor: Virtual-1 Test\\nWindow: Walnut (1)\\n\" | /usr/libexec/beonux-share-choice > ~/shared' "
+                ">/dev/null 2>&1 &")
+    time.sleep(3 * PATIENCE)
+    machine.picture("share")
+    machine.press("ret")
+    machine.wait_for("the choice", "grep -qx 'Window: Walnut (1)' /home/beonux/shared", 15)
+    machine.run("rm /home/beonux/shared")
+
+
+def alerts(machine):
+    """The app and the title of each alert since the first sign-in. The desktop writes them down a moment later."""
+    kept = json.loads(machine.run("cat /home/beonux/.cache/dms/notification_history.json 2>/dev/null || echo '{}'"))
+    return [f"{alert['appName']}: {alert['summary']}" for alert in kept.get("notifications", [])]
+
+
+def expect_calm(machine):
+    """Nothing asked for attention since the first sign-in. An alert of an app is shown and kept."""
+    if alerts(machine):
+        raise Failure(f"A new system interrupts the person: {alerts(machine)}")
+    machine.run(f"{SESSION} gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
+                "--method org.freedesktop.Notifications.Notify Chat 0 '' 'A test' 'Is anybody there?' '[]' '{}' 5000")
+    machine.picture("alert")
+    machine.wait_for("the alert among those that were kept", "grep -q 'A test' /home/beonux/.cache/dms/notification_history.json", 15)
+
+
 def expect_settings(machine):
     """Everything above, one after the other."""
-    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn):
+    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
         check(machine)

@@ -2,18 +2,18 @@
 format = "$directory$git_branch$git_status$rust$golang$python$nodejs$cmd_duration$line_break$character"
 
 [character]
-success_symbol = "[❯](bold #5ad08f)"
-error_symbol = "[❯](bold #ff8d80)"
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
 
 [directory]
-style = "bold #9ca2ff"
+style = "bold blue"
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
-style = "bold #a99bf0"
+style = "bold purple"
 format = "[$symbol$branch]($style) "
 
 [cmd_duration]
 min_time = 500
-style = "bold #f2b451"
+style = "bold yellow"

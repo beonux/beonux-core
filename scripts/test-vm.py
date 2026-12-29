@@ -19,8 +19,15 @@ import threading
 import time
 from pathlib import Path
 
+from vm_drivers import expect_drivers
+from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
+from vm_memory import report as report_memory
+from vm_screens import expect_editor, expect_screens
 from vm_settings import expect_settings
+from vm_times import open_app
+from vm_times import restart as timed_restart
+from vm_times import sign_in as timed_sign_in
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -169,8 +176,14 @@ def sign_in(machine):
     machine.run("systemctl restart greetd")
     machine.picture("greeter-again")
     refuse(machine, ["beonux"], "new-password")
+    refuse(machine, ["abcdefg"], "too-short")
     refuse(machine, ["correcthorse", "correcthouse"], "slip")
     # After a slip the screen asks for the new password again, not for the old one.
+    choose_password(machine)
+
+
+def choose_password(machine):
+    """Give the new password twice, and wait for the desktop."""
     for answer in ("correcthorse", "correcthorse"):
         machine.type(answer)
         time.sleep(4 * PATIENCE)
@@ -186,8 +199,8 @@ def sign_in_again(machine, password):
                     "niri msg action quit --skip-confirmation")
     machine.wait_for("the end of the session", "! pgrep -u beonux")
     machine.picture("signed-out")
-    machine.type(password)
-    machine.wait_for("the desktop", "pgrep -u beonux -x makiniri", 90)
+    timed_sign_in(machine, password)
+    machine.run("pgrep -u beonux -x makiniri")
     expect_open_store(machine)
 
 
@@ -195,27 +208,39 @@ def keep_the_store(machine):
     """The store opens with the password the person chose, and follows it when they choose another."""
     expect_open_store(machine)
     sign_in_again(machine, "correcthorse")
+    machine.run("! printf '%s\\n' correcthorse abcdefg abcdefg | "
+                "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
     machine.run("printf '%s\\n' correcthorse batterystaple batterystaple | "
                 "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
     sign_in_again(machine, "batterystaple")
+
+
+def close_welcome(machine, ask):
+    """Wait until the welcome is the only window, and close it."""
+    machine.wait_for("the welcome", f"test \"$({ask} niri msg --json windows | grep -oE '\"title\":\"[^\"]*\"')\" = "
+                     "'\"title\":\"Welcome\"'", 30)
+    machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
+                f"do {ask} niri msg action close-window --id $id; done")
+    machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
 
 
 def show_a_window(machine):
     """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
     ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
     # A new account starts with the welcome open, and with nothing else.
-    machine.wait_for("the welcome", f"test \"$({ask} niri msg --json windows | grep -oE '\"title\":\"[^\"]*\"')\" = "
-                     "'\"title\":\"Welcome\"'", 30)
-    machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
-                f"do {ask} niri msg action close-window --id $id; done")
-    machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
+    close_welcome(machine, ask)
     # It was seen, so it does not come back. What's New waits for the next version, and a test build is none.
     machine.wait_for("the note that it was seen", "cd /home/beonux/.config/dms && test -e .firstlaunch && "
                      f"test -e .changelog-{version(machine).partition('-')[0]}", 20)
     time.sleep(2 * PATIENCE)
     machine.picture("empty")
+    # The place of the browser in the dock opens the welcome again, which has the button to install one.
+    machine.run(f"{ask} $(sed -n 's/^Exec=//p' /usr/share/applications/org.beonux.Browser.desktop)")
+    machine.wait_for("the welcome again", f"{ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 30)
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
     machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
+    # The welcome lies above all windows, so it goes for the first app that is opened.
+    machine.wait_for("the end of the welcome", f"! {ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 20)
     machine.picture("window")
     windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
     if len(windows) != 1:
@@ -234,10 +259,12 @@ def case_signin(machine, _release):
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
     machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep -E '(beonux-seed-config|podman).*Failed'")
+    # Without containers Podman does nothing. At sign-out it could keep the session open.
+    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep podman | grep -v 'unmet condition'")
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
-    print(f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}", flush=True)
+    report_memory(machine)
     # Whoever is signed in may look for updates. Ask from the account's own services, where the shell runs: a plain
     # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
     answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
@@ -245,13 +272,39 @@ def case_signin(machine, _release):
                          "org.freedesktop.sysupdate1.Target CheckNew 2>&1 || true")
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
+    # Nothing installs a new version by itself.
+    machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
+    # The shell sees the first app that a person installs.
+    machine.run("test -d /home/beonux/.local/share/flatpak/exports/share/applications")
+    machine.run("test -d /var/lib/flatpak/exports/share/applications")
+    # This disk is as the image was written, like a USB key: the installer is among the apps.
+    machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)
+    expect_drivers(machine)
     expect_hidden_system(machine)
     expect_printing(machine)
     show_a_window(machine)
     expect_settings(machine)
+    expect_editor(machine)
     expect_closed_network(machine)
     keep_the_store(machine)
+    time.sleep(2 * PATIENCE)
+    open_app(machine)
+
+
+def case_screens(machine, _release):
+    """A second screen beside the first one: the keys go across, and windows find their place again."""
+    if not RENDER:
+        raise Failure("This needs a render node: sudo modprobe vgem, and access to /dev/dri/renderD*")
+    machine.screens = 2
+    machine.start()
+    machine.wait_for("the login screen", "systemctl is-active -q greetd")
+    machine.picture("greeter")
+    machine.type("beonux")
+    time.sleep(4 * PATIENCE)
+    choose_password(machine)
+    close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
+    expect_screens(machine)
 
 
 def case_update(machine, release):
@@ -271,18 +324,48 @@ def case_update(machine, release):
     print("Refused an update signed by a stranger")
 
     release.offer(machine, release.sign("trusted-again"))
-    print(machine.run("beonux-update --try-once", 600))
-    machine.restart()
+    # What the button of the update window starts, after the password.
+    machine.run("/usr/libexec/beonux-settings-helper version try", 600)
+    timed_restart(machine, "an update")
     if version(machine) != release.version:
         raise Failure(f"Expected {release.version} to start, found {version(machine)}")
     expect_trial(machine, passes=True)
     machine.wait_for("the approval", "systemctl is-active systemd-bless-boot.service")
     if on_trial(machine):
         raise Failure("The boot check passed, but the update is still on trial")
-    machine.run("beonux-update --keep", 60)
-    machine.restart()
-    if version(machine) != release.version:
-        raise Failure("The update did not stay after it was kept")
+    # What the buttons Keep it and Go back of System Settings start.
+    for way, expected, what, wrong in (
+        ("keep", release.version, "a plain restart", "The update did not stay after it was kept"),
+        ("back", old, "going back", "The version before did not come back when it was asked for")):
+        machine.run(f"/usr/libexec/beonux-settings-helper version {way}", 60)
+        timed_restart(machine, what)
+        if version(machine) != expected:
+            raise Failure(wrong)
+    machine.run("grep -qx keep /home/beonux/file")
+
+
+def break_login(machine, broken):
+    """Make the login screen crash on one version only."""
+    machine.run("mkdir -p /etc/systemd/system/greetd.service.d && printf '%s\\n' '[Service]' "
+                f"'ExecStartPre=/usr/bin/bash -c \"! grep -q {broken} /usr/lib/os-release\"' "
+                "> /etc/systemd/system/greetd.service.d/zz-test.conf")
+
+
+def case_trial(machine, release):
+    """The way people take: a broken version is tried in one start, and the old one is back at the next."""
+    machine.start()
+    old = version(machine)
+    leave_file(machine)
+    expect_trial(machine, passes=True)
+    break_login(machine, release.version)
+    release.offer(machine, release.sign("trusted"))
+    print(machine.run("beonux-update --try-once", 600))
+    for expected, passes in ((release.version, False), (old, True), (old, True)):
+        machine.restart()
+        found = version(machine)
+        if found != expected:
+            raise Failure(f"Expected {expected} to start, found {found}")
+        expect_trial(machine, passes=passes)
     machine.run("grep -qx keep /home/beonux/file")
 
 
@@ -292,10 +375,7 @@ def case_rollback(machine, release):
     old = version(machine)
     leave_file(machine)
     expect_trial(machine, passes=True)
-    # The login screen crashes on the new version only.
-    machine.run("mkdir -p /etc/systemd/system/greetd.service.d && printf '%s\\n' '[Service]' "
-                f"'ExecStartPre=/usr/bin/bash -c \"! grep -q {release.version} /usr/lib/os-release\"' "
-                "> /etc/systemd/system/greetd.service.d/zz-test.conf")
+    break_login(machine, release.version)
     release.offer(machine, release.sign("trusted"))
     print(machine.run("beonux-upgrade apply", 600))
     for attempt in range(1, 4):
@@ -323,9 +403,7 @@ def case_tamper(machine, _release):
     block = 20000
     read = f"dd if=/dev/mapper/usr of=/dev/null bs=4096 skip={block} count=1 iflag=direct"
     machine.run(read)
-    machine.shell.sendall(b"systemctl poweroff\n")
-    machine.process.wait(timeout=120 * PATIENCE)
-    machine.close()
+    machine.power_off()
     offset = part["start"] * table["sectorsize"] + block * 4096
     with machine.disk.open("r+b") as disk:
         disk.seek(offset)
@@ -341,6 +419,39 @@ def case_tamper(machine, _release):
     if status == 0:
         raise Failure("A changed block was read as if nothing had happened")
     print(f"The changed block was refused: {output}")
+
+
+def case_install(machine, _release):
+    """Our installer, started from a USB key, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
+    key, of_key = install(machine)
+
+    def open_with(name, *secrets, pause=0):
+        """Type each secret when the start screen asks. The last one can take a person a while."""
+        for number, secret in enumerate(secrets, 1):
+            wait_for_question(machine, f"{name}-{number}")
+            time.sleep(pause if number == len(secrets) else 0)
+            machine.type(secret.translate(GERMAN))
+
+    # Three wrong answers must not end the question, and neither must the 90 seconds that systemd gives a disk.
+    machine.start(answer=lambda: open_with("passphrase", WRONG, WRONG, WRONG, PASS, pause=95))
+    # The keyboard of the question is also the one of the installed system.
+    machine.run("grep -qx XKBLAYOUT=de /etc/vconsole.conf")
+    machine.run("test ! -e /etc/only-on-the-key")
+    machine.run("grep -qx LANG=fr_FR.UTF-8 /etc/locale.conf && locale -a | grep -qix fr_FR.utf8")
+    machine.run("echo LANG=en_GB.UTF-8 > /etc/locale.conf")
+    expect_own_secrets(machine, of_key)
+    # The first start makes the account, and the root shell is there before that.
+    machine.wait_for("the first account", "systemctl is-active beonux-create-account && getent passwd beonux", 60)
+    # Here the installer would find no other disk, and is not offered.
+    # Nobody has replaced the public password yet, so a session of this account is refused. This opens none.
+    machine.run("install -d -o beonux /run/first && setpriv --reuid=beonux --regid=beonux --init-groups "
+                "env HOME=/run/first USER=beonux /usr/libexec/beonux-first-login")
+    machine.run("test -d /run/first/.config && test ! -e /run/first/.local/share/applications/org.beonux.Install.desktop")
+    leave_file(machine)
+    expect_trial(machine, passes=True)
+    expect_encrypted(machine)
+    machine.start(answer=lambda: open_with("recovery", key))
+    machine.run("grep -qx keep /home/beonux/file")
 
 
 def log_of(machine):
@@ -362,7 +473,7 @@ def main():
     parser.add_argument("results", type=Path, help="where to keep the logs and screenshots")
     parser.add_argument("--next", type=Path, help="the folder that holds a newer build, for update and rollback")
     args = parser.parse_args()
-    if args.case in ("update", "rollback") and not args.next:
+    if args.case in ("update", "rollback", "trial") and not args.next:
         parser.error(f"{args.case} needs --next")
     args.results.mkdir(parents=True, exist_ok=True)
     sys.stdout.reconfigure(line_buffering=True)

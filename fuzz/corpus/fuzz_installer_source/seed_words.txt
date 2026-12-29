@@ -1,0 +1,1 @@
+root=gpt-auto usrhash=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef quiet

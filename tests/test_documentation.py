@@ -4,8 +4,8 @@
 import ast
 import glob
 import os
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 

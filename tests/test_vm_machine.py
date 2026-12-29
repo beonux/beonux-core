@@ -1,6 +1,7 @@
 """vm_machine.py: one computer that is started, asked, typed at and switched off, with a stand-in for QEMU."""
 
 import base64
+import re
 import subprocess
 import tempfile
 import unittest
@@ -170,6 +171,26 @@ class TestMachine(WithMachine):
         self.machine.close()
         self.assertEqual((self.computers[1].code, self.machine.process), (-9, None))
 
+    def test_a_second_disk_no_serial_line_and_an_answer(self):
+        """The question at the start is answered before the shell is asked, and the computer goes off when told."""
+        self.machine.disks, self.machine.serial = [self.folder / "more.raw"], False
+        self.machine.start(answer=lambda: self.machine.type("a-b"))
+        command = " ".join(self.computers[0].command)
+        self.assertRegex(command, "disk.raw -drive if=virtio,format=raw,file=[^ ]*/more.raw ")
+        self.assertIn("-serial none", command)
+        self.assertEqual(self.computers[0].monitor.keys(), [["a"], ["minus"], ["b"], ["ret"]])
+        self.machine.power_off()
+        self.assertEqual((self.computers[0].code, self.machine.process), (0, None))
+
+    def test_a_usb_key_can_be_the_first_disk(self):
+        """The other disks stay where they are."""
+        self.machine.disks, self.machine.usb = [self.folder / "more.raw"], True
+        self.machine.start()
+        command = " ".join(self.computers[0].command)
+        self.assertRegex(command, "if=none,id=key,format=raw,file=[^ ]*/disk.raw -device qemu-xhci -device usb-storage,")
+        self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
+        self.machine.close()
+
     def test_keys_and_clicks_reach_the_computer(self):
         """Capitals need Shift, and a click is given in thousandths of the screen."""
         self.machine.start()
@@ -222,6 +243,27 @@ class TestMachineWithGraphics(WithMachine):
         self.machine.screenshot("shot")
         self.assertTrue((self.results / "shot.png").read_bytes().startswith(b"\x89PNG"))
         self.assertNotIn("screendump", [name for name, _ in self.computers[0].monitor.given])
+        self.assertNotIn("head=1", command)
+
+    def test_a_second_screen_has_a_server_of_its_own(self):
+        """That is what makes it connected, and where its pictures come from."""
+        self.machine.screens = 2
+        self.machine.start()
+        command = " ".join(self.computers[0].command)
+        for part in ("max_outputs=2", "vnc,display=gpu,head=0", f"-vnc unix:{self.folder}/vnc1,display=gpu,head=1"):
+            self.assertIn(part, command)
+        screen = Screen(self.folder / "vnc1")
+        self.addCleanup(screen.end)
+        self.machine.screenshot("beside", 1)
+        self.assertTrue((self.results / "beside.png").exists())
+
+    def test_a_second_screen_is_plugged_in_by_a_viewer_with_a_size(self):
+        """QEMU shows a screen as empty until somebody says how large it is."""
+        screen = Screen(self.folder / "vnc1")
+        self.addCleanup(screen.end)
+        self.machine.plug_in(1)
+        screen.end()
+        self.assertEqual(screen.sizes, [(1280, 800, 1, 0, 0, 0, 1280, 800, 0)])
 
 
 class TestConnect(unittest.TestCase):

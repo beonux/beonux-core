@@ -5,6 +5,7 @@ import hashlib
 import http.client
 import http.server
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -17,7 +18,7 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_settings = sys.modules["vm_settings"]
+vm_screens, vm_settings, vm_times = (sys.modules[f"vm_{name}"] for name in ("screens", "settings", "times"))
 Failure = vm_machine.Failure
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
@@ -42,7 +43,7 @@ class WithGuest(unittest.TestCase):
         warnings.simplefilter("ignore", ResourceWarning)
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.clock = Clock()
-        for module in (test_vm, vm_settings, vm_machine):
+        for module in (test_vm, vm_screens, vm_settings, vm_times, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
         self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
         self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))
@@ -86,10 +87,10 @@ class WithGuest(unittest.TestCase):
         guest = self.guest(name)
         guest.broken = broken or {}
         guest.write_disk()
-        release = self.release(f"{name}-release") if case in ("update", "rollback") else None
+        release = self.release(f"{name}-release") if case in ("update", "rollback", "trial") else None
         if release:
             guest.site = release.site
-        if case == "rollback":
+        if case in ("rollback", "trial"):
             guest.healthy = {"0.0.1"}
         test_vm.CASES[case](guest, release)
         return guest
@@ -148,14 +149,20 @@ class TestSignIn(WithGuest):
         """The public password opens nothing. The person's own one does, also after a change."""
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
-        self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "correcthorse", "batterystaple"])
+        self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "abcdefg", "correcthorse", "correcthouse", "correcthorse",
+                                         "correcthorse", "dyz", "ixszsaccorrecthorse", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
-        self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "slip", "desktop"])
-        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "settings-light", "signed-out"}, set(shots))
+        self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "too-short", "slip"])
+        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out"}, set(shots))
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
         self.assertIn("Memory with an idle desktop", self.said.getvalue())
+        self.assertIn("   100.0 MB  quickshell\n    50.0 MB  kernel:Slab\n     3.0 MB  python3 ×2\n", self.said.getvalue())
+        self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 3)
+        times = (guest.results / "times").read_text(encoding="utf-8").splitlines()
+        self.assertRegex(times[0], "^Virtual computer, 4 processors, 4 GB, (KVM|emulated), on ")
+        self.assertEqual([line.split("  ")[-1] for line in times[1:]], [
+            *["from the password to the desktop"] * 2, "from Return in the launcher to the window of an app"])
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""
@@ -167,6 +174,7 @@ class TestSignIn(WithGuest):
         for words, broken in (
             ("The desktop opened after: wrong", {"pgrep -u beonux": (0, "42")}),
             ("Something listens on the network:\ntcp 0.0.0.0:22", {"ss -Htulnp": "tcp 0.0.0.0:22"}),
+            ("The image lacks parts that computers need:\nsound: firmware cirrus/", {"modinfo": "sound: firmware cirrus/"}),
             ("Looking for updates needs a password: Access denied", {"CheckNew": "Access denied"}),
             (r"Files would show partitions of the system: \['/dev/vda3='\]", {"UDISKS_IGNORE": "/dev/vda2=1\n/dev/vda3="}),
             (r"Files would show partitions of the system: \['/dev/vda2=1'\]", {"UDISKS_IGNORE": "/dev/vda2=1"}),
@@ -187,19 +195,64 @@ class TestSignIn(WithGuest):
             test_vm.show_a_window(guest)
         self.fails("signin", "System Settings has 0 windows", {"settings openWith": ""})
 
+    def test_an_alert_that_nobody_asked_for_is_seen(self):
+        """A new system asks for nothing."""
+        guest = self.guest()
+        guest.alerts = [{"appName": "Shop", "summary": "Buy now"}]
+        with self.assertRaisesRegex(Failure, "interrupts the person: .*Shop: Buy now"):
+            vm_settings.expect_calm(guest)
+
+    def test_files_are_found_only_after_leave(self):
+        """Files read before that, and a search that finds nothing after it, both fail."""
+        guest = self.guest("files")
+        vm_settings.expect_files(guest)
+        self.assertEqual((guest.files, list(dict.fromkeys(guest.shots))), (False, ["files-closed", "files-open"]))
+        for name, words, files in (("early", "before a person allows it", '{"files_allowed": true}'),
+                                   ("none", "not found after it was allowed", '{"files_allowed": false, "results": []}')):
+            with self.assertRaisesRegex(Failure, words):
+                vm_settings.expect_files(self.guest(f"files-{name}", **{"beonux-search": files}))
+
+    def test_the_launcher_must_know_the_assistant(self):
+        """The image once had it in a folder where the shell did not look, and switched off."""
+        for told in ("No plugins available", "beonuxAI [disabled]"):
+            with self.subTest(told=told), self.assertRaisesRegex(Failure, "cannot ask the assistant"):
+                vm_settings.expect_help(self.guest(told[:4], **{"plugins list": told}))
+
+    def test_the_assistant_must_know_beonux(self):
+        """A model that answers, and a sheet that names another key, both fail."""
+        for source, answer in (("local-llm", "Super+Space"), ("help", "Tap the app drawer.")):
+            told = json.dumps({"source": source, "answer": answer})
+            with self.subTest(source=source), self.assertRaisesRegex(Failure, "How do I open an app"):
+                vm_settings.expect_help(self.guest(f"help-{source}", **{"beonux-assist ask": told}))
+
     def test_the_overview_must_open_change_nothing_and_close(self):
         """And what can be done with a window is offered only while Super is held."""
         shown, changed = "Super and Tab did not show all windows, or changed them", iter(range(9))
         for words, broken in (
             (shown, {"overview-state": '{"is_open": false}'}),
-            (shown, {"niri msg --json windows": lambda _: f'[{{"layout": {next(changed)}}}]'}),
+            (shown, {"niri msg --json windows": lambda _: f'[{{"layout": {{"at": {next(changed)}}}}}]'}),
             ("Escape did not leave the overview", {"overview-state": '{"is_open": true}'}),
+            ("does not soften", {"dms blur check": "unsupported"}),
         ):
             with self.subTest(words=words), self.assertRaisesRegex(Failure, words):
                 vm_settings.expect_overview(self.guest(f"overview-{len(list(self.folder.iterdir()))}", **broken))
+        # Where a window stands is not said while all are shown, and is no change.
+        places = iter(["[8, 42]", "null"])
+        window = '[{"layout": {"tile_size": [610, 700], "tile_pos_in_workspace_view": %s}}]'
+        guest = self.guest("place", **{"niri msg --json windows": lambda _: window % next(places)})
+        self.assertEqual(vm_settings.shapes(guest), vm_settings.shapes(guest))
         guest = self.guest("pill")
         with (mock.patch.object(guest, "press"), self.assertRaisesRegex(Failure, "nothing was offered for the window")):
             vm_settings.expect_pill(guest)
+
+    def test_the_desktop_must_show_and_so_must_the_shortcut(self):
+        """No key at all, and a window manager that tells nobody of the key, both fail."""
+        guest = self.guest("desktop")
+        with mock.patch.object(guest, "press"), self.assertRaisesRegex(Failure, "did not show the desktop"):
+            vm_settings.expect_desktop(guest)
+        with mock.patch.object(guest, "press", lambda *keys: setattr(guest, "aside", "esc" not in keys)):
+            with self.assertRaisesRegex(Failure, "was not shown"):
+                vm_settings.expect_desktop(guest)
 
 
 class TestUpdates(WithGuest):
@@ -222,11 +275,14 @@ class TestUpdates(WithGuest):
         for command in self.gpg:
             self.assertEqual(command[command.index("--faked-system-time") + 1], f"{int(self.clock.now) - 86400}!")
 
-    def test_the_new_version_starts_and_stays(self):
+    def test_the_new_version_starts_and_stays_until_a_person_goes_back(self):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
-        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.2", 3, b"trusted-again"))
+        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 4, b"trusted-again"))
         self.assertIn("Refused an update signed by a stranger", self.said.getvalue())
+        times = (guest.results / "times").read_text(encoding="utf-8")
+        for what in ("an update", "a plain restart", "going back"):
+            self.assertRegex(times, rf" s  {what}, until the sign-in screen\n")
 
     def test_an_update_that_goes_wrong_is_seen(self):
         """Each step has its own reason."""
@@ -245,6 +301,9 @@ class TestUpdates(WithGuest):
         found = iter(["0.0.1", "0.0.2", "0.0.2", "0.0.1"])
         self.fails("update", "The update did not stay after it was kept", {
             "echo $IMAGE_VERSION": lambda _: next(found)})
+        found_later = iter(["0.0.1", *["0.0.2"] * 4])
+        self.fails("update", "The version before did not come back", {
+            "echo $IMAGE_VERSION": lambda _: next(found_later)})
 
     def test_a_broken_update_is_given_up(self):
         """Three tries, then the old system with its files."""
@@ -255,6 +314,15 @@ class TestUpdates(WithGuest):
             found = iter(["0.0.1"])
             self.fails("rollback", words, {"echo $IMAGE_VERSION": lambda _, found=found, v=version: next(found, v or "0.0.2")})
         self.fails("rollback", "The broken update was approved", {"ls /efi/EFI/Linux": "beonux_0.0.2.efi"})
+
+    def test_a_broken_version_is_tried_once(self):
+        """Then the old one is back, and stays."""
+        guest = self.run_case("trial")
+        self.assertEqual((guest.version, guest.starts), ("0.0.1", 4))
+        for words, versions in (("Expected 0.0.2 to start, found 0.0.1", ("0.0.1", "0.0.1")),
+                                ("Expected 0.0.1 to start, found 0.0.2", ("0.0.1", "0.0.2", "0.0.2"))):
+            found = iter(versions)
+            self.fails("trial", words, {"echo $IMAGE_VERSION": lambda _, found=found: next(found)})
 
     def test_a_changed_block_is_refused(self):
         """The whole sector is changed on the disk, and the kernel must refuse it, at the start or when it is read."""

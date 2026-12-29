@@ -10,18 +10,26 @@ license=('MIT')
 depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
-# The shell commit whose icon list the login screen shares; its package installs the drawings.
-_shell=2ae8a44740d9b1713e297280dd7b87d075da7808
+# The shell commit whose icon list and keyboard the login screen shares; its package installs the drawings.
+_shell=fbcfc0aaf266ffa19ca7b3cd8669ddddfb9aa669
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
         "symbol.patch"
-        "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json")
+        "people.patch"
+        "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json"
+        "Keyboard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/Keyboard.qml"
+        "TouchBoard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchBoard.qml"
+        "TouchKeyboard.js::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchKeyboard.js")
 sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
-            'a603448027f784a49b718f4f63eec011460661caa314bfe07fafcb54becb893d'
-            'd1be26a95be38e49351500f37830818dde2cb84d35f5daff82ed53dd229bb873'
-            'f48ccb9e81e0b543aae6e7c55886a8c9a1082b49c71e4b1875dea3a443cad29e')
+            '2323dc32911c4d8c429b240f30ddb605112d48ad3ea4888bc02f4ae2b542492b'
+            '425859e2f7779264bd61ab0b6cd1e9a2bb12f7c3d0f8ee8f7f462969ac93a167'
+            'bc7828880b115049a7701bc8186c6124e3c48f74ff2ebca23ef0b7f5ed22ba77'
+            '363adebe4d43e58508c42737e9cc3e2e5a4df49e7e179d6345354d1e0d7c1837'
+            '185a958ef11890aefbf4f72531da42e5ba0cca304de1c2762ab55d32bef19a33'
+            '26fc45b22553170e95da358662f4960e5a8c4ccd6230902277fb81506f5aebec'
+            '9263b57486e675fdab99983ff4447e5486a6b59b644a8bcdde80118aa5a63a0d')
 
 prepare() {
     cd "${srcdir}/${pkgname}"
@@ -29,10 +37,12 @@ prepare() {
     git submodule update --init --recursive
     # The login screen uses the installed Beonux fonts and icons, so no typeface is bundled.
     patch -p1 -i "${srcdir}/beonux-fonts.patch"
-    # One account is selected by itself, and an expired password is replaced on the login screen.
+    # One account is selected by itself, an expired password is replaced, and a locked account says so.
     patch -p1 -i "${srcdir}/sign-in.patch"
     # A person without a picture gets our bare symbol, not one in a circle.
     patch -p1 -i "${srcdir}/symbol.patch"
+    # The screen names who signs in, and no stranger can choose that it opens without a password.
+    patch -p1 -i "${srcdir}/people.patch"
     # The weather starts in London, as on the desktop.
     local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
     grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
@@ -41,6 +51,20 @@ prepare() {
     local field=quickshell/Modules/Greetd/GreeterAuthWidget.qml
     grep -q 'root.contained ? Theme.outline :' "$field"
     sed -i 's/root.contained ? Theme.outline :/root.contained ? Theme.surfaceVariantText :/' "$field"
+    # The password field has the 13 px corner of our scale, as on the lock screen.
+    grep -q 'radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)' "$field"
+    sed -i 's/radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)/radius: 13/' "$field"
+    # The small lock stands on the tile of Beonux, as on the lock screen: its corner is 0.236 of its side.
+    grep -q '^                    DMaterialShape {$' "$field" && grep -q '^                        shape: root.morphShape$' "$field"
+    sed -i -e 's/^                    DMaterialShape {$/                    Rectangle {/' \
+        -e 's/^                        shape: root.morphShape$/                        radius: width * 0.236/' "$field"
+    # A finger finds each button in the field, which is 55 high.
+    grep -q 'buttonSize: Theme.buttonHeightXS$' "$field"
+    sed -i 's/buttonSize: Theme.buttonHeightXS$/buttonSize: 44/' "$field"
+    # The keyboard for a finger is the one of the desktop, in the person's own layout.
+    cp "${srcdir}/TouchBoard.qml" "${srcdir}/TouchKeyboard.js" quickshell/Common/
+    cp "${srcdir}/Keyboard.qml" dux-qml-common/DCommon/Session/
+    rm dux-qml-common/DCommon/Session/{CustomButtonKeyboard,ExpressiveKeyboardKey}.qml
     # Bold is the real Bold of our fonts. From 700 on Qt adds a bold of its own to it.
     local style=dux-qml-common/DCommon/Common/Style.qml
     grep -q 'Math.min(Font.Black, weight + fontWeight' "$style"

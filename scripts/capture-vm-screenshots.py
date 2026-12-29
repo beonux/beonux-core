@@ -135,6 +135,12 @@ class VncClient:
         """Close the underlying VNC Unix socket."""
         self.sock.close()
 
+    def plug_in(self, width: int, height: int) -> None:
+        """State the size of this viewer. QEMU then connects the screen, and it stays connected."""
+        screen = struct.pack(">IHHHHI", 0, 0, 0, width, height, 0)
+        self.sock.sendall(struct.pack(">BxHHBx", 251, width, height, 1) + screen)
+        time.sleep(1)
+
     def click(self, x: int, y: int) -> None:
         """Move the VNC pointer to `(x, y)` and perform a primary mouse click."""
         self.sock.sendall(struct.pack(">BBHH", 5, 0, x, y))
@@ -331,10 +337,10 @@ def main() -> int:
         ("03-desktop-dusk.png", None, None, 2.0, None),
         ("04-launcher.png", ["meta_l", "spc"], None, 1.5, ["esc"]),
         ("05-control-centre.png", None, (1152, 22), 1.5, ["esc"]),
-        ("06-notifications.png", ["meta_l", "n"], None, 1.5, ["esc"]),
+        ("06-notifications.png", ["meta_l", "alt", "i"], None, 1.5, ["esc"]),
         ("07-overview.png", ["meta_l", "tab"], None, 1.5, ["meta_l", "tab"]),
         ("08-terminal-kitty.png", ["meta_l", "ret"], None, 2.0, None),
-        ("09-files-yazi.png", ["meta_l", "e"], None, 2.0, None),
+        ("09-files-yazi.png", ["meta_l", "alt", "e"], None, 2.0, None),
         ("10-power-menu.png", ["ctrl", "alt", "delete"], None, 1.5, None),
     ]
 

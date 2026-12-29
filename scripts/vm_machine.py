@@ -95,15 +95,20 @@ class Machine:
         self.starts = 0
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
+        self.disks, self.serial = [], True  # more disks, and whether there is a serial line
+        self.usb = False  # whether the first disk is a USB key
+        self.screens = 1
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
         self.code, variables = firmware()
         self.variables = work / "vars.fd"
         shutil.copyfile(variables, self.variables)
 
-    def start(self, seconds=180):
-        """Switch the computer on and wait for its root shell."""
+    def start(self, seconds=180, answer=None):
+        """Switch the computer on, let `answer` reply to its questions, and wait for its root shell."""
         self.power_on()
+        if answer:
+            answer()
         end = time.monotonic() + seconds * PATIENCE
         while True:
             # Whatever is sent before the shell is ready can be lost, so keep asking.
@@ -126,17 +131,22 @@ class Machine:
             "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
-            "-drive", f"if=virtio,format=raw,file={self.disk}",
+            *(["-drive", f"if=none,id=key,format=raw,file={self.disk}", "-device", "qemu-xhci",
+               "-device", "usb-storage,drive=key,removable=on"] if self.usb else []),
+            *(word for disk in [*([] if self.usb else [self.disk]), *self.disks]
+              for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
-            "-vga", "none", "-device", "virtio-vga-gl" if RENDER else "virtio-vga", "-no-reboot",
-            "-serial", f"file:{log}",
+            "-vga", "none", "-device", f"virtio-vga-gl,id=gpu,max_outputs={self.screens}" if RENDER else "virtio-vga", "-no-reboot",
+            "-serial", f"file:{log}" if self.serial else "none",
             "-device", "virtio-serial",
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
             "-device", f"virtserialport,chardev=shell,name={PORT}",
             "-qmp", f"unix:{sockets['monitor']},server=on,wait=off",
             # Accelerated pictures can only be read over VNC.
-            *(["-vnc", f"unix:{self.work / 'vnc'}", "-device", "virtio-tablet-pci"] if RENDER else []),
+            *(["-device", "virtio-tablet-pci"] if RENDER else []),
+            *(word for which in range(self.screens if RENDER else 0)
+              for word in ("-vnc", f"unix:{self.work / 'vnc'}{which or ''},display=gpu,head={which}")),
             *credential("systemd.extra-unit.beonux-test-shell.service", SHELL_UNIT),
             *credential("systemd.unit-dropin.sysinit.target", SHELL_WANTED),
         ]
@@ -158,10 +168,18 @@ class Machine:
                 return
         raise Failure("QEMU closed its monitor. See qemu.log.")
 
-    def screenshot(self, name):
-        """Save what the screen shows."""
+    def plug_in(self, which, size=(1280, 800)):
+        """Connect one more screen of the graphics card. Only the first one is there from the start."""
+        viewer = vnc_client()(f"{self.work / 'vnc'}{which}")
+        try:
+            viewer.plug_in(*size)
+        finally:
+            viewer.close()
+
+    def screenshot(self, name, which=0):
+        """Save what the screen shows, or another one with accelerated pictures."""
         if RENDER:
-            viewer = vnc_client()(str(self.work / "vnc"))
+            viewer = vnc_client()(f"{self.work / 'vnc'}{which or ''}")
             try:
                 viewer.screendump(str(self.results / f"{name}.png"))
             finally:
@@ -196,7 +214,7 @@ class Machine:
     def type(self, text):
         """Type on the keyboard, then press Enter."""
         for char in text + "\n":
-            keys = {"\n": ["ret"], " ": ["spc"]}.get(char, [char.lower()])
+            keys = {"\n": ["ret"], " ": ["spc"], "-": ["minus"], "/": ["slash"]}.get(char, [char.lower()])
             keys = ["shift", *keys] if char.isupper() else keys
             self.press(*keys)
 
@@ -245,6 +263,12 @@ class Machine:
         self.process.wait(timeout=120 * PATIENCE)
         self.close()
         self.start()
+
+    def power_off(self):
+        """Shut down the way a person would."""
+        self.shell.sendall(b"systemctl poweroff\n")
+        self.process.wait(timeout=120 * PATIENCE)
+        self.close()
 
     def close(self):
         """Switch the computer off."""

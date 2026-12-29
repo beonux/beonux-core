@@ -1,0 +1,28 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# The installer lives in this repository, so it is built from the files beside this recipe.
+pkgname=beonux-install
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Puts the running Beonux on a disk and encrypts it"
+arch=('x86_64')
+url="https://github.com/beonux/beonux-core"
+license=('MIT OR Apache-2.0')
+depends=('btrfs-progs' 'coreutils' 'cryptsetup' 'findutils' 'systemd' 'tar' 'util-linux' 'zstd')
+makedepends=('cargo' 'git')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+
+# The one dependency, beonux-decisions, is pinned by commit in Cargo.lock.
+prepare() {
+    cargo fetch --locked --manifest-path "$startdir/../../cli/beonux-install/Cargo.toml"
+}
+
+build() {
+    cargo build --release --locked --offline --target-dir "$srcdir/target" \
+        --manifest-path "$startdir/../../cli/beonux-install/Cargo.toml"
+}
+
+package() {
+    install -Dm755 "$srcdir/target/release/beonux-install" "$pkgdir/usr/bin/beonux-install"
+    install -Dm644 "$startdir/../../LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

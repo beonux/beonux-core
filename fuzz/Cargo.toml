@@ -10,6 +10,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 beonux-ctl = { path = "../cli/beonux-ctl" }
+beonux-install = { path = "../cli/beonux-install" }
 
 [[bin]]
 name = "fuzz_os_release"
@@ -47,8 +48,15 @@ doc = false
 bench = false
 
 [[bin]]
-name = "fuzz_installer_manifest"
-path = "fuzz_targets/fuzz_installer_manifest.rs"
+name = "fuzz_installer_source"
+path = "fuzz_targets/fuzz_installer_source.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_installer_disks"
+path = "fuzz_targets/fuzz_installer_disks.rs"
 test = false
 doc = false
 bench = false

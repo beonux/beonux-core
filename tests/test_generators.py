@@ -120,8 +120,8 @@ class TestBeonuxGenerators(unittest.TestCase):
     def test_installer_and_clusterfuzzlite_files_present(self):
         """Run `test_installer_and_clusterfuzzlite_files_present`."""
         required = [
-            "mkosi.profiles/installer/mkosi.conf",
-            "mkosi.profiles/installer/extra/usr/bin/beonux-install",
+            "mkosi.finalize",
+            "mkosi.extra/usr/share/beonux/install/40-root.conf",
             "mkosi.profiles/container/mkosi.conf",
             ".clusterfuzzlite/project.yaml",
             ".clusterfuzzlite/Dockerfile",
@@ -191,7 +191,7 @@ class TestBeonuxGenerators(unittest.TestCase):
         self.assertEqual(dms_settings["controlCenterColumns"], 4)
         self.assertEqual(
             [w["id"] for w in dms_settings["controlCenterWidgets"]],
-            ["wifi", "bluetooth", "doNotDisturb", "darkMode", "lock", "power", "brightnessSlider", "volumeSlider"],
+            ["wifi", "bluetooth", "doNotDisturb", "darkMode", "screenshot", "edit", "lock", "power", "brightnessSlider", "volumeSlider"],
         )
         self.assertTrue(dms_settings["updaterUseCustomCommand"])
         self.assertEqual(dms_settings["updaterCustomCommand"], "/usr/local/bin/beonux-update")

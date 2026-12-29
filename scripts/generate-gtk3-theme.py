@@ -12,13 +12,13 @@ from pathlib import Path
 # "chosen" is behind the name of the chosen volume in Disks, which draws a pale veil over its empty part.
 COLOURS = {
     "light": {"white": "#FFFFFF", "window": "#F2ECE3", "side": "#FBF8F3", "raised": "#FFFFFF",
-              "top": "#F1EAE0", "fg": "#2A2320", "quiet": "#564B43",
+              "top": "#F1EAE0", "fg": "#2A2320", "quiet": "#4A403A",
               "accent": "#3E429A", "on": "#FFFFFF", "button": "#3E429A", "red": "#961F17", "redtext": "#961F17", "ok": "#175933",
               "warn": "#724300", "line": "rgba(74,58,46,0.18)", "edge": "#7F726A",
               "chosen": "#1D2160"},
     "dark": {"white": "#FFFFFF", "window": "#0D0D18", "side": "#16172A", "raised": "#1D1E33",
              "top": "#1E1D33", "fg": "#F1F0F8", "quiet": "#B4B4CE",
-             "accent": "#9CA2FF", "on": "#0D0D18", "button": "#4448C1", "red": "#961F17", "redtext": "#FF8D80", "ok": "#5AD08F",
+             "accent": "#ACB2FF", "on": "#0D0D18", "button": "#4448C1", "red": "#961F17", "redtext": "#FF8D80", "ok": "#5AD08F",
              "warn": "#F2B451", "line": "rgba(168,172,230,0.18)", "edge": "#8C8FB5",
              "chosen": "#4448C1"},
 }
@@ -56,11 +56,13 @@ def also_in_background(sheet):
     return "".join(p if p.startswith("/*") else re.sub(r"([^{}]+?)\s*\{", lambda m: "\n" + widen(m), p) for p in parts)
 
 
-def build(rules, themes):
-    """Write both sheets and the name of each theme."""
+def build(rules, touch, themes):
+    """Write both sheets, the larger controls for a finger and the name of each theme."""
     sheet = also_in_background(rules.read_text(encoding="utf-8"))
     for name, mode, base in (("gtk", "light", "gtk-contained"), ("gtk-dark", "dark", "gtk-contained-dark")):
         start = f'@import url("resource:///org/gtk/libgtk/theme/Adwaita/{base}.css");\n'
+        # Empty, or touch.css on a computer with a touch screen.
+        start += '@import url("file:///run/beonux/touch-gtk3.css");\n'
         folder = themes / "Beonux/gtk-3.0"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{name}.css").write_text(start + colours(mode) + "\n" + sheet, encoding="utf-8")
@@ -68,6 +70,7 @@ def build(rules, themes):
         folder = themes / "Beonux/gtk-4.0"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{name}.css").write_text(f'@import url("resource:///org/gtk/libgtk/theme/Default/{name}.css");\n', encoding="utf-8")
+    (themes / "Beonux/gtk-3.0/touch.css").write_text(also_in_background(touch.read_text(encoding="utf-8")), encoding="utf-8")
     # The windows for files and for printing only know the name of a theme. This one is dark whatever they ask for.
     for version in ("gtk-3.0", "gtk-4.0"):
         folder = themes / "Beonux-dark" / version
@@ -81,4 +84,5 @@ def build(rules, themes):
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
-    build(root / "scripts/gtk3-theme.css", Path(sys.argv[1]) if len(sys.argv) > 1 else root / "mkosi.extra/usr/share/themes")
+    build(root / "scripts/gtk3-theme.css", root / "scripts/gtk3-touch.css",
+          Path(sys.argv[1]) if len(sys.argv) > 1 else root / "mkosi.extra/usr/share/themes")

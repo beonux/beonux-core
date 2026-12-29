@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# The window of the installer: it asks who you are, installs, and stays open so that the last words can be read.
+set -uo pipefail
+
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+  fr*)
+    title='Installer Beonux'
+    erased='Ce programme installe Beonux sur un disque de cet ordinateur. Tout le contenu de ce disque sera effacé.'
+    choice='Vous choisissez le disque, et rien n’est écrit avant que vous tapiez EFFACER.'
+    password='Tapez votre mot de passe et appuyez sur Entrée. Il ne s’affiche pas.'
+    question='Mot de passe : '
+    wrong='Ce mot de passe n’est pas le bon. Essayez encore.'
+    refused='Le mot de passe était faux trois fois.'
+    stopped='L’installation a été arrêtée. Rien n’a été modifié.'
+    installed='Beonux est installé et votre phrase secrète l’ouvre. Vous n’avez pas confirmé la clé de récupération.'
+    again='Beonux est déjà sur un disque de cet ordinateur, mais sa clé de récupération n’a pas été confirmée. Une nouvelle installation en donne une autre.'
+    close='Appuyez sur Entrée pour fermer cette fenêtre. '
+    ;;
+  *)
+    title='Install Beonux'
+    erased='This puts Beonux on a disk of this computer. Everything on that disk is erased.'
+    choice='You choose the disk, and nothing is written before you type ERASE.'
+    password='Type your password and press Return. It is not shown.'
+    question='Password: '
+    wrong='That password is not right. Try again.'
+    refused='The password was wrong three times.'
+    stopped='The installation was stopped. Nothing was changed.'
+    installed='Beonux is installed and your passphrase opens it. You have not confirmed the recovery key.'
+    again='Beonux is on a disk of this computer already, but its recovery key was not confirmed. Installing it again gives a new one.'
+    close='Press Return to close this window. '
+    ;;
+esac
+
+# The welcome of a new account lies above every window, and would cover the recovery key.
+dms ipc call welcome close >/dev/null 2>&1
+
+# A terminal cuts a long line in the middle of a word, so break it between words.
+folded() {
+  local wide word line=''
+  read -r _ wide < <(stty size 2>/dev/null)
+  for word in $1; do
+    if [[ -n "$line" ]] && ((${#line} + ${#word} + 1 > ${wide:-80})); then
+      printf '%s\n' "$line"
+      line="$word"
+    else
+      line="${line:+$line }$word"
+    fi
+  done
+  printf '%s\n' "$line"
+}
+
+printf '\e]2;%s\a' "$title"
+mark="${BEONUX_INSTALLED:-/run/beonux-installed}"
+[[ -e "$mark" ]] && folded "$again" && echo
+folded "$erased"
+folded "$choice"
+echo
+folded "$password"
+# Control and C stop the questions, never the writing. sudo gives beonux-install a terminal of its own, so they reach
+# this window only at the password; after that the exit status says it: 130.
+early=''
+trap 'early=1' INT
+notes="$(mktemp -d)"
+trap 'rm -rf "$notes"' EXIT
+touch "$notes/asked"
+# The password first, by itself: until it is right, nothing was done, whatever sudo says about it in English.
+if BEONUX_ASKED="$notes/asked" BEONUX_WRONG="$wrong" BEONUX_QUESTION="$question" \
+  SUDO_ASKPASS="${BEONUX_ASK:-/usr/libexec/beonux-ask}" sudo -A -v 2>"$notes/said"; then
+  sudo /usr/bin/beonux-install
+  code=$?
+else
+  code=130
+  if [[ -z "$early" ]]; then
+    if (($(wc -l <"$notes/asked") >= 3)); then folded "$refused"; else cat "$notes/said"; fi
+  fi
+  early=1
+fi
+if [[ -n "$early" ]] || ((code == 130)); then
+  # At the password this run has done nothing, and the mark is from the one before.
+  [[ -z "$early" && -e "$mark" ]] && stopped="$installed"
+  echo
+  folded "$stopped"
+fi
+echo
+read -rp "$close" _

@@ -2,7 +2,9 @@
 Type=Application
 Name=Neovim
 GenericName=Text Editor
+GenericName[fr]=Éditeur de texte
 Comment=Edit text files
+Comment[fr]=Modifier des fichiers texte
 # GTK cannot start a terminal program in kitty by itself.
 Exec=kitty -e nvim %F
 Icon=nvim

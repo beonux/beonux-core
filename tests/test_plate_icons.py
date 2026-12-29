@@ -77,12 +77,35 @@ class PlateIcons(unittest.TestCase):
         self.assertEqual(text.count('id="bg"'), 1)
         self.assertEqual(text.count('id="logo-bg"'), 1)
 
-    def test_a_png_logo_is_copied_whole(self):
-        """The picture goes in byte for byte."""
-        self.app("editor")
-        self.write("icons/hicolor/128x128/apps/editor.png", PIXEL)
+    def test_an_app_with_only_a_picture_gets_a_drawing_of_ours(self):
+        """Its own pixels would blur. The dark theme takes the drawing from the other one, unless it has its own."""
+        self.app("nvim")
+        self.write("icons/hicolor/128x128/apps/nvim.png", PIXEL)
+        self.write("icons/beonux/scalable/apps/accessories-text-editor.svg", b"ours")
         plate_icons.main(self.root)
-        self.assertIn(base64.b64encode(PIXEL).decode(), self.plated("editor").read_text())
+        self.assertEqual(self.plated("nvim").read_bytes(), b"ours")
+        self.assertFalse(self.plated("nvim", "beonux-dark").is_symlink())
+        self.plated("nvim").unlink()
+        self.write("icons/beonux-dark/scalable/apps/accessories-text-editor.svg", b"dark")
+        plate_icons.main(self.root)
+        self.assertEqual(self.plated("nvim", "beonux-dark").read_bytes(), b"dark")
+
+    def test_a_drawing_of_ours_that_is_gone_stops_the_build(self):
+        """The link would lead nowhere."""
+        self.app("nvim")
+        with self.assertRaisesRegex(SystemExit, "no drawing 'accessories-text-editor' for 'nvim'"):
+            plate_icons.main(self.root)
+
+    def test_a_picture_in_the_themes_stops_the_build(self):
+        """As a file, or inside a drawing. The list and the cache of a theme are neither."""
+        self.write("icons/beonux/index.theme", b"[Icon Theme]")
+        self.write("icons/beonux/icon-theme.cache", b"\xff\xfe")
+        plate_icons.main(self.root)
+        for name, data in (("a.png", PIXEL), ("b.svg", b'<svg><image href="data:"/></svg>')):
+            file = self.write(f"icons/beonux-dark/scalable/apps/{name}", data)
+            with self.subTest(name=name), self.assertRaisesRegex(SystemExit, f"{name} is made of pixels"):
+                plate_icons.main(self.root)
+            file.unlink()
 
     def test_our_own_drawings_are_left_alone(self):
         """An app with a Beonux icon keeps it."""
@@ -108,20 +131,21 @@ class PlateIcons(unittest.TestCase):
         self.assertIn("translate(30.6262 47.3131) scale(0.667477)",
                       plate_icons.drawing('<svg width="100" height="50"><path d="M0 0"/></svg>'))
 
-    def test_a_file_that_is_no_picture_stops_the_build(self):
+    def test_a_file_that_is_no_drawing_stops_the_build(self):
         """A damaged logo would leave the app without an icon."""
-        for name, words in (("broken.svg", "a logo is not an SVG drawing"), ("broken.png", "a logo is not a PNG file")):
-            with self.subTest(name=name), self.assertRaisesRegex(SystemExit, words):
-                plate_icons.plate(TILE, self.write(name, b"nothing"))
+        with self.assertRaisesRegex(SystemExit, "a logo is not an SVG drawing"):
+            plate_icons.plate(TILE, self.write("broken.svg", b"nothing"))
 
     def test_the_program_plates_the_image_it_is_given(self):
-        """As the image build calls it. The larger of two pictures is taken."""
-        self.app("editor")
-        self.write("icons/hicolor/16x16/apps/editor.png", PIXEL)
-        self.write("pixmaps/editor.png", PIXEL[:16] + (64).to_bytes(4, "big") * 2 + PIXEL[24:])
+        """As the image build calls it. An app with only a picture must be named first."""
+        self.app("shop")
+        self.write("icons/hicolor/scalable/apps/shop.svg", LOGO.encode())
         done = subprocess.run([sys.executable, SCRIPT, self.root], capture_output=True, text=True, check=True)
-        self.assertEqual(done.stdout, "plate-icons: editor from usr/share/pixmaps/editor.png\n")
-        self.assertIn('<image width="64" height="64"', self.plated("editor").read_text())
+        self.assertEqual(done.stdout, "plate-icons: shop from usr/share/icons/hicolor/scalable/apps/shop.svg\n")
+        self.app("editor")
+        self.write("icons/hicolor/128x128/apps/editor.png", PIXEL)
+        with self.assertRaisesRegex(SystemExit, "no drawn logo found for the icon 'editor'"):
+            plate_icons.main(self.root)
 
 
 if __name__ == "__main__":

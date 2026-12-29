@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# The question for the password, in place of sudo's own: sudo adds English words around any other. The answer goes to
+# sudo through its pipe and nowhere else. beonux-install-window says the words, and counts how often this asked.
+[[ -s "$BEONUX_ASKED" ]] && printf '%s\n' "$BEONUX_WRONG" >/dev/tty
+echo >>"$BEONUX_ASKED"
+printf '%s' "$BEONUX_QUESTION" >/dev/tty
+IFS= read -rs answer </dev/tty
+echo >/dev/tty
+printf '%s\n' "$answer"

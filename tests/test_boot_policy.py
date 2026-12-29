@@ -1,7 +1,9 @@
 """Regression checks for update targeting and boot approval."""
 import configparser
-from pathlib import Path
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,6 +57,13 @@ class BootPolicyTests(unittest.TestCase):
         steps = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
         self.assertIn('ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"', steps)
 
+    def test_no_company_is_asked_for_names(self):
+        """Without the empty line systemd would fall back to servers of its own choice."""
+        text = "".join(path.read_text(encoding="utf-8") for path in
+                       sorted((ROOT / "mkosi.extra/etc/systemd").glob("*/*.conf")))
+        self.assertIn("\nFallbackDNS=\n", text)
+        self.assertNotIn("\nDNS=", text)
+
     def test_first_login_is_for_people(self):
         """The login screen's own account has no home folder to fill."""
         unit = configparser.ConfigParser(interpolation=None, strict=False)
@@ -68,6 +77,8 @@ class BootPolicyTests(unittest.TestCase):
         settings.optionxform = str
         settings.read(ROOT / "mkosi.conf")
         self.assertIn("root=gpt-auto", settings["Content"]["KernelCommandLine"].split())
+        # With "always" the window manager held 114 MB after the second sign-in, in place of 59.
+        self.assertIn("transparent_hugepage=madvise", settings["Content"]["KernelCommandLine"].split())
 
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.
@@ -75,7 +86,7 @@ class BootPolicyTests(unittest.TestCase):
         The entry was then beonux_<version>.efi, which neither an update nor a
         rollback counts as a copy of beonux-v3.
         """
-        for profile in ("x86-64-v3", "x86-64-v4", "znver4", "installer"):
+        for profile in ("x86-64-v3", "x86-64-v4", "znver4"):
             with self.subTest(profile=profile):
                 text = (ROOT / f"mkosi.profiles/{profile}/mkosi.conf").read_text(encoding="utf-8")
                 self.assertRegex(text, r"(?ms)^ImageId=.*^UnifiedKernelImageFormat=%i_%v$")
@@ -111,6 +122,55 @@ class BootPolicyTests(unittest.TestCase):
         self.assertRegex(rule.read_text(encoding="utf-8"), r"(?m)^After=systemd-repart\.service$")
         initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
         self.assertIn(f"mkosi.extra/{folder}:/{folder}", initrd)
+
+    def test_the_initrd_asks_until_the_disk_opens(self):
+        """Three wrong answers, or more than 90 seconds, ended in a screen that no person could leave (F225, F228)."""
+        self.assertIn("\n    initrd\n", (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8"))
+        units = ROOT / "initrd/usr/lib/systemd/system"
+        for path, rule in (
+            ("systemd-cryptsetup@root.service.d/50-ask-again.conf", "Restart=on-failure"),
+            ("systemd-cryptsetup@root.service.d/50-ask-again.conf", "OnFailure=beonux-disk-closed.service"),
+            (r"dev-gpt\x2dauto\x2droot.device.d/50-no-limit.conf", "JobRunningTimeoutSec=infinity"),
+            ("emergency.service.d/50-say-what-to-do.conf", "ExecStart="),
+            ("beonux-keyboard.service", "ExecStart=/usr/lib/beonux/keyboard"),
+        ):
+            self.assertIn(rule, (units / path).read_text(encoding="utf-8").splitlines(), path)
+        wanted = units / "sysinit.target.wants/beonux-keyboard.service"
+        self.assertEqual(wanted.resolve(), units.resolve() / "beonux-keyboard.service")
+
+    def test_a_start_does_no_work_for_nothing(self):
+        """It unpacked 59 MB of documentation and translated every rule of AppArmor, each time."""
+        initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
+        self.assertIn("\nRemoveFiles=\n    /usr/share/doc\n    /usr/share/man\n", initrd)
+        parser = (ROOT / "mkosi.extra/etc/apparmor/parser.conf").read_text(encoding="utf-8")
+        self.assertIn("write-cache", parser.splitlines())
+
+    def test_only_a_keyboard_layout_passes(self):
+        """Anybody with the disk can write that file, so nothing else of it may reach the system."""
+        program = ROOT / "initrd/usr/lib/beonux/keyboard"
+        self.assertTrue(program.stat().st_mode & 0o111)
+        for text, kept in (
+            ("XKBLAYOUT=de\n", "XKBLAYOUT=de\n"),
+            ("XKBLAYOUT=de", "XKBLAYOUT=de\n"),
+            ("KEYMAP=uk\nPATH=/x\nXKBLAYOUT=gb\n", "KEYMAP=uk\nXKBLAYOUT=gb\n"),
+            ("XKBLAYOUT=$(reboot)\n", "old"), ("XKBLAYOUT=" + "a" * 65, "old"), ("KEYMAP=de\n", "old"), ("", "old"),
+        ):
+            with self.subTest(text), tempfile.TemporaryDirectory() as folder:
+                given, result = Path(folder, "given"), Path(folder, "result")
+                given.write_text(text, encoding="utf-8")
+                result.write_text("old", encoding="utf-8")
+                subprocess.run(["bash", program, given, result], check=True)
+                self.assertEqual(result.read_text(encoding="utf-8"), kept)
+
+    def test_the_initrd_has_no_message_bus(self):
+        """Some starts waited 90 seconds there for a bus that had already ended (F214)."""
+        initrd = (ROOT / "mkosi.initrd.conf").read_text(encoding="utf-8")
+        for unit in ("dbus.socket", "dbus-broker.service"):
+            folder = f"usr/lib/systemd/system/{unit}.d"
+            rule = ROOT / "mkosi.extra" / folder / "no-initrd.conf"
+            self.assertTrue(rule.is_file(), f"{unit} starts in the initrd")
+            self.assertRegex(rule.read_text(encoding="utf-8"), r"(?m)^ConditionPathExists=!/etc/initrd-release$")
+            self.assertIn(f"mkosi.extra/{folder}:/{folder}", initrd)
 
     def test_login_screen_uses_only_installed_qt_modules(self):
         """One import of a module the image lacks stops the whole login screen."""

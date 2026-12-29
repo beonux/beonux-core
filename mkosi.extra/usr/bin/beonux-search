@@ -16,9 +16,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 TEXT_EXTS = {".md", ".txt", ".toml", ".json", ".yaml", ".yml", ".kdl", ".sh", ".py", ".rs", ".qml", ".conf"}
+SECRET = re.compile(r"passw|secret|credential|token|api[-_]?key|recovery[-_ ]?key", re.IGNORECASE)
 
 DEFAULT_POLICY = {
-    "offline_only": True,
     # As in beonux-assist: no file is read before a person allows it.
     "allow_file_read": False,
     "allow_settings_write": False,
@@ -152,8 +152,10 @@ def app_row(entry: Path) -> tuple[str, str, str, str]:
 def file_row(path: Path, root: Path) -> tuple[str, str, str, str]:
     """A file, by its place and, when it is text, how it starts."""
     start = ""
-    # Only a real file: opening a pipe would wait for ever.
-    if path.suffix.lower() in TEXT_EXTS and path.is_file():
+    # Only a real file: opening a pipe would wait for ever, and a link may lead to a file that is left out.
+    # What looks like a password by its name is found by that name alone.
+    readable_text = path.suffix.lower() in TEXT_EXTS and not SECRET.search(path.name)
+    if readable_text and path.is_file() and not path.is_symlink():
         try:
             with path.open(encoding="utf-8", errors="ignore") as text:
                 start = text.read(4096)
@@ -215,7 +217,10 @@ def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, rein
             sql += " AND kind = 'file'"
         elif scope == "apps":
             sql += " AND kind = 'app'"
-        sql += " ORDER BY rank LIMIT ?"
+        # A file with the words in its name comes before one that only speaks of them.
+        named = "SELECT rowid FROM items_fts WHERE items_fts MATCH ?"
+        sql += f" ORDER BY rowid IN ({named}) DESC, rank LIMIT ?"
+        params.append(f"{{title}} : ({fts_expr})")
         params.append(limit * 2)
 
         for kind, title, path in conn.execute(sql, params):
@@ -260,7 +265,8 @@ def main() -> int:
 
     items = query_fts(args.query, args.scope, root, args.limit, policy, args.reindex)
     if args.json:
-        print(json.dumps({"query": args.query, "db": str(db_path()), "count": len(items), "results": items}, indent=2))
+        allowed = policy["allow_file_read"]
+        print(json.dumps({"query": args.query, "files_allowed": allowed, "db": str(db_path()), "count": len(items), "results": items}, indent=2))
     else:
         for it in items:
             loc = it.get("path", "")

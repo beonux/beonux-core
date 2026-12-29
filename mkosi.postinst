@@ -34,8 +34,9 @@ chmod 0440 "${ROOT}/etc/sudoers.d/10-wheel"
 
 mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
 if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
-    sed -i -e 's/^Name=.*/Name=Software Update/' -e 's/^Comment=.*/Comment=Keep Beonux up to date/' \
-        -e 's/^Icon=.*/Icon=beonux-updates/' -e '/^\(Name\|Comment\|GenericName\)\[/d' \
+    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Icon=.*/Icon=beonux-updates/' \
+        -e 's/^Name=.*/Name=Software Update\nName[fr]=Mise à jour logicielle/' \
+        -e 's/^Comment=.*/Comment=Keep Beonux up to date\nComment[fr]=Garder Beonux à jour/' \
         -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
 fi
 
@@ -59,9 +60,7 @@ systemctl --root="${ROOT}" enable \
     ntpd-rs.service \
     power-profiles-daemon.service \
     ananicy-cpp.service \
-    systemd-sysupdate-update.timer \
-    systemd-sysupdate.timer \
-    systemd-repart.service || true
+    systemd-repart.service
 
 for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
     usr/lib/beonux-shell/{shell.qml,DCommon/Widgets/Symbols.js,PLUGINS/BeonuxAI/plugin.json} \
@@ -75,6 +74,8 @@ systemctl --root="${ROOT}" --global enable beonux-seed-config.service dms.servic
 # 5. Explicitly disable insecure, redundant, or tty1-conflicting services
 systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@tty1.service systemd-networkd-wait-online.service 2>/dev/null || true
 systemctl --root="${ROOT}" set-default graphical.target || true
+# This timer would download and install a new version by itself. A person starts an update and chooses to keep it.
+systemctl --root="${ROOT}" disable systemd-sysupdate-update.timer
 
 # Boot assessment is required on disk images. Failure must stop the build.
 if [ -f "${ROOT}/usr/lib/systemd/system/systemd-bless-boot.service" ]; then
@@ -120,11 +121,12 @@ done
 # 7c. Every app that the launcher shows is in our words and on our tile. Another
 # company's logo goes on the tile unchanged.
 if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
-    sed -i -e 's/^Name=kitty$/Name=Terminal/' -e 's/^Comment=.*/Comment=Type commands/' \
-        -e '/^\(Name\|Comment\|GenericName\)\[/d' "${ROOT}/usr/share/applications/kitty.desktop"
+    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Name=kitty$/Name=Terminal/' \
+        -e 's/^Comment=.*/Comment=Type commands\nComment[fr]=Saisir des commandes/' "${ROOT}/usr/share/applications/kitty.desktop"
 fi
 if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
-    sed -i -e 's/^Comment=.*/Comment=Find and install apps/' -e '/^\(Comment\|GenericName\)\[/d' \
+    sed -i -e '/^\(Comment\|GenericName\)\[/d' \
+        -e 's/^Comment=.*/Comment=Find and install apps\nComment[fr]=Trouver et installer des applications/' \
         "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop"
 fi
 python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"

@@ -1,0 +1,8 @@
+# Say what to do when the disk cannot be opened, whatever a person types.
+[Unit]
+Description=Say that the disk cannot be opened
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/plymouth display-message --text="Beonux cannot open this disk. Switch the computer off, then start it from your Beonux USB key."

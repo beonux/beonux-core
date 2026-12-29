@@ -4,8 +4,8 @@
 import glob
 import os
 import re
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 EXPECTED_FUZZ_TARGETS = [
@@ -14,7 +14,8 @@ EXPECTED_FUZZ_TARGETS = [
     "fuzz_compare_versions",
     "fuzz_cli_args",
     "fuzz_account_name",
-    "fuzz_installer_manifest",
+    "fuzz_installer_source",
+    "fuzz_installer_disks",
     "fuzz_sysupdate_transfer",
 ]
 
@@ -23,7 +24,7 @@ class TestSecurityFuzzAndLean(unittest.TestCase):
     """Validate ClusterFuzzLite integration, Lean 4 formal proofs, and SHA-pinned workflows."""
 
     def test_clusterfuzzlite_100_percent_integrated_with_corpora(self):
-        """Verify all 7 fuzz targets, seed corpora, Dockerfile, build.sh, and CI workflows."""
+        """Verify all 8 fuzz targets, seed corpora, Dockerfile, build.sh, and CI workflows."""
         with open(os.path.join(ROOT, "fuzz/Cargo.toml"), encoding="utf-8") as f:
             fuzz_toml = f.read()
         for target in EXPECTED_FUZZ_TARGETS:

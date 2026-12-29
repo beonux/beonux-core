@@ -1,0 +1,144 @@
+"""vm_screens.py and its case: the editor, and the keys across two screens, on a stand-in with two rows of windows."""
+import json
+import unittest
+from unittest import mock
+
+from stand_in_guest import Guest, vm_machine
+from test_vm_cases import WithGuest, test_vm, vm_screens
+
+Failure = vm_machine.Failure
+ONE, TWO = vm_screens.FIRST, vm_screens.SECOND
+
+
+class Desk(Guest):
+    """A computer with two screens. Windows stand in a row on each, and the arrows go from one to the next."""
+
+    fault = None
+
+    def __init__(self, *given):
+        """The welcome is the only window at first, and no other row has any."""
+        super().__init__(*given)
+        self.rows, self.on, self.used, self.now, self.home, self.wide = {ONE: [], TWO: []}, [ONE], None, ONE, {}, 0
+        self.left = ONE
+
+    def plug_in(self, which):
+        """The second screen is there from now on."""
+        if self.fault != "plug":
+            self.on.append((ONE, TWO)[which])
+
+    def model(self):
+        """The commands of this case, before those of the others."""
+        return (
+            (r"--json outputs$", self.outputs),
+            (r"output Virtual-2 position set -5000 0$", lambda _: setattr(self, "left", TWO)),
+            (r"--json workspaces$", lambda _: json.dumps([{"id": n, "output": name.strip()} for n, name in enumerate(self.rows)])),
+            (r"action focus-monitor (\S+)$", self.go_to),
+            (r"--class screen(\d)$", self.add),
+            (r"action focus-window --id (\d+)$", lambda command: setattr(self, "used", int(command.rsplit(" ", 1)[1]))),
+            (r"output Virtual-2 (on|off)$", self.switch),
+            (r"--json windows$", lambda _: json.dumps(self.told())),
+            *super().model())
+
+    def outputs(self, _):
+        """Where each screen is: 1280 wide, side by side."""
+        gap = 100 if self.fault == "gap" else 0
+        return json.dumps({name: {"logical": {"x": 0 if name == ONE else 1280 if self.left == ONE else -1280 - gap, "width": 1280}}
+                           for name in self.on})
+
+    def told(self):
+        """Every window as niri describes it."""
+        return [{"id": window, "workspace_id": n, "is_focused": window == self.used, "layout": {
+            "pos_in_scrolling_layout": [at, 1], "tile_size": [600.4 + self.wide, 700]}}
+                for n, row in enumerate(self.rows.values()) for at, window in enumerate(row, 1)]
+
+    def go_to(self, command):
+        """The screen where the next window opens."""
+        self.now = ONE if self.fault == "first" else command.rsplit(" ", 1)[1]
+
+    def add(self, _):
+        """A window at the right end."""
+        window = 2 + sum(map(len, self.rows.values()))
+        self.rows[self.now].append(window)
+
+    def switch(self, command):
+        """Windows of a screen that is off are on the other one, and go home."""
+        if command.endswith("off"):
+            self.on, self.home = [ONE], {} if self.fault == "off" else dict.fromkeys(self.rows[TWO])
+            self.rows = {ONE: self.rows[ONE], TWO: [] if self.home else self.rows[TWO]}
+            self.rows[f"{ONE} "] = list(self.home)
+        else:
+            self.on, self.rows = [ONE, TWO], {ONE: self.rows[ONE], TWO: [] if self.fault == "lost" else list(self.home)}
+            if self.fault == "lost":
+                self.rows[ONE] = self.rows[ONE] + list(self.home)
+
+    def ask(self, name, **arguments):
+        """The arrows with Super and Alt, and with Control."""
+        *held, key = [each["data"] for each in arguments["keys"]]
+        if key not in ("left", "right") or self.fault == "deaf":
+            super().ask(name, **arguments)
+            return
+        line = [window for screen in sorted(self.on, key=lambda name: name != self.left) for window in self.rows[screen]]
+        at = line.index(self.used)
+        if "ctrl" not in held:
+            self.used = line[max(0, min(len(line) - 1, at + (1 if key == "right" else -1)))]
+            self.wide += self.fault == "wide"
+        elif self.fault != "alone":
+            here, there = (ONE, TWO) if key == "right" else (TWO, ONE)
+            self.rows[here].remove(self.used)
+            self.rows[there].insert(0 if key == "right" else len(self.rows[there]), self.used)
+
+
+class TestScreens(WithGuest):
+    """The keys go across, a window goes along, and one screen fewer loses nothing."""
+
+    def desk(self, fault=None, **broken):
+        """A computer with this fault."""
+        work = self.folder / f"desk-{len(list(self.folder.iterdir()))}"
+        work.mkdir()
+        found = Desk(None, work, work)
+        found.fault, found.broken = fault, broken
+        return found
+
+    def test_the_case(self):
+        """It signs in, opens four windows and comes to the end."""
+        desk = self.desk()
+        with mock.patch.object(test_vm, "close_welcome"):
+            test_vm.case_screens(desk, None)
+        self.assertEqual((desk.screens, desk.rows), (2, {ONE: [2, 3], TWO: [4, 5]}))
+        self.assertLessEqual({"greeter", "screen-1", "screen-2", "one-screen", "left"}, set(desk.shots))
+        with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
+            test_vm.case_screens(desk, None)
+
+    def test_each_fault_is_told(self):
+        """With where the windows are."""
+        for fault, words in (("first", "opens on the screen in use"), ("deaf", "Two screens: from window 2 the keys"),
+                             ("wide", "Two screens: the windows were at"), ("alone", "With Control, window 3 should be in use"),
+                             ("off", "One screen is off, and the windows"), ("lost", "second screen is back, but"),
+                             ("gap", "should end where the first one starts")):
+            with self.subTest(fault), self.assertRaisesRegex(Failure, words):
+                vm_screens.expect_screens(self.desk(fault))
+        with self.assertRaisesRegex(Failure, r"has two screens, and the window manager \['Virtual-1'\]"):
+            vm_screens.expect_screens(self.desk("plug"))
+
+    def test_no_command_fails_unnoticed(self):
+        """Each one stops the case."""
+        whole = self.desk()
+        vm_screens.expect_screens(whole)
+        for command in dict.fromkeys(whole.asked):
+            with self.subTest(command), self.assertRaises(Failure):
+                vm_screens.expect_screens(self.desk(**{command: (1, "broken")}))
+
+
+class TestEditor(WithGuest):
+    """Undo and Save in the editor."""
+
+    def test_what_is_pressed(self):
+        """A letter is saved, undone, and saved again; then all is copied."""
+        guest = self.guest()
+        vm_screens.expect_editor(guest)
+        self.assertEqual(guest.keys, [["i"], ["x"], ["meta_l", "s"], ["meta_l", "z"], ["meta_l", "s"], ["meta_l", "a"], ["meta_l", "c"]])
+        self.assertEqual(guest.shots, ["editor"])
+
+
+if __name__ == "__main__":
+    unittest.main()

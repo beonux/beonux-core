@@ -18,6 +18,10 @@ import vm_machine  # noqa: E402  the same module that the scripts import
 USR = "8484680c-9521-48c6-9c11-b0720656f69e"
 # Where the case for a changed system reads: a block well inside the partition, which starts at sector 16.
 SECTOR, GOOD = 16 * 512 + 20000 * 4096, b"system" * 100
+RECOVERY = "abcdefgh-" * 7 + "abcdefgh"
+# The letters that a German keyboard gives for these keys.
+LETTERS = {"spc": " ", "slash": "-", "y": "z", "z": "y"}
+HELP = "Super+Space, Super+Escape, Super+Q, Bazaar, Software Update"
 DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}
 
 
@@ -56,10 +60,14 @@ class Guest(vm_machine.Machine):
         self.image, self.work, self.results = image, work, results
         self.starts, self.asked, self.keys, self.shots, self.broken = 0, [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
+        self.screens = 1
+        self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site = {"0.0.1"}, b"", None
         self.windows = [self.window(1, "welcome")]
-        self.overview, self.held_until, self.look = False, 0, 0
+        self.alerts = []
+        self.overview, self.held_until, self.look, self.files = False, 0, 0, False
+        self.aside, self.sign_until = False, 0
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -73,13 +81,23 @@ class Guest(vm_machine.Machine):
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
             (r"^ss -Htulnp", ""),
             (r"^pgrep -u beonux$", (1, "")),
+            (r"smaps_rollup", "2048 /usr/bin/python3\n102400 /usr/bin/quickshell\n1024 python3\n51200 kernel:Slab"),
             (r"^systemctl start beonux-health", lambda _: self.check_health()),
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
-            (r"^beonux-(update --try-once|upgrade apply)", lambda _: self.update()),
+            (r"^beonux-(update --try-once|upgrade apply)|settings-helper version try",
+             lambda command: self.update(once="apply" not in command)),
+            (r"settings-helper version back", lambda _: self.go_back()),
             (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
+            (r"python3 /run/person.py", lambda command: self.install(command)),
+            (r"echo (\w+) > \$esp/plain", self.write_plain),
+            (r"sha256sum random-seed", lambda _: f"{self.disk.name}  random-seed\n{self.disk.name}  boot-secret-mixin"),
+            (r"^.*beonux-assist policy --allow-read (true|false)", self.allow_files),
+            (r"ipc call plugins list", lambda _: "beonuxAI [loaded]"),
+            (r"beonux-assist ask --json", lambda _: json.dumps({"source": "help", "answer": HELP})),
+            (r"beonux-search --scope files", lambda _: json.dumps({"files_allowed": self.files, "results": ["walnut"] * self.files})),
             (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
                 {"type": USR, "name": "_empty", "start": 1}, {"type": USR.upper(), "name": "usr_0.0.1", "start": 16}]}})),
             (r"^beonux-system-settings size", "1165 720"),
@@ -88,12 +106,39 @@ class Guest(vm_machine.Machine):
             (r"settings values", json.dumps(DESKTOP)),
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
             (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
+            (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
+            (r"dms blur check", "supported"),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),
             (r"close-window --id (\d+)$", self.close_window),
             (r"niri msg --json windows$", lambda _: json.dumps(self.windows)),
         )
+
+    def install(self, command):
+        """The disk opens with the passphrase and the recovery key from now on."""
+        self.secrets = {re.search(r"person.py '([^']+)' \w+ beonux-install", command)[1], RECOVERY}
+        return RECOVERY
+
+    def allow_files(self, command):
+        """The switch "Read your files"."""
+        self.files = command.endswith("true")
+
+    def write_plain(self, command):
+        """The partition that starts the computer is not encrypted."""
+        with self.disk.open("r+b") as disk:
+            disk.seek(5 << 30)
+            disk.write(re.search(r"echo (\w+) > \$esp", command)[1].encode())
+
+    def take_keys(self, keys):
+        """The start screen shows a dot for each letter, and asks again after a wrong passphrase."""
+        if keys == ["backspace"]:
+            self.typed = self.typed[:-1]
+        elif keys == ["ret"]:
+            self.asks = self.typed not in self.secrets
+            self.wrong, self.typed = self.wrong + self.asks, ""
+        else:
+            self.typed += LETTERS.get(keys[0], keys[0])
 
     def write_disk(self):
         """A disk that is empty but for the one block that is read."""
@@ -125,13 +170,18 @@ class Guest(vm_machine.Machine):
         """Take over the key for updates."""
         self.key = base64.b64decode(command.split()[1])
 
-    def update(self):
-        """Install what the site offers, if the trusted key signed it."""
+    def update(self, once):
+        """Install what the site offers, if the trusted key signed it. It gets one start, or three."""
         signed = (self.site / "SHA256SUMS.gpg").read_bytes()
         if signed != b"signed by " + self.key:
             return 1, "gpg: Can't check signature: No public key"
-        self.next, self.tries = "0.0.2", 3
+        self.next, self.tries = "0.0.2", 1 if once else 3
         return "installed"
+
+    def go_back(self):
+        """The version before is the one that starts from now on."""
+        self.blessed.discard(self.next)
+        self.tries = 0
 
     def check_health(self):
         """A healthy version is approved and stays."""
@@ -140,10 +190,14 @@ class Guest(vm_machine.Machine):
         self.blessed.add(self.version)
         return ""
 
-    def start(self, seconds=180):
+    def start(self, seconds=180, answer=None):
         """Start the version whose turn it is: the new one while it has tries left or was approved."""
         self.starts += 1
-        self.process = Process()
+        self.process, self.asks = Process(), bool(self.secrets)
+        if answer:
+            answer()
+        if self.asks:
+            raise vm_machine.Failure("The system did not start")
         if self.next in self.blessed or (self.next and self.tries):
             self.version, self.tries = self.next, self.tries - 1
         elif self.next:
@@ -161,18 +215,23 @@ class Guest(vm_machine.Machine):
         """Take the keys, which show the overview, or what can be done while Super is held."""
         keys = [key["data"] for key in arguments["keys"]]
         self.keys.append(keys)
+        if self.asks:
+            self.take_keys(keys)
         if keys == ["meta_l", "tab"]:
             self.overview = True
         if keys == ["esc"]:
-            self.overview = False
+            self.overview = self.aside = False
+        if keys == ["meta_l", "alt", "d"]:
+            self.aside, self.sign_until = True, vm_machine.time.monotonic() + 1
         if keys == ["meta_l"]:
             self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000
 
-    def screenshot(self, name):
+    def screenshot(self, name, _which=0):
         """A picture that is large enough, and the same as long as nothing changes on the screen."""
         self.shots.append(name)
         held = vm_machine.time.monotonic() < self.held_until
-        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {held};".encode() * 5000)
+        sign = vm_machine.time.monotonic() < self.sign_until
+        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {self.aside} {sign} {held} {len(self.typed)};".encode() * 5000)
 
     def try_run(self, command, seconds=30):
         """A broken promise first, then the model, and otherwise it works."""
