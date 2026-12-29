@@ -91,6 +91,8 @@ infobar > revealer > box { background: @bx_side; color: @bx_fg; border: 1px soli
 infobar > revealer > box label { color: @bx_fg; text-shadow: none; }
 .inline-toolbar, searchbar > revealer > box, .location-bar { background-color: @bx_side; border-color: @bx_line; color: @bx_fg; }
 messagedialog .titlebar { background: transparent; border: 0; }
+/* Room around the buttons of a dialog, such as the one that asks for the password of the saved passwords. */
+dialog .dialog-action-box { margin: 8px 13px 13px; }
 link, *:link, button.link, button.link label { color: @bx_accent; }
 
 /* Disks: its list of disks is a plain list without the name of a sidebar */
