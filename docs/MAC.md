@@ -1,6 +1,6 @@
 # Beonux on a Mac with an Intel processor
 
-**Not tried on a real Mac yet.** This page is for Macs of 2018 to 2020 with Apple's T2 chip, such as the MacBook Air of those years. Macs with an Apple processor (M1 and later) cannot start Beonux.
+**Not tried on a real Mac yet.** This page is for Macs of 2018 to 2020 with Apple's T2 chip, such as the MacBook Air of those years. The first one it will be tried on is a MacBook Air of 2020 (MacBookAir9,1). Macs with an Apple processor (M1 and later) cannot start Beonux.
 
 ## Wi-Fi and Bluetooth
 
