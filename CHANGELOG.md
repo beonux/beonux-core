@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A tap on an app in the launcher starts it. It opened the menu of the right button.
+- The keyboard of the screen no longer rises into a picture of the screen.
+- System Settings says which keyboard the sign-in screen keeps when the password question is closed, and a search in a long list says when nothing matches.
+- Hold half as much memory in the window manager after signing in again: large pages of memory only where a program asks for them.
 - What lies behind the bar, the Dock and the menus is soft, like frosted glass.
 - The installer asks for the password itself, in English or French, and sudo adds no words of its own. After three wrong ones it says that nothing was changed.
 - The window that asks for a file starts in the home folder, and has larger lines and buttons on a computer with a touch screen.

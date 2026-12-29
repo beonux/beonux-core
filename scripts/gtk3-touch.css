@@ -1,7 +1,7 @@
 /* On a computer with a touch screen every control of a GTK 3 app is 44 high, such as the lines of the window
    that asks for a file: that one is a "dialog", so the rules begin with the class that all have.
    64-beonux-touch.rules puts this file where gtk.css looks for it. */
-.background treeview.view { -GtkTreeView-vertical-separator: 22; }
+.background treeview.view { -GtkTreeView-vertical-separator: 24; }
 .background placessidebar list row, .background list row, popover modelbutton, menu menuitem { min-height: 44px; }
 .background button, .background headerbar button.titlebutton, .background headerbar button.image-button { min-width: 26px; min-height: 36px; }
 .background entry { min-height: 42px; }

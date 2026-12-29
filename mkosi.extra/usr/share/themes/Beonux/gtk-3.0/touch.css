@@ -2,7 +2,7 @@
    that asks for a file: that one is a "dialog", so the rules begin with the class that all have.
    64-beonux-touch.rules puts this file where gtk.css looks for it. */
 .background treeview.view,
-.background treeview.view:backdrop { -GtkTreeView-vertical-separator: 22; }
+.background treeview.view:backdrop { -GtkTreeView-vertical-separator: 24; }
 .background placessidebar list row,
 .background list row,
 popover modelbutton,

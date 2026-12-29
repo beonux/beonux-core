@@ -126,7 +126,7 @@ if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
 fi
 if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
     sed -i -e '/^\(Comment\|GenericName\)\[/d' \
-        -e 's/^Comment=.*/Comment=Find and install apps\nComment[fr]=Trouver et installer des apps/' \
+        -e 's/^Comment=.*/Comment=Find and install apps\nComment[fr]=Trouver et installer des applications/' \
         "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop"
 fi
 python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"
