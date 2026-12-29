@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import re
+import runpy
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -41,6 +42,14 @@ class TestSettingsPages(unittest.TestCase):
         """As text."""
         with mock.patch("urllib.request.urlopen", return_value=io.BytesIO("é".encode())):
             self.assertEqual(settings_pages.fetch("https://example.com"), "é")
+
+    def test_as_a_program_it_ends_without_a_fault(self):
+        """The way in which the workflow starts it, without the network."""
+        page = io.BytesIO(source(settings_pages.approved()).encode())
+        with mock.patch("urllib.request.urlopen", return_value=page), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as gone:
+                runpy.run_path(str(ROOT / "scripts/check-settings-pages.py"), run_name="__main__")
+        self.assertIsNone(gone.exception.code)
 
 
 if __name__ == "__main__":
