@@ -92,7 +92,19 @@ window-rule {
     match app-id="^org\\.beonux\\.Security$"
     // The window that asks for the password of the saved passwords. The shell writes a rule for its own.
     match app-id="^gcr-prompter$"
-    block-out-from "screencast"
+    // Neither on a shared screen nor on a picture.
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match app-id="^gcr-prompter$"
+    open-floating true
+}
+
+layer-rule {
+    // The sign of the shortcut that was just used, which would be on every picture taken with a shortcut.
+    match namespace="^dms:osd$"
+    block-out-from "screen-capture"
 }
 
 layer-rule {

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Passkeys: on a computer with a security chip (TPM 2.0), Beonux keeps passkeys for websites itself. System Settings shows and erases them.
+- Windows that ask for a password stay out of shared screens and of pictures of the screen, always.
 - Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB key ([guide](docs/MAC.md)). Not tried on such a Mac yet.
 - Windows that ask for a password are never seen by others while you share the screen.
 - Tab reaches every control of System Settings, and the sign-in test of the image looks at that.

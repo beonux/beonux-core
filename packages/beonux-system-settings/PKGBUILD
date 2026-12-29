@@ -10,7 +10,7 @@ depends=('beonux-shell' 'gtk4' 'niri' 'polkit' 'shadow' 'systemd')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_settings=0515c787b9380bf8b6ae9bdf5f9472658dab658c
+_settings=62660cccee3eae23ef794bb523e9be3af5938043
 source=("settings::git+https://github.com/beonux/beonux-settings.git#commit=${_settings}")
 sha256sums=('SKIP')
 

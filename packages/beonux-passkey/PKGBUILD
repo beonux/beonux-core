@@ -1,0 +1,35 @@
+# Maintainer: Beonux
+pkgname=beonux-passkey
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Passkeys kept on this computer, sealed by its security chip"
+arch=('x86_64')
+url="https://github.com/beonux/beonux-passkey"
+license=('MIT OR Apache-2.0')
+depends=('polkit' 'systemd')
+makedepends=('cargo' 'git')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_passkey=cb8fcfff1aebff3d38907ac96989b41dd2d45633
+source=("passkey::git+https://github.com/beonux/beonux-passkey.git#commit=${_passkey}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/passkey" rev-parse HEAD)" = "$_passkey"
+}
+
+# It has no dependency, so nothing is fetched.
+build() {
+    cd "$srcdir/passkey"
+    cargo build --release --locked --offline --bin beonux-passkeyd --target-dir target
+}
+
+package() {
+    cd "$srcdir/passkey"
+    install -Dm755 target/release/beonux-passkeyd -t "$pkgdir/usr/lib/beonux/"
+    install -Dm644 data/beonux-passkey.service -t "$pkgdir/usr/lib/systemd/system/"
+    install -Dm644 data/beonux-passkey.sysusers "$pkgdir/usr/lib/sysusers.d/beonux-passkey.conf"
+    install -Dm644 data/70-beonux-passkey.rules -t "$pkgdir/usr/lib/udev/rules.d/"
+    install -Dm644 data/org.beonux.passkey.policy -t "$pkgdir/usr/share/polkit-1/actions/"
+    install -Dm644 LICENSES/{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
