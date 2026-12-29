@@ -108,6 +108,9 @@ def expect_files(machine):
 
 def expect_help(machine):
     """Without the model, the assistant answers how Beonux is used. The model once invented an app drawer and an App Store."""
+    found = machine.run(f"{SESSION} dms ipc call plugins list")
+    if "beonuxAI [loaded]" not in found:
+        raise Failure(f"The launcher cannot ask the assistant: {found}")
     for question, right in (("How do I open an app?", "Super+Space"), ("How do I lock the screen?", "Super+Escape"),
                             ("How do I close a window?", "Super+Q"), ("How do I install an app?", "Bazaar"),
                             ("How do I update Beonux?", "Software Update")):

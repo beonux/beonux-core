@@ -321,6 +321,10 @@ class DefaultAppsTests(unittest.TestCase):
         alone = {key for key in self.keys() if re.fullmatch(r"Mod\+\w+", key)}
         self.assertEqual(alone, {"Mod+Space", "Mod+Return", "Mod+Tab", "Mod+Q", "Mod+M", "Mod+H", "Mod+Escape"})
 
+    def test_what_is_typed_at_once_reaches_the_launcher(self):
+        """The key says that it opens something to type into; the letters wait for it."""
+        self.assertRegex(niri_config(), r"(?m)^    Mod\+Space .*types-into=true")
+
     def test_every_shortcut_has_a_name(self):
         """The sign on the screen and the page in Settings say what a key does."""
         binds = niri_config().split("\nbinds {", 1)[1]

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- What is typed right after Super and Space reaches the launcher. The first letters went to the window in use.
+- The launcher knows the assistant. The image had it in a folder where the shell did not look; the test of the image asks for it now.
 - Super with S, Z, A, F and X reaches the text editor and nothing else in the terminal, where it would paste, scroll or move a window.
 - With more than one person the sign-in screen names who signs in, and a touch on the name chooses someone else. Its box for an automatic sign-in, which did nothing, is gone.
 - The installer writes the disk in a unit of the system. Closing its window, or a terminal that fails, left half a system on the disk and said nothing. A dot every three seconds shows that it works.

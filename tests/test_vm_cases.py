@@ -212,6 +212,12 @@ class TestSignIn(WithGuest):
             with self.assertRaisesRegex(Failure, words):
                 vm_settings.expect_files(self.guest(f"files-{name}", **{"beonux-search": files}))
 
+    def test_the_launcher_must_know_the_assistant(self):
+        """The image once had it in a folder where the shell did not look, and switched off."""
+        for told in ("No plugins available", "beonuxAI [disabled]"):
+            with self.subTest(told=told), self.assertRaisesRegex(Failure, "cannot ask the assistant"):
+                vm_settings.expect_help(self.guest(told[:4], **{"plugins list": told}))
+
     def test_the_assistant_must_know_beonux(self):
         """A model that answers, and a sheet that names another key, both fail."""
         for source, answer in (("local-llm", "Super+Space"), ("help", "Tap the app drawer.")):

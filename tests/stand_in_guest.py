@@ -95,6 +95,7 @@ class Guest(vm_machine.Machine):
             (r"echo (\w+) > \$esp/plain", self.write_plain),
             (r"sha256sum random-seed", lambda _: f"{self.disk.name}  random-seed\n{self.disk.name}  boot-secret-mixin"),
             (r"^.*beonux-assist policy --allow-read (true|false)", self.allow_files),
+            (r"ipc call plugins list", lambda _: "beonuxAI [loaded]"),
             (r"beonux-assist ask --json", lambda _: json.dumps({"source": "help", "answer": HELP})),
             (r"beonux-search --scope files", lambda _: json.dumps({"files_allowed": self.files, "results": ["walnut"] * self.files})),
             (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
