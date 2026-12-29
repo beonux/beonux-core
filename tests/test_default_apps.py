@@ -148,6 +148,16 @@ class DefaultAppsTests(unittest.TestCase):
             self.assertIn(f"+        case Qt.Key_{key}:", patch)
         self.assertIn("+                            if (event.key === Qt.Key_Backtab && root.pickerAvailable", patch)
 
+    def test_tab_goes_round_with_one_account_too(self):
+        """It stopped at the keyboard button, and Escape did nothing in the field for a name."""
+        patch = (ROOT / "packages/dux-greeter/keys.patch").read_text(encoding="utf-8")
+        for line in (
+            "                    KeyNavigation.tab: enterButton",
+            "            inputField.forceActiveFocus(Qt.TabFocusReason);",
+            "                                    root.host.returnToUserListFromManualEntry();",
+        ):
+            self.assertIn(f"\n+{line}\n", patch)
+
     def test_five_passwords_may_be_wrong(self):
         """The sign-in screen says how many there are, and reads the number in this file."""
         rules = [line.split("=") for line in (ROOT / "mkosi.extra/etc/security/faillock.conf").read_text(

@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - Four new wallpapers come with the system: Balloon, Peak, Bay and Golden light, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.
 - Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
 - Tests read every settings file of the image, and hold the firewall, the kernel's protection and the choice of keys for SSH. They used to check copies in another repository.
+- At the sign-in screen Tab goes round every button with one account too, and Escape leads from the field for a name back to the list of people.
 - The list of people at the sign-in screen works by keyboard: the arrows, Return and Escape. Tab reaches it after the password and the keyboard button, Shift and Tab at once. Its last row is 44 high, enough for a finger.
 - A laptop on battery turns its screen off after 5 minutes and sleeps after 15. Both were "Never".
 - Files no longer offers "Search Everywhere", which found nothing. Searching inside a folder stays.
