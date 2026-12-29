@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The sign-in test of the image opens the list of everyone whose work is in Beonux, and proves that it heard which names the system looks up. An empty list could have meant that nobody listened.
 - Nobody on the internet is asked where the computer is. The weather and the evening colours take the city of the time zone.
 - The keys for the light of the keyboard work, also on the lock screen. Nothing was bound to them. Not tried on a real keyboard yet.
 - The image proves that the notepad takes letters at once when it opens.

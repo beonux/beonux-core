@@ -67,7 +67,7 @@ class Guest(vm_machine.Machine):
         self.windows = [self.window(1, "welcome")]
         self.alerts = []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
-        self.aside, self.sign_until, self.wallpaper = False, 0, ""
+        self.aside, self.sign_until, self.wallpaper, self.about = False, 0, "", False
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -112,6 +112,8 @@ class Guest(vm_machine.Machine):
             (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
             (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
             (r"dms blur check", "supported"),
+            (r"settings about Attributions", lambda _: setattr(self, "about", True)),
+            (r"^cat .*names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),
@@ -232,6 +234,9 @@ class Guest(vm_machine.Machine):
         self.keys.append(keys)
         if self.asks:
             self.take_keys(keys)
+        if keys == ["ret"] and self.about:
+            self.about = False
+            self.draw()
         if keys == ["meta_l", "tab"]:
             self.overview = True
         if keys == ["esc"]:

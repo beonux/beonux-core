@@ -180,8 +180,12 @@ def expect_app(machine):
     machine.picture("settings-users")
     # The list of everybody whose work is in Beonux. The check above has read every licence in it.
     machine.run(f"{SESSION} {APP} about Attributions")
+    machine.picture("settings-about")
     machine.press("ret")
+    time.sleep(2 * PATIENCE)
     machine.picture("settings-attributions")
+    if (machine.results / "settings-about.png").read_bytes() == (machine.results / "settings-attributions.png").read_bytes():
+        raise Failure("Return did not open the list of everybody whose work is in Beonux")
     # Such a screen of 15 inches draws everything half as large again, and the bar must stay whole.
     screen(machine, "mode 1920x1080", "scale 1.5")
     machine.picture("scaled")

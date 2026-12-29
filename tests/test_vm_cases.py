@@ -181,6 +181,8 @@ class TestSignIn(WithGuest):
             ("Looking for updates needs a password: Access denied", {"CheckNew": "Access denied"}),
             (r"Files would show partitions of the system: \['/dev/vda3='\]", {"UDISKS_IGNORE": "/dev/vda2=1\n/dev/vda3="}),
             (r"Files would show partitions of the system: \['/dev/vda2=1'\]", {"UDISKS_IGNORE": "/dev/vda2=1"}),
+            ("Return did not open the list of everybody", {"about Attributions": ""}),
+            ("Nobody heard which names", {"cat /run/beonux-names-asked": ""}),
             ("The boot check ended with status 1:\ngreetd failed", {
                 "systemctl start beonux-health": (1, ""), "systemctl --failed": "greetd failed"}),
             ("The launcher would find only 2 settings", {"catalogue": "[1, 2]"}),

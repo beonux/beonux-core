@@ -1,7 +1,11 @@
 """Which names the running image looks up: everything that Beonux could speak to on its own, seen from inside."""
 import json
 
+from vm_machine import Failure
+
 LISTEN = "/run/beonux-names-asked"
+# Asked by the test itself. An empty list says something only when this name was heard.
+OWN = "listening.example.org"
 
 
 def listen(machine):
@@ -26,6 +30,10 @@ def names_in(told):
 
 def write_names(machine):
     """Stop listening, and keep the names with the pictures of this test."""
-    machine.run("systemctl stop names-asked")
+    machine.run(f"resolvectl query {OWN} || true", 60)
+    machine.run("sleep 1; systemctl stop names-asked")
     names = names_in(machine.run(f"cat {LISTEN}.early {LISTEN}"))
+    if OWN not in names:
+        raise Failure("Nobody heard which names the system looks up")
+    names.remove(OWN)
     (machine.results / "names-asked").write_text("".join(f"{name}\n" for name in names), encoding="utf-8")
