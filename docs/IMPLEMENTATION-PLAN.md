@@ -256,6 +256,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D148 | D105 to D114 and D117 to D122, which came through the other sessions, are confirmed. The owner, by form: "Yes, all correct" | 2026-12-29 | none |
 | D149 | `gst-plugin-va` and `gst-plugin-dav1d` are approved by name too, beside D139, and go into the image together with the Video app. Measured by the A9 session on the GEEKOM, 4K at 60 pictures a second: 5 to 6 % of one core and 78 MB with the graphics chip, 105 to 108 % and 428 to 625 MB without; AV1 shows no picture with D139 alone. `gst-plugin-dav1d` was not tried yet. Not `gst-plugins-ugly`, so .wmv and .wma do not open. The owner, by form: "Yes, both" | 2026-12-29 | P1.37 |
 | D150 | The Intel Mac of the tests is a MacBook Air of 2018 to 2020, so it has the T2 chip; the exact year is not known yet. Nobody has a computer with an NVIDIA card to test: the driver is built and marked as not tried, and the owner is asked again before 0.0.1 whether it ships like that. The owner, by form: "MacBook Air 2018 to 2020" and "Nobody yet" | 2026-12-29 | P1.9, P1.38 |
+| D151 | The app for videos is called Video on the screen and on the websites, not Movies. The owner, by form: "Video" | 2026-12-29 | P1.37 |
 
 ## 3. Snapshot
 
