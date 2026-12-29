@@ -868,7 +868,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.34 System Settings | Added | Partial | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
 | P1.35 Our own window manager | Added | Partial | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
 | P1.36 Rings, pills and clusters | Added | Partial | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
-| P1.37 Preview, Video and Music | Added | Next | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
+| P1.37 Preview, Video and Music | Added | Partial | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
 | P1.38 Drivers for every computer we name | Added | Partial | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
 | P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
 | P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
@@ -1778,7 +1778,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** The image has no app of ours for pictures, videos or music.
 - **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
-- **State:** Next. The four repositories exist and are empty. The packages are approved by name (D139), and beonux-preview is under the GPL (D140).
+- **State:** Partial. beonux-common has the lock that a process puts on itself before it reads a file, tried on Intel/AMD and Arm; Video and Music have their designs with measurements. No app has a window yet, and beonux-preview is empty. The packages are approved by name (D139), and beonux-preview is under the GPL (D140).
 - **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
 - **Interface:** each app opens the files given on its command line; MPRIS for what plays.
 - **Test first:** a picture, a PDF, a video and a song opened from Files start no app of ours today.
@@ -2209,7 +2209,7 @@ Budgets. The first three rows have measurements; the others are goals from versi
 | `beonux-press` | press kit | none | template proofs and fuzzing | P1.18, P1.19 |
 | `beonux.github.io` | website | none | template proofs and fuzzing | P1.18, P1.19 |
 | `.github` | organisation defaults | none | no settings file | P0.19 |
-| `beonux-common` | code that the apps share, in Rust | none yet | created on 2026-12-28, empty | P1.37 |
+| `beonux-common` | code that the apps share, in Rust | CI on Intel/AMD and Arm | the lock for processes that read files of strangers, on night/v0.0.1 d9c7201; no proofs, benchmarks or measured coverage yet | P1.37 |
 | `beonux-preview` | pictures and PDFs | none yet | created on 2026-12-28, empty | P1.37 |
 | `beonux-video` | videos | none yet | created on 2026-12-28, empty | P1.37 |
 | `beonux-music` | music | none yet | created on 2026-12-28, empty | P1.37 |
