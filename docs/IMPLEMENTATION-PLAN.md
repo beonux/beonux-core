@@ -845,13 +845,13 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.29 Our own niri | Cut | Dropped | replaced by P1.35 (D70) | none |
 | P1.30 Offline manual in six languages | Added | Next | ship the user manual in the image | `beonux-ctl help` opens it with no network |
 | P1.31 Lean and Anneal on every decision | Added | Partial | put all decisions in one crate Anneal can check (D35) | the whole crate verifies with a clean receipt |
-| P1.32 One design, one language | Added | Next | one glossary, one token file, Rust for our programs (D36) | one check fails on any other colour, term or language |
+| P1.32 One design, one language | Added | Partial | one glossary, one token file, Rust for our programs (D36) | one check fails on any other colour, term or language |
 | P1.33 Screenshots and video | Added | Open | one scripted capture of the installed system for every repository and the website | every published picture names the image it shows |
-| P1.34 System Settings | Added | Next | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
-| P1.35 Our own window manager | Added | Next | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
-| P1.36 Rings, pills and clusters | Added | Next | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
+| P1.34 System Settings | Added | Partial | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
+| P1.35 Our own window manager | Added | Partial | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
+| P1.36 Rings, pills and clusters | Added | Partial | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
 | P1.37 Preview, Video and Music | Added | Next | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
-| P1.38 Drivers for every computer we name | Added | Next | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
+| P1.38 Drivers for every computer we name | Added | Partial | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
 | P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
 | P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
 | P1.41 Keys, corners and the X | Added | Partial | the owner's keys, corners and sign (D115, D116) | the sign-in image test shows the desktop and the sign, and the owner's keyboard proves the keys |
