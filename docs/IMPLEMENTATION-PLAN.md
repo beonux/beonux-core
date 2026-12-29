@@ -258,6 +258,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D150 | The Intel Mac of the tests is a MacBook Air of 2018 to 2020, so it has the T2 chip; the exact year is not known yet. Nobody has a computer with an NVIDIA card to test: the driver is built and marked as not tried, and the owner is asked again before 0.0.1 whether it ships like that. The owner, by form: "MacBook Air 2018 to 2020" and "Nobody yet" | 2026-12-29 | P1.9, P1.38 |
 | D151 | The app for videos is called Video on the screen and on the websites, not Movies. The owner, by form: "Video" | 2026-12-29 | P1.37 |
 | D152 | Beonux keeps passkeys itself in 0.0.1, with our own beonux-passkey, on computers with a security chip. It stays in only if a real sign-in on a website works. This replaces the part of D134 that kept it out of the image. The owner, by form: "Yes, in 0.0.1" | 2026-12-29 | P2.10 |
+| D153 | Names of tests and functions follow one rule in every Beonux repository, after Apple's published guidelines, and the rule goes into the standards for every repository. In beonux-shell every name is changed too, about 1,900 of them from Dux Shell; from then on each update from there is merged by hand. The owner: "maybe apply the way Apple does it and add this rule to the standards globally", and by form: "Every name" | 2026-12-29 | P1.45 |
+| D154 | `plymouth.ignore-serial-consoles` joins the start options, so that a serial port does not turn the picture into text. The owner, by form: "Yes, add it" | 2026-12-29 | P1.41 |
 
 ## 3. Snapshot
 
@@ -800,6 +802,7 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F333 | Medium | Product, DX and Observability | On the Wallpaper page Tab skipped the first card, so that without a pointer or a finger nobody could change the picture: a GTK list asks only its first row for a control | the A9 session on image 180, 2026-12-29. Cards ask every row now, and `beonux-system-settings check`, which the image test runs, walks every page with Tab: nine controls missed before, none after ; seen on image 182 by the A9 session on 2026-12-29: Tab goes to the back button, then to each card | Verified | Done | P1.41 |
 | F334 | High | Security and Supply Chain | "Hide while sharing the screen" could show On while messages were shared: the rules were written with layout.kdl, which waits for an answer that never comes when the image does not include that file | the A9 session on image 182, 2026-12-29 ; the rules are written by themselves at every change, with tests of the rules and of the writing | Verified | Partial | P1.41 |
 | F335 | Medium | Product, DX and Observability | The keyring window was tiled in a large empty frame, and no key opened the menu of a message | the A9 session on image 182, 2026-12-29 ; makiniri follows `open-floating`, and the menu key and Shift+F10 open the menu | Verified | Partial | P1.41 |
+| F336 | Medium | Product, DX and Observability | Names of tests and functions follow no common rule: a program finds about 120 faults in our own repositories, 125 in the websites and about 1,900 in beonux-shell, nearly all from Dux Shell | the A9 session, a count over the newest branches, 2026-12-29 | Verified | Next | P1.45 |
 
 ## 7. The Plan
 
@@ -881,6 +884,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.42 Touch everywhere | Added | Partial | every control 44 by 44, and nothing only by hovering, a right click or a key (D121) | a person does the ten problems of P1.40 with fingers alone on a real touch screen |
 | P1.43 beonux-qr | Added | Partial | the owner's QR library as a member of the family (D119, D120) | it meets the standards, and the shell draws its codes with it |
 | P1.44 Ready for quantum computers | Added | Partial | an inventory of every use of cryptography, kyberlib in our own programs, a second signature on updates (D136) | every line of the inventory says protected, not yet possible or not needed, each with a test or a source |
+| P1.45 One rule for names | Added | Next | tests and functions of every repository follow the rule of the standards, checked by `scripts/check_names.py` (D153) | the checker is green in the CI of every repository |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1783,7 +1787,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** The image has no app of ours for pictures, videos or music.
 - **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
-- **State:** Partial. beonux-common has the lock that a process puts on itself before it reads a file, tried on Intel/AMD and Arm; Video and Music have their designs with measurements. No app has a window yet, and beonux-preview is empty. The packages are approved by name (D139), and beonux-preview is under the GPL (D140).
+- **State:** Partial. beonux-common has the lock that a process puts on itself before it reads a file, tried on Intel/AMD and Arm; it hands pictures, pages, sound and other bytes to a window through shared memory, with proofs and random input. Preview has its design, the arithmetic of its pages and a locked reader that draws PDF pages; Video and Music have their designs with measurements, and Music its library and queue. No app has a window yet. `gst-plugin-gtk4` is approved and not used: with it the decoder would run inside the window, and drawing the buffers of the graphics chip directly costs 15 % of a core for 4K at 60 pictures, measured on 2026-12-29 (copying: 48 %). The packages are approved by name (D139), and beonux-preview is under the GPL (D140).
 - **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
 - **Interface:** each app opens the files given on its command line; MPRIS for what plays.
 - **Test first:** a picture, a PDF, a video and a song opened from Files start no app of ours today.
@@ -1930,6 +1934,22 @@ petitcarnets = "=0.0.12"
 - **Breaking:** none before the first signed release. After it, a second signature needs its key in the image first.
 - **Rollback:** the settings of today.
 - **Effort:** L · **Depends on:** D136, P0.7 · **Owner:** Sebastien Rousseau
+
+#### P1.45. One Rule for Names
+
+- **For the person:** nothing changes on the screen. Whoever reads the code or a failed test understands it without opening it.
+- **Problem:** F336.
+- **Change:** a function says what it does, and a test is a statement that is true or false, unique in its repository. Names that somebody else calls stay: D-Bus, JSON, the plugins of the shell, keys of settings files. In beonux-shell the old and the new names are kept in `docs/renamed.tsv`, so that a script translates a patch from Dux Shell before it is merged.
+- **State:** Next. The rule and its checker are written by the A9 session and wait for the standards.
+- **Files:** every repository; `scripts/check_names.py` from the standards.
+- **Interface:** none.
+- **Test first:** the checker fails in every repository of the count today.
+- **States tested:** again: a second run changes nothing. The others do not apply, as no behaviour changes.
+- **Done when:** the checker is green in the CI of every repository, and each has as many tests as before.
+- **Gate:** the checker in the single gate of each repository.
+- **Breaking:** plugins of Dux Shell that call inner functions of the shell.
+- **Rollback:** revert the commit that renames; each is its own.
+- **Effort:** L · **Depends on:** none · **Owner:** Sebastien Rousseau
 
 #### P1.26. Tune and Measure
 
@@ -2086,7 +2106,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P0.23, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
