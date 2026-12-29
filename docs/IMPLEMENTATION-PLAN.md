@@ -44,6 +44,10 @@ Scored by Claude on 2026-12-26 for `beonux/beonux-core` at `498263d`; Verificati
 
 ## 1. Status
 
+### Status on 2026-12-29
+
+The night's work stands on `night/2026-12-29` in 13 repositories, unsigned, and waits for the owner. The last image that passed every test is 163 (0.0.1-dev.163). It must not go onto a real computer: closing the installer's window there stops it halfway (F275). Image 164 repairs that and passed the install test; its sign-in test found the editor without its keys (F292), which image 165 repairs. The start is about 1.2 seconds shorter (F288). F275 to F292 are what the night found.
+
 ### Status on 2026-12-28
 
 The owner signed the work of the night of 27 to 28 December this morning: it is merged into `feat/v0.0.1` in all 16 repositories, and GitHub reports every signature valid. Nothing is released. niri has left the image: our own window manager runs the desktop, and eight images with it passed every test, the last in run 52234026018. The owner signed a second round the same day: Dux Shell up to `76e9e2cadc`, four updates of GitHub actions, a narrower permission of the fuzzing job in seven repositories, and the lights of the keyboard (F211). A third is on `night/v0.0.1`: the two colours of D80, the menu of the Dock (F210), dragging by a title bar (F216), the place of Welcome (F215), the symbol on the lock screen (F217) and our own test page (F212). The two things that no test has shown are its memory on a real graphics card (F200) and its work on a real computer over days.
@@ -218,6 +222,12 @@ The critical findings of plan version 2 (default root password, default user, au
 | D114 | The dock's browser and the button in the welcome are Chrome. The owner, through the A9 session: "Chrome, and yes accept the terms in the test machine". The second half is for the throwaway test machine of the A9 only | 2026-12-28 | D42 and D112 stay as they are |
 | D115 | Windows and the desktop answer to Super and Alt with a key, on Beonux and as Option and Command in the Mac app. Super with a letter is for apps, as Command is on a Mac. The owner: "My choice Option + Command everywhere Users will stay familliar with ⌘ C for copy etc" | 2026-12-28 | P1.41 |
 | D116 | Corners of the screen: lower left shows all windows, lower right the windows of the app in use, upper right the desktop. The windows leave for the desktop along the four arms of the X. The shortcut that was used is shown for a moment, on at first, with a switch. The owner, to the sketch and to that switch: "this is perfect! and yes" | 2026-12-28 | P1.41 |
+| D117 | A password has 8 characters or more, 12 are advised, and there is no upper limit. The owner, through the A9 session: "8-12 characters ideally, it would be great to provide support for passkey" | 2026-12-28 | P1.40, P2.10 |
+| D118 | Security keys and passkeys of phones are for websites only in 0.0.1. The owner, through the A9 session: "Yes websites only" | 2026-12-28 | P2.10 |
+| D119 | Every repository follows the standards, has a correct README in the same form that lists the whole ecosystem, 100% coverage by unit tests, benchmarks, and Lean and Anneal for its Rust. The owner: "100% unit tests and benches is MANDATORY no compromise" | 2026-12-28 | P1.31, P1.43 |
+| D120 | The QR library moves to beonux/beonux-qr. The owner: "move the all repo to a new repo called beonux-qr within the beonux organization" | 2026-12-28 | P1.43 |
+| D121 | Everything works by touch. The owner: "you MUST make sure all elements are compliant with touch". The measure is ours: 44 by 44 pixels, and nothing only by hovering, a right click or a key | 2026-12-28 | P1.42 |
+| D122 | Four wallpapers, each dark and light: balloon, peak, bay and gold. Approved by the owner in the website's session. In which image is not said, and the licences of three are being checked | 2026-12-29 | P1.7 |
 
 ## 3. Snapshot
 
@@ -699,6 +709,24 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F272 | Medium | Security and Supply Chain | Private lookups on a network that blocks port 853 leave the computer without names, and nothing says so | the same session; beonux-settings: switching it on asks for one name and goes back when the network blocks it; a network that blocks it later is still open | Read | Partial | P1.40 |
 | F273 | Low | Product, DX and Observability | In French a key repeated "40 a seconde", and "Every 5 minutes" stayed English: a shorter text with a gap answered before their own | a picture of the page, 2026-12-28; beonux-settings 89e7716cb, whose test tries every such text | Verified | Done | P1.41 |
 | F274 | High | Security and Supply Chain | A new password of one letter was accepted at the first sign-in and in System Settings: no rule asked for a length | the A9 session, measured on 0.0.1-dev.154, 2026-12-28; `pam_pwquality` with 8 characters in `pwquality.conf.d/beonux.conf`, and the sign-in image test types a short one | Read | Partial | P1.40 |
+| F275 | High | Verification and Reliability | Control and C, or closing its window, ended the installer in the middle of writing. The disk was half written and nothing said so | the A9 session on 0.0.1-dev.163, 2026-12-28; the disk is written in a unit of the system since beonux-core 48f1dfd1d, and the install image test closes the window meanwhile and installs again | Verified | Done | P1.5 |
+| F276 | High | Product, DX and Observability | Beonux AI never started in images built after 14:11 on 28 December: the condition in its service held a comment, which systemd read as part of the path | `beonux-ai.service`, repaired the same evening; a test reads the whole line | Verified | Done | P1.40 |
+| F277 | High | Product, DX and Observability | The launcher left out nearly every answer of Beonux AI, because it keeps only rows that hold the words that were typed, and it was never told that an answer had come | a trace on the virtual screen, 2026-12-28; beonux-ai d1c654621 and beonux-shell 4fbe54fe0; not yet seen on an image | Verified | Partial | P1.40 |
+| F278 | Medium | Product, DX and Observability | Beonux AI answered "I do not know" to 27 of 50 everyday questions, and before that invented menus and promised that nothing is sent | the A9 session on 0.0.1-dev.163, 2026-12-28; beonux-ai 31bac3470 answers from a sheet of facts, with the 24 questions as a test | Read | Partial | P1.40 |
+| F279 | Medium | Security and Supply Chain | The store asks usebazaar.org when it opens. No page of ours named that server | the A9 session on 0.0.1-dev.163, 2026-12-28, from a recording of the network; the address is fixed in the program and has no setting; Beonux AI names it since beonux-ai d299233d3, the privacy page has to follow | Read | Partial | P1.40 |
+| F280 | Medium | Product, DX and Observability | A touch on any part of a Qt window opened the keyboard of the screen, and it did not come back in a field after it was closed | the virtual screen; beonux-makiniri 0b21fda64 opens it only for a field that is in use | Verified | Done | P1.42 |
+| F281 | Medium | Product, DX and Observability | Controls smaller than a finger: rows of menus, the parts of the launcher, sliders, switches and lists of System Settings, buttons of GTK apps | measured on the virtual screen, 2026-12-28; they are 44 high now. The bar (33), the workspaces (26 by 12) and the window's pill (34 to 42) wait for the study of D89 | Verified | Partial | P1.42 |
+| F282 | Low | Product, DX and Observability | On a screen with the keyboard open the clock's panel lay over the bar, and the launcher and a field for a task lay under the keyboard | the virtual screen; beonux-shell 558468bf3 | Verified | Done | P1.42 |
+| F283 | Medium | Product, DX and Observability | 75 French texts of the shell were empty and the test counted them as translated | beonux-shell 558468bf3; the test refuses empty ones, and failed on the old file | Verified | Done | P1.32 |
+| F284 | Medium | Product, DX and Observability | With two people the sign-in screen did not say whose password it wants. It also offered an automatic sign-in that did nothing, to anyone who stood there | the A9 session on 0.0.1-dev.163, 2026-12-28, tried three times; `people.patch` of dux-greeter, seen on the virtual screen | Verified | Partial | P1.40 |
+| F285 | Low | Product, DX and Observability | Zoë got the name "zo" to sign in with, the first password of a new person needed only 6 characters, and the line with one's own name in System Settings did nothing | the A9 session on 0.0.1-dev.163, 2026-12-28; beonux-settings 90b7673f1 | Verified | Done | P1.34 |
+| F286 | Low | Product, DX and Observability | The first apps that a person installed were missing from the launcher until the next start: the folder for them did not exist when the shell started | the A9 session on 0.0.1-dev.162, 2026-12-28; `tmpfiles.d/beonux-apps.conf` in beonux-core 48f1dfd1d | Read | Partial | P1.40 |
+| F287 | Low | Product, DX and Observability | Letters came twice on a busy computer, because a key repeated after 250 ms | the A9 session on 0.0.1-dev.162, 2026-12-28; 400 ms since beonux-core 48f1dfd1d | Read | Partial | P1.41 |
+| F288 | Medium | Performance and Resources | The first stage of the start unpacked 19,829 files of documentation, and the rules of AppArmor were translated at every start | four starts each on a quiet computer: 13.3 to 13.8 s to the sign-in screen on 0.0.1-dev.161, 12.1 to 12.5 s on dev.162 | Verified | Done | P1.26 |
+| F289 | Medium | Performance and Resources | A laptop on battery never turns its screen off and never sleeps by itself: both are "Never". It locks after 5 minutes | `dms/settings.json` sets only the lock, and the defaults of `SettingsSpec.js` are 0 | Verified | Open | P1.39 |
+| F290 | Low | Product, DX and Observability | The accessibility choices were saved in a folder "Unknown Organization", the picture tool was light blue, buttons that cannot be used looked like others, and the Sound page had English words in French | the A9 session on 0.0.1-dev.163, 2026-12-28; beonux-shell 23bc795b8 and beonux-settings b7d6216cf | Verified | Done | P1.32 |
+| F291 | Low | Architecture and Features | beonux-settings holds about 20 files that differ from the copies in beonux-core, and about 20 that exist only there. The image takes only those of beonux-core | a comparison of the two folders, 2026-12-28; the owner decides whether they go | Verified | Blocked | P1.20 |
+| F292 | High | Product, DX and Observability | Super with S, Z, A, F and X did nothing in the text editor on image 164: the window manager let only the keys of a terminal through, and the editor runs in one | the sign-in image test failed at the saving twice, CI run 52411047504; repaired in beonux-makiniri, with a unit test that failed before, and `kitty.conf` keeps the five from every other program | Verified | Partial | P1.41 |
 
 ## 7. The Plan
 
@@ -750,7 +778,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.11 Certified hardware | Modified | Next | first machine | install, boot, update and health pass |
 | P1.12 Icons as a package | Modified | Partial | delete the 900-line generator | one source of icons |
 | P1.13 Repository layout | Modified | Partial | the split exists; restore beonux-shell's upstream history | upstream changes can be merged |
-| P1.14 One product name | Modified | Next | "Beonux" in text, as on the website (D28), with a lint | the lint finds no other spelling |
+| P1.14 One product name | Modified | Partial | "Beonux" in text, as on the website (D28), with a lint | the lint finds no other spelling |
 | P1.15 beonux-shell CI and protected main | Modified | Partial | CI exists; add the ruleset and fix the failures on main | main green and protected |
 | P1.16 beonux-icons to 9 | Kept | Partial | package, coverage, REUSE | Scorecard at its ceiling |
 | P1.17 Rust workspace for all first-party tools | Added | Next | port the 10 programs, delete them one by one | no first-party shell or Python program in the image |
@@ -777,6 +805,8 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
 | P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
 | P1.41 Keys, corners and the X | Added | Partial | the owner's keys, corners and sign (D115, D116) | the sign-in image test shows the desktop and the sign, and the owner's keyboard proves the keys |
+| P1.42 Touch everywhere | Added | Partial | every control 44 by 44, and nothing only by hovering, a right click or a key (D121) | a person does the ten problems of P1.40 with fingers alone on a real touch screen |
+| P1.43 beonux-qr | Added | Partial | the owner's QR library as a member of the family (D119, D120) | it meets the standards, and the shell draws its codes with it |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -791,6 +821,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P2.5 HDR | Kept | Open | when niri supports it | HDR content shows |
 | P2.6 Third-party replacements by benchmark | Added | Open | the table below | each swap has numbers and approval |
 | P2.8 Terminal suggestions | Added | Open | a key that suggests a command and never runs it | works with no network and no model |
+| P2.10 Passkeys kept on this computer | Added | Open | a store sealed by the TPM, behind the system's own window (D118) | a website signs a person in with a passkey of this computer |
 | P2.7 Lean from Rust source | Cut | Dropped | replaced by P1.31 | none |
 
 ### Rust Programme
@@ -1365,10 +1396,11 @@ max_mib = 210
 #### P1.14. One Product Name
 
 - **Problem:** F39.
-- **Change:** Write "beonux" in lower case, also at the start of a sentence, in os-release, Plymouth, desktop entries, shell strings and documents.
+- **Change:** Write "Beonux" in text and keep the lower case for the drawn name, commands, packages and repositories (D28).
+- **State:** Partial. `scripts/check-name.py` or a copy of it runs in thirteen repositories and the three of the websites. Missing: the `AGENTS.md` files, which only the owner changes.
 - **Files:** `mkosi.postinst` and all members.
 - **Interface:** none.
-- **Test first:** A lint for any other spelling fails today on every README. Font and icon family names follow the guide; package, file and command names are already lower case.
+- **Test first:** the lint failed on the texts it was written for.
 - **Done when:** It finds none in any repository.
 - **Gate:** `make check`, required.
 - **Breaking:** the visible name changes.
@@ -1772,6 +1804,34 @@ petitcarnets = "=0.0.12"
 - **Rollback:** the key table of 0.0.1-dev.154.
 - **Effort:** M · **Depends on:** D57, D115, D116 · **Owner:** Sebastien Rousseau
 
+#### P1.42. Touch Everywhere
+
+- **Problem:** Many controls were made for a mouse: too small for a finger, or reached only by a right click or a key (F280 to F282).
+- **Change:** Controls of 44 by 44 pixels, a long press where a right click works, and a keyboard on the screen in the person's own layout that opens in a field and nowhere else.
+- **State:** Partial. Written and tried with touches on a virtual screen: menus, launcher, clock, System Settings, GTK apps, lock and sign-in screen. Missing: the bar and the window's pill, which wait for the study (D89), the picture tool by finger alone, and a real touch screen.
+- **Files:** beonux-shell, beonux-settings `style.css`, beonux-makiniri `linux/src/{touch,typing,asks}.rs`, `mkosi.extra/usr/share/beonux/theme/gtk-4.0/gtk.css`.
+- **Interface:** none new.
+- **Test first:** `touch_test.py`, `fingers_test.py` and `typing_test.py` of beonux-makiniri; `touch-room.test.mjs` of beonux-shell.
+- **Done when:** a person does the ten problems of P1.40 with fingers alone on a real touch screen.
+- **Gate:** those tests, and the report of P1.39.
+- **Breaking:** none.
+- **Rollback:** each control by itself.
+- **Effort:** M · **Depends on:** D89, D121 · **Owner:** Sebastien Rousseau
+
+#### P1.43. beonux-qr
+
+- **Problem:** The shell draws QR codes with two Go modules of others, while the owner has a QR library in Rust. Its repository stood outside the family.
+- **Change:** The library lives in beonux/beonux-qr and meets the standards (D119). When its 0.0.9 is ready, the shell calls it, with the text on standard input, in place of `yeqown/go-qrcode/v2` and its writer.
+- **State:** Partial. The repository exists since 2026-12-28, and Anneal proves one function of it. Before a release crates.io has to trust the new repository, which is a step of the owner.
+- **Files:** beonux-qr; beonux-shell `core/internal/qrcode`.
+- **Interface:** a program that reads the text and writes a picture.
+- **Test first:** the codes of both are read by the same reader and give the same text.
+- **Done when:** it meets the standards, and the shell draws its codes with it.
+- **Gate:** the checks of both repositories.
+- **Breaking:** none.
+- **Rollback:** the Go modules.
+- **Effort:** M · **Depends on:** D119, D120, P1.31 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -1907,13 +1967,27 @@ strip = true
 - **Rollback:** a platform without a passing test is not announced.
 - **Effort:** L · **Depends on:** D75, D76, P2.4 · **Owner:** Sebastien Rousseau
 
+#### P2.10. Passkeys Kept on This Computer
+
+- **Problem:** A website can ask for a passkey. In 0.0.1 a security key or a phone should answer in Chrome (by reading; not tested, so not promised). Beonux itself keeps none.
+- **Change:** Start from credentialsd (Rust, LGPL-3.0-only). We write the store that is missing there, sealed by the TPM, as a program of its own that speaks D-Bus, and our shell draws the window. `zbus` is the library to look at for D-Bus. Each new package needs the owner's approval by name, with the number of packages it brings.
+- **State:** Open. The portal for credentials was merged into xdg-desktop-portal on 2026-11-06 as an experiment and is not in the version of our image. Chrome does not use credentialsd.
+- **Files:** a repository of its own, which the owner has to create.
+- **Interface:** the portal for credentials; until Chrome uses it, a virtual USB key.
+- **Test first:** a test website in a virtual machine with a software TPM.
+- **Done when:** a website signs a person in with a passkey of this computer.
+- **Gate:** no program of the person opens the TPM or `/dev/uhid`, and a click alone never counts as proof of who it is.
+- **Breaking:** none.
+- **Rollback:** leave the program out; security keys and phones go on working.
+- **Effort:** L · **Depends on:** D117, D118, P1.40 · **Owner:** Sebastien Rousseau
+
 ### Release Map
 
 The owner decided on 2026-12-28 that nothing goes out before the image is ready (D84), so 1 January 2027 is no longer the date of 0.0.1, and `AGENTS.md` still names it. The targets after 0.0.1 are proposals that move with it. Versions step by 0.0.1.
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.22, P0.23, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P0.20, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -1922,7 +1996,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 | 0.0.7 | P1 | P1.10, P1.26, P0.5 | Yes (tools move) | Performance and Resources | 2027-07 to 2027-08 |
 | 0.0.8 | P1 | P1.30, P1.1, P1.3, P1.4, P1.6, P1.7, P1.13, P1.16 | No | Product, DX and Observability; C1 | 2027-09 to 2027-10 |
 | 0.0.9 | P1 | P1.11 | No | Performance and Resources | 2027-11 to 2027-12 |
-| 2028 | P2 | P2.1, P2.2, P2.3, P2.4, P2.5, P2.6, P2.8, P2.9 | No | all | 2028 |
+| 2028 | P2 | P2.1, P2.2, P2.3, P2.4, P2.5, P2.6, P2.8, P2.9, P2.10 | No | all | 2028 |
 
 **Preview gates (D34, D37).** An image is published only when all six are green, the first five on the exact file being published:
 

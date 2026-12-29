@@ -8,7 +8,7 @@ url="https://github.com/beonux/beonux-ai"
 license=('MIT OR Apache-2.0')
 depends=('bash' 'python' 'systemd')
 makedepends=('git' 'make')
-_ai=442cf93dcc915f789ec1a2419dc5f98acc4f9fc1
+_ai=885660bd898d8c6a61cf8a900f0d26efd409adfc
 source=("ai::git+https://github.com/beonux/beonux-ai.git#commit=${_ai}")
 sha256sums=('SKIP')
 

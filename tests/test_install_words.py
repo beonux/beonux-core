@@ -98,7 +98,7 @@ class InstallWordsTests(unittest.TestCase):
     def test_the_window_says_that_it_was_stopped(self):
         """Control and C before the disk is written; the window stays open."""
         for stops in ("kill -INT $PPID; exit 1", "exit 130"):
-            seen = self.window(stops)
+            seen = " ".join(self.window(stops).split())
             self.assertIn("Rien n’a été modifié.", seen, stops)
             self.assertIn("fermer cette fenêtre", seen)
         self.assertNotIn("Rien n’a été modifié.", self.window("exit 1"))

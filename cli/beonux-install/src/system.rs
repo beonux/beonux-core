@@ -72,15 +72,21 @@ fn columns(size: &str) -> usize {
     wide.and_then(|n| n.parse().ok()).unwrap_or(0)
 }
 
+/// An error of the system in its own words.
+fn in_words(error: io::Error) -> String {
+    error.to_string()
+}
+
 /// Start a program and give it what it reads.
-fn begin(call: &Call) -> io::Result<Child> {
+fn begin(call: &Call) -> Result<Child, String> {
     let mut child = Command::new(&call.words[0])
         .args(&call.words[1..])
         .env("LC_ALL", "C")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()?;
+        .spawn()
+        .map_err(in_words)?;
     let text = call.input.as_ref().map_or("", |s| s.reveal());
     // A program that needs no input may be gone already; its result tells.
     let _ = child
@@ -92,15 +98,17 @@ fn begin(call: &Call) -> io::Result<Child> {
 
 /// What a program printed, or what it said if it did not end well.
 fn end(child: Child) -> Result<String, String> {
-    let done = child.wait_with_output().map_err(|e| e.to_string())?;
-    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
-    if done.status.success() {
-        return Ok(text(&done.stdout));
-    }
-    // One that was ended by a signal has said nothing.
-    let said = text(&done.stderr);
-    let said = Some(said.trim()).filter(|said| !said.is_empty());
-    Err(said.map_or_else(|| done.status.to_string(), String::from))
+    let done = child.wait_with_output().map_err(in_words);
+    done.and_then(|done| {
+        let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
+        if done.status.success() {
+            return Ok(text(&done.stdout));
+        }
+        // One that was ended by a signal has said nothing.
+        let said = text(&done.stderr);
+        let said = Some(said.trim()).filter(|said| !said.is_empty());
+        Err(said.map_or_else(|| done.status.to_string(), String::from))
+    })
 }
 
 /// Show something. A window that is gone shows nothing, which stops no work.

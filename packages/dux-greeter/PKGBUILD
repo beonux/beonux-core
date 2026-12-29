@@ -11,11 +11,12 @@ depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 # The shell commit whose icon list and keyboard the login screen shares; its package installs the drawings.
-_shell=558468bf3a66bb3fb958746fc86127e7e1484e35
+_shell=23bc795b817843916a9b87dd68bfd6fc712a747a
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
         "symbol.patch"
+        "people.patch"
         "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json"
         "Keyboard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/Keyboard.qml"
         "TouchBoard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchBoard.qml"
@@ -24,6 +25,7 @@ sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
             '0c92369be5f5bf301479aafadfdf6170d784bd93da957baacbaf2e09dd49d671'
             '425859e2f7779264bd61ab0b6cd1e9a2bb12f7c3d0f8ee8f7f462969ac93a167'
+            'bc7828880b115049a7701bc8186c6124e3c48f74ff2ebca23ef0b7f5ed22ba77'
             'f48ccb9e81e0b543aae6e7c55886a8c9a1082b49c71e4b1875dea3a443cad29e'
             '185a958ef11890aefbf4f72531da42e5ba0cca304de1c2762ab55d32bef19a33'
             '26fc45b22553170e95da358662f4960e5a8c4ccd6230902277fb81506f5aebec'
@@ -39,6 +41,8 @@ prepare() {
     patch -p1 -i "${srcdir}/sign-in.patch"
     # A person without a picture gets our bare symbol, not one in a circle.
     patch -p1 -i "${srcdir}/symbol.patch"
+    # The screen names who signs in, and no stranger can choose that it opens without a password.
+    patch -p1 -i "${srcdir}/people.patch"
     # The weather starts in London, as on the desktop.
     local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
     grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"

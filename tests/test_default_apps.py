@@ -3,6 +3,7 @@
 """Which programs a new account sees, and which ones run without being asked."""
 
 import configparser
+import hashlib
 import json
 import os
 import re
@@ -89,6 +90,17 @@ class DefaultAppsTests(unittest.TestCase):
         again = patch[patch.index("+    function resumePasswordChange() {"):]
         steps = [again.index(step) for step in ('GreeterState.newPassword === ""', "Greetd.cancelSession();", "Qt.callLater(", "startAuthSession(true);")]
         self.assertEqual(steps, sorted(steps))
+
+    def test_the_sign_in_screen_names_who_signs_in(self):
+        """With two people only the picture was there, and both had the same one. A box offered to sign in by itself."""
+        folder = ROOT / "packages/dux-greeter"
+        patch = (folder / "people.patch").read_text(encoding="utf-8")
+        self.assertIn("+                text: GreeterUsersService.displayName(GreeterState.username)", patch)
+        self.assertIn("+            visible: (root.host?.multipleUsersAvailable ?? false) && GreeterState.showPasswordInput", patch)
+        self.assertIn("+    readonly property bool autoLoginAvailable: false", patch)
+        recipe = (folder / "PKGBUILD").read_text(encoding="utf-8")
+        self.assertIn('patch -p1 -i "${srcdir}/people.patch"', recipe)
+        self.assertIn(hashlib.sha256(patch.encode()).hexdigest(), recipe)
 
     def test_the_sign_in_screen_has_the_keyboard_of_the_desktop(self):
         """Its own one had English letters only, so a password with an accent could not be typed by touch."""

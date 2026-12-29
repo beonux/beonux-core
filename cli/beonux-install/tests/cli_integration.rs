@@ -42,3 +42,11 @@ fn it_speaks_the_language_of_the_person() {
         "L’option --force n’existe pas.\n"
     );
 }
+
+#[test]
+fn the_unit_writes_nothing_that_it_was_not_asked() {
+    let done = start(&["--write"]);
+    assert!(!done.status.success());
+    let said = String::from_utf8_lossy(&done.stderr);
+    assert_eq!(said, "There is nothing to write.\n");
+}

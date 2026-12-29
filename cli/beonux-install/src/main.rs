@@ -23,8 +23,10 @@ fn main() -> ExitCode {
             width,
         };
         if want.write {
-            // Read before the first word: whoever asked may be gone soon.
-            let asked = std::io::read_to_string(&mut *host.answers).map_err(|e| e.to_string())?;
+            // Read before the first word: whoever asked may be gone soon. What
+            // cannot be read asks for nothing, and nothing is written.
+            let mut asked = String::new();
+            drop(host.answers.read_to_string(&mut asked));
             return write(&mut host, &asked);
         }
         install(&mut host, &want)

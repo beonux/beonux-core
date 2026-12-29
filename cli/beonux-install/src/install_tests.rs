@@ -187,7 +187,7 @@ fn a_trial_writes_nothing() {
     assert!(sys.ran("dd if=/dev/mapper/usr") && !sys.written());
     assert!(sys.ran("rm --recursive --force"));
     let mut sys = Fake::new(&[]);
-    sys.fails = "rm";
+    sys.fails = "rm --recursive";
     assert_eq!(install(&mut sys, &want), Err("rm failed".into()));
 }
 
@@ -304,6 +304,7 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         "cryptsetup luksFormat",
         "systemd-cryptenroll",
         "sync",
+        "touch /run/beonux-installed",
     ] {
         let mut sys = Fake::new(&["two words", "two words", "ERASE", KEY]);
         sys.fails = fails;
@@ -397,4 +398,10 @@ fn a_disk_that_is_still_written_is_left_alone() {
         Err("There is nothing to write.".into())
     );
     assert!(!sys.written());
+    let mut sys = Fake::new(&[]);
+    sys.fails = "rm --force /run/beonux-installed";
+    assert!(install(&mut sys, &want(None)).is_err() && !sys.written());
+    let mut sys = Fake::new(&[]);
+    sys.unread = "/proc/cmdline";
+    assert!(write(&mut sys, "/dev/sda\nus\ntwo words").is_err() && !sys.written());
 }

@@ -162,6 +162,14 @@ class TestEditorKeys(unittest.TestCase):
         self.text()
         self.wait_for(True, lambda: b"\x1b]1337;SetUserVar=beonux_editor\x07" in self.shown)
 
+    def test_the_terminal_does_nothing_with_the_editors_keys(self):
+        """In a shell Super and S would paste, and Super and Z would scroll."""
+        rules = (ROOT / "mkosi.extra/usr/share/beonux/kitty/kitty.conf").read_text(encoding="utf-8")
+        for key in "afsxz":
+            nothing, editor = f"\nmap kitty_mod+{key} discard_event\n", f"\nmap --when-focus-on var:beonux_editor kitty_mod+{key}\n"
+            self.assertIn(nothing, rules)
+            self.assertGreater(rules.find(editor), rules.find(nothing))
+
     @classmethod
     def tearDownClass(cls):
         """Every line of the file ran in one of the tests."""
