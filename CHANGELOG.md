@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Every colour of the terminal can be read, in both looks: 7 to 1 on its ground. The prompt had the colours of the dark look on the light one. The text editor's default colours reach it too; a colour scheme that a person chose stays.
+- The installer takes a "yes" for a yes when it asks whether the letters came out right, and says when it asks again.
+- The assistant knows more ways to ask what Beonux sends over the internet.
 - A tap on an app in the launcher starts it. It opened the menu of the right button.
 - The keyboard of the screen no longer rises into a picture of the screen.
 - System Settings says which keyboard the sign-in screen keeps when the password question is closed, and a search in a long list says when nothing matches.

@@ -95,10 +95,12 @@ fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<Keyboard, String> 
         };
         sys.run(&plan::type_with(&found.desktop))?;
         sys.ask("Type some letters, also y, z, a and q, then press Return:")?;
-        let wrong = sys.ask("If they came out right, press Return. If not, type no:")?;
-        if wrong.trim().is_empty() {
+        let said = sys.ask("If they came out right, press Return. If not, type no:")?;
+        // Many people type a yes, though only Return is asked for.
+        if ["", "y", "yes", "o", "oui"].contains(&said.trim().to_lowercase().as_str()) {
             return Ok(found);
         }
+        sys.say("Then choose another keyboard.");
     }
     Err("No keyboard was chosen. Nothing was changed.".into())
 }

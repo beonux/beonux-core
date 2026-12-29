@@ -365,6 +365,33 @@ fn nobody_stops_it_while_the_disk_is_written() {
 }
 
 #[test]
+fn a_keyboard_is_right_with_return_or_a_yes() {
+    for (word, right) in [
+        ("", true),
+        ("yes", true),
+        (" Oui ", true),
+        ("y", true),
+        ("o", true),
+        ("no", false),
+        ("zes", false),
+    ] {
+        let mut sys = Fake::new(&["us", "yz", word]);
+        sys.disks = [TWO].into();
+        let mut asks = want(Some("/dev/sda"));
+        asks.keyboard = None;
+        assert!(
+            install(&mut sys, &asks).is_err(),
+            "nobody types a passphrase"
+        );
+        let told = sys
+            .said
+            .iter()
+            .any(|line| line == "Then choose another keyboard.");
+        assert_eq!(told, !right, "{word}");
+    }
+}
+
+#[test]
 fn a_recovery_key_that_nobody_wrote_down_is_said_to_be_so() {
     let start = ["two words", "two words", "ERASE"];
     let mut sys = Fake::new(&[&start[..], &["no"; 5]].concat());

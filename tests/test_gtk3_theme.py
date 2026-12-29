@@ -144,5 +144,26 @@ class Gtk3ThemeTests(unittest.TestCase):
         self.assertIn("gtk-icon-theme-name=beonux-dark", kept)
 
 
+class TerminalTests(unittest.TestCase):
+    """What programs write in the terminal, in both looks."""
+
+    def test_every_colour_of_the_terminal_can_be_read(self):
+        """With 7 to 1 on its ground. Colour 0 is the ground's own tone, and nobody writes with it."""
+        for name in ("kitty-beonux.conf", "kitty-beonux-light.conf"):
+            lines = (ROOT / "mkosi.extra/usr/share/beonux/theme" / name).read_text(encoding="utf-8").splitlines()
+            colours = dict(line.split() for line in lines if line and not line.startswith("#"))
+            pairs = [(f"color{number}", "background") for number in range(1, 16)]
+            pairs += [("foreground", "background"), ("url_color", "background"), ("cursor", "background"), ("cursor_text_color", "cursor")]
+            pairs += [(f"{part}_foreground", f"{part}_background") for part in ("selection", "active_tab", "inactive_tab")]
+            for text, ground in pairs:
+                with self.subTest(theme=name, text=text):
+                    self.assertGreaterEqual(contrast(colours[text], colours[ground]), 7)
+
+    def test_the_prompt_takes_the_colours_of_the_terminal(self):
+        """Fixed ones of the dark look could not be read on the light ground."""
+        prompt = (ROOT / "mkosi.extra/usr/share/beonux/theme/starship.toml").read_text(encoding="utf-8")
+        self.assertNotRegex(prompt, "#[0-9a-fA-F]{6}")
+
+
 if __name__ == "__main__":
     unittest.main()

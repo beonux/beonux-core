@@ -28,6 +28,7 @@ This was a trial. = C’était un essai.
 Which keyboard do you have? Its short name, such as us, gb, fr or de: = Quel clavier avez-vous ? Son nom court, par exemple fr, be, ch ou us :
 Type some letters, also y, z, a and q, then press Return: = Tapez quelques lettres, aussi y, z, a et q, puis appuyez sur Entrée :
 If they came out right, press Return. If not, type no: = Si elles sont justes, appuyez sur Entrée. Sinon, tapez non :
+Then choose another keyboard. = Choisissez alors un autre clavier.
 There is no keyboard of that name. = Aucun clavier ne porte ce nom.
 There is no keyboard {}. = Le clavier {} n’existe pas.
 No keyboard was chosen. = Aucun clavier n’a été choisi.
