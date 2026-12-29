@@ -207,8 +207,8 @@ class Machine:
             return
         self.ask("screendump", filename=str(self.results / f"{name}.png"), format="png")
 
-    def picture(self, name, seconds=60):
-        """Wait until the screen shows more than plain colour and holds still, and save it."""
+    def picture(self, name, seconds=60, least=40_000):
+        """Wait until the screen shows more than plain colour and holds still, and save it. A plain window packs into less."""
         path = self.results / f"{name}.png"
         end = time.monotonic() + seconds * PATIENCE
         before = b""
@@ -216,7 +216,7 @@ class Machine:
             self.screenshot(name)
             now = path.read_bytes()
             # A blank screen, or one with only text, packs into a few kilobytes.
-            if len(now) > 40_000 and now == before:
+            if len(now) > least and now == before:
                 return
             before = now
             time.sleep(1)

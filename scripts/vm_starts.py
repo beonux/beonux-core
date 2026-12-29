@@ -1,10 +1,11 @@
 """Five starts in a row, and how long each part of them takes. A table, without a limit: nothing here stops a build."""
+import base64
 import re
 import statistics
 import time
 
 from vm_machine import PATIENCE
-from vm_times import SESSION, drawn, open_app, restart, sign_in, until
+from vm_times import SESSION, drawn, restart, sign_in, until
 
 STARTS = 5
 PASSWORD = "correcthorse"
@@ -19,6 +20,40 @@ APPS = {
 WAITS = "Terminal, while one waits unseen"
 # A new window of the program that waits already.
 ANOTHER = ("kitty -1", "kitty")
+
+# From the moment at which the kernel hears Return to the start of the program, and to its window, in milliseconds.
+# Nothing of the test runs in between: this program sleeps until the key comes, and then until the window manager speaks.
+CLOCK = """
+import glob, json, os, select, socket, struct, time
+way = socket.socket(socket.AF_UNIX)
+way.connect(glob.glob("/run/user/1000/makiniri.*.sock")[0])
+way.sendall(b'"EventStream"\\n')
+said, known, pressed = way.makefile(), None, None
+keys = [os.open(path, os.O_RDONLY) for path in glob.glob("/dev/input/event*")]
+def windows():
+    for line in said:
+        event = json.loads(line)
+        yield from event.get("WindowsChanged", {}).get("windows", [])
+        if "WindowOpenedOrChanged" in event:
+            yield event["WindowOpenedOrChanged"]["window"]
+        if "WindowsChanged" in event:
+            yield None
+stream = windows()
+known = {window["id"] for window in iter(lambda: next(stream), None)}
+open("/run/beonux-clock-ready", "w").close()
+while pressed is None:
+    for key in select.select(keys, [], [])[0]:
+        for second, micro, kind, code, value in struct.iter_unpack("llHHi", os.read(key, 24 * 64)):
+            if (kind, code, value) == (1, 28, 1):
+                pressed = second + micro / 1e6
+window = next(window for window in stream if window and window["id"] not in known)
+shown = time.time()
+begun = int(open(f"/proc/{window['pid']}/stat").read().rpartition(")")[2].split()[19]) / os.sysconf("SC_CLK_TCK")
+begun += time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+with open("/run/beonux-clock.new", "w") as file:
+    print(round((begun - pressed) * 1000), round((shown - pressed) * 1000), file=file)
+os.rename("/run/beonux-clock.new", "/run/beonux-clock")
+"""
 
 
 def seconds(text):
@@ -42,6 +77,22 @@ def app_time(machine, name):
     return int(machine.run(f"{SESSION} timeout 60 bash -c '{script}'", 70).split()[0]) / 1000
 
 
+def launcher_time(machine, which):
+    """What a person waits for after Return in the launcher: until the program starts, and until its window."""
+    code = base64.b64encode(CLOCK.encode()).decode()
+    machine.run("rm -f /run/beonux-clock /run/beonux-clock-ready")
+    machine.run(f"systemd-run --quiet --collect python3 -c \"$(echo {code} | base64 -d)\"")
+    machine.wait_for("the clock", "test -e /run/beonux-clock-ready", 10)
+    machine.press("meta_l", "spc")
+    time.sleep(2 * PATIENCE)
+    machine.type("kitty")
+    machine.wait_for("the window", "test -e /run/beonux-clock", 30)
+    begun, shown = (int(number) / 1000 for number in machine.run("cat /run/beonux-clock").split())
+    machine.run(f"{SESSION} niri msg action close-window")
+    time.sleep(2 * PATIENCE)
+    return {f"Launcher, {which}: from Return to the program": begun, f"Launcher, {which}: from Return to the window": shown}
+
+
 def waiting(machine):
     """What a terminal costs that waits unseen, in MB, and how fast the next window opens from it."""
     machine.run(f"{SESSION} systemd-run --user --quiet --unit=beonux-waiting-terminal kitty -1 --start-as=hidden")
@@ -62,7 +113,7 @@ def one_start(machine, first):
     times["from the password to the desktop"] = sign_in(machine, PASSWORD)
     # What starts with the desktop has had its turn, so that the apps are measured alone.
     time.sleep(10 * PATIENCE)
-    times["from Return in the launcher to the terminal"] = open_app(machine)
+    times |= launcher_time(machine, "first") | launcher_time(machine, "again")
     for name in APPS:
         times[f"{name}, opened"] = app_time(machine, name)
         times[f"{name}, opened again"] = app_time(machine, name)

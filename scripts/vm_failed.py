@@ -40,7 +40,7 @@ def expect_stopped_desktop(machine):
         raise Failure("The desktop is started again without end")
     machine.wait_for("the window that says so", WINDOW, 20)
     time.sleep(2 * PATIENCE)
-    machine.picture("desktop-stopped")
+    machine.picture("desktop-stopped", least=15_000)
     machine.press("ret")
     machine.wait_for("the desktop", f"{SERVICE} is-active -q dms.service", 30)
     machine.wait_for("the end of the window", f"! {WINDOW}", 10)

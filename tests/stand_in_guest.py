@@ -88,6 +88,7 @@ class Guest(vm_machine.Machine):
             (r"^ss -Htulnp", ""),
             (r"^pgrep -u beonux$", (1, "")),
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),
+            (r"cat /run/beonux-clock$", "100 350"),
             (r"cgroup.procs", "20480\n15360"),
             (r"smaps_rollup", "2048 /usr/bin/python3\n102400 /usr/bin/quickshell\n1024 python3\n51200 kernel:Slab"),
             (r"^systemctl start beonux-health", lambda _: self.check_health()),

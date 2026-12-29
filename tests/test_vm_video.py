@@ -80,7 +80,7 @@ class VideoTests(unittest.TestCase):
         with self.assertRaisesRegex(Failure, r"has \[960, 720\] and not the shape of the film"):
             vm_video.expect_video(self.computer(size=[960, 720]))
 
-    def test_each_command_must_work(self):
+    def test_each_command_for_a_film_must_work(self):
         """A system on which one of them fails is refused."""
         guest = self.computer()
         vm_video.expect_video(guest)

@@ -24,7 +24,7 @@ class StartTests(unittest.TestCase):
         clock = Clock()
         for module in (vm_starts, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=clock, PATIENCE=1))
-        for name in ("restart", "sign_in", "open_app"):
+        for name in ("restart", "sign_in"):
             self.enterContext(mock.patch.object(vm_starts, name, getattr(vm_times, name)))
         self.enterContext(mock.patch.object(vm_times, "time", clock))
         self.said = io.StringIO()
@@ -52,7 +52,13 @@ class StartTests(unittest.TestCase):
         self.assertEqual(named["MB of a terminal that waits unseen"], ["35.00"] * 6)
         self.assertEqual(named["Terminal, while one waits unseen, opened"], ["0.25"] * 6)
         self.assertEqual(guest.starts, 5)
-        self.assertIn("from Return in the launcher to the terminal", self.said.getvalue())
+        self.assertEqual(named["Launcher, again: from Return to the program"], ["0.10"] * 6)
+        self.assertEqual(named["Launcher, first: from Return to the window"], ["0.35"] * 6)
+        self.assertIn("Launcher, first", self.said.getvalue())
+
+    def test_the_clock_is_a_program(self):
+        """It runs as a text on the other computer, so nothing else reads it before."""
+        compile(vm_starts.CLOCK, "clock.py", "exec")
 
     def test_a_failed_command_leaves_no_table(self):
         """A system on which one of them fails gives no table."""
