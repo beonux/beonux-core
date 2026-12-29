@@ -47,6 +47,14 @@ if [ -f "${ROOT}/etc/shadow" ]; then
     sed -i -E 's/^root:[^:]*:/root:!*:/' "${ROOT}/etc/shadow"
 fi
 
+# 3c. A password window that is closed is no wrong password. Without this, five
+# closed windows locked the account for ten minutes. When the package changes
+# the line, the build stops here and a person looks at it.
+if [ -f "${ROOT}/etc/pam.d/system-auth" ]; then
+    sed -i -E 's/^(auth +\[success=1) (default=bad\] +pam_unix\.so)/\1 authtok_err=die \2/' "${ROOT}/etc/pam.d/system-auth"
+    grep -qE '^auth +\[success=1 authtok_err=die default=bad\] +pam_unix\.so' "${ROOT}/etc/pam.d/system-auth"
+fi
+
 # 4. Enable core Beonux systemd services inside the target image
 systemctl --root="${ROOT}" enable \
     greetd.service \

@@ -18,4 +18,4 @@ dependencies = [
 [[package]]
 name = "beonux-settings-core"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-settings?rev=372fdd8e5743059e475bf219d2c1a0a3cbd80897#372fdd8e5743059e475bf219d2c1a0a3cbd80897"
+source = "git+https://github.com/beonux/beonux-settings?rev=2bb1a920fc06113b6ce6e5bf2657415102ed3b21#347a0884f5d8d82260ab0f3c1507db920b2174de"

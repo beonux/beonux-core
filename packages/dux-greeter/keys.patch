@@ -1,8 +1,19 @@
 --- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
 +++ b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
-@@ -64,9 +64,18 @@
+@@ -63,10 +63,29 @@
+         inputField.syncingFromState = false;
      }
  
++    readonly property Item sessions: host?.sessionDropdownItem?.visible ? host.sessionDropdownItem : null
++
++    // After the last control comes the list of people, or the field again when there is one person.
++    function afterLast() {
++        if (pickerAvailable)
++            host.returnToUserPicker();
++        else
++            inputField.forceActiveFocus(Qt.TabFocusReason);
++    }
++
      function focusInput() {
 -        inputField.forceActiveFocus();
 +        if (userPicker.visible)
@@ -20,7 +31,7 @@
      onLockHostChanged: {
          if (!lockHost)
              return;
-@@ -447,6 +456,7 @@
+@@ -447,6 +466,7 @@
                      autoLoginVisible: root.host?.autoLoginAvailable ?? false
                      autoLoginChecked: root.host?.autoLoginOnSuccess ?? false
                      manualEntryVisible: true
@@ -28,16 +39,16 @@
                      onUserSelected: username => root.host.selectUser(username)
                      onToggleRequested: root.host.userListOpen = !root.host.userListOpen
                      onAutoLoginToggled: root.host.autoLoginOnSuccess = !root.host.autoLoginOnSuccess
-@@ -550,7 +560,7 @@
+@@ -550,7 +570,7 @@
                      font.pixelSize: masked ? (root.contained ? Theme.fontSizeLarge : Theme.fontSizeXLarge) : Theme.fontSizeMedium
                      font.letterSpacing: dotted ? Theme.spacingXS : 0
                      keyNavigationTab: tabStartsExternalAuth ? null : (virtualKeyboardButton.visible ? virtualKeyboardButton : (root.host?.sessionDropdownItem ?? inputField))
 -                    keyNavigationBacktab: root.host?.sessionDropdownItem ?? inputField
-+                    keyNavigationBacktab: root.pickerAvailable ? null : (root.host?.sessionDropdownItem ?? inputField)
++                    keyNavigationBacktab: root.pickerAvailable ? null : (root.sessions ?? enterButton)
                      keyForwardTargets: [inputKeyHandler]
  
                      Item {
-@@ -558,6 +568,12 @@
+@@ -558,13 +578,28 @@
  
                          Keys.onPressed: event => {
                              event.accepted = false;
@@ -50,7 +61,24 @@
                              if (event.key === Qt.Key_Tab && inputField.tabStartsExternalAuth && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
                                  root.host.startAuthSession(false);
                                  event.accepted = true;
-@@ -591,7 +607,7 @@
+                                 return;
+                             }
+-                            if (event.key !== Qt.Key_Escape || !GreeterState.showPasswordInput)
++                            if (event.key !== Qt.Key_Escape)
+                                 return;
++                            // A name typed after "Not listed?": first it goes, then the list comes back.
++                            if (!GreeterState.showPasswordInput) {
++                                if (inputField.text.length > 0)
++                                    inputField.text = "";
++                                else
++                                    root.host.returnToUserListFromManualEntry();
++                                event.accepted = true;
++                                return;
++                            }
+                             if (inputField.text.length > 0) {
+                                 root.clearInput();
+                                 GreeterState.passwordBuffer = "";
+@@ -591,7 +626,7 @@
                      }
                      onAccepted: {
                          if (GreeterState.showPasswordInput) {
@@ -59,15 +87,50 @@
                              return;
                          }
                          if (!text.trim())
-@@ -763,7 +779,7 @@
+@@ -717,7 +752,7 @@
+                     id: virtualKeyboardButton
+ 
+                     Accessible.name: I18n.tr("Keyboard")
+-                    KeyNavigation.tab: root.host?.sessionDropdownItem ?? inputField
++                    KeyNavigation.tab: enterButton
+                     KeyNavigation.backtab: inputField
+                     Keys.onEscapePressed: {
+                         keyboardController.hide();
+@@ -752,8 +787,11 @@
+                 LockActionButton {
+                     id: enterButton
+ 
+-                    focusPolicy: Qt.NoFocus
++                    // A press leaves the keyboard in the field.
++                    focusPolicy: Qt.TabFocus
+                     Accessible.name: I18n.tr("Login")
++                    KeyNavigation.backtab: virtualKeyboardButton
++                    Keys.onTabPressed: root.sessions ? root.sessions.forceActiveFocus(Qt.TabFocusReason) : root.afterLast()
+ 
+                     anchors.right: parent.right
+                     anchors.rightMargin: Theme.spacingXXS
+@@ -762,8 +800,9 @@
+                     buttonSize: Theme.buttonHeightXS
                      visible: !root.minimal && !root.authenticating && !GreeterState.unlocking && (!root.pickerPhase || GreeterState.showPasswordInput)
                      onClicked: {
++                        inputField.forceActiveFocus();
                          if (GreeterState.showPasswordInput) {
 -                            root.host.startAuthSession(true);
 +                            root.submitTyped();
                              return;
                          }
                          if (!inputField.text.trim())
+--- a/quickshell/Modules/Greetd/GreeterSessionWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
+@@ -56,7 +56,7 @@
+         id: sessionDropdown
+         anchors.fill: parent
+         focusReturnTarget: root.authInput
+-        KeyNavigation.tab: root.authInput ?? sessionDropdown
++        Keys.onTabPressed: root.lockHost.pickerAvailable ? root.lockHost.returnToUserPicker() : root.authInput?.forceActiveFocus(Qt.TabFocusReason)
+         KeyNavigation.backtab: root.authInput ?? sessionDropdown
+         text: ""
+         description: ""
 --- a/quickshell/Modules/Greetd/GreeterUserPicker.qml
 +++ b/quickshell/Modules/Greetd/GreeterUserPicker.qml
 @@ -16,6 +16,59 @@
@@ -130,7 +193,15 @@
      signal userSelected(string username)
      signal toggleRequested
      signal autoLoginToggled
-@@ -29,6 +82,7 @@
+@@ -23,12 +76,14 @@
+ 
+     readonly property int rowHeight: Theme.listItemHeight
+     readonly property int collapsedBarHeight: Theme.buttonHeightXS
+-    readonly property int actionRowHeight: Theme.menuItemHeight
++    // A finger needs 44.
++    readonly property int actionRowHeight: Math.max(44, Theme.menuItemHeight)
+ 
+     component StateRow: Rectangle {
          id: stateRow
  
          property bool selected: false
@@ -138,7 +209,7 @@
          readonly property color contentColor: selected ? Theme.onSecondaryContainer : Theme.surfaceText
          readonly property color iconColor: selected ? Theme.onSecondaryContainer : Theme.surfaceVariantText
          default property alias content: rowLayout.data
-@@ -36,6 +90,8 @@
+@@ -36,6 +91,8 @@
          signal clicked
  
          width: parent ? parent.width : 0
@@ -147,7 +218,7 @@
          radius: rowArea.pressed ? Theme.cornerRadiusS : Theme.fullRadius(width, height)
          color: selected ? Theme.secondaryContainer : Theme.withAlpha(Theme.surfaceText, rowArea.pressed ? Theme.stateLayerPressed : (rowArea.containsMouse ? Theme.stateLayerHover : 0))
  
-@@ -105,6 +161,17 @@
+@@ -105,6 +162,17 @@
          height: collapsedBarHeight
          visible: !expanded
  
@@ -165,7 +236,7 @@
          RowLayout {
              anchors.fill: parent
              spacing: Theme.spacingM
-@@ -159,6 +226,7 @@
+@@ -159,6 +227,7 @@
                  width: userListView.width
                  height: root.rowHeight
                  selected: GreeterState.username === modelData.username
@@ -173,7 +244,7 @@
                  onClicked: root.userSelected(modelData.username)
  
                  DCircularImage {
-@@ -181,6 +249,7 @@
+@@ -181,11 +250,14 @@
          StateRow {
              height: root.actionRowHeight
              visible: root.manualEntryVisible
@@ -181,3 +252,11 @@
              onClicked: root.manualEntryRequested()
  
              DIcon {
+                 Layout.alignment: Qt.AlignVCenter
+-                Layout.leftMargin: Theme.spacingS
++                // Its middle is under that of the pictures, so the words begin under the names.
++                Layout.leftMargin: (Theme.avatarSize - size) / 2
++                Layout.rightMargin: Layout.leftMargin
+                 name: "person_add"
+                 size: Theme.iconSizeMedium
+                 color: Theme.surfaceVariantText

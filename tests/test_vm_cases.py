@@ -47,6 +47,8 @@ class WithGuest(unittest.TestCase):
             self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
         self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
         self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))
+        self.quantum = self.enterContext(mock.patch.object(test_vm, "expect_quantum_safe"))
+        self.enterContext(mock.patch.object(test_vm, "expect_fair_count"))
         self.gpg = []
         self.enterContext(mock.patch.object(test_vm.subprocess, "run", self.sign))
         self.enterContext(mock.patch.object(test_vm.subprocess, "check_output", self.sign))

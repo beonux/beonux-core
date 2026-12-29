@@ -24,6 +24,7 @@ check:
 rustdoc:
 	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-ctl/Cargo.toml --no-deps
 	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-install/Cargo.toml --no-deps
+	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path tools/kyber-judge/Cargo.toml --no-deps
 
 coverage:
 	@bash scripts/coverage.sh
@@ -34,7 +35,9 @@ test: check rustdoc
 	@cargo clippy --manifest-path cli/beonux-ctl/Cargo.toml --all-targets -- -D warnings
 	@cargo test --manifest-path cli/beonux-ctl/Cargo.toml --all-targets
 	@cargo clippy --manifest-path cli/beonux-install/Cargo.toml --all-targets -- -D warnings
+	@cargo clippy --manifest-path tools/kyber-judge/Cargo.toml --all-targets -- -D warnings
 	@cargo test --manifest-path cli/beonux-install/Cargo.toml --all-targets
+	@cargo test --manifest-path tools/kyber-judge/Cargo.toml --all-targets
 
 docs:
 	@bash scripts/build-manual.sh

@@ -150,6 +150,8 @@ def holds(path, text):
 def expect_encrypted(machine):
     """The files are on an encrypted partition that fills the disk, and nobody can read them without a key."""
     machine.run("findmnt -no SOURCE / | grep -q ^/dev/mapper/ && lsblk -rno FSTYPE /dev/vda | grep -qx crypto_LUKS")
+    # AES-256: XTS takes two keys, so 512 bits. A quantum computer halves the strength of a key, and 128 bits stay enough.
+    machine.run("cryptsetup luksDump $(blkid -t TYPE=crypto_LUKS -o device) | grep -qE '^[[:space:]]*Key: +512 bits'")
     machine.run("test $(df --output=size -B1G / | tail -1) -ge 25")
     closed, plain = (os.urandom(12).hex() for _ in range(2))
     machine.run(f"echo {closed} > /home/beonux/secret; for esp in /efi /boot; do "

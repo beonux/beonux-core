@@ -23,6 +23,8 @@ from vm_drivers import expect_drivers
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
+from vm_password import expect_fair_count
+from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
 from vm_settings import expect_settings
 from vm_times import open_app
@@ -275,12 +277,13 @@ def case_signin(machine, _release):
     # Nothing installs a new version by itself.
     machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
     # The shell sees the first app that a person installs.
-    machine.run("test -d /home/beonux/.local/share/flatpak/exports/share/applications")
-    machine.run("test -d /var/lib/flatpak/exports/share/applications")
+    machine.run("cd /home/beonux/.local/share/flatpak/exports/share/applications && cd /var/lib/flatpak/exports/share/applications")
     # This disk is as the image was written, like a USB key: the installer is among the apps.
     machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)
     expect_drivers(machine)
+    expect_quantum_safe(machine)
+    expect_fair_count(machine)
     expect_hidden_system(machine)
     expect_printing(machine)
     show_a_window(machine)
