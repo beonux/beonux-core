@@ -256,10 +256,11 @@ The critical findings of plan version 2 (default root password, default user, au
 | D148 | D105 to D114 and D117 to D122, which came through the other sessions, are confirmed. The owner, by form: "Yes, all correct" | 2026-12-29 | none |
 | D149 | `gst-plugin-va` and `gst-plugin-dav1d` are approved by name too, beside D139, and go into the image together with the Video app. Measured by the A9 session on the GEEKOM, 4K at 60 pictures a second: 5 to 6 % of one core and 78 MB with the graphics chip, 105 to 108 % and 428 to 625 MB without; AV1 shows no picture with D139 alone. `gst-plugin-dav1d` was not tried yet. Not `gst-plugins-ugly`, so .wmv and .wma do not open. The owner, by form: "Yes, both" | 2026-12-29 | P1.37 |
 | D150 | The Intel Mac of the tests is a MacBook Air of 2018 to 2020, so it has the T2 chip: MacBookAir9,1 of 2020, Core i5-1030NG7, 16 GB, as the owner said on 2026-12-29. Nobody has a computer with an NVIDIA card to test: the driver is built and marked as not tried, and the owner is asked again before 0.0.1 whether it ships like that. The owner, by form: "MacBook Air 2018 to 2020" and "Nobody yet" | 2026-12-29 | P1.9, P1.38 |
-| D151 | The app for videos is called Video on the screen and on the websites, not Movies. The owner, by form: "Video" | 2026-12-29 | P1.37 |
+| D151 | The app for videos is called Video on the screen and on the websites, not Movies. The owner, by form: "Video". Replaced by D155 | 2026-12-29 | P1.37 |
 | D152 | Beonux keeps passkeys itself in 0.0.1, with our own beonux-passkey, on computers with a security chip. It stays in only if a real sign-in on a website works. This replaces the part of D134 that kept it out of the image. The owner, by form: "Yes, in 0.0.1" | 2026-12-29 | P2.10 |
 | D153 | Names of tests and functions follow one rule in every Beonux repository, after Apple's published guidelines, and the rule goes into the standards for every repository. In beonux-shell every name is changed too, about 1,900 of them from Dux Shell; from then on each update from there is merged by hand. The owner: "maybe apply the way Apple does it and add this rule to the standards globally", and by form: "Every name" | 2026-12-29 | P1.45 |
 | D154 | `plymouth.ignore-serial-consoles` joins the start options, so that a serial port does not turn the picture into text. The owner, by form: "Yes, add it" | 2026-12-29 | P1.41 |
+| D155 | In the system the two apps are called Audio Player and Video Player. Their repositories stay `beonux-music` and `beonux-video`. This replaces D151. In French: Lecteur audio and Lecteur vidéo (our proposal). The owner: "the Audio Player should be called Audio Player in the OS, name on the github repo can stay consistent. And also the other one MUST be named Video Player." | 2026-12-29 | P1.37 |
 
 ## 3. Snapshot
 
@@ -804,6 +805,9 @@ F1 to F63 keep their IDs. "State" is the finding's state on 2026-12-26. Findings
 | F335 | Medium | Product, DX and Observability | The keyring window was tiled in a large empty frame, and no key opened the menu of a message | the A9 session on image 182, 2026-12-29 ; makiniri follows `open-floating`, and the menu key and Shift+F10 open the menu | Verified | Partial | P1.41 |
 | F336 | Medium | Product, DX and Observability | Names of tests and functions follow no common rule: a program finds about 120 faults in our own repositories, 125 in the websites and about 1,900 in beonux-shell, nearly all from Dux Shell | the A9 session, a count over the newest branches, 2026-12-29 | Verified | Partial | P1.45 |
 | F337 | Medium | Verification and Reliability | The gate of a finished image refused the approved Passkeys page, as the approved order did not name it; only a run of an hour and a half could notice it | run 52546004578, job ready-for-a-person, 2026-12-29 | Verified | Done | P1.37 |
+| F338 | Medium | Product, DX and Observability | After a first picture, an area drawn by finger inside a window took the whole window; and in French the large picture of a screenshot was never offered, as its title was compared with the English one | the A9 session on image 185, and reading of `NotificationCard.qml`, 2026-12-29 ; beonux-shell 61897a97 and 3ead3a6f, each with a test | Verified | Partial | P1.41 |
+| F339 | Low | Product, DX and Observability | Small things a person saw: the size of a window lay on the bar with the keys, the row chosen with a key was hard to see, Enter did nothing in the search of System Settings, the buttons of the keyring window touched its border | the A9 session on image 185, 2026-12-29 ; repaired, seen in the virtual machine, not yet in an image | Verified | Partial | P1.41 |
+| F340 | Medium | Verification and Reliability | The renaming of Go functions broke the build for distributions; a file with the tag `distro_binary` is seen by no test, only by a build of the CI | Go CI on 9011635, 2026-12-29 ; beonux-shell 6e3830c4 | Verified | Done | P1.45 |
 
 ## 7. The Plan
 
@@ -877,7 +881,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.34 System Settings | Added | Partial | one Settings app in the order macOS users know, in our own design | a new account reaches every setting without a raw error or command |
 | P1.35 Our own window manager | Added | Partial | the layout core of beonux-makiniri, with what it needs to run a Linux desktop | the sign-in test passes on it, with the bar, the dock and the lock screen |
 | P1.36 Rings, pills and clusters | Added | Partial | the state of the work in a window on its border, actions that fit it, and windows that belong together as one | each status is seen on a real screen output, and every action works by mouse, keys and gesture |
-| P1.37 Preview, Video and Music | Added | Partial | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
+| P1.37 Preview, Video Player and Audio Player | Added | Partial | three apps of our own over one shared library, beonux-common | each opens its files from the Files app in the image, and passes the checks of its repository |
 | P1.38 Drivers for every computer we name | Added | Partial | drivers for T2 Macs, sound of Intel laptops, radio rules | the sign-in image test names each driver and firmware file and finds all of them |
 | P1.39 Proof on real computers | Added | Next | the tests that a virtual machine cannot do | one report for each computer and test, with model, date and version of the image |
 | P1.40 Ten everyday problems | Added | Next | the parts that are missing in the ten answers (D110) | each of the ten has passed its test on the image, and on a real computer where the table says so |
@@ -1784,7 +1788,7 @@ petitcarnets = "=0.0.12"
 - **Rollback:** the buttons of System Settings, which stay until this is done.
 - **Effort:** L · **Depends on:** D77, P1.35 · **Owner:** Sebastien Rousseau
 
-#### P1.37. Preview, Video and Music
+#### P1.37. Preview, Video Player and Audio Player
 
 - **Problem:** The image has no app of ours for pictures, videos or music.
 - **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
@@ -1941,7 +1945,7 @@ petitcarnets = "=0.0.12"
 - **For the person:** nothing changes on the screen. Whoever reads the code or a failed test understands it without opening it.
 - **Problem:** F336.
 - **Change:** a function says what it does, and a test is a statement that is true or false, unique in its repository. Names that somebody else calls stay: D-Bus, JSON, the plugins of the shell, keys of settings files. In beonux-shell the old and the new names are kept in `docs/renamed.tsv`, so that a script translates a patch from Dux Shell before it is merged.
-- **State:** Partial. The rule is section 18 of the standards 0.0.31. All our repositories follow it on `night/v0.0.1`, and their gates run the checker: 14 for the system and 5 for the websites. beonux-shell is under way on `night/names-go`.
+- **State:** Partial. The rule is section 18 of the standards 0.0.31. All our repositories follow it on `night/v0.0.1`, and their gates run the checker: 14 for the system and 5 for the websites. In beonux-shell the Go part is done (1,790 names, 1,537 tests before and after); the QML part, the scripts and the script that translates patches are left.
 - **Files:** every repository; `scripts/check_names.py` from the standards.
 - **Interface:** none.
 - **Test first:** the checker fails in every repository of the count today.
@@ -2091,7 +2095,7 @@ strip = true
 
 - **Problem:** A website can ask for a passkey. In 0.0.1 a security key or a phone should answer in Chrome (by reading; not tested, so not promised). Beonux itself keeps none.
 - **Change:** We write our own store completely, sealed by the TPM, as a program of its own that speaks D-Bus, and our shell draws the window (D125). It is offered to the credentialsd project (Rust, LGPL-3.0-only) only when it is finished and tested; no comment goes there before. `zbus` is the library to look at for D-Bus. Each new package needs the owner's approval by name, with the number of packages it brings.
-- **State:** Partial. The program is written, signed and in the image (D152), with its page in System Settings: it shows Linux a security key made in software, and polkit asks for the password. A sign-in on a website was not tried in an image yet. The portal for credentials was merged into xdg-desktop-portal on 2026-11-06 as an experiment and is not in the version of our image. Chrome does not use credentialsd.
+- **State:** Partial. The program is written, signed and in the image (D152), with its page in System Settings: it shows Linux a security key made in software, and polkit asks for the password. On image 185 (2026-12-29) Chrome made a passkey and signed in with it, in English and French, with a TPM in software, and the signatures were checked outside of it: this meets the condition of D152. Not tried: a real security chip. The portal for credentials was merged into xdg-desktop-portal on 2026-11-06 as an experiment and is not in the version of our image. Chrome does not use credentialsd.
 - **Files:** beonux-passkey, a repository of its own (D134).
 - **Interface:** the portal for credentials; until Chrome uses it, a virtual USB key, which the first version has.
 - **Test first:** a test website in a virtual machine with a software TPM.
