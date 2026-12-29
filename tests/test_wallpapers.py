@@ -78,7 +78,7 @@ class TestWallpapers(unittest.TestCase):
 
 
 class TestPhotos(unittest.TestCase):
-    """The four pictures from beonux-wallpapers."""
+    """The six pictures from beonux-wallpapers."""
 
     def test_the_package_is_in_the_image_and_pinned(self):
         """One full commit names the pictures, and the package checks every file."""

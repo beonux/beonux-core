@@ -8,6 +8,7 @@ import base64
 import json
 import re
 import sys
+import zlib
 
 from stand_in_vm import SCRIPTS
 
@@ -81,6 +82,7 @@ class Guest(vm_machine.Machine):
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
             (r"^ss -Htulnp", ""),
             (r"^pgrep -u beonux$", (1, "")),
+            (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),
             (r"smaps_rollup", "2048 /usr/bin/python3\n102400 /usr/bin/quickshell\n1024 python3\n51200 kernel:Slab"),
             (r"^systemctl start beonux-health", lambda _: self.check_health()),
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
@@ -115,6 +117,7 @@ class Guest(vm_machine.Machine):
             (r"settings about Attributions", lambda _: setattr(self, "about", True)),
             (r"^cat .*names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
+            (r"gio open", lambda _: self.open_once("org.beonux.Preview")),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),
             (r"close-window --id (\d+)$", self.close_window),
@@ -243,6 +246,11 @@ class Guest(vm_machine.Machine):
             self.overview = self.aside = False
         if keys == ["meta_l", "alt", "d"]:
             self.aside, self.sign_until = True, vm_machine.time.monotonic() + 1
+        if keys == ["ctrl", "p"]:
+            self.open_once("print")
+        if keys in (["esc"], ["ctrl", "w"]):
+            gone = "print" if keys == ["esc"] else "org.beonux.Preview"
+            self.windows = [window for window in self.windows if window["app_id"] != gone]
         if keys == ["meta_l"]:
             self.held_until = vm_machine.time.monotonic() + arguments["hold-time"] / 1000
 
@@ -251,7 +259,17 @@ class Guest(vm_machine.Machine):
         self.shots.append(name)
         held = vm_machine.time.monotonic() < self.held_until
         sign = vm_machine.time.monotonic() < self.sign_until
-        (self.results / f"{name}.png").write_bytes(f"{self.look} {self.overview} {self.aside} {sign} {held} {len(self.typed)};".encode() * 5000)
+        said = f"{self.look} {self.overview} {self.aside} {sign} {held} {len(self.typed)};".encode()
+        (self.results / f"{name}.png").write_bytes(self.drawn(said))
+
+    def drawn(self, said):
+        """A PNG of 160 by 120 points: the state in words, or the four colours when Preview is open."""
+        shown = [((said * 480)[:480])] * 120
+        if "org.beonux.Preview" in [window["app_id"] for window in self.windows]:
+            shown = [b"\xff\0\0" * 80 + b"\0\xff\0" * 80] * 60 + [b"\0\0\xff" * 80 + b"\xff\xff\0" * 80] * 60
+        rows = zlib.compress(b"".join(b"\0" + row for row in shown), 0)
+        parts = (b"IHDR", bytes([0, 0, 0, 160, 0, 0, 0, 120, 8, 2, 0, 0, 0])), (b"IDAT", rows), (b"IEND", b"")
+        return b"\x89PNG\r\n\x1a\n" + b"".join(len(part).to_bytes(4) + name + part + zlib.crc32(name + part).to_bytes(4) for name, part in parts)
 
     def try_run(self, command, seconds=30):
         """A broken promise first, then the model, and otherwise it works."""

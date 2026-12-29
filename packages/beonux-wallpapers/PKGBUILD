@@ -2,12 +2,12 @@
 pkgname=beonux-wallpapers
 pkgver=0.0.1
 pkgrel=1
-pkgdesc="Four photos and drawings for the desktop, each for dark and light"
+pkgdesc="Six photos and drawings for the desktop, each for dark and light"
 arch=('any')
 url="https://github.com/beonux/beonux-wallpapers"
 license=('CC0-1.0 AND (MIT OR Apache-2.0)')
 makedepends=('git' 'make')
-_wallpapers=d917b37918f9ed52d228e29c0875e0812085318f
+_wallpapers=19c6a55f5172514b68a797dec1fda068c7119646
 source=("wallpapers::git+https://github.com/beonux/beonux-wallpapers.git#commit=${_wallpapers}")
 sha256sums=('SKIP')
 
@@ -19,7 +19,4 @@ prepare() {
 
 package() {
     make -C "$srcdir/wallpapers" install DESTDIR="$pkgdir"
-    # Those that the Wallpaper page of System Settings shows. The others would only take room.
-    cd "${pkgdir:?}/usr/share/beonux/wallpapers"
-    rm boat-dark.jpg boat-light.jpg jetty-dark.jpg jetty-light.jpg
 }

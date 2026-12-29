@@ -231,7 +231,7 @@ class DefaultAppsTests(unittest.TestCase):
     def test_documents_and_text_open_in_an_installed_app(self):
         """GTK cannot start a terminal program itself, so Neovim's entry opens kitty."""
         defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
-        self.assertIn("application/pdf=org.gnome.Papers.desktop;", defaults)
+        self.assertIn("application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;", defaults)
         self.assertIn("text/plain=org.neovim.nvim.desktop;", defaults)
         entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
         self.assertIn("Exec=kitty -e nvim %F", entry)

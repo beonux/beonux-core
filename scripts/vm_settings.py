@@ -27,7 +27,7 @@ Endpoint = 192.0.2.1:51820
 def photos(machine):
     """Take each photo of Beonux as the wallpaper, as the tiles of the page do, and then the standard pair again."""
     folder = "/usr/share/beonux/wallpapers"
-    pairs = [(f"{name}-dark.jpg", f"{name}-light.jpg") for name in ("balloon", "peak", "peacock", "gold")]
+    pairs = [(f"{name}-dark.jpg", f"{name}-light.jpg") for name in ("balloon", "peak", "peacock", "gold", "boat", "jetty")]
     for dark, light in [*pairs, ("beonux-dark.png", "beonux-light.png")]:
         machine.run(f"test -s {folder}/{dark} && test -s {folder}/{light}")
         said = machine.run(f"{SESSION} dms ipc call wallpaper setPair {folder}/{dark} {folder}/{light}")
