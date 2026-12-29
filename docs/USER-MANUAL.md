@@ -105,7 +105,7 @@ systemctl status beonux-health.service
 ss -tulnp
 ```
 
-The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. Record loopback listeners separately from sockets bound to a network interface. Enabling the optional local AI server can add a loopback listener.
+The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list no listener. The optional local AI answers on a private socket file, which is not on the network.
 
 ## Evaluate updates
 

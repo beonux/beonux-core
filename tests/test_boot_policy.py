@@ -1,5 +1,6 @@
 """Regression checks for update targeting and boot approval."""
 import configparser
+import re
 import subprocess
 import tempfile
 import unittest
@@ -81,6 +82,22 @@ class BootPolicyTests(unittest.TestCase):
         self.assertIn("transparent_hugepage=madvise", settings["Content"]["KernelCommandLine"].split())
         # Without it a serial port turns the picture at the start and at the end into text.
         self.assertIn("plymouth.ignore-serial-consoles", settings["Content"]["KernelCommandLine"].split())
+
+    def test_a_build_without_a_profile_is_the_one_that_is_tested(self):
+        """mkosi.conf itself names none, because mkosi adds that one to every other."""
+        self.assertNotRegex((ROOT / "mkosi.conf").read_text(encoding="utf-8"), r"(?m)^Profiles=")
+        self.assertIn("PROFILE ?= x86-64-v3\n", (ROOT / "Makefile").read_text(encoding="utf-8"))
+        for name in ("build-local.sh", "test-qemu.sh", "test-vm.sh"):
+            self.assertIn('PROFILE="${1:-x86-64-v3}"', (ROOT / "scripts" / name).read_text(encoding="utf-8"), name)
+
+    def test_the_threat_model_names_proofs_that_exist(self):
+        """Each name in brackets behind a Lean file is a theorem of that file."""
+        text = (ROOT / "docs/THREAT_MODEL.md").read_text(encoding="utf-8")
+        named = [(file, name) for file, names in re.findall(r"`(\w+\.lean)` \(([^)]+)\)", text) for name in re.findall(r"`(\w+)`", names)]
+        self.assertGreater(len(named), 4)
+        for file, name in named:
+            with self.subTest(name):
+                self.assertRegex((ROOT / "proofs/BeonuxProofs" / file).read_text(encoding="utf-8"), rf"(?m)^theorem {name}\b")
 
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.

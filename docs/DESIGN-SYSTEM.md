@@ -1,6 +1,6 @@
 # Beonux Design System Specification
 
-**Beonux Ceramic & Beonux Symbols: a disciplined, two-tier visual system for `niri`, `dux-shell` (DMS), `dux-greeter`, `kitty`, and GTK4/Qt6.**
+**Beonux Ceramic & Beonux Symbols: a disciplined, two-tier visual system for `beonux-makiniri`, `beonux-shell`, `dux-greeter`, `kitty`, and GTK4/Qt6.**
 
 ---
 
@@ -8,7 +8,7 @@
 
 - **Icon System Name:** **Beonux Symbols** (monoline symbolic icons) and **Beonux Ceramic** (dimensional app icons). Every drawing is our own. Copyright and terms are in the `LICENSE` of beonux-icons.
 - **Typography:** [**Beonux Sans**](TYPOGRAPHY.md) for editorial headings (tracking `-0.02em`), **Beonux Sans** for UI chrome (`9.75pt`, 13px, tabular numerals in the bar), and **Beonux Sans Mono** for terminals and editors.
-- **Window Chrome:** `niri` runs with `prefer-no-csd`. Windows have no buttons for their shape: their border says how the work in them stands, and a pill offers the actions that fit them (D77 of the plan). System Settings keeps its three buttons until the pill works. Window focus is communicated through a clean `1.5px` translucent focus ring, `13px` corners, and soft elevation shadows.
+- **Window Chrome:** `beonux-makiniri` asks apps to leave out their own title bars. Windows have no buttons for their shape: their border says how the work in them stands, and a pill offers the actions that fit them (D77 of the plan). System Settings keeps its three buttons until the pill works. Window focus is communicated through a clean `1.5px` translucent focus ring, `13px` corners, and soft elevation shadows.
 
 ---
 
@@ -77,8 +77,9 @@ macOS decides the arrangement and the order. The golden ratio decides every size
 - **Control Center:** No redundant title heading. Clear binary tiles: **On** = accent fill + white glyph; **Off** = neutral translucent grey. Secondary lines show real user state (`Studio-5G`, `AirPods Pro`, `Balanced`), never raw daemon/hardware strings. Non-toggles (A/B slot info) live in System Status / About.
 - **Dock:** Exclusive-zone (never overlaps tiled windows or Control Center) with heavy frosting (blur of 40 pixels, 70% surface tint; the colours behind are not made stronger). Where a compositor does not blur behind layer-shell surfaces, DMS/Quickshell renders a pre-blurred copy of the active wallpaper under panels.
 - **Colour Restraint:** Wallpaper-derived theming (`matugen`) is restricted to the **accent colour only**. Neutrals and semantic status colours (green, amber, red) remain fixed, with a value per theme: at least 7:1 on every surface in both (AAA).
-- **Spring Motion (`niri`):** Critically damped (`damping-ratio=1.0`) workspace and horizontal column switches; brisk under-damped (`damping-ratio=0.85`, `stiffness=700`) window open/close; zero bounce on system UI.
-- **Accessibility (First-Class Settings):** `reduce_transparency`, `increase_contrast`, and `reduce_motion` are exposed as first-class tokens in `/usr/share/beonux/theme/tokens.json` and wired into `dux-shell` and `niri`.
+- **Spring Motion:** Critically damped (`damping-ratio=1.0`) workspace and horizontal column switches; brisk under-damped (`damping-ratio=0.85`, `stiffness=700`) window open/close; zero bounce on system UI.
+- **Accessibility (First-Class Settings):** `reduce_transparency`, `increase_contrast`, and `reduce_motion` are exposed as first-class tokens in `/usr/share/beonux/theme/tokens.json` and wired into `beonux-shell` and `beonux-makiniri`.
+- **Settings:** a new setting is no way around a decision about the design. Whoever proposes one says who needs it, and why a better default would not do.
 
 ---
 

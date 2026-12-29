@@ -3,7 +3,7 @@
 # Supports both interactive GUI mode (-display sdl,gl=on) and --headless serial mode.
 set -euo pipefail
 
-PROFILE="${1:-znver4}"
+PROFILE="${1:-x86-64-v3}"
 MODE="${2:---gui}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 

@@ -1,4 +1,4 @@
-PROFILE ?= znver4
+PROFILE ?= x86-64-v3
 VERSION ?= 0.0.1
 
 .PHONY: help check test coverage rustdoc bench docs build build-dux-greeter test-vm clean

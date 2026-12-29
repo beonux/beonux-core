@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="Beonux Shell on niri. Open the launcher and control centre, then switch from Dusk to Porcelain." width="100%" />
+  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="Beonux Shell. Open the launcher and control centre, then switch from Dusk to Porcelain." width="100%" />
 </p>
 
 ---
@@ -92,7 +92,7 @@ make help
 make test
 ```
 
-Start with the policy checks and tests. They inspect the recipe without installing an image. On Linux, select a profile when you are ready to build. The default is `znver4`.
+Start with the policy checks and tests. They inspect the recipe without installing an image. On Linux, select a profile when you are ready to build. The default is `x86-64-v3`, the profile that CI builds and tests.
 
 ---
 
@@ -139,7 +139,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Live USB | Try the desktop before choosing a disk | Preview |
 | Updates | Check the running version and the next boot | Integration testing |
 | First login | Start with familiar shortcuts and keep your own changes | Default files |
-| Desktop | Find an app or switch between Dusk and Porcelain | Recorded on niri |
+| Desktop | Find an app or switch between Dusk and Porcelain | Recorded before our own window manager |
 | Icons | Recognise the same controls in either palette | Separate artwork licence |
 
 ---
@@ -177,9 +177,9 @@ A/B recovery is a design goal for this preview. The boot entry allows three trie
 
 ### Give your windows room
 
-Open a terminal with **Super + Enter** and your files with **Super + E**. Niri places Kitty and Yazi in neighbouring columns. Open another app and the strip extends sideways. Your first two windows keep their width. Move left with **Super + H**, right with **Super + L**, or take in the whole workspace with **Super + Tab**.
+Open a terminal with **Super + Enter** and your files with **Super + Alt + E**. The windows stand beside each other. Open another app and the row grows sideways. Your first two windows keep their width. Go left with **Super + Alt + Left**, right with **Super + Alt + Right**, or see all windows with **Super + Tab**. Super with a letter belongs to the app: **Super + C** copies.
 
-Use **Super + A** for the control centre. In **System Settings → Appearance**, choose dark for a dark room or light for daylight. Contrast and motion have separate switches under **Accessibility**.
+Use **Super + Alt + Space** for the control centre. In **System Settings → Appearance**, choose dark for a dark room or light for daylight. Contrast and motion have separate switches under **Accessibility**.
 
 ### Keep the tools you like
 
