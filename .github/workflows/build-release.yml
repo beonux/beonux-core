@@ -184,7 +184,7 @@ jobs:
     name: test-images (${{ matrix.case }})
     needs: build-images
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     permissions:
       contents: read
       actions: read # to fetch the images that this run built
@@ -217,10 +217,16 @@ jobs:
           CASE: ${{ matrix.case }}
         run: |
           fetch() {
-            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$1" --dir "$2"
-            (cd "$2" && sha256sum --check --quiet SHA256SUMS)
+            # GitHub refuses downloads for a while after too many requests of this repository.
+            for try in 1 2 3 4 5 6 7 8; do
+              rm -rf "$2"
+              gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$1" --dir "$2" && break
+              [[ $try != 8 ]] || return 1
+              sleep 120
+            done
+            (cd "$2" && sha256sum --check --quiet SHA256SUMS) || return 1
           }
-          fetch beonux-x86-64-v3 "$RUNNER_TEMP/image"
+          fetch beonux-x86-64-v3 "$RUNNER_TEMP/image" || exit 1
           disk=("$RUNNER_TEMP"/image/beonux-v3_*[0-9].raw.zst)
           for file in "${disk[@]}"; do
             [[ $file != *.usr* ]] || continue
@@ -228,7 +234,7 @@ jobs:
           done
           rm -r "$RUNNER_TEMP/image"
           if [[ $CASE == update || $CASE == rollback || $CASE == trial ]]; then
-            fetch beonux-x86-64-v3-next "$RUNNER_TEMP/next"
+            fetch beonux-x86-64-v3-next "$RUNNER_TEMP/next" || exit 1
           fi
           df -h "$RUNNER_TEMP"
 
