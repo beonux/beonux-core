@@ -232,6 +232,8 @@ binds {
 // The files in dms/ come from the shell and those in beonux/ from System Settings.
 // For most settings the later file wins. For a display the first one does.
 include optional=true "dms/colors.kdl"
+// The panels that stay out of a shared screen, as System Settings says.
+include optional=true "dms/private.kdl"
 include optional=true "dms/input.kdl"
 include optional=true "dms/cursor.kdl"
 include optional=true "dms/binds.kdl"
