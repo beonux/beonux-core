@@ -28,8 +28,8 @@ This plan covers `night/2026-12-30-day` of the Beonux organisation, on top of `f
 | Download, x86-64-v3 | 1.8 GB (`raw.zst`) | CI run 52662630309 (image 206) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
 | Profiles built in CI | 1 of 4 (x86-64-v3, the default since 2026-12-29) | `mkosi.conf`; 0 registered runners |
-| Memory at sign-in | 746 to 777 MB used of 4 GB; the aim is under 500 MB (D47) | `free -m`, images 210 and 211; 855 on image 209 |
-| Password to desktop | 2.6 to 3.2 s | medians of five on images 207 to 210, virtual computers whose speed differs |
+| Memory at sign-in | 746 to 777 MB used of 4 GB; the aim is under 500 MB (D47) | `free -m`, images 210, 211 and 234; 855 on image 209 |
+| Password to desktop | 2.4 to 3.2 s | medians of five on images 207 to 210, two starts on image 234; virtual computers whose speed differs |
 
 **Engineering Scorecard:**
 
@@ -48,25 +48,27 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2026-12-30
 
-The night of 29 to 30 December brought Video Player and Audio Player, the page About with every licence, agents that ask before they see the screen, a window that says when the desktop stopped, and one style for all our apps. Images 204, 207, 209 and 211 passed every test, the last in CI run 52688150887: sign-in, two screens with agents, films and songs, starts, an app from Flathub, update, trial, rollback, tampering, installation and Secure Boot with a throwaway key. Image 210 passed all but one line: with a newer Video Player a film opened too small when a second, smaller screen was there. So 0.0.1 keeps the Video Player of image 209, and the newer one, with subtitles, is work for the day (F388). Images 200 to 203 each failed in one or two jobs: a sign-in screen that showed the weather although it is off, a city's name that was asked for on the internet, and faults of the tests. Nothing is signed or released yet.
+The night of 29 to 30 December brought Video Player and Audio Player, the page About with every licence, agents that ask before they see the screen, a window that says when the desktop stopped, and one style for all our apps. Images 204, 207, 209 and 211 passed every test, the last in CI run 52688150887: sign-in, two screens with agents, films and songs, starts, an app from Flathub, update, trial, rollback, tampering, installation and Secure Boot with a throwaway key. Image 210 passed all but one line: with a newer Video Player a film opened too small when a second, smaller screen was there. So 0.0.1 keeps the Video Player of image 209, and the newer one, with subtitles, is work for the day (F388). Images 200 to 203 each failed in one or two jobs: a sign-in screen that showed the weather although it is off, a city's name that was asked for on the internet, and faults of the tests. Nothing is released yet.
+
+The day brought ten small tools under their usual names, the page Apps, the general part of the owner's dotfiles for everybody, a list of what agents did, the record of who built a release, and signing a release from KeePassXC. The image for ARM reached the desktop in a virtual machine on a Mac, with a borrowed kernel. The owner decided D199 to D225, among them three small apps of our own. Image 0.0.1-dev.234 (`16ef191`, CI run 52771532863) passed all ten tests: 2.4 to 2.5 s from the password to the desktop, 753 MB used. The image before it did not: Preview ended once with SIGABRT, which is repaired (F421). Nothing of today has been started on a real computer.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
-| Release | none; no public key for releases exists yet | the owner makes it with `scripts/make-update-key.sh` (D143) |
-| Findings | 400: 251 Done, 91 Partial, 52 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
+| Findings | 424: 259 Done, 103 Partial, 55 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
-| Tests here | 444 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
-| Memory at sign-in | 777 MB used: the shell 264, the kernel's stores 105 and its shared memory 66, the window manager 43 | image 211, `free -m` and PSS; 746 on image 210 |
+| Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
+| Memory at sign-in | 753 MB used: the shell 265, the kernel's stores 107 and its shared memory 65, the window manager 43 | image 234, `free -m` and PSS; 777 on image 211 |
 | Five starts (medians) | kernel 1.6 s, initrd 1.4, userspace 4.0; password to desktop 3.1; restart to sign-in screen 10.7 | image 211, virtual computer, 4 processors, 4 GB |
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P0.6 Disk encryption | Partial | the installer makes a LUKS2 disk; the test opens it with the passphrase and with the recovery key, on every image | a real computer |
-| P0.7 Signing and Secure Boot | Partial | images 201 to 211 start with Secure Boot on, with a throwaway key made in the test, and a boot file that was changed is refused | the owner's release key; enrolment by a person on a real computer |
+| P0.7 Signing and Secure Boot | Partial | images start with Secure Boot on, with a throwaway key made in the test, and a boot file that was changed is refused; last image 234 | enrolment by a person on a real computer |
 | P0.8 Updates | Partial | a signed update installs, a stranger's is refused, a second quantum-safe signature is checked | the place that people download from (D157) |
 | P0.9 Health check | Done | a crashed sign-in screen brings the old version back; a desktop that keeps stopping says so in a window, whose button starts it again (image 200) | none |
-| P0.11 Virtual machine tests | Partial | eight jobs for every image: sign-in, screens, starts, update, trial, rollback, tamper, install; Secure Boot is the ninth | required on main |
+| P0.11 Virtual machine tests | Partial | ten jobs for every image: sign-in, screens, starts, store, update, trial, rollback, tamper, install, Secure Boot | required on main |
 | P1.37 Preview, Video Player, Audio Player | Partial | Preview opens photos of phones and PDFs and prints; Preview shows its whole PDF test set on image 206; Video Player plays MP4 and WebM in the shape of the film; Audio Player plays a song that is opened from Files; media keys reach both (image 209) | forms in PDFs, since Papers left the image (D215) |
 | P1.46 About, licences and source | Partial | 666 packages, 245 libraries and 6 pictures, each line leading to its licence texts (image 210) | the approved legal texts; the source beside the first release |
 | P1.47 Under 1 GB, 0.1 s | Partial | 746 to 777 MB at sign-in with 4 GB; a terminal opens in 0.15 s, Settings in 0.23 s, Files in 0.55 s (image 211) | a computer with 16 GB; 500 MB; the toolkit and the drawing, which take most of a start |
@@ -944,7 +946,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F358 | Medium | Verification and Reliability | No image test locks and unlocks the screen, joins a Wi-Fi network, sleeps, or updates with a full disk | 2026-12-30: image 203 locks the screen, stays locked after a wrong password and opens with the right one (`scripts/vm_lock.py`). Left: joining a Wi-Fi network, sleep, and an update with a full disk | Verified | Partial | P0.11 |
 | F359 | Medium | Product, DX and Observability | Texts say Steam works. Its window needs X11, which Beonux does not have | `docs/IMPLEMENTATION-PLAN.md` P1.40, the website | Inferred | Open | P1.40 |
 | F360 | High | Performance and Resources | One of our own kernel settings raises the memory that counts as used: by 97 MB with 4 GB and by 543 MB with 16 GB | `vm.watermark_scale_factor = 125`. Measured on image 206 with 4 GB: 845 MB in use with 125, 748 MB with the kernel's own 10, and 845 again after going back. Image 208: 844, 747 and 844. A test with a full memory had one calm and one bad round for each setting there, so it decided nothing. Image 209, four rounds each: after the first round neither setting stuttered, and that first one was with 125. So 10 is no worse in twelve rounds, and our setting is gone. Image 210 has 746 MB in use after the sign-in | Verified | Done | P1.47 |
-| F361 | High | Performance and Resources | A window needs longer to open than the 0.1 s that the owner asks for | image 200, medians of five starts: from Return in the launcher the program starts at once, and a terminal shows its window after 0.39 s, the second time after 0.20; Settings 0.23, Preview 0.19, Files 0.53. The 1.0 s of image 194 was mostly the test's own waiting | Verified | Partial | P1.47 |
+| F361 | High | Performance and Resources | A window needs longer to open than the 0.1 s that the owner asks for | image 200, medians of five starts: from Return in the launcher the program starts at once, and a terminal shows its window after 0.39 s, the second time after 0.20; Settings 0.23, Preview 0.19, Files 0.53. The 1.0 s of image 194 was mostly the test's own waiting. 2026-12-30: System Settings alone, nine starts in a virtual machine without a graphics card: 122 ms and 185 MB as shipped, 89 ms and 48 MB when GTK draws without the graphics card. A real card has to be measured before this is decided | Verified | Partial | P1.47 |
 | F362 | Low | Performance and Resources | Two services that nothing used ran after sign-in, systemd-homed and systemd-nsresourced | switched off; image 198 signs in and adds an account without them | Verified | Done | P1.47 |
 | F363 | Medium | Security and Supply Chain | `beonux-ctl` could update without checking the second signature | beonux-core `a0875d2` | Verified | Done | P0.20 |
 | F364 | Medium | Product, DX and Observability | The desktop restarted for ever after repeated crashes | beonux-core `39b19b8`: after five stops it gives up and says so; `desktop-stopped.png` of image 203 shows the window, and its button brings the desktop back | Verified | Done | P0.9 |
@@ -1004,6 +1006,10 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F418 | Medium | Security and Supply Chain | The first terminal that a person opened asked the servers of GitHub, Node, Rust, Zig and mise for the newest versions of a dozen tools, two of them the owner's own | `names-asked` of image `b0b6dd3`; the list in `mise/config.toml` is gone, and the image test refuses such questions | Verified | Partial | P1.24 |
 | F419 | High | Product, DX and Observability | One press did not install WordCraft, GridCraft, DeckCraft or PdfCraft: Flatpak took the file for the name of an app, and then refused to add its source without a password | A9 session with image `b0b6dd3`; with the repair GridCraft was installed and opened there. The page itself with the repair has not been tried yet | Verified | Partial | P1.50 |
 | F420 | Medium | Product, DX and Observability | A bash in a window kept the old `ls` and `grep`, `man` was not found, and `help` showed an error at its first use | A9 session, image `b0b6dd3`; repaired in `mkosi.postinst` and the names files, held by `tests/test_terminal_commands.py`; not yet seen in an image | Verified | Partial | P1.49 |
+| F421 | High | Verification and Reliability | Preview could end with SIGABRT when its window was closed: the last words of its reader were handled on the wrong thread | sign-in test of image `c0c0d8f`, CI run 52769651742, one crash in the list of systemd; the same abort in a new window test, which passes since `ab372ea` of beonux-preview. That the crash in the image was this one is inferred | Verified | Partial | P1.37 |
+| F422 | Medium | Verification and Reliability | The whole way from a tag to a draft cannot be rehearsed yet. GitHub starts a workflow by hand only when its file is on the default branch, and `main` is empty (D147) | `.github/workflows/release.yml`; its parts have tests, the whole has never run | Read | Open | P0.2 |
+| F423 | Medium | Product, DX and Observability | A floating window that gets smaller for the keyboard on the screen stays small when that keyboard goes | A9 session, 2026-12-30: "New playlist" in Audio Player by touch, then Enter; 706 high before, about 408 afterwards | Verified | Open | P1.35 |
+| F424 | Medium | Verification and Reliability | In Audio Player the first line of every list could not be pressed: a hidden notice lay over it. Preview and System Settings have no test that asks what lies on top of a control | A9 session, 2026-12-30; repaired in Audio Player with such a test | Verified | Partial | P1.42 |
 
 ## 7. The Plan
 
@@ -2650,7 +2656,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F420, P0.24, P1.35 to P1.54 and D58 to D225; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F424, P0.24, P1.35 to P1.54 and D58 to D225; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
