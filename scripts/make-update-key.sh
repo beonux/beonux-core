@@ -21,7 +21,7 @@ known=$(openssl list -signature-algorithms 2>/dev/null || true)
 command -v gpg >/dev/null || { echo "gpg is missing. It makes the OpenPGP key." >&2; exit 1; }
 
 if [[ -n "${BEONUX_UPDATE_PASSWORD_FILE:-}" ]]; then
-    IFS= read -r password < "$BEONUX_UPDATE_PASSWORD_FILE"
+    IFS= read -r password < "$BEONUX_UPDATE_PASSWORD_FILE" || [[ -n "$password" ]]
 else
     echo "Choose a password of at least $shortest characters, or press Return to have one made (120 random bits)."
     IFS= read -rsp "Password: " password; echo

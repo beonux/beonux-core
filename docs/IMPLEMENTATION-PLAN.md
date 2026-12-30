@@ -315,6 +315,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D176 | Terms and Privacy Policy go to the owner for approval once each statement was checked against the finished image | 2026-12-30 | P1.46 |
 | D177 | The button for support leads to GitHub Sponsors | 2026-12-30 | P1.46 |
 | D178 | Agents ask every time. There is no "always allow" | 2026-12-30 | P1.48 |
+| D179 | The two keys for updates were made on 2026-12-30 and lie in the owner's KeePassXC database, not on a USB stick. This replaces D143. The fingerprint of the OpenPGP one is `E6A8C8FDEBD4A081C22C58F96BA711AF81E156AE`. The owner: "I would rather to save the keys in my KeePassXC" | 2026-12-30 | P0.7 |
 
 ## 3. Snapshot
 
@@ -1185,6 +1186,7 @@ systemd-cryptenroll --recovery-key <partition>
 #### P0.7. Signing and Secure Boot
 
 - **Problem:** F20: pull request builds use throwaway keys, which is right for tests; releases are signed by hand.
+- **State:** Partial. The two keys for updates exist since 2026-12-30, and every image holds their public halves. The certificates for Secure Boot and dm-verity are still throwaway ones.
 - **Change:** Keep the release key on hardware the owner holds. CI builds unsigned parts, the owner signs, CI verifies, uploads a private draft and publishes only after that. The installer offers Secure Boot enrolment.
 - **Files:** `scripts/build-release-image.sh`, `scripts/sign-release-bundle.sh`, `mkosi.conf`.
 - **Interface:** `KEYS.asc` and the Secure Boot certificate, both in the repository.
@@ -2475,7 +2477,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F394, P0.24, P1.35 to P1.50 and D58 to D178; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F394, P0.24, P1.35 to P1.50 and D58 to D179; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

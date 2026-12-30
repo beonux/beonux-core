@@ -145,6 +145,10 @@ python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
 # 7e. Everything in the image has its licence text, which System Settings shows.
 python3 "${SRCDIR}/scripts/licences.py" image "${ROOT}" "${OUTPUTDIR:?OUTPUTDIR must be set by mkosi}/packages.json"
 
+# 7f. systemd takes the public half of our OpenPGP key only in its binary form.
+sed -e '/^-/d' -e '/^$/d' -e '/^=/d' "${ROOT:?}/usr/share/beonux/keys/beonux-release.pub" |
+    base64 -d > "${ROOT:?}/etc/systemd/import-pubring.gpg"
+
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
 ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"

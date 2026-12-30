@@ -31,7 +31,7 @@ from vm_password import expect_fair_count
 from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
-from vm_second import expect_two_signatures
+from vm_second import expect_owner_keys, expect_two_signatures, offer_signed
 from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
 from vm_starts import five_starts
@@ -286,6 +286,7 @@ def case_signin(machine, _release):
     expect_fair_count(machine)
     expect_hidden_system(machine)
     expect_printing(machine)
+    expect_owner_keys(machine)
     show_a_window(machine)
     expect_settings(machine)
     expect_editor(machine)
@@ -358,7 +359,7 @@ def case_trial(machine, release):
     leave_file(machine)
     expect_trial(machine, passes=True)
     break_login(machine, release.version)
-    release.offer(machine, release.sign("trusted"))
+    offer_signed(machine, release)
     print(machine.run("beonux-update --try-once", 600))
     for expected, passes in ((release.version, False), (old, True), (old, True)):
         machine.restart()
@@ -377,7 +378,7 @@ def case_rollback(machine, release):
     leave_file(machine)
     expect_trial(machine, passes=True)
     break_login(machine, release.version)
-    release.offer(machine, release.sign("trusted"))
+    offer_signed(machine, release)
     print(machine.run("beonux-upgrade apply", 600))
     for attempt in range(1, 4):
         machine.restart()
