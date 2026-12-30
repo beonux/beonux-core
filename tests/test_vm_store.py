@@ -51,7 +51,8 @@ class StoreTests(unittest.TestCase):
         """The pictures show the store, the app, and the app in the launcher."""
         guest = self.guest()
         vm_store.store(guest, None)
-        self.assertEqual(list(dict.fromkeys(guest.shots)), ["store", "store-app", "store-launcher"])
+        self.assertEqual(list(dict.fromkeys(guest.shots)), ["store", "store-app", "store-launcher", "store-page",
+                                                            "store-page-1", "store-page-2", "store-page-3"])
         self.assertIn("flathub", (guest.results / "store-remotes").read_text(encoding="utf-8"))
         for command in dict.fromkeys(guest.asked):
             with self.subTest(command=command[:90]), self.assertRaises(vm_machine.Failure):

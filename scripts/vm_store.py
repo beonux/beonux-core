@@ -11,6 +11,8 @@ PASSWORD = "correcthorse"
 STORE = "io.github.kolunmi.Bazaar"
 # Small, and with the runtime that most apps of Flathub share.
 APP = "org.gnome.Calculator"
+# On the same runtime, so little is left to load.
+PAGE = "org.gnome.clocks"
 MENU = "/var/lib/flatpak/exports/share/applications"
 OPEN = "systemd-run --quiet --collect -p ExitType=cgroup --user --machine=beonux@.host gio launch"
 
@@ -57,3 +59,15 @@ def store(machine, _release):
         machine.press(letter)
     time.sleep(2 * PATIENCE)
     machine.picture("store-launcher")
+    machine.press("esc")
+    look_at_a_page(machine)
+
+
+def look_at_a_page(machine):
+    """The page of a second app in the store's own window, opened by a link as from a website. Nobody presses Install yet."""
+    machine.run(f"{SESSION} xdg-open appstream://{PAGE}")
+    time.sleep(10 * PATIENCE)
+    machine.picture("store-page")
+    for step in range(1, 4):
+        machine.press("tab")
+        machine.picture(f"store-page-{step}")
