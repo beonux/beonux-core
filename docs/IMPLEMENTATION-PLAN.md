@@ -53,7 +53,7 @@ The night of 29 to 30 December brought Video Player and Audio Player, the page A
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; no public key for releases exists yet | the owner makes it with `scripts/make-update-key.sh` (D143) |
-| Findings | 396: 251 Done, 90 Partial, 49 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 400: 251 Done, 91 Partial, 52 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 444 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -920,6 +920,10 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F394 | Medium | Product, DX and Observability | Audio Player cannot wear a skin. The owner: "MUST implement skinning the same way I did for reamp so this audio player can look like reamp as well". Classic `.wsz` files are files of strangers and need limits and fuzzing; no skin of somebody else is shipped without a licence | relayed by the A9 session, 2026-12-30 | Claimed | Open | P1.37 |
 | F395 | High | Product, DX and Observability | A person with an Intel Mac needs a USB key, a program that writes it, a script in Terminal for Wi-Fi and the Option key before Beonux starts once | `docs/MAC.md`, `docs/LIVE-ISO.md` | Read | Open | P1.51 |
 | F396 | High | Architecture and Features | Beonux does not run on a Mac with an M chip: the image is built for `x86-64` only. Of 117 packages in the image 91 exist for ARM, 17 are our own, 7 belong to CachyOS or Intel, and `mise` and `llama-cpp` are missing | the package lists of Arch Linux ARM, 2026-12-30 | Verified | Open | P1.52 |
+| F397 | High | Security and Supply Chain | The kernel of Asahi Linux has no lockdown, which on a PC keeps even an administrator from changing the running kernel, and cannot check the signature of `/usr` itself. systemd still checks that signature at the start | the configuration in `linux-asahi-headers` 7.3.9, 2026-12-30: `SECURITY_LOCKDOWN_LSM` and `DM_VERITY_VERIFY_ROOTHASH_SIG` are not set | Verified | Open | P1.52 |
+| F398 | Medium | Security and Supply Chain | The server of Arch Linux ARM speaks no HTTPS and does not sign its lists. A package without a good signature is refused, but somebody on the line could offer an old signed one | the server, 2026-12-30; `mkosi.profiles/arm64/sandbox/etc/pacman.conf` | Verified | Open | P1.52 |
+| F399 | Medium | Architecture and Features | The image for ARM has no offline assistant and no `mise`, because Arch Linux ARM has no package of llama.cpp or mise | `mkosi.conf.d/arm64.conf` | Verified | Open | P1.52 |
+| F400 | Medium | Verification and Reliability | The play key did nothing after a song had played to its end | the A9 session, image 216; `play-key.test.mjs` in beonux-shell `ef38f9c` failed before the repair | Verified | Partial | P1.37 |
 
 ## 7. The Plan
 
@@ -1008,7 +1012,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.49 What a first day still lacks | Added | Open | the gaps that the comparison with Cutefish showed | each row of the list is there, or the page that promises it is gone |
 | P1.50 Dux Shell, both ways | Added | Partial | their fixes here, ours there (D160) | each open issue and pull request of Dux Shell has an answer in our list, and each fix of ours that helps them has been offered |
 | P1.51 Beonux beside macOS | Added | Partial | a Mac app in place of the USB key (D180) | on the MacBook Air of the owner Beonux moves in, starts and moves out, and macOS is as before |
-| P1.52 Beonux on M1 and M2 | Added | Next | a second image, for ARM (D184) | a MacBook Air with M1 starts Beonux beside macOS, with graphics, sound, Wi-Fi and sleep |
+| P1.52 Beonux on M1 and M2 | Added | Partial | a second image, for ARM (D184) | a MacBook Air with M1 starts Beonux beside macOS, with graphics, sound, Wi-Fi and sleep |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1915,7 +1919,7 @@ petitcarnets = "=0.0.12"
 
 #### P1.37. Preview, Video Player and Audio Player
 
-- **Problem:** The image has no app of ours for pictures, videos or music.
+- **Problem:** The image has no app of ours for pictures, videos or music. F400.
 - **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
 - **State:** Partial. Preview opens photos of phones (HEIC) and PDF files, says what they are and prints them, on image 199; the window and the locked process that reads the file take 65 MB there. A file from a stranger is read by a process that can reach nothing else. The whole test set, pages of three sizes, a turned page, a locked file and 1,000 pages, is shown right in image 206. Papers stays all the same, as it fills in forms and Preview does not. Video Player plays, keeps the computer awake and takes the shape of the film, and image 204 proves it with an MP4 and a WebM film; on image 206 the WebM stayed black once (F384). Audio Player has been a program since image 206: it opens songs, and the A9 session heard it play in a virtual machine; its image test runs first on 207. Media keys and playlists are missing. Installed, Preview has 1.4 MB and Papers 20.0. beonux-common holds the lock, the colours, the buttons and the French words for all three. The packages are approved by name (D139, D149, D162).
 - **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
@@ -2180,9 +2184,9 @@ petitcarnets = "=0.0.12"
 #### P1.52. Beonux on M1 and M2
 
 - **For the person:** the same app and the same button, on a Mac with an M1 or M2 chip. macOS stays.
-- **Problem:** F396.
+- **Problem:** F396 to F399.
 - **Change:** in this order: our own packages built for ARM; an image for ARM that starts in a virtual machine on a Mac; the start chain of these Macs (`m1n1`, then U-Boot, then systemd-boot); the files of macOS for Wi-Fi; the protection of the speakers; `beonux-mac` learns the second kind of Mac.
-- **State:** Next. Nothing is built. What works in Linux was read on the pages of Asahi Linux on 2026-12-30: graphics, sound, Wi-Fi and sleep on M1 and M2. A screen over USB-C and Touch ID do not work there. Secure Boot does not exist there yet, so the promise of a checked start holds only from our own start files on.
+- **State:** Partial. Our packages and an image for ARM are being built by `.github/workflows/build-arm.yml` since 2026-12-30. Nothing has started yet. What works in Linux was read on the pages of Asahi Linux on 2026-12-30: graphics, sound, Wi-Fi and sleep on M1 and M2. A screen over USB-C and Touch ID do not work there. Secure Boot does not exist there yet, so the promise of a checked start holds only from our own start files on.
 - **Files:** `mkosi.profiles/`, `packages/*/PKGBUILD`, `.github/workflows/build-release.yml`; beonux-mac.
 - **Interface:** none.
 - **Test first:** the image test for ARM: sign-in in a virtual machine.
@@ -2521,7 +2525,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F396, P0.24, P1.35 to P1.52 and D58 to D187; both scorecards scored again; 26 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F400, P0.24, P1.35 to P1.52 and D58 to D187; both scorecards scored again; 26 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
