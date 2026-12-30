@@ -10,7 +10,7 @@ This plan covers `night/2026-12-29` of the Beonux organisation, on top of `feat/
 | Field | Value |
 | --- | --- |
 | Status | Draft |
-| As of | 2026-12-29 |
+| As of | 2026-12-30 |
 | Baseline | `beonux/beonux-core`, branch `night/2026-12-29`; signed work on `feat/v0.0.1` at `510b048` (PR #8); main empty (D147); no release |
 | Family | beonux-core (lead) and 24 members, section 12 |
 | Owner | Sebastien Rousseau |
@@ -53,7 +53,7 @@ The night of 29 to 30 December brought Video Player, the page About with every l
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; no public key for releases exists yet | the owner makes it with `scripts/make-update-key.sh` (D143) |
-| Findings | 372: 224 Done, 91 Partial, 51 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 379: 229 Done, 93 Partial, 51 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 440 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -558,7 +558,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F48 | Medium | Product, DX and Observability | beonux-shell sets every corner radius to 14, so the bar is not a pill | `dms/settings.json:11-12`. Checked 2026-12-29: dms/settings.json:14 and :65: radius 13, parts of the bar are pills (desktop picture). Left: The bar itself has a radius of 13; settle whether that is meant | Read | Partial | P1.1 |
 | F49 | Medium | Product, DX and Observability | Status colours are the same in both appearances and reach 1.74 to 2.40:1 on Porcelain cards | beonux-shell `theme/tokens.json`; guide p212. Checked 2026-12-29: tokens.json fixed_semantics has a dark and a light colour each; Beonux.js:28-29 uses them | Verified | Done | P1.4 |
 | F50 | Medium | Product, DX and Observability | Shell durations of 450 to 1,500 ms break the 300 ms settle rule | beonux-shell `shell/Common/Anims.qml`; guide p40. Checked 2026-12-29: Anims.qml:11-12 has 450 and 600 ms; Theme.qml:1116 has 650 ms. Left: Bring movements to 300 ms or less | Verified | Open | P1.1 |
-| F51 | Medium | Architecture and Features | `updates.beonux.org` does not resolve, though the shell and ADR D10 use it | `dig +short updates.beonux.org` empty. Checked 2026-12-29: Updates come from GitHub (D12). Left: quickshell/Common/Site.qml:9 and docs/adr/README.md:16 still name the dead address | Verified | Partial | P0.8 |
+| F51 | Medium | Architecture and Features | `updates.beonux.org` does not resolve, though the shell and ADR D10 use it | 2026-12-30: beonux-shell `48549cc3` names it nowhere and asks nobody for pictures of plugins; the list of decisions says where updates come from (D12) | Verified | Done | P0.8 |
 | F52 | High | Product, DX and Observability | beonux-builder advertises a build system that is empty files and conflicts with WB p99 | `builder.sh`, `Makefile`, `scripts/*.sh` are 0 bytes. Checked 2026-12-29: gh api: sebastienrousseau/beonux-builder is still public and not archived. Left: Owner: archive or delete the repository | Verified | Open | P0.18 |
 | F53 | Medium | Product, DX and Observability | beonux-builder issue #1 is open, against the zero-open-issues rule | `gh issue list -R sebastienrousseau/beonux-builder`. Checked 2026-12-29: gh: beonux-builder issue 1 is still open. Left: Owner: close it when the repository is archived | Verified | Open | P0.18 |
 | F54 | Medium | Security and Supply Chain | beonux-builder shows GPL-3 badges while LICENSE says MIT OR Apache-2.0 | README badges; LICENSE. Checked 2026-12-29: README of beonux-builder, lines 5 and 60, still shows GPL3 badges. Left: Owner: archive the repository, or correct the badges | Verified | Open | P0.18 |
@@ -603,11 +603,11 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F93 | Medium | Architecture and Features | 1,523 lines of first-party shell and Python here and 313 in beonux-recovery, many run as root; two `beonux-search` functions exceed the complexity ceiling (12 and 15, limit 10) | `wc -l`; `ruff` C901. Checked 2026-12-29: beonux-ctl and the update tool are Rust now. Left: About 860 lines of shell and Python here; query_fts is at 11, above the limit of 10 | Verified | Partial | P1.17 |
 | F94 | Medium | Security and Supply Chain | `reuse lint` fails: 58 of 2,319 files carry copyright information | `reuse lint`. Checked 2026-12-29: reuse lint passes in all siblings but beonux-preview. Left: Core marks 80 of 457 files; beonux-preview lacks three licence texts | Verified | Partial | P1.8 |
 | F95 | Low | Product, DX and Observability | No `rustfmt.toml`, so `cargo fmt --check` fails or passes by the developer's own settings | run with and without a user config. Checked 2026-12-29: cli/beonux-ctl/rustfmt.toml exists. Left: beonux-install and kyber-judge have none | Verified | Partial | P1.25 |
-| F96 | Medium | Security and Supply Chain | `build-release.yml` checkouts keep credentials; `ci.yml` installs with pip without hashes; `cflite-pr.yml` grants `security-events: write` to every job | workflows; Scorecard alerts. Checked 2026-12-29: ci.yml is corrected. Left: Two checkouts in build-release.yml keep credentials; mkosi is installed without a hash | Verified | Partial | P1.25 |
+| F96 | Medium | Security and Supply Chain | `build-release.yml` checkouts keep credentials; `ci.yml` installs with pip without hashes; `cflite-pr.yml` grants `security-events: write` to every job | `ci.yml` installs with hashes. Since 2026-12-30 no checkout keeps the token. Left: mkosi is pinned to a commit, but pip fetches its build tool without a hash | Verified | Partial | P1.25 |
 | F97 | Medium | Security and Supply Chain | `beonux-ai.service` opens a TCP port on loopback when enabled, against the zero-ports rule; any local user can reach it | the unit; since beonux-ai bffa0745d a socket in a 0700 folder, and `RestrictAddressFamilies=AF_UNIX`; not seen running in an image. Checked 2026-12-29: beonux-ai.service allows only AF_UNIX; sign-in test finds no open port, run 52608286875 | Read | Done | P0.21 |
 | F98 | Medium | Architecture and Features | All decisions share one ADR page; a core plan needs one per decision | `docs/adr/README.md`. Checked 2026-12-29: docs/adr still holds one README. Left: One page for each decision | Verified | Open | P0.1 |
 | F99 | Medium | Architecture and Features | The committed `/etc/pacman.conf` names znver4 repositories in every profile | `mkosi.extra/etc/pacman.conf`. Checked 2026-12-29: mkosi.extra/etc/pacman.conf still names znver4 in every profile. Left: Write it for each profile, or leave it out | Read | Open | P0.12 |
-| F100 | Low | Verification and Reliability | Four build scripts have functions above the complexity ceiling, up to 17 | `ruff` C901. Checked 2026-12-29: ruff C901: two functions remain. Left: capture-vm-screenshots.py:161 is at 12 and :248 at 17; the limit is 10 | Verified | Partial | P1.25 |
+| F100 | Low | Verification and Reliability | Four build scripts have functions above the complexity ceiling, up to 17 | 2026-12-30: ruff finds none, and has no exception any more. The script was a tour through a sign-in screen that is gone; its reader of the screen is now `scripts/vm_screen.py` | Verified | Done | P1.25 |
 | F101 | Medium | Verification and Reliability | The Rust installer selector takes the first match; the shipped shell requires exactly one | `lib.rs`; `beonux-install`; both are gone: the installer copies the running system | Read | Done | P1.5 |
 | F102 | Low | Performance and Resources | `uutils-coreutils` (17 MB) is installed beside GNU coreutils and nothing in this repository calls it, so the Rust tools people are told about are not the ones that run | `mkosi.conf:173`; repository search. Whether the package's names are prefixed was not checked in a running image. Checked 2026-12-29: mkosi.conf:229 still installs uutils-coreutils; 90-beonux-rust-userland.sh never uses it. Left: Remove it or use it | Inferred | Open | P2.6 |
 | F103 | High | Product, DX and Observability | The keyboard layout is fixed to `us` in niri's configuration, and nothing sets one for the login screen, where the first new password is typed. niri would read the system's layout if the line were absent | `usr/share/beonux/niri/config.kdl`; repository search; niri, Integrating niri. Checked 2026-12-29: config.kdl sets no layout; vm_settings.py expect_keyboard; install test wants XKBLAYOUT=de | Verified | Done | P0.10 |
@@ -863,8 +863,8 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F353 | Medium | Product, DX and Observability | The screen went dark during a film | beonux-shell shows the cup in the bar while a film runs; tried by the A9 session | Verified | Partial | P1.37 |
 | F354 | Medium | Product, DX and Observability | Silencing an app took three clicks | beonux-shell `3cac564a`: a bell on the message | Verified | Partial | P1.36 |
 | F355 | Medium | Product, DX and Observability | WebP and SVG pictures opened in nothing: `mimeapps.list` named programs that are not in the image | a test now asks for each name whether its program is in the image | Verified | Done | P1.37 |
-| F356 | Low | Product, DX and Observability | A text file opens in Neovim, which a person who does not know it cannot leave | `mimeapps.list` | Verified | Open | P1.49 |
-| F357 | Medium | Product, DX and Observability | Fingerprint, hotspot and calendar events have code in the shell, but not the program behind them | `PamStack.js`, `backend_networkmanager_hotspot.go`, `CalendarKhalBackend.qml`; not seen on a screen | Read | Open | P1.49 |
+| F356 | Low | Product, DX and Observability | A text file opens in Neovim, which a person who does not know it cannot leave | a text file opens in a window of the Notepad: beonux-shell `3ab3b7f1`, `org.beonux.Notepad.desktop`; `scripts/vm_text.py` opens, changes and saves one, first on image 204 | Verified | Partial | P1.49 |
+| F357 | Medium | Product, DX and Observability | Fingerprint, hotspot and calendar events have code in the shell, but not the program behind them | 2026-12-30: System Settings names neither a hotspot nor fingerprints, a test there holds that; the shell shows a hotspot only where one can be made, and its calendar shows dates and tasks and offers no events. Read in the code, not looked at on a screen | Read | Done | P1.49 |
 | F358 | Medium | Verification and Reliability | No image test locks and unlocks the screen, joins a Wi-Fi network, sleeps, or updates with a full disk | `scripts/test-vm.py` | Verified | Open | P0.11 |
 | F359 | Medium | Product, DX and Observability | Texts say Steam works. Its window needs X11, which Beonux does not have | `docs/IMPLEMENTATION-PLAN.md` P1.40, the website | Inferred | Open | P1.40 |
 | F360 | High | Performance and Resources | One of our own kernel settings raises the memory that counts as used: by 97 MB with 4 GB and by 543 MB with 16 GB | `vm.watermark_scale_factor = 125`; calculated with the kernel's formula, not measured | Inferred | Open | P1.47 |
@@ -878,8 +878,15 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F368 | Medium | Verification and Reliability | The document of threats named five proofs that this repository does not hold, and a build without a profile made an image that no test had started | `tests/test_boot_policy.py` holds both now | Verified | Done | P1.18 |
 | F369 | Medium | Security and Supply Chain | There is no public proof of where an image was built, and the page that explains the check names no key | `build-release.yml`; the website's page Verify | Verified | Open | P0.7 |
 | F370 | Low | Product, DX and Observability | A setting can be added to avoid a decision about the design. No rule forbids it | `docs/DESIGN-SYSTEM.md` | Read | Open | P1.32 |
-| F371 | Low | Performance and Resources | Programs that nobody asked for started at every sign-in: a second SSH agent, a filter for sound, a door to security chips and two helpers for containers. Our rule named only the socket of the first | memory list of image 199; `10-beonux.preset` names them, and the sign-in test refuses the agent | Verified | Partial | P1.47 |
+| F371 | Low | Performance and Resources | Programs that nobody asked for started at every sign-in: a second SSH agent, a filter for sound, a door to security chips and two helpers for containers. Our rule named only the socket of the first | the memory list of image 202 has none of them; `10-beonux.preset` names them, and the sign-in test refuses the agent | Verified | Done | P1.47 |
 | F372 | Low | Product, DX and Observability | Attributions named licences that tell a person nothing ("custom", "None"), offered Qt's commercial licence, and did not point to the licence of our icons | `attributions.tsv` of image 198, read by the website's session; `licences.py` repaired with a test | Verified | Partial | P1.46 |
+| F373 | Medium | Security and Supply Chain | The sign-in screen fetched the weather of London before anyone had signed in | journal of the names that were looked up; the weather of the sign-in screen is off, and `expect_quiet_screen` refuses any question | Verified | Partial | P1.34 |
+| F374 | Medium | Security and Supply Chain | After the time zone was changed, the desktop asked OpenStreetMap for the name of the city, though the computer has it | image 202 failed on it; beonux-shell `912b59d3` takes the name from the list of time zones | Verified | Partial | P1.34 |
+| F375 | Low | Security and Supply Chain | The launcher keeps the last 50 things that were typed, and questions to Beonux AI are among them. A switch in System Settings turns this off and erases the list | `launcherHistoryEnabled` in beonux-shell | Read | Open | P1.32 |
+| F376 | Medium | Product, DX and Observability | A text of the Notepad that could not be saved was lost in silence | beonux-shell `3ab3b7f1` says so and keeps the text; a test runs the code of the message | Read | Done | P1.49 |
+| F377 | Medium | Product, DX and Observability | An icon in the tray said its name nowhere, and gave its menu only to a right click, which a finger does not have | beonux-shell `14595bbf`: resting shows the name, holding opens the menu; tested in Node, not seen on a screen | Read | Partial | P1.32 |
+| F378 | Low | Performance and Resources | Opening the list of processes takes about one second of a processor, in Dux Shell and so probably here | issue 4249 of Dux Shell; not measured on Beonux | Claimed | Open | P1.47 |
+| F379 | Medium | Verification and Reliability | No image test noticed a program that crashed and was started again | `expect_no_crash` asks systemd's list at the end of two jobs, first on image 204 | Read | Partial | P0.11 |
 
 ## 7. The Plan
 
@@ -1209,7 +1216,7 @@ systemd-cryptenroll --recovery-key <partition>
 
 #### P0.11. Virtual Machine Tests
 
-- **Problem:** F35, F73, F91.
+- **Problem:** F35, F73, F91. Also F379.
 - **State:** Partial. Eight jobs run for every image: sign-in, screens, starts, update, trial, rollback, tamper and install. Secure Boot is the ninth, first in image 200. Left: main requires none of them.
 - **Change:** One QEMU harness with OVMF and swtpm, driven over a serial console and QMP instead of OCR. Five independent jobs: sign-in and shell; install; update; rollback; tamper. The sign-in job also locks the screen, quits niri and expects the greeter (F106). Remove `|| true` from `mkosi.postinst`. The container script and the OCR check are deleted.
 - **Files:** `scripts/test-vm.py`, `.github/workflows/build-release.yml`, `mkosi.postinst`.
@@ -1804,7 +1811,7 @@ petitcarnets = "=0.0.12"
 
 #### P1.32. One Design, One Language
 
-- **Problem:** F108, F39; D36.
+- **Problem:** F108, F39; D36. Also F375, F377.
 - **Change:** Design: every colour, radius, duration and font in shell, installer, greeter, boot and icons is generated from `tokens.json` (P1.2). Words: one `docs/GLOSSARY.md` with British spelling and one name for each thing (slot, update, recovery key), the same terms in all six languages, and one message catalogue shared by the Rust tools and the shell. Code: Rust for every program we write, QML for desktop screens, POSIX or bash only in build files, Go only inside the upstream shell. One lint, format and commit setup, taken by siblings through P1.20.
 - **Files:** `docs/GLOSSARY.md`, `scripts/check-cohesion.py`, `family.lock`, all members.
 - **Interface:** `python3 scripts/check-cohesion.py [--repo PATH]`.
@@ -1830,7 +1837,7 @@ petitcarnets = "=0.0.12"
 
 #### P1.34. System Settings
 
-- **Problem:** F134, F135, F136, F137, F138.
+- **Problem:** F134, F135, F136, F137, F138. Also F373, F374.
 - **Change:** Build System Settings in beonux-settings (D44). The first pages are the ones only niri has: Windows, Displays, Keyboard, and Mouse and touchpad. The shell pages follow, and then the Settings in the shell go. Until then one entry shows. The program that writes a niri file is the only one that does. A display change goes back after 15 seconds unless it is kept, even if the window closes. Group its pages as in the [mock-up](https://claude.ai/artifact/J1Z3QbY4k55fi2mk7f9szq): connections; General and appearance; notifications, sound and focus; lock screen, privacy and users; keyboard, mouse and printers; plugins and windows. General holds About, Software update, Storage, Date and time, Language and region, Default apps and Login items. The icons, colours and font are ours. Every page works on a new account, with a lock after 10 minutes. Errors say what happened and what to do. Weather asks for a place, over an encrypted connection.
 - **State:** Partial. The 25 pages work in `src/` of beonux-settings, with the eleven settings of D64 and a page for the assistant. The app has its own package in the image, and the shell opens it everywhere; its old window is no longer built in. The helper that adds people and VPNs was run as root in a virtual machine. The pages for Wi-Fi, Bluetooth and updates were tried with a stand-in for the service of the desktop. No USB printer, no real printer, no real battery and no second display was tried. Next: the sign-in test on an image, which now opens the app, checks each control, changes a shortcut, adds and removes people and connects a VPN; then answers in Settings from the assistant (D49).
 - **Files:** `quickshell/Common/SettingsTabs.qml`, `quickshell/Modules/Settings/`, `quickshell/translations/`, `core/internal/server/network/` in beonux-shell; `src/` in beonux-settings.
@@ -2057,7 +2064,7 @@ petitcarnets = "=0.0.12"
 #### P1.47. Under 1 GB, and a Window in 0.1 s
 
 - **For the person:** the computer has its memory for the person's own work, and an app is there as soon as it is clicked.
-- **Problem:** F132, F141, F360, F361, F362, F371.
+- **Problem:** F132, F141, F360, F361, F362, F371. Also F378.
 - **Change:** in this order: measure on a computer with 16 GB; the kernel setting that keeps memory free; the settings portal of GNOME; the shell's own 260 MB; `ananicy-cpp`. For speed: split the time of a start into its parts, then the way GTK draws (a waiting terminal is out: 150 MB on the GEEKOM A9, D165), chosen by measurement.
 - **State:** Partial. 861 MB after sign-in on image 200 (875 on 199) in a virtual computer with 4 GB. The portal of GNOME (26 MB) is no longer asked since beonux-makiniri `0041ab5`; the test `vm_portals.py` for files, printing and the dark look runs first on the image after 200. The cuts that are known add up to about 760 MB, calculated. The image after 200 also tries four pools of memory for the shell (`MALLOC_ARENA_MAX`) and no longer starts the programs of F371. Starts on image 200: Settings 0.23 s and again 0.20 s, Preview 0.19 s, Files 0.53 s, a terminal from the launcher 0.39 s and again 0.20 s. The launcher itself takes no time that can be measured. A waiting terminal would take 111 MB there, so it is not built in (D165).
 - **Files:** `scripts/vm_times.py`, `scripts/vm_memory.py`, `mkosi.extra/usr/lib/sysctl.d/99-beonux-hardening.conf`, beonux-shell.
@@ -2089,12 +2096,12 @@ petitcarnets = "=0.0.12"
 #### P1.49. What a First Day Still Lacks
 
 - **For the person:** a text file opens in a window that anyone can use, and nothing on the screen promises what the computer cannot do.
-- **Problem:** F356, F357.
-- **Change:** before 0.0.1: a small text editor with a window, and no page for fingerprint, hotspot and calendar events while the program behind it is missing. After 0.0.1, in this order: fingerprint for the lock screen, recording the screen, a clock with alarms, a calculator in the launcher, a calendar, switches for camera and microphone, a screen reader, input methods.
-- **State:** Open. The order is a proposal; the owner answers by form.
+- **Problem:** F356, F357. Also F376.
+- **Change:** before 0.0.1: a window for text files, the Notepad that is there already, and no page for fingerprint, hotspot and calendar events while the program behind it is missing. After 0.0.1, in this order: fingerprint for the lock screen, recording the screen, a clock with alarms, a calculator in the launcher, a calendar, switches for camera and microphone, a screen reader, input methods.
+- **State:** Partial. A text file opens in a window of the Notepad, and a text that could not be saved says so; the test for it runs first on image 204. Nothing on the screen offers a fingerprint, a hotspot or events of a calendar. The order of the rest is a proposal; the owner answers by form.
 - **Files:** `mimeapps.list`, beonux-shell, beonux-settings.
 - **Interface:** none.
-- **Test first:** an image test that opens a text file from Files and finds a window with a menu.
+- **Test first:** `scripts/vm_text.py` opens a text file as Files does, changes it and saves it.
 - **States tested:** none yet.
 - **Done when:** a person who has never used a terminal changes a text file, and no page leads to nothing.
 - **Gate:** the image test `signin`.
@@ -2446,7 +2453,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F372, P0.24, P1.35 to P1.50 and D58 to D171; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F379, P0.24, P1.35 to P1.50 and D58 to D171; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

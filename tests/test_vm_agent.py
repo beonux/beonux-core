@@ -21,15 +21,26 @@ class Computer(Guest):
         """The commands of this case, before those of the others."""
         return (
             (r"ls /tmp/(\w+)\.png", lambda command: command.split("/")[2] if command.split("/")[2].split(".")[0] in self.looks else ""),
-            (r"unit=test-agent", lambda _: self.hear("asking" if self.allowed else "off")),
+            (r"unit=test-agent", lambda _: self.start()),
             (r"beonux-agent$", lambda _: self.bridge),
             (r"agents .ask", lambda _: setattr(self, "allowed", True)),
-            (r"grep -qx (\w+)", lambda command: 0 if command.endswith(f" {self.heard}") else (1, "")),
+            (r"grep -qx (\w+)", self.last_word),
             (r"base64 -w0", base64.b64encode(b"a picture").decode()),
             *super().model(),
         )
 
     allowed = False
+
+    def start(self):
+        """Nobody may ask yet, or the person has just pressed Stop, or the question is on the screen."""
+        self.hear("refused" if "agent-gone" in self.shots else "asking" if self.allowed else "off")
+
+    def last_word(self, command):
+        """Whether this is what the agent heard. The silence after a stop ends once it was noticed."""
+        heard = command.endswith(f" {self.heard}")
+        if heard and self.heard == "refused":
+            self.hear("asking")
+        return 0 if heard else (1, "")
 
     def hear(self, word):
         """The last word that the agent wrote down."""
@@ -63,7 +74,7 @@ class TestAgent(WithGuest):
     def test_each_fault_of_an_agent_is_told(self):
         """With the step that did not come."""
         for word, told in (("off", "may not ask"), ("asking", "waits for an answer"), ("sees", "sees the desktop"),
-                           ("paused", "waits after a key"), ("stopped", "end of the agent"), ("off_limits_typed", "not in a terminal")):
+                           ("paused", "waits after a key"), ("stopped", "end of the agent"), ("refused", "silence after a stop"), ("off_limits_typed", "not in a terminal")):
             with self.subTest(word), self.assertRaisesRegex(Failure, told):
                 vm_agent.expect_agent(self.computer(deaf=word))
 

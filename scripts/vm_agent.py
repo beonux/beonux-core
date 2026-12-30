@@ -37,10 +37,12 @@ with open("{HEARD}", "w", buffering=1) as heard:
         print(word(said, "sees"), file=heard)
         time.sleep(0.5)
 """
-# It asks to click and type too, tries a terminal, and writes a word in Files. Then it waits, so that a picture shows it.
+# It asks to click and type too, until it may, tries a terminal, and writes a word in Files. Then it waits, so that a picture shows it.
 HAND = TALK + f"""
 with open("{HEARD}", "w", buffering=1) as heard:
-    ask({{"Ask": {{"name": "Test Agent", "use": True}}}})
+    while "Ok" not in (said := ask({{"Ask": {{"name": "Test Agent", "use": True}}}})):
+        print(word(said, ""), file=heard)
+        time.sleep(0.5)
     while "Ok" not in (said := ask("Windows")):
         print(word(said, ""), file=heard)
         time.sleep(0.5)
@@ -53,9 +55,9 @@ with open("{HEARD}", "w", buffering=1) as heard:
 """
 
 
-def expect_heard(machine, word, what, end="tail"):
+def expect_heard(machine, word, what, end="tail", seconds=15):
     """The last thing that the agent heard, or with "head" the first: the answer to its question."""
-    machine.wait_for(what, f"{end} -n 1 {HEARD} | grep -qx {word}", 15)
+    machine.wait_for(what, f"{end} -n 1 {HEARD} | grep -qx {word}", seconds)
 
 
 def expect_named_pictures(machine):
@@ -93,7 +95,9 @@ def expect_hand(machine):
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host nautilus --new-window")
     machine.wait_for("the window of Files", f"{WINDOWS} | grep -q {FILES}", 30)
     start_agent(machine, HAND)
-    expect_heard(machine, "asking", "the agent that asks to click and type")
+    # The person has just pressed Stop. For a minute no agent may ask.
+    expect_heard(machine, "refused", "the silence after a stop", "head")
+    expect_heard(machine, "asking", "the agent that asks to click and type", seconds=75)
     time.sleep(2 * PATIENCE)
     machine.picture("agent-question-use")
     machine.press("tab")
