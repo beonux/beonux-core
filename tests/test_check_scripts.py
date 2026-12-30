@@ -195,6 +195,7 @@ class TestImageLayout(Checks):
             (lambda: self.parts[3].update(name="usr_0.0.0"), "Expected one populated and one empty usr partition"),
             (lambda: self.parts[2].update(size=8), "Unexpected usr slot size"),
             (lambda: self.parts[3].update(attrs="GUID:60,63"), "A usr slot is hidden from systemd (NoAuto)"),
+            (lambda: self.parts[3].update(attrs="LegacyBIOSBootable GUID:63"), "A usr slot is hidden from systemd (NoAuto)"),
             (lambda: self.parts[0].update(size=8), "Expected a 1 GiB EFI system partition"),
             (lambda: self.parts.append(self.parts[1]), "Expected one writable root partition"),
         ):

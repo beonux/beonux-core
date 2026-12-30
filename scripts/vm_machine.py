@@ -73,6 +73,14 @@ class Silence(Failure):
     """The system did not answer in time."""
 
 
+def silent_on(command, pattern):
+    """A condition for the shell: this command works, says something, and no line of it has the pattern.
+
+    `! command | grep pattern` holds as well when the command fails, or does not exist.
+    """
+    return f"said=$({command}) && test -n \"$said\" && ! grep -E -e {shlex.quote(pattern)} <<< \"$said\""
+
+
 def firmware():
     """Find a paired OVMF firmware image and writable variables template."""
     for prefix, code, variables in (
@@ -265,6 +273,8 @@ class Machine:
                 text += part
         except TimeoutError:
             raise Silence(f"No answer in {seconds * PATIENCE} seconds to: {command}") from None
+        except (BrokenPipeError, ConnectionResetError):
+            raise Failure(f"The system stopped during: {command}") from None
         return int(found[1]), text[:found.start()].decode(errors="replace").strip()
 
     def run(self, command, seconds=30):

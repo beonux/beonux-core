@@ -1,4 +1,4 @@
-"""Which names the running image looks up: everything that Beonux could speak to on its own, seen from inside."""
+"""Which names the running image asks its resolver for, seen from inside. An address that is used without a name is not heard."""
 import json
 
 from vm_machine import NAMES, Failure

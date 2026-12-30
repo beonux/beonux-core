@@ -3,7 +3,7 @@ import json
 import time
 
 from vm_agent import expect_agent
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
 from vm_music import expect_music
 from vm_preview import rows
 from vm_times import SESSION
@@ -30,13 +30,13 @@ def expect_editor(machine):
             machine.press(*(("meta_l", key) if key in "sz" else (key,)))
             time.sleep(PATIENCE / 2)
         machine.wait_for(f"the text {text!r} in the file", f"grep -qx {text} {NOTE}", 10)
-    machine.run("! ps -o stat= -C nvim | grep T")
+    machine.run(silent_on("ps -o stat= -C nvim", "T"))
     machine.press("meta_l", "a")
     machine.press("meta_l", "c")
     machine.wait_for("the copied text", f"{SESSION} wl-paste --no-newline | grep -qx one", 10)
     machine.screenshot("editor")
     machine.run(f"pkill -x nvim && rm {NOTE}")
-    machine.wait_for("the end of the editor", f"! {SESSION} niri msg --json windows | grep -q '\"kitty-editor\"'", 10)
+    machine.wait_for("the end of the editor", silent_on(f"{SESSION} niri msg --json windows", '"kitty-editor"'), 10)
 
 
 def places(machine):

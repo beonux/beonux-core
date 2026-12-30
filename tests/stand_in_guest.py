@@ -70,11 +70,12 @@ class Guest(vm_machine.Machine):
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site, self.second = {"0.0.1"}, b"", None, b""
         self.windows = [self.window(1, "welcome")]
-        self.alerts = []
+        self.alerts, self.crashes = [], []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
         self.failed, self.gone, self.stops = "", False, 0
         self.aside, self.sign_until, self.wallpaper, self.about = False, 0, "", False
         self.password, self.entry = None, ""
+        self.dark, self.controls = True, False
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -89,6 +90,9 @@ class Guest(vm_machine.Machine):
             (r"^ss -Htulnp", ""),
             (r"^sysctl -n vm", "125"),
             (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
+            (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/kitty") if self.crashes else ""),
+            (r"kill -s SEGV", lambda _: self.crashes.append("4242") or "4242"),
+            (r"^coredumpctl .* list (\d+)$", lambda command: (int(command.split()[-1] not in self.crashes), "")),
             (r"^systemd-analyze blame", "3.012s ldconfig.service"),
             (r"^pgrep -u beonux$", (1, "")),
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),
@@ -103,7 +107,7 @@ class Guest(vm_machine.Machine):
             (r"^beonux-upgrade check$", lambda _: f"Version {self.failed} did not pass its trial. It is not offered again."),
             (r"show -p ActiveState --value dms", lambda _: "failed" if self.stops > 4 else "active"),
             (r"kill --signal=KILL dms", lambda _: self.stop_desktop()),
-            (r"^! .*DesktopStopped", lambda _: self.is_told(False)),
+            (r"! grep .*DesktopStopped", lambda _: self.is_told(False)),
             (r"DesktopStopped$", lambda _: self.is_told(True)),
             (r"^systemd-analyze time$", STARTED),
             (r"date \+%s%N", "250"),
@@ -133,7 +137,8 @@ class Guest(vm_machine.Machine):
             (r"wallpaper setPair (\S+) \S+$", self.hang),
             (r"wallpaper get$", lambda _: self.wallpaper),
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
-            (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
+            (r"theme getMode; .* notifications getDoNotDisturb$", lambda _: f"{'dark' if self.dark else 'light'}\nfalse"),
+            (r"theme (light|dark)|output Virtual-1", self.take_look),
             (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
             (r"dms blur check", "supported"),
             (r"lock isLocked .*true$", lambda _: (0 if self.password else 1, "")),
@@ -207,12 +212,26 @@ class Guest(vm_machine.Machine):
         """The kernel gives a block only when it is the one that was built."""
         with self.disk.open("rb") as disk:
             disk.seek(SECTOR)
-            return "" if disk.read(len(GOOD)) == GOOD else (1, "Input/output error")
+            if disk.read(len(GOOD)) == GOOD:
+                return ""
+        self.write_journal("device-mapper: verity: 254:2: data block 20000 is corrupted")
+        return 1, "Input/output error"
+
+    def write_journal(self, line):
+        """What the system says, written down outside while there is no serial line."""
+        if not self.serial:
+            (self.results / f"journal-{self.starts}.log").write_text(f"[   12.345678] beonux kernel: {line}\n", encoding="utf-8")
 
     def open_once(self, app):
         """One window for each program."""
         if app not in [window["app_id"] for window in self.windows]:
             self.windows.append(self.window(len(self.windows) + 2, app))
+        self.draw()
+
+    def take_look(self, command):
+        """The dark or the light look, or another size of the screen."""
+        if "theme" in command:
+            self.dark = command.endswith("dark")
         self.draw()
 
     def close_window(self, command):
@@ -303,6 +322,9 @@ class Guest(vm_machine.Machine):
         if keys == ["ret"] and self.about:
             self.about = False
             self.draw()
+        if keys == ["spc"] and self.controls:
+            self.dark = not self.dark
+        self.controls = keys == ["meta_l", "alt", "spc"] or (self.controls and keys != ["esc"])
         if keys == ["meta_l", "tab"]:
             self.overview = True
         if keys == ["esc"]:

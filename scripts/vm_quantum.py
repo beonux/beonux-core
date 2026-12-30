@@ -60,7 +60,7 @@ def expect_same_secret(machine):
 
 
 def expect_quantum_safe(machine):
-    """Every exchange of keys joins ML-KEM-768 with X25519."""
+    """A web connection of OpenSSL, one of curl and one over SSH join ML-KEM-768 with X25519. Each has both ends in the image."""
     found = machine.run(WEB).splitlines()
     if found != [f"openssl {TLS}", f"curl {TLS}"]:
         raise Failure(f"A web connection agreed on its keys without ML-KEM: {found}")

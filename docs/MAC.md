@@ -2,6 +2,8 @@
 
 **Not tried on a real Mac yet.** This page is for Macs of 2018 to 2020 with Apple's T2 chip, such as the MacBook Air of those years. The first one it will be tried on is a MacBook Air of 2020 (MacBookAir9,1). Macs with an Apple processor (M1 and later) cannot start Beonux.
 
+An app that puts Beonux beside macOS without a USB key is in preparation: [Beonux beside macOS](BESIDE-MACOS.md).
+
 ## If the Mac has no system
 
 Install macOS first, even if you want to use only Beonux later. Two steps need it: the Mac asks for the password of a macOS administrator before it lets a USB key start ([Apple](https://support.apple.com/en-us/102522)), and the Wi-Fi files come from macOS.

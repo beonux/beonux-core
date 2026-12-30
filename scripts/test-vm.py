@@ -24,7 +24,7 @@ from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_lock import expect_lock
-from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
+from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
 from vm_memory import report as report_memory
 from vm_names import expect_closed_network, expect_quiet_screen
 from vm_password import expect_fair_count
@@ -242,7 +242,7 @@ def show_a_window(machine):
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
     machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
     # The welcome lies above all windows, so it goes for the first app that is opened.
-    machine.wait_for("the end of the welcome", f"! {ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 20)
+    machine.wait_for("the end of the welcome", silent_on(f"{ask} niri msg --json windows", '"title":"Welcome"'), 20)
     machine.picture("window")
     windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
     if len(windows) != 1:
@@ -260,9 +260,9 @@ def case_signin(machine, _release):
     machine.picture("desktop")
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
-    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep -E '(beonux-seed-config|podman).*Failed'")
+    machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u greeter)", "(beonux-seed-config|podman).*Failed"))
     # Without containers Podman does nothing. At sign-out it could keep the session open.
-    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep podman | grep -v 'unmet condition'")
+    machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep -v 'unmet condition'", "podman"))
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
@@ -275,7 +275,7 @@ def case_signin(machine, _release):
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     # Nothing installs a new version by itself.
-    machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
+    machine.run(silent_on("systemctl list-timers --all --no-legend", "sysupdate"))
     # The shell sees the first app that a person installs.
     machine.run("cd /home/beonux/.local/share/flatpak/exports/share/applications && cd /var/lib/flatpak/exports/share/applications")
     # This disk is as the image was written, like a USB key: the installer is among the apps.
@@ -413,15 +413,27 @@ def case_tamper(machine, _release):
         sector = disk.read(512)
         disk.seek(offset)
         disk.write(bytes(byte ^ 0xFF for byte in sector))
+    # Without a serial line the journal is written down outside, also when the system never gives us a shell.
+    machine.serial = False
     try:
         machine.start()
         status, output = machine.try_run(read)
     except Failure as stopped:
-        print(f"The changed system did not start: {stopped}")
-        return
+        status, output = None, f"the system did not start: {stopped}"
     if status == 0:
         raise Failure("A changed block was read as if nothing had happened")
+    expect_named_block(machine, block, output)
     print(f"The changed block was refused: {output}")
+
+
+def expect_named_block(machine, block, output):
+    """The kernel itself named the changed block. A computer that fails for another reason proves nothing."""
+    journal = machine.results / f"journal-{machine.starts}.log"
+    for _ in range(10):
+        if journal.is_file() and re.search(rf"verity: .*data block {block} is corrupted", journal.read_text(encoding="utf-8", errors="replace")):
+            return
+        time.sleep(1)
+    raise Failure(f"The kernel refused no changed block, but this happened: {output}")
 
 
 def case_install(machine, _release):
@@ -465,6 +477,15 @@ def log_of(machine):
         return f"No answer: {silent}\n"
 
 
+def keep_traces(machine, results):
+    """Keep the journal and then a picture. A screen that cannot be read must not hide the failure itself."""
+    (results / "journal.log").write_text(log_of(machine), encoding="utf-8")
+    try:
+        machine.screenshot("failure")
+    except (Failure, OSError, RuntimeError) as blind:
+        print(f"No picture of the failure: {blind}")
+
+
 CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store}
 
 
@@ -488,8 +509,7 @@ def main():
             CASES[args.case](machine, release)
         except (Failure, subprocess.SubprocessError) as failure:
             if machine.process and machine.process.poll() is None:
-                machine.screenshot("failure")
-                (args.results / "journal.log").write_text(log_of(machine), encoding="utf-8")
+                keep_traces(machine, args.results)
             sys.exit(f"FAIL {args.case}: {failure}")
         finally:
             machine.close()

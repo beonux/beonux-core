@@ -19,8 +19,8 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_agent, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
-    sys.modules[f"vm_{name}"] for name in ("agent", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
+vm_agent, vm_controls, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
+    sys.modules[f"vm_{name}"] for name in ("agent", "controls", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
 Failure, vm_memory = vm_machine.Failure, load("vm_memory")
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
@@ -223,6 +223,48 @@ class TestSignIn(WithGuest):
         with self.assertRaisesRegex(Failure, "interrupts the person: .*Shop: Buy now"):
             vm_settings.expect_calm(guest)
 
+    def test_a_clock_that_goes_on_is_no_change(self):
+        """A minute passes between two pictures, or a cursor blinks. Nothing else happens, whatever is pressed."""
+        for check, words in ((vm_settings.expect_desktop, "did not show the desktop"), (vm_settings.expect_pill, "nothing was offered")):
+            guest = self.guest(check.__name__)
+
+            def tick(name, guest=guest):
+                """The bar is another one each time, and so is one point below it."""
+                guest.look += 1
+                points = bytes([guest.look]) * 160 * 3 * 7 + b"\7" * 160 * 3 * 112 + b"\7" * 159 * 3 + bytes([guest.look]) * 3
+                (guest.results / f"{name}.png").write_bytes(sys.modules["vm_screen"].png(160, 120, points))
+
+            with (mock.patch.multiple(guest, screenshot=tick, picture=tick), self.subTest(words=words),
+                  self.assertRaisesRegex(Failure, words)):
+                check(guest)
+
+    def test_windows_that_stay_aside_are_seen(self):
+        """Escape has to bring them back, and not only change something."""
+        guest = self.guest("stay")
+        press = guest.press
+        with (mock.patch.object(guest, "press", lambda *keys: None if keys == ("esc",) else press(*keys)),
+              self.assertRaisesRegex(Failure, "Escape did not bring the windows back")):
+            vm_settings.expect_desktop(guest)
+
+    def test_a_tile_that_space_does_not_use_is_seen(self):
+        """The answer of the desktop was kept in a file, and nobody compared it."""
+        guest = self.guest("tile")
+        vm_controls.expect_controls(guest)
+        self.assertEqual((guest.results / "controls-keys").read_text(encoding="utf-8"), "After 4 times Tab and one Space: dark false became light false\n")
+        for name, said in (("still", "dark\nfalse"), ("silent", "")):
+            with self.subTest(name=name), self.assertRaisesRegex(Failure, "Space changed nothing in the control centre"):
+                vm_controls.expect_controls(self.guest(name, **{"theme getMode": said}))
+
+    def test_a_person_who_was_not_removed_is_seen(self):
+        """Asked for two people at once, getent also ends with an error when only one of them is missing."""
+        guest = self.guest()
+        vm_settings.expect_people(guest)
+        command = next(command for command in guest.asked if "! test -e /home/dora" in command)
+        for left in ("", "dora", "nadia", "dora nadia"):
+            getent = f'getent() {{ shift; for name; do [[ " {left} " == *" $name "* ]] || return 2; done; }}; '
+            with self.subTest(left=left):
+                self.assertEqual(RUN(["bash", "-c", getent + command], check=False).returncode == 0, not left)
+
     def test_files_are_found_only_after_leave(self):
         """Files read before that, and a search that finds nothing after it, both fail."""
         guest = self.guest("files")
@@ -361,13 +403,36 @@ class TestUpdates(WithGuest):
         self.fails("tamper", "A changed block was read as if nothing had happened", {"dd if=/dev/mapper/usr": ""})
 
     def test_a_changed_system_may_also_not_start(self):
-        """That is as good a refusal."""
-        guest = self.guest()
+        """That is as good a refusal, if the kernel named the changed block."""
+        self.stop_at_second_start(self.guest(), "device-mapper: verity: 254:2: data block 20000 is corrupted")
+        self.assertIn("The changed block was refused: the system did not start: no root shell", self.said.getvalue())
+
+    def test_another_fault_at_the_start_is_no_refusal(self):
+        """A full disk, a QEMU that ends or another bad block once passed as well."""
+        for name, line in (("silent", None), ("full", "No space left on device"), ("other", "verity: 254:2: data block 200001 is corrupted")):
+            with self.subTest(line=line), self.assertRaisesRegex(Failure, "refused no changed block, .*did not start: no root shell"):
+                self.stop_at_second_start(self.guest(name), line)
+
+    def test_a_read_that_fails_for_another_reason_is_no_refusal(self):
+        """The command itself can be missing."""
+        said = iter(["", (127, "dd: command not found")])
+        self.fails("tamper", "refused no changed block, .*dd: command not found", {"dd if=/dev/mapper/usr": lambda _: next(said)})
+
+    def stop_at_second_start(self, guest, line):
+        """Run the case on a computer that starts once. The second time it may say a line, and gives no shell."""
         guest.write_disk()
-        with mock.patch.object(guest, "start", side_effect=[None, Failure("no root shell")]):
-            guest.process = mock.Mock()
+        start = guest.start
+
+        def only_once():
+            """The first start works."""
+            start()
+            if guest.starts == 2:
+                if line:
+                    guest.write_journal(line)
+                raise Failure("no root shell")
+
+        with mock.patch.object(guest, "start", only_once):
             test_vm.case_tamper(guest, None)
-        self.assertIn("The changed system did not start: no root shell", self.said.getvalue())
 
 
 class TestProgram(WithGuest):
@@ -428,6 +493,23 @@ class TestProgram(WithGuest):
             self.assertEqual((results / "journal.log").read_text(encoding="utf-8"), kept)
             self.assertEqual(self.computer.shots, ["failure"])
             self.assertIsNone(self.computer.process)
+
+    def test_a_screen_that_cannot_be_read_hides_no_failure(self):
+        """The journal is kept, and the program ends with the failure of the case."""
+        results = self.folder / "results"
+        for error in (RuntimeError("VNC socket closed"), OSError("timed out"), Failure("QEMU closed its monitor")):
+            def case(machine, _release, error=error):
+                """Fail with a screen that gives no picture."""
+                machine.start()
+                machine.try_run = mock.Mock(return_value=(0, "greetd died"))
+                machine.screenshot = mock.Mock(side_effect=error)
+                raise Failure("no desktop")
+
+            with self.subTest(error=error):
+                self.assertEqual(self.run_main("signin", "disk.raw", results, case=case),
+                                 ("FAIL signin: no desktop", f"No picture of the failure: {error}\n"))
+                self.assertEqual((results / "journal.log").read_text(encoding="utf-8"), "greetd died")
+                (results / "journal.log").unlink()
 
     def test_a_computer_that_is_off_is_not_asked(self):
         """There is no screen and no journal then."""
