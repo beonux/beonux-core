@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 452: 272 Done, 113 Partial, 60 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 461: 272 Done, 122 Partial, 60 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1074,6 +1074,15 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F450 | Medium | Product, DX and Observability | Windows of the desktop itself, such as Welcome, still had buttons for closing and for their size, against D77 | pictures of image `fda8aec`; repaired in `d3277bc`, with a test. Three of them did not close with Escape either | Verified | Partial | P1.41 |
 | F451 | Medium | Product, DX and Observability | The letters of the desktop and of the login screen had red and blue edges on a screen below 200 %, and those of the apps did not. Qt does that by itself | picture `controls-light` of image `fda8aec`; the same in a window of its own, and gone with `QSG_DISTANCEFIELD_ANTIALIASING=gray`. Waits for the next image | Verified | Partial | P1.49 |
 | F452 | Low | Product, DX and Observability | Neovim stood in the dock as one more terminal, and a window with a name of its own as the letter B | picture `editor` of image `fda8aec`; its start entry names its window now. Waits for the next image | Verified | Partial | P1.49 |
+| F453 | High | Verification and Reliability | In Clock, an alarm that rang stopped itself, and the next one was never planned: the plan ended the unit that had started it | tried with the real systemd by two sessions; `beonux-clock` 9ffd656. The image test keeps a second timer waiting now | Verified | Partial | P1.53 |
+| F454 | High | Verification and Reliability | Clock did not end when its window closed: its end waited for a thread that the window itself kept alive | run 52852306416, case screens; the repair is in the next image | Verified | Partial | P1.53 |
+| F455 | High | Verification and Reliability | A dialog of GTK that says only with its first picture that it has one size took a whole column, and pushed the other windows out of sight | messages of Wayland, and the new screen test `test_a_dialog_that_says_its_size_late_floats`, which failed before | Verified | Partial | P1.35 |
+| F456 | High | Verification and Reliability | A person who started the older version from the start menu could not keep it: approving a version that passed its trial long ago fails, and the script stopped there | the real `systemd-bless-boot` of systemd 261.3; a test in beonux-upgrade that failed before. The image test starts it now | Verified | Partial | P0.9 |
+| F457 | High | Verification and Reliability | `beonux-recovery rollback` said that it was done, and the broken version started: a choice that an update left in the firmware counts more than the file it wrote | loader.conf(5), and a test that failed before. The image test starts it now | Verified | Partial | P0.9 |
+| F458 | High | Verification and Reliability | Calendar took a file that could not be read for an empty calendar, and the next new event was written over all others. A repeat that a person chose could be lost beside a rule of another program | two tests in `beonux-calendar` that failed before | Verified | Partial | P1.53 |
+| F459 | Medium | Verification and Reliability | Calculator went on with 1−(5 as (1−(5)×3 and said −14 in place of −12 | three lines of a test that failed before | Verified | Partial | P1.53 |
+| F460 | Medium | Security and Supply Chain | One write of the settings helper that was cut off, as by a power cut, stopped every later write of that file: no security key could be added or removed, and the key of a removed person stayed | a test that failed before; a real write as root was not tried | Verified | Partial | P1.54 |
+| F461 | Low | Product, DX and Observability | On a text console zsh asked a new person questions, and its prompt was the text of a command. curl could not save on a USB stick | seen in a machine by beonux-a9; tests of both files | Verified | Partial | P1.49 |
 
 ## 7. The Plan
 
@@ -2720,7 +2729,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F452, P0.24, P1.35 to P1.54 and D58 to D259; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F461, P0.24, P1.35 to P1.54 and D58 to D259; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

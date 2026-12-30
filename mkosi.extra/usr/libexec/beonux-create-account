@@ -29,3 +29,5 @@ printf '%s:%s\n' "$NAME" "$NAME" | chpasswd
 chage --lastday 0 "$NAME"
 sync
 rm "$PENDING"
+# Should the mark come back after a power cut, the next start would take the person's new password away.
+sync "$STATE/beonux"

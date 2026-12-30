@@ -337,6 +337,20 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
         self.assertIn("${HOME}/.zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
 
+    @unittest.skipUnless(shutil.which("zsh"), "zsh is not here")
+    def test_a_console_shows_a_prompt_and_asks_nothing(self):
+        """Who signed in on a text console saw the questions of zsh, and the text of a command as the prompt."""
+        zshrc = ROOT / "mkosi.extra/etc/zsh/zshrc"
+        told = subprocess.run(["zsh", "-fc", f"emulate sh -c true; unsetopt prompt_subst; source {zshrc} 2>/dev/null; "
+                               "zsh-newuser-install; [[ -o prompt_subst ]] && whence -w zsh-newuser-install"],
+                              capture_output=True, text=True, check=False).stdout
+        self.assertEqual(told.strip(), "zsh-newuser-install: function")
+
+    def test_curl_saves_on_a_stick(self):
+        """The profile of curl allows the home folder only. Ours adds what the person mounted, and nothing of others."""
+        rules = (ROOT / "mkosi.extra/etc/apparmor.d/local/curl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([rule for rule in rules if not rule.startswith("#")], ["owner /run/media/*/** rw,"])
+
     def test_software_update_opens_one_window(self):
         """Its entry named a terminal and asked for another one, so two opened."""
         postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")

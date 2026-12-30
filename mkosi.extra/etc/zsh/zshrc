@@ -1,4 +1,8 @@
 # Beonux global Zsh configuration
+# A person without settings of their own is not asked for them, also on a text console.
+zsh-newuser-install() { :; }
+# The prompt is a command. In a login shell the option for that is lost: /etc/profile is read like sh.
+setopt prompt_subst
 # A login shell has read this already, through /etc/zsh/zprofile. A window of Terminal has not.
 [[ -o login ]] || source /etc/profile.d/90-beonux-rust-userland.sh
 [ -f /etc/zsh/beonux-shift-tab.zsh ] && source /etc/zsh/beonux-shift-tab.zsh

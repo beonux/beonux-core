@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The first window that a person opens shows once, by itself, what can be done with it. Typing puts that away.
+- A version that a person started from the start menu can be kept, and the way back of the recovery holds. A test of the image tries each of the five ways to choose a version.
+- An alarm that rings goes on until it is stopped, and the next one is planned. Small dialogs, such as the one that rings, float in the middle of the screen.
+- A text console asks a new person nothing and shows a prompt. curl saves on a USB stick too.
 - Each window has a handle in the middle of its top edge. A click or a tap opens what can be done with the window, in plain words: Width, Keep in view, Hide, Close. Pulling the handle moves the window.
 - Clock is in the image: the times of the world, alarms, timers and a stopwatch. A test of the image waits for a timer to ring.
 - With a security key plugged in, the login screen takes the password at once. It asks for the key only after a press on the button with the key.

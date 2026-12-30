@@ -18,7 +18,8 @@ STUBS = {
     "useradd": 'echo "useradd $*" >> "$STUBS/log"; echo "${@: -1}:x:1000:1000::/home/x:/usr/bin/zsh" >> "$STUBS/passwd"',
     "chpasswd": '[ -z "${POWER_CUT:-}" ] || exit 1; echo "chpasswd $(cat)" >> "$STUBS/log"',
     "chage": 'echo "chage $*" >> "$STUBS/log"',
-    "sync": "",
+    # What a power cut would find on the disk: whether the mark is still there.
+    "sync": '[ ! -e "$BEONUX_STATE_DIR/beonux/account-pending" ]; echo $? > "$STUBS/on-disk"',
 }
 MADE = [
     "useradd --create-home --comment Beonux --groups wheel,video --shell /usr/bin/zsh beonux",
@@ -74,6 +75,11 @@ class TestCreateAccount(unittest.TestCase):
         (self.dir / "passwd").write_text(SYSTEM + "ana:x:1000:1000::/home/ana:/usr/bin/zsh\n", encoding="utf-8")
         self.assertEqual(self.start().returncode, 0)
         self.assertEqual(self.log(), [])
+
+    def test_a_power_cut_after_the_account_is_made_never_resets_it(self):
+        """The mark is gone from the disk too. Otherwise the next start gives the public password back."""
+        self.start()
+        self.assertEqual((self.dir / "on-disk").read_text(encoding="utf-8"), "0\n")
 
     def test_a_power_cut_is_repaired_at_the_next_start(self):
         """Half an account would lock everyone out, so the next start finishes it."""

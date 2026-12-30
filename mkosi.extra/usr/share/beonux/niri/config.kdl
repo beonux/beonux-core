@@ -178,7 +178,8 @@ binds {
     Mod+Alt+Ctrl+Shift+Left repeat=false hotkey-overlay-title="Move the window to the screen on the left" { move-column-to-monitor-left; }
     Mod+Alt+Ctrl+Shift+Right repeat=false hotkey-overlay-title="Move the window to the screen on the right" { move-column-to-monitor-right; }
 
-    // How wide, and in which form. Super, Alt and F does the first one too: it is in the pill of each window.
+    // How wide, and in which form. F is in the pill of a window, and works on one whose pill offers other things.
+    Mod+Alt+F repeat=false hotkey-overlay-title="Change the width of the window" { switch-preset-column-width; }
     Mod+Alt+R repeat=false hotkey-overlay-title="Change the width of the window" { switch-preset-column-width; }
     Mod+Alt+Shift+R repeat=false hotkey-overlay-title="Go back to the width before" { switch-preset-column-width-back; }
     Mod+Alt+Ctrl+F repeat=false hotkey-overlay-title="Widen the window into the free space" { expand-column-to-available-width; }
@@ -268,6 +269,8 @@ include optional=true "beonux/shortcuts.kdl"
 // Who takes pictures of the screen without a question: the keys above, the shell, and what the
 // question of a video call starts. Other programs ask through that question.
 pictures-by "/usr/bin/dms" "/usr/bin/quickshell" "/usr/lib/xdg-desktop-portal-wlr"
+// The first window that a person opens shows once, by itself, what can be done with it.
+first-pill
 // Whether an agent may ask to see the desktop. Without this file it is refused.
 include optional=true "beonux/agents.kdl"
 include optional=true "dms/outputs.kdl"

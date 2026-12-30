@@ -281,6 +281,8 @@ def take_all(machine, language):
 def expect_pictures(machine, password):
     """All scenes in both languages. The missing ones are named in the file `missing`, and then the job is red."""
     make_samples(machine)
+    # What the first window says about itself was seen, and is no part of these pictures.
+    machine.run(as_person("mkdir -p ~/.local/state/beonux && touch ~/.local/state/beonux/pill-shown"))
     lost = []
     for language, words in LANGUAGES.items():
         machine.run(f"echo LANG={words.locale} > /etc/locale.conf")

@@ -1,0 +1,2 @@
+# A person saves a download on their own USB stick, too. The profile knows only the home folder.
+owner /run/media/*/** rw,

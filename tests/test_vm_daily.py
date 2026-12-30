@@ -46,7 +46,8 @@ class DailyTests(unittest.TestCase):
     def test_each_answer_of_the_daily_apps_must_be_right(self):
         """A wrong sum, a lost event, a file that others can read, and an app that stays or never rings are refused."""
         for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar", "dash open",
-                        "pw-play", "is-enabled beonux-clock", "clock plan", "grep -q org.beonux.Clock"):
+                        "pw-play", "is-enabled beonux-clock", "clock plan", "grep -q org.beonux.Clock",
+                        "list-timers"):
             with self.subTest(command), self.assertRaises(vm_machine.Failure):
                 vm_daily.expect_daily_apps(self.computer({command: (1, "broken")}))
 

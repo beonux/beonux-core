@@ -1,5 +1,6 @@
 """The desktop of a new account: its store for passwords, its files, and its first window."""
 import json
+import shlex
 import time
 
 from vm_machine import PATIENCE, Failure, silent_on
@@ -44,6 +45,19 @@ def close_welcome(machine, ask):
     machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
 
 
+def expect_first_pill(machine, ask):
+    """The first window of a person says by itself what can be done with it. That ends when they type."""
+    # What is so now is the start of the news.
+    listen = ("import os,socket; way=socket.socket(socket.AF_UNIX); way.settimeout(5); way.connect(os.environ['NIRI_SOCKET']); "
+              "way.sendall(b'\"EventStream\"\\n'); print(next(line for line in way.makefile() if 'BeonuxPillChanged' in line))")
+    pill = f"{ask} python3 -c {shlex.quote(listen)}"
+    machine.wait_for("what can be done with the first window", f"{pill} | grep -q '\"window\":'", 10)
+    machine.picture("first-pill")
+    # Nothing is written, so this takes nothing away.
+    machine.press("backspace")
+    machine.wait_for("the end of the first pill", f"{pill} | grep -q '\"pill\":null'", 10)
+
+
 def show_a_window(machine):
     """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
     ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
@@ -61,6 +75,7 @@ def show_a_window(machine):
     machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q org.beonux.Terminal", 30)
     # The welcome lies above all windows, so it goes for the first app that is opened.
     machine.wait_for("the end of the welcome", silent_on(f"{ask} niri msg --json windows", '"title":"Welcome"'), 20)
+    expect_first_pill(machine, ask)
     machine.picture("window")
     windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
     if len(windows) != 1:

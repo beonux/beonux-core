@@ -75,11 +75,15 @@ def expect_clock(machine):
     start(machine, "beonux-clock-window --page=alarms", "org.beonux.Clock")
     machine.picture("clock-app")
     leave(machine, "beonux-clock-window")
-    machine.run(f"{SESSION} mkdir -p {ALARMS} && echo timer 1 60000 runs $(($(date +%s) + 20))000 chimes Tea > {ALARMS}/clock.txt")
+    machine.run(f"{SESSION} mkdir -p {ALARMS} && printf 'timer %s 60000 runs %s000 chimes %s\\n' "
+                f"1 $(($(date +%s) + 20)) Tea 2 $(($(date +%s) + 900)) Eggs > {ALARMS}/clock.txt")
     machine.run(f"chown -R beonux: {ALARMS} && {SESSION} beonux-clock plan")
     machine.wait_for("the timer that rings", f"{WINDOWS} | grep -q org.beonux.Clock", 60)
     time.sleep(3 * PATIENCE)
     machine.picture("clock-rings")
+    # It must go on ringing, and the second timer must be planned: once the plan stopped the program that rang.
+    machine.run("pgrep -f '[b]eonux-clock-window'")
+    machine.run(f"{SESSION} systemctl --user list-timers --no-legend | grep -q beonux-clock-next")
     machine.press("esc")
     machine.wait_for("the end of the ringing", "! pgrep -f '[b]eonux-clock-window'", 15)
     machine.run(f"rm -r {ALARMS}")

@@ -154,12 +154,12 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "abcdefg", "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "dteaspcspcspcyz", "ixszsaciwpwendwendwendwwendwwrong", "beonux",
+                                         "correcthorse", "backspace", "dteaspcspcspcyz", "ixszsaciwpwendwendwendwwendwwrong", "beonux",
                                          "wopwtsqcorrecthorse", "batterystaple",
                                          "wrongpassword", "batterystaple", "spcterminal"])
         shots = list(dict.fromkeys(guest.shots))
         self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "too-short", "slip"])
-        self.assertLessEqual({"empty", "window", "settings", "settings-attributions", "notepad", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out", "locked", "unlocked",
+        self.assertLessEqual({"empty", "first-pill", "window", "settings", "settings-attributions", "notepad", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out", "locked", "unlocked",
                               "wallpaper-balloon", "wallpaper-gold", "wallpaper-jetty", "wallpaper-beonux", "preview-heic", "preview-print", "text-file", "desktop-stopped"}, set(shots))
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
@@ -341,11 +341,12 @@ class TestUpdates(WithGuest):
     def test_the_new_version_starts_and_stays_until_a_person_goes_back(self):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
-        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 4, b"trusted-again"))
+        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 7, b"trusted-again"))
         for signer in ("a stranger", "a stranger the second time"):
             self.assertIn(f"Refused an update signed by {signer}\n", self.said.getvalue())
         times = (guest.results / "times").read_text(encoding="utf-8")
-        for what in ("an update", "a plain restart", "going back"):
+        for what in ("an update", "a plain restart", "going back", "a choice in the start menu", "keeping the version chosen by hand",
+                     "the way back of the recovery"):
             self.assertRegex(times, rf" s  {what}, until the sign-in screen\n")
 
     def test_an_update_that_goes_wrong_is_seen(self):
@@ -366,12 +367,16 @@ class TestUpdates(WithGuest):
 
     def test_an_update_that_does_not_stay_is_seen(self):
         """It started once, and the old system is back after it was kept."""
-        found = iter(["0.0.1", "0.0.2", "0.0.2", "0.0.1"])
-        self.fails("update", "The update did not stay after it was kept", {
-            "echo $IMAGE_VERSION": lambda _: next(found)})
-        found_later = iter(["0.0.1", *["0.0.2"] * 4])
-        self.fails("update", "The version before did not come back", {
-            "echo $IMAGE_VERSION": lambda _: next(found_later)})
+        old, new = "0.0.1", "0.0.2"
+        for words, seen in (
+            ("The update did not stay after it was kept", [old]),
+            ("The version before did not come back", [new, new]),
+            ("chosen for one start did not start", [new, old, old]),
+            ("started by hand could not be kept", [new, old, new, old]),
+            ("The recovery said that it went back, and did not", [new, old, new, new, new]),
+        ):
+            found = iter([old, new, new, *seen])
+            self.fails("update", words, {"echo $IMAGE_VERSION": lambda _, found=found: next(found)})
 
     def test_a_broken_update_is_given_up(self):
         """Three tries, then the old system with its files."""

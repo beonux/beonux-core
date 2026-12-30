@@ -39,6 +39,7 @@ from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
 from vm_starts import five_starts
 from vm_store import store
+from vm_versions import expect_choices
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -292,14 +293,7 @@ def case_update(machine, release):
     machine.wait_for("the approval", "systemctl is-active systemd-bless-boot.service")
     if on_trial(machine):
         raise Failure("The boot check passed, but the update is still on trial")
-    # What the buttons Keep it and Go back of System Settings start.
-    for way, expected, what, wrong in (
-        ("keep", release.version, "a plain restart", "The update did not stay after it was kept"),
-        ("back", old, "going back", "The version before did not come back when it was asked for")):
-        machine.run(f"/usr/libexec/beonux-settings-helper version {way}", 60)
-        vm_times.restart(machine, what)
-        if version(machine) != expected:
-            raise Failure(wrong)
+    expect_choices(machine, old, release.version)
     machine.run("grep -qx keep /home/beonux/file")
 
 

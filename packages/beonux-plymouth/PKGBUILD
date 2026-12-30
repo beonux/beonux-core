@@ -9,7 +9,7 @@ url="https://github.com/beonux/beonux-plymouth"
 license=('MIT')
 makedepends=('git' 'make')
 _plymouth=b14d19c25c12ea68f0c72303aba1e0550f5f64e7
-_fonts=a22afd6808fe524f9dad6166a22ac6076b5d3776
+_fonts=4c716de26d90017109281804bbb4244dfdc3d302
 source=("plymouth::git+https://github.com/beonux/beonux-plymouth.git#commit=${_plymouth}"
         "fonts::git+https://github.com/beonux/beonux-fonts.git#commit=${_fonts}")
 sha256sums=('SKIP' 'SKIP')
