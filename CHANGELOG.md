@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The menu of an app in the dock shows all of its windows at once. Four fingers up or down lead from the desktop to the
+  windows and on to all of them. No window in use hides behind another any more.
+- Preview reads files in a part that may do less than before.
 - In zsh, Esc no longer changes what the keys do, and the last answer above the prompt stays. zsh had taken the keys of vi because the editor is Neovim. Who wants them writes `bindkey -v` in `~/.zshrc`.
 - A usual command in the terminal, such as `grep`, `du` or `diff`, leads to the modern tool only on a screen. A pipe and a
   file get the original, and so does a search with a sign that the two read differently. `find` shows hidden files again.
