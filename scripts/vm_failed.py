@@ -31,7 +31,9 @@ def expect_failed_version(machine, version):
 
 def expect_no_crash(machine):
     """Nobody may notice when a program crashes and is started again, so ask the list that systemd keeps."""
-    machine.run("command -v coredumpctl >/dev/null && ! coredumpctl --no-pager --no-legend list 2>/dev/null")
+    # With a crash the answer holds the list, and what each program said last: its name alone does not tell the cause.
+    said = "for pid in $(coredumpctl --no-legend -F COREDUMP_PID); do journalctl -b --no-pager -o cat _PID=$pid | tail -20; done"
+    machine.run(f"command -v coredumpctl >/dev/null && {{ ! coredumpctl --no-pager --no-legend list 2>/dev/null || {{ {said}; false; }}; }}")
     # An empty list says something only when a crash would be in it. So one program crashes on purpose, after the others were looked for.
     crashed = machine.run("exec 2>/dev/null; sleep 60 >/dev/null & kill -s SEGV $!; echo $!")
     machine.wait_for("a crash in the list", f"coredumpctl --no-pager --no-legend list {crashed}", 20)
