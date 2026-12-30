@@ -191,6 +191,23 @@ def film(machine, _words):
     hold(machine, "org.beonux.Video")
 
 
+def into_the_row(machine):
+    """The two players float over the other windows. This key puts them beside those, as a person can."""
+    machine.press("meta_l", "alt", "ret")
+
+
+def songs(machine, words):
+    """Audio Player in the row."""
+    music(machine, words)
+    into_the_row(machine)
+
+
+def cinema(machine, words):
+    """Video Player in the row."""
+    film(machine, words)
+    into_the_row(machine)
+
+
 def trip(machine, words):
     """Three windows for one weekend: the list, a photo and the folder it came from."""
     show(machine, words.list_name, f"{words.folder}/{words.photos['jetty']}.jpg", words.folder)
@@ -203,7 +220,7 @@ def overview(machine, words):
     machine.press("meta_l", "tab")
 
 
-SCENES = (desktop, launcher, controls, settings, files, photo, plan, terminal, music, film, trip, overview)
+SCENES = (desktop, launcher, controls, settings, files, photo, plan, terminal, music, film, songs, cinema, trip, overview)
 
 
 def take(machine, scene, words, name):

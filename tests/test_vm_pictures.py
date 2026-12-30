@@ -65,7 +65,7 @@ class PicturesTests(unittest.TestCase):
         """Also a picture of what was on the screen by then is not kept."""
         studio = self.studio({"control-center open": (1, "broken")})
         lost = {name for name in NAMES if name.startswith("controls-")}
-        with self.assertRaisesRegex(Failure, "4 of 48 pictures are missing"):
+        with self.assertRaisesRegex(Failure, f"4 of {len(NAMES)} pictures are missing"):
             vm_pictures.expect_pictures(studio, "correcthorse")
         self.assertEqual(self.taken(studio), NAMES - lost)
         told = (studio.results / "missing").read_text(encoding="utf-8").splitlines()
@@ -90,6 +90,17 @@ class PicturesTests(unittest.TestCase):
         self.assertRegex(settings, r'Mod\+Alt\+Minus [^\n]*set-column-width "-10%"')
         first = float(re.search(r"default-column-width \{ proportion ([\d.]+)", settings)[1])
         self.assertTrue(0.3 < first - 0.3 <= 1 / 3)
+
+    def test_the_players_leave_the_place_above_the_other_windows_by_the_key_of_the_image(self):
+        """It is the last key of the scene, and the image has it."""
+        studio, words = self.studio(), vm_pictures.LANGUAGES["en"]
+        for scene in (vm_pictures.songs, vm_pictures.cinema):
+            with self.subTest(scene=scene.__name__), mock.patch.object(vm_pictures, "hold"), mock.patch.object(studio, "press") as press:
+                vm_pictures.clear(studio)
+                scene(studio, words)
+                self.assertEqual(press.call_args, mock.call("meta_l", "alt", "ret"))
+        settings = (ROOT / "mkosi.extra/usr/share/beonux/niri/config.kdl").read_text(encoding="utf-8")
+        self.assertRegex(settings, r"Mod\+Alt\+Return [^\n]*toggle-window-floating")
 
     def test_the_whole_screen_fits_into_a_picture(self):
         """QEMU gives no row below 2160 to a viewer, so the dock was missing on a screen of 2400."""
