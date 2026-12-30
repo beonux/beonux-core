@@ -1,5 +1,8 @@
 """One image for Intel and AMD, one for Macs with an M chip: what differs stands apart."""
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -59,7 +62,27 @@ class ProcessorsTests(unittest.TestCase):
         """A recipe for one processor only would leave the other image without it."""
         for recipe in sorted(ROOT.glob("packages/*/PKGBUILD")):
             with self.subTest(recipe.parent.name):
-                self.assertRegex(recipe.read_text(encoding="utf-8"), r"(?m)^arch=\(('any'|'x86_64' 'aarch64')\)$")
+                kind = re.search(r"(?m)^arch=\((.*)\)$", recipe.read_text(encoding="utf-8"))[1]
+                if recipe.parent.name in {"llama-cpp", "mise"}:
+                    self.assertEqual(kind, "'aarch64'")
+                else:
+                    self.assertIn(kind, ("'any'", "'x86_64' 'aarch64'"))
+
+    def test_both_images_have_the_assistant_and_mise(self):
+        """A PC gets them from CachyOS. For ARM nobody has them, so we build them, and only there."""
+        for part in ("x86-64", "arm64"):
+            self.assertLessEqual({"llama-cpp", "mise"}, words(f"mkosi.conf.d/{part}.conf"), part)
+
+    def test_a_recipe_for_the_other_processor_is_skipped(self):
+        """makepkg stops at one, and the whole image with it."""
+        choice = re.search(r"(?m)^    (grep .*) \|\| continue$", read("scripts/build-image-packages.sh"))[1]
+        for processor, kind, built in (("x86_64", "'aarch64'", False), ("aarch64", "'aarch64'", True), ("x86_64", "'any'", True),
+                                       ("aarch64", "'x86_64' 'aarch64'", True)):
+            with self.subTest(processor=processor, kind=kind), tempfile.NamedTemporaryFile("w", suffix="PKGBUILD") as recipe:
+                recipe.write(f"arch=({kind})\n")
+                recipe.flush()
+                done = subprocess.run(["bash", "-c", choice], env={**os.environ, "processor": processor, "recipe": recipe.name}, check=False)
+                self.assertEqual(done.returncode == 0, built)
 
 
 if __name__ == "__main__":

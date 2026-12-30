@@ -1,0 +1,44 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# Fetches languages and tools for people who write programs. A PC takes this package from CachyOS; Arch Linux
+# ARM has none. It cannot replace itself: a new version comes with an update of Beonux.
+pkgname=mise
+pkgver=2026.12.22
+pkgrel=1
+pkgdesc="Fetches the languages and tools a project asks for"
+arch=('aarch64')
+url="https://github.com/jdx/mise"
+license=('MIT')
+depends=('glibc' 'libgcc')
+makedepends=('git' 'cargo')
+options=('!lto')
+_mise=28b789153d9376cae51787e5f281d86d24bcfe8a
+source=("mise::git+${url}.git#commit=${_mise}")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$srcdir/mise"
+    cargo fetch --locked
+}
+
+build() {
+    cd "$srcdir/mise"
+    test "$(git rev-parse HEAD)" = "$_mise"
+    # Its own encryption in place of the OpenSSL of the computer that builds.
+    cargo build --release --locked --offline --bin mise --target-dir target \
+        --no-default-features --features rustls-native-roots,vfox/vendored-lua
+}
+
+check() {
+    HOME=$(mktemp -d) "$srcdir/mise/target/release/mise" --version | grep -F "$pkgver"
+}
+
+package() {
+    cd "$srcdir/mise"
+    install -Dm755 target/release/mise -t "$pkgdir/usr/bin/"
+    install -Dm644 man/man1/mise.1 -t "$pkgdir/usr/share/man/man1/"
+    install -Dm644 completions/mise.bash "$pkgdir/usr/share/bash-completion/completions/mise"
+    install -Dm644 completions/_mise -t "$pkgdir/usr/share/zsh/site-functions/"
+    install -Dm644 completions/mise.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/mise" "$pkgdir/usr/share/licenses/$pkgname"
+}
