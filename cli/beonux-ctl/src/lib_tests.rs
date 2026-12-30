@@ -163,10 +163,15 @@ fn ab_boot_state_machine_never_blesses_unhealthy_slot() {
     assert_eq!(staged.tries_left, 3);
     assert_eq!(BootSlot::SlotB.other(), BootSlot::SlotA);
 
+    let healthy = BootHealth {
+        failures_known: true,
+        failed_services: 0,
+        login_running: true,
+        login_seconds: 10,
+    };
     let unhealthy = BootHealth {
-        greetd_active: true,
-        failed_units: 1,
-        shell_ready: true,
+        failed_services: 1,
+        ..healthy
     };
     let t2 = staged.step_boot(unhealthy);
     assert_eq!(t2.active, BootSlot::SlotB);
@@ -181,13 +186,39 @@ fn ab_boot_state_machine_never_blesses_unhealthy_slot() {
     assert_eq!(rolled_back.blessed, BootSlot::SlotA);
     assert_eq!(rolled_back.tries_left, 0);
 
-    let healthy = BootHealth {
-        greetd_active: true,
-        failed_units: 0,
-        shell_ready: true,
-    };
     let promoted = staged.step_boot(healthy);
     assert_eq!(promoted.active, BootSlot::SlotB);
     assert_eq!(promoted.blessed, BootSlot::SlotB);
     assert_eq!(promoted.tries_left, 0);
+}
+
+#[test]
+fn a_start_that_lacks_one_fact_is_not_healthy() {
+    let healthy = BootHealth {
+        failures_known: true,
+        failed_services: 0,
+        login_running: true,
+        login_seconds: 10,
+    };
+    assert!(healthy.is_healthy());
+    for ill in [
+        BootHealth {
+            failures_known: false,
+            ..healthy
+        },
+        BootHealth {
+            failed_services: 1,
+            ..healthy
+        },
+        BootHealth {
+            login_running: false,
+            ..healthy
+        },
+        BootHealth {
+            login_seconds: 9,
+            ..healthy
+        },
+    ] {
+        assert!(!ill.is_healthy(), "{ill:?}");
+    }
 }

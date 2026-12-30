@@ -51,9 +51,10 @@ fn readers(release: &str) {
         tries_left: 0,
     };
     let ill = BootHealth {
-        greetd_active: true,
-        failed_units: 1,
-        shell_ready: false,
+        failures_known: true,
+        failed_services: 1,
+        login_running: true,
+        login_seconds: 60,
     };
     bench("three failed starts", || {
         black_box(

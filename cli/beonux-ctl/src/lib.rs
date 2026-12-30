@@ -273,21 +273,29 @@ impl BootSlot {
     }
 }
 
-/// Observed boot health signals checked by `beonux-health.service`.
+/// What `beonux-health.service` sees of a start.
+///
+/// These are the facts of `has_passed_trial` in beonux-decisions, which decides
+/// on a real computer. Nobody has signed in yet, so the desktop is not one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BootHealth {
-    /// Whether `greetd.service` is active.
-    pub greetd_active: bool,
-    /// Number of failed systemd units (`0` required).
-    pub failed_units: u32,
-    /// Whether `niri` and `beonux-shell` payloads are present and healthy.
-    pub shell_ready: bool,
+    /// Whether systemd said which services failed.
+    pub failures_known: bool,
+    /// Number of failed services (`0` required).
+    pub failed_services: u32,
+    /// Whether greetd, the sign-in screen, is running.
+    pub login_running: bool,
+    /// Whole seconds since the sign-in screen last started (`10` required).
+    pub login_seconds: u32,
 }
 
 impl BootHealth {
     /// Return `true` only when every health invariant passes.
     pub const fn is_healthy(self) -> bool {
-        self.greetd_active && self.failed_units == 0 && self.shell_ready
+        self.failures_known
+            && self.failed_services == 0
+            && self.login_running
+            && self.login_seconds >= 10
     }
 }
 
