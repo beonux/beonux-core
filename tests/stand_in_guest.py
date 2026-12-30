@@ -75,6 +75,7 @@ class Guest(vm_machine.Machine):
         self.failed, self.gone, self.stops = "", False, 0
         self.aside, self.sign_until, self.wallpaper, self.about = False, 0, "", False
         self.password, self.entry = None, ""
+        self.dark, self.controls = True, False
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -133,7 +134,8 @@ class Guest(vm_machine.Machine):
             (r"wallpaper setPair (\S+) \S+$", self.hang),
             (r"wallpaper get$", lambda _: self.wallpaper),
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
-            (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
+            (r"theme getMode; .* notifications getDoNotDisturb$", lambda _: f"{'dark' if self.dark else 'light'}\nfalse"),
+            (r"theme (light|dark)|output Virtual-1", self.take_look),
             (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
             (r"dms blur check", "supported"),
             (r"lock isLocked .*true$", lambda _: (0 if self.password else 1, "")),
@@ -221,6 +223,12 @@ class Guest(vm_machine.Machine):
         """One window for each program."""
         if app not in [window["app_id"] for window in self.windows]:
             self.windows.append(self.window(len(self.windows) + 2, app))
+        self.draw()
+
+    def take_look(self, command):
+        """The dark or the light look, or another size of the screen."""
+        if "theme" in command:
+            self.dark = command.endswith("dark")
         self.draw()
 
     def close_window(self, command):
@@ -311,6 +319,9 @@ class Guest(vm_machine.Machine):
         if keys == ["ret"] and self.about:
             self.about = False
             self.draw()
+        if keys == ["spc"] and self.controls:
+            self.dark = not self.dark
+        self.controls = keys == ["meta_l", "alt", "spc"] or (self.controls and keys != ["esc"])
         if keys == ["meta_l", "tab"]:
             self.overview = True
         if keys == ["esc"]:

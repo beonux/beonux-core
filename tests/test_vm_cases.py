@@ -19,8 +19,8 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_agent, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
-    sys.modules[f"vm_{name}"] for name in ("agent", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
+vm_agent, vm_controls, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
+    sys.modules[f"vm_{name}"] for name in ("agent", "controls", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
 Failure, vm_memory = vm_machine.Failure, load("vm_memory")
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
@@ -222,6 +222,15 @@ class TestSignIn(WithGuest):
         guest.alerts = [{"appName": "Shop", "summary": "Buy now"}]
         with self.assertRaisesRegex(Failure, "interrupts the person: .*Shop: Buy now"):
             vm_settings.expect_calm(guest)
+
+    def test_a_tile_that_space_does_not_use_is_seen(self):
+        """The answer of the desktop was kept in a file, and nobody compared it."""
+        guest = self.guest("tile")
+        vm_controls.expect_controls(guest)
+        self.assertEqual((guest.results / "controls-keys").read_text(encoding="utf-8"), "After 4 times Tab and one Space: dark false became light false\n")
+        for name, said in (("still", "dark\nfalse"), ("silent", "")):
+            with self.subTest(name=name), self.assertRaisesRegex(Failure, "Space changed nothing in the control centre"):
+                vm_controls.expect_controls(self.guest(name, **{"theme getMode": said}))
 
     def test_a_person_who_was_not_removed_is_seen(self):
         """Asked for two people at once, getent also ends with an error when only one of them is missing."""
