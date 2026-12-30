@@ -301,7 +301,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D162 | `libheif` opens the photos of phones in Preview | 2026-12-29 | P1.37 |
 | D163 | The self-check of the USB key comes after 0.0.1 | 2026-12-29 | P1.39 |
 | D164 | Beonux stays below 1 GB of memory after sign-in and opens a window of its own apps 0.1 s after the click. Agents that speak MCP may see the screen, click and type through the window manager; Beonux asks first, Stop stays in the bar, and they pause when the person touches a key or the pointer. The owner: "Set it up" | 2026-12-29 | P1.47, P1.48 |
-| D165 | One waiting terminal is kept for fast windows, if it takes less than 40 MB. By form: "Yes, if under 40 MB" | 2026-12-29 | P1.47 |
+| D165 | One waiting terminal is kept for fast windows, if it takes less than 40 MB. By form: "Yes, if under 40 MB". Measured: 111 MB on image 200 and 150 MB on the GEEKOM A9, so there is none | 2026-12-29 | P1.47 |
 | D166 | Only programs that are named may take pictures of the screen. By form: "Yes, named programs only" | 2026-12-29 | P1.48 |
 | D167 | systemd-homed and systemd-nsresourced are switched off. By form: "Yes, switch them off". P2.3 would switch the first on again | 2026-12-29 | P1.47 |
 | D168 | balenaEtcher is the first program for writing the USB key that is tested. The website names it once a key written with it has started a computer | 2026-12-29 | P1.39 |
@@ -2058,7 +2058,7 @@ petitcarnets = "=0.0.12"
 
 - **For the person:** the computer has its memory for the person's own work, and an app is there as soon as it is clicked.
 - **Problem:** F132, F141, F360, F361, F362, F371.
-- **Change:** in this order: measure on a computer with 16 GB; the kernel setting that keeps memory free; the settings portal of GNOME; the shell's own 260 MB; `ananicy-cpp`. For speed: split the time of a start into its parts, one waiting terminal (D165), then the way GTK draws, chosen by measurement.
+- **Change:** in this order: measure on a computer with 16 GB; the kernel setting that keeps memory free; the settings portal of GNOME; the shell's own 260 MB; `ananicy-cpp`. For speed: split the time of a start into its parts, then the way GTK draws (a waiting terminal is out: 150 MB on the GEEKOM A9, D165), chosen by measurement.
 - **State:** Partial. 861 MB after sign-in on image 200 (875 on 199) in a virtual computer with 4 GB. The portal of GNOME (26 MB) is no longer asked since beonux-makiniri `0041ab5`; the test `vm_portals.py` for files, printing and the dark look runs first on the image after 200. The cuts that are known add up to about 760 MB, calculated. The image after 200 also tries four pools of memory for the shell (`MALLOC_ARENA_MAX`) and no longer starts the programs of F371. Starts on image 200: Settings 0.23 s and again 0.20 s, Preview 0.19 s, Files 0.53 s, a terminal from the launcher 0.39 s and again 0.20 s. The launcher itself takes no time that can be measured. A waiting terminal would take 111 MB there, so it is not built in (D165).
 - **Files:** `scripts/vm_times.py`, `scripts/vm_memory.py`, `mkosi.extra/usr/lib/sysctl.d/99-beonux-hardening.conf`, beonux-shell.
 - **Interface:** none.

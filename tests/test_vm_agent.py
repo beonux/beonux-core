@@ -15,12 +15,14 @@ class Computer(Guest):
 
     # The programs that get a picture, and a word that the agent never hears.
     looks, deaf, heard = ("ours",), "", ""
+    bridge = '{"serverInfo": {"name": "beonux-agent"}}\nSystem Settings, on the page Privacy & security'
 
     def model(self):
         """The commands of this case, before those of the others."""
         return (
             (r"ls /tmp/(\w+)\.png", lambda command: command.split("/")[2] if command.split("/")[2].split(".")[0] in self.looks else ""),
             (r"unit=test-agent", lambda _: self.hear("asking" if self.allowed else "off")),
+            (r"beonux-agent$", lambda _: self.bridge),
             (r"agents .ask", lambda _: setattr(self, "allowed", True)),
             (r"grep -qx (\w+)", lambda command: 0 if command.endswith(f" {self.heard}") else (1, "")),
             (r"base64 -w0", base64.b64encode(b"a picture").decode()),
@@ -35,7 +37,8 @@ class Computer(Guest):
 
     def press(self, *keys, **_):
         """The answers of the person."""
-        self.hear(AFTER.get(keys, self.heard))
+        words = AFTER | ({("ret",): "off_limits_typed"} if "agent-gone" in self.shots else {})
+        self.hear(words.get(keys, self.heard))
 
 
 class TestAgent(WithGuest):
@@ -54,13 +57,13 @@ class TestAgent(WithGuest):
         """With a picture of each step, and what the agent saw."""
         computer = self.computer()
         vm_agent.expect_agent(computer)
-        self.assertLessEqual({"agent-question", "agent-sees", "agent-waits", "agent-gone"}, set(computer.shots))
+        self.assertLessEqual({"agent-question", "agent-sees", "agent-waits", "agent-gone", "agent-question-use", "agent-typed"}, set(computer.shots))
         self.assertEqual((computer.results / "agent-saw.png").read_bytes(), b"a picture")
 
     def test_each_fault_of_an_agent_is_told(self):
         """With the step that did not come."""
         for word, told in (("off", "may not ask"), ("asking", "waits for an answer"), ("sees", "sees the desktop"),
-                           ("paused", "waits after a key"), ("stopped", "end of the agent")):
+                           ("paused", "waits after a key"), ("stopped", "end of the agent"), ("off_limits_typed", "not in a terminal")):
             with self.subTest(word), self.assertRaisesRegex(Failure, told):
                 vm_agent.expect_agent(self.computer(deaf=word))
 
@@ -70,9 +73,16 @@ class TestAgent(WithGuest):
             with self.subTest(told), self.assertRaisesRegex(Failure, told):
                 vm_agent.expect_agent(self.computer(looks=looks))
 
+    def test_a_bridge_that_leads_nowhere_is_told(self):
+        """It has to answer, and to name the page with the switch."""
+        for bridge in "", '{"serverInfo": {"name": "beonux-agent"}}', "Privacy & security":
+            with self.subTest(bridge), self.assertRaisesRegex(Failure, "does not say where agents are let in"):
+                vm_agent.expect_agent(self.computer(bridge=bridge))
+
     def test_the_agent_is_a_whole_program(self):
-        """Its text can be read by Python."""
-        compile(vm_agent.AGENT, "agent.py", "exec")
+        """Its text can be read by Python, and so can the one that writes."""
+        for text in vm_agent.AGENT, vm_agent.HAND:
+            compile(text, "agent.py", "exec")
 
 
 if __name__ == "__main__":

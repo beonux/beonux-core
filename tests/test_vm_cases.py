@@ -6,6 +6,7 @@ import http.client
 import http.server
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -170,10 +171,13 @@ class TestSignIn(WithGuest):
 
     def test_services_that_nobody_uses_do_not_run(self):
         """Homes that can be carried away come after 0.0.1."""
-        guest = mock.Mock()
-        guest.run.side_effect = ["free", "9000 /usr/lib/systemd/systemd-homed\n50 /usr/bin/sh"]
+        guest = mock.Mock(results=Path(tempfile.mkdtemp()))
+        self.addCleanup(shutil.rmtree, guest.results)
+        guest.run.side_effect = ["free", "9000 /usr/lib/systemd/systemd-homed\n50 /usr/bin/sh", "== kernel"]
         with self.assertRaisesRegex(Failure, "Nobody uses these programs, and they run: systemd-homed"):
             vm_memory.report(guest)
+        self.assertIn("systemd-homed", (guest.results / "memory").read_text(encoding="utf-8"), "the list is kept")
+        self.assertEqual((guest.results / "memory-inside").read_text(encoding="utf-8"), "== kernel\n")
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""

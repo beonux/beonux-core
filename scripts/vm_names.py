@@ -36,6 +36,8 @@ def names_in(told):
 
 def expect_private_weather(machine):
     """With the weather on and the place found by itself, one service hears of the city of the clock, and none is asked where this computer is."""
+    # The clock of a new computer without a network says UTC, which is no city.
+    machine.run("timedatectl set-timezone Europe/Paris")
     for setting in ("weatherEnabled", "useAutoLocation"):
         machine.run(f"{DESKTOP} settings set {setting} true | grep -q SUCCESS")
     machine.run(f"{DESKTOP} dash open weather")
@@ -43,6 +45,7 @@ def expect_private_weather(machine):
     machine.picture("weather")
     machine.run(f"{DESKTOP} dash close")
     machine.run(f"{DESKTOP} settings set useAutoLocation false | grep -q SUCCESS")
+    machine.run("timedatectl set-timezone UTC")
 
 
 def write_names(machine):

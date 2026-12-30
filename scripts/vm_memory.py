@@ -12,6 +12,15 @@ ASK = ("for p in /proc/[0-9]*; do n=$(tr '\\0' ' ' < $p/cmdline 2>/dev/null); s=
        "[[ -z $n || -z $s ]] || echo ${s% kB} ${n%% *}; done 2>/dev/null; "
        "sed -nE 's/^(Shmem|Slab|KernelStack|PageTables|Zswap|Percpu): *([0-9]+) kB/\\2 kernel:\\1/p' /proc/meminfo")
 SHOWN = 25
+# What fills the desktop and the kernel's part: for each process of the shell its command and the kinds of its memory, then
+# the kernel's largest stores, the files that live in memory, and how many pages the kernel keeps free (one is 4 KiB).
+INSIDE = ("for p in $(pgrep -f '^([^ ]*/)?dms( |$)'); do echo \"== $(tr '\\0' ' ' < /proc/$p/cmdline)\"; "
+          "grep -E '^(Pss|Pss_Anon|Pss_File|Pss_Shmem|Private_Dirty):' /proc/$p/smaps_rollup; "
+          "awk '/^[0-9a-f]+-[0-9a-f]+ /{n=$6; if (n == \"\") n=\"[anon]\"} /^Pss:/{s[n]+=$2} END{for (n in s) print s[n], n}' /proc/$p/smaps "
+          "| sort -rn | sed -n 1,20p; done; echo '== kernel'; slabtop -o -s c | sed -n 1,20p; "
+          "grep -E '^(SReclaimable|SUnreclaim|Shmem|KReclaimable|MemFree|MemAvailable):' /proc/meminfo; "
+          "echo '== files in memory'; du -xsm /run /run/user/* /dev/shm /tmp 2>/dev/null; "
+          "echo '== kept free'; awk '/^Node|high /' /proc/zoneinfo")
 # Homes that can be carried away are not in 0.0.1, a person brings an SSH agent, and the portal of GTK answers for that of GNOME.
 UNUSED = ("systemd-homed", "systemd-nsresource", "gcr-ssh-agent", "xdg-desktop-portal-gnome")
 
@@ -34,8 +43,9 @@ def report(machine):
     free = f"Memory with an idle desktop: {machine.run('free -m | sed -n 2p')}"
     print(free, flush=True)
     programs = by_program(machine.run(ASK))
-    if unused := [name for _, name in programs if name.startswith(UNUSED)]:
-        raise Failure(f"Nobody uses these programs, and they run: {', '.join(unused)}")
     lines = [free] + [f"{size:8} MB  {name}" for size, name in programs]
     (machine.results / "memory").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (machine.results / "memory-inside").write_text(machine.run(INSIDE) + "\n", encoding="utf-8")
     print("\n".join(lines[1:SHOWN]), flush=True)
+    if unused := [name for _, name in programs if name.startswith(UNUSED)]:
+        raise Failure(f"Nobody uses these programs, and they run: {', '.join(unused)}")

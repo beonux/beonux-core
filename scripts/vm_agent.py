@@ -1,26 +1,32 @@
-"""An agent asks to see the desktop of the running image. Only the person at the keyboard lets it, pauses it and stops it."""
+"""An agent asks to see the desktop of the running image, and to use it. Only the person at the keyboard lets it, pauses it and stops it."""
 import base64
+import json
 import time
 
 from vm_machine import PATIENCE, Failure
+from vm_preview import WINDOWS
 from vm_times import SESSION
 
 ALLOWED = "/home/beonux/.config/niri/beonux/agents.kdl"
 HEARD, SEEN = "/home/beonux/agent-heard", "/home/beonux/agent-saw.png"
-# It asks, then looks twice a second, and writes down each answer: what it saw, or the word of the refusal.
-AGENT = f"""
+FILES = "org.gnome.Nautilus"
+# How an agent talks to the window manager.
+TALK = """
 import json, os, shutil, socket, time
 way = socket.socket(socket.AF_UNIX)
 way.connect(os.environ["NIRI_SOCKET"])
 lines = way.makefile()
 def ask(what):
-    way.sendall(json.dumps({{"BeonuxAgent": what}}).encode() + b"\\n")
+    way.sendall(json.dumps({"BeonuxAgent": what}).encode() + b"\\n")
     for line in lines:
         said = json.loads(line)
         if "BeonuxAgentState" not in said:
             return said
 def word(said, good):
     return good if "Ok" in said else said["Err"].partition(":")[0]
+"""
+# It asks, then looks twice a second, and writes down each answer: what it saw, or the word of the refusal.
+AGENT = TALK + f"""
 with open("{HEARD}", "w", buffering=1) as heard:
     print(word(ask({{"Ask": {{"name": "Test Agent", "use": False}}}}), "asked"), file=heard)
     while True:
@@ -30,6 +36,20 @@ with open("{HEARD}", "w", buffering=1) as heard:
             shutil.move(picture["path"], "{SEEN}")
         print(word(said, "sees"), file=heard)
         time.sleep(0.5)
+"""
+# It asks to click and type too, tries a terminal, and writes a word in Files. Then it waits, so that a picture shows it.
+HAND = TALK + f"""
+with open("{HEARD}", "w", buffering=1) as heard:
+    ask({{"Ask": {{"name": "Test Agent", "use": True}}}})
+    while "Ok" not in (said := ask("Windows")):
+        print(word(said, ""), file=heard)
+        time.sleep(0.5)
+    ids = {{window["app_id"]: window["id"] for window in said["Ok"]["Windows"]}}
+    closed = word(ask({{"Focus": {{"window": ids["screen1"]}}}}), "open")
+    ask({{"Focus": {{"window": ids["{FILES}"]}}}})
+    typed = word(ask({{"Type": {{"text": "Doc"}}}}), "typed")
+    print(closed + "_" + typed, file=heard)
+    time.sleep(60)
 """
 
 
@@ -49,16 +69,47 @@ def expect_named_pictures(machine):
             raise Failure(f"{who}: a picture of the screen should {'' if wanted else 'not '}be there")
 
 
-def start_agent(machine):
+def expect_bridge(machine):
+    """The program that Claude Code and Codex start answers them, and says where a person lets agents ask."""
+    hello = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "Image test", "version": "1"}}
+    said = [{"id": 1, "method": "initialize", "params": hello}, {"method": "notifications/initialized"},
+            {"id": 2, "method": "tools/call", "params": {"name": "list_windows", "arguments": {}}}]
+    words = "\n".join(json.dumps({"jsonrpc": "2.0"} | one) for one in said) + "\n"
+    answer = machine.run(f"echo {base64.b64encode(words.encode()).decode()} | base64 -d | {SESSION} beonux-agent", 60)
+    if '"beonux-agent"' not in answer or "Privacy & security" not in answer:
+        raise Failure(f"beonux-agent does not say where agents are let in: {answer}")
+
+
+def start_agent(machine, text=AGENT):
     """A program of the person who is signed in, as any agent is."""
-    code = base64.b64encode(AGENT.encode()).decode()
+    code = base64.b64encode(text.encode()).decode()
     machine.run(f"echo {code} | base64 -d | runuser -u beonux -- tee /home/beonux/agent.py >/dev/null")
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host --unit=test-agent python3 /home/beonux/agent.py")
+
+
+def expect_hand(machine):
+    """One that may click and type too writes in Files, and a terminal stays closed to it."""
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host nautilus --new-window")
+    machine.wait_for("the window of Files", f"{WINDOWS} | grep -q {FILES}", 30)
+    start_agent(machine, HAND)
+    expect_heard(machine, "asking", "the agent that asks to click and type")
+    time.sleep(2 * PATIENCE)
+    machine.picture("agent-question-use")
+    machine.press("tab")
+    machine.press("tab")
+    time.sleep(PATIENCE)
+    machine.press("ret")
+    expect_heard(machine, "off_limits_typed", "an agent that writes in Files, and not in a terminal")
+    time.sleep(2 * PATIENCE)
+    machine.screenshot("agent-typed")
+    machine.run(f"{SESSION} systemctl --user stop test-agent")
+    machine.press("ctrl", "w")
 
 
 def expect_agent(machine):
     """It is refused until the person lets agents ask, sees nothing before a yes, waits after a key and ends with the stop keys."""
     expect_named_pictures(machine)
+    expect_bridge(machine)
     start_agent(machine)
     expect_heard(machine, "off", "the refusal while agents may not ask", "head")
     machine.run(f"{SESSION} systemctl --user stop test-agent")
@@ -82,4 +133,6 @@ def expect_agent(machine):
     machine.screenshot("agent-gone")
     saw = machine.run(f"base64 -w0 {SEEN}", 60)
     (machine.results / "agent-saw.png").write_bytes(base64.b64decode(saw))
-    machine.run(f"{SESSION} systemctl --user stop test-agent; rm {ALLOWED} {HEARD} {SEEN} /home/beonux/agent.py")
+    machine.run(f"{SESSION} systemctl --user stop test-agent")
+    expect_hand(machine)
+    machine.run(f"rm {ALLOWED} {HEARD} {SEEN} /home/beonux/agent.py")

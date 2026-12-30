@@ -143,5 +143,7 @@ def expect_screens(machine):
         time.sleep(2 * PATIENCE)
         expect_way(machine, f"The second screen with {wish}")
     expect_left(machine)
+    # The pictures of an agent and of a film are taken on the first screen, so their windows have to open there.
+    tell(machine, "action focus-monitor", FIRST)
     expect_agent(machine)
     expect_video(machine)

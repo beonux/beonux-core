@@ -54,7 +54,7 @@ not do everything.
 | :--- | :--- | :--- | :--- |
 | Any program | no picture of the screen | the window manager takes pictures only for the programs that `pictures-by` names in `config.kdl`, and only when no other program started them | `scripts/vm_agent.py` on each image |
 | A video call or a recorder | the screen or window that the person chooses | the question of the desktop portal, each time | `scripts/vm_settings.py` |
-| An agent, such as Claude Code | pictures of the windows and their list | off until a switch in System Settings is on; then a question each time, Stop in the bar, and a pause at every touch, key or movement. It never sees messages, password windows or the lock screen, and cannot click or type | `scripts/vm_agent.py` on each image |
+| An agent, such as Claude Code | pictures of the windows and their list; clicks and letters in them, if the person allows that too | off until a switch in System Settings is on; then a question each time, Stop in the bar, and a pause at every touch, key or movement. It never sees messages, password windows or the lock screen, and never uses terminals, System Settings or the shell. In every other window it can do what the person can, and a page may mislead it: that stays open | `scripts/vm_agent.py` on each image |
 
 What this does not stop: a program that asks systemd to start a named one, and
 a program that reads the clipboard. An agent that is allowed to look can send
