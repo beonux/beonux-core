@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- An image that does not start with Secure Boot is a failed image.
+- Every text of the desktop that came new from Dux Shell is there in French.
+- The window of a film fits the screen it opens on, also with two screens of different size. Subtitles and sound tracks have a button.
 - The keys for updates are stronger: ML-DSA-87 beside Ed25519, made by one script, with a password that is slow to guess.
 - An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It may also ask to click and type; the person can let it look only, and terminals, System Settings and password windows stay closed to it. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
 - Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
