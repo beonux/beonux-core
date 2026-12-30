@@ -293,6 +293,12 @@ class Licences(unittest.TestCase):
                 self.assertRegex(words, r'scripts/licences\.py" (rust|go) "\$(src|start)dir/', recipe.parent.name)
         self.assertIn('scripts/licences.py" image "${ROOT}"', (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
 
+    def test_no_recipe_runs_a_whole_gate(self):
+        """Without a target, make takes the first one. In Terminal that is every check, and an image failed on it."""
+        for recipe in ROOT.glob("packages/*/PKGBUILD"):
+            for line in re.findall(r'make -C "\$srcdir.*', recipe.read_text(encoding="utf-8")):
+                self.assertRegex(line, r'make -C "[^"]+" [a-z-]+', recipe.parent.name)
+
     def test_every_text_of_ours_says_where_it_is_from(self):
         """The README beside them names each one."""
         words = (ROOT / "licences/README.md").read_text(encoding="utf-8")

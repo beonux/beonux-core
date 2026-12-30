@@ -316,6 +316,12 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("window button:not(.round):not(.plain):not(.main):not(.own-size) {", large)
         self.assertNotRegex(large, r"window button \{")
 
+    def test_no_app_draws_window_buttons(self):
+        """Files and the window that asks for a file had an X, and our own windows have none (D77)."""
+        settings = configparser.ConfigParser(interpolation=None)
+        settings.read(SHARE / "glib-2.0/schemas/90_beonux.gschema.override")
+        self.assertEqual(settings["org.gnome.desktop.wm.preferences"]["button-layout"], "''")
+
     def test_the_launcher_sees_the_first_app(self):
         """The shell watches only folders that are there when it starts, and Flatpak makes this one with its first app."""
         made = (ROOT / "mkosi.extra/usr/lib/tmpfiles.d/beonux-apps.conf").read_text(encoding="utf-8")

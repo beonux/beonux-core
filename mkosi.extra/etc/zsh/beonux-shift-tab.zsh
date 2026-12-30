@@ -10,7 +10,7 @@ beonux_shift_tab_suggest() {
     fi
     suggestions="$(beonux-assist suggest "${BUFFER}" 2>/dev/null)"
     if [[ -n "$suggestions" ]]; then
-        zle -M $'Beonux suggestions (press Enter to run a command, Tab for normal completion):\n'"$suggestions"
+        zle -M $'Beonux ideas (nothing runs until you type one and press Enter):\n'"$suggestions"
     else
         zle -M "No suggestions for current buffer."
     fi

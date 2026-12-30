@@ -19,7 +19,7 @@ prepare() {
 }
 
 build() {
-    make -C "$srcdir/terminal"
+    make -C "$srcdir/terminal" app
 }
 
 package() {
