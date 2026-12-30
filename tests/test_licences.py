@@ -119,7 +119,18 @@ class Licences(unittest.TestCase):
         for name in ("LICENSE", "deep/NOTICE", "a.patch", "parts.tsv", "texts/0.txt"):
             self.write(f"greetd/{name}", "")
         self.assertEqual(self.image()[0], ["package", "greetd", "1-1", "GPL-3.0-only", "https://example.org", "",
-                                           "greetd/LICENSE greetd/deep/NOTICE"])
+                                           "greetd/LICENSE greetd/deep/NOTICE spdx/GPL-3.0-only.txt"])
+
+    def test_a_list_of_authors_is_no_licence(self):
+        """The GPL and others like it are the same text everywhere, so the line leads to it. The MIT licence names people."""
+        for name, licence in (("gdbm", "GPL3"), ("small", "MIT"), ("lost", "GPL-2.0-or-later")):
+            self.package(name, licence)
+            self.write(f"{name}/AUTHORS", "somebody")
+        lost = []
+        lines = [line.split("\t") for line in licences.packages(self.root, lost)]
+        self.assertEqual({line[1]: line[6] for line in lines},
+                         {"gdbm": "gdbm/AUTHORS spdx/GPL-3.0-only.txt", "small": "small/AUTHORS"})
+        self.assertEqual(lost, ["lost: no text for GPL-2.0-or-later"])
 
     def test_a_package_without_texts_gets_the_common_ones(self):
         """Old names and combined ones too. The LGPL comes with the GPL that it adds to."""
@@ -163,7 +174,8 @@ class Licences(unittest.TestCase):
     def test_a_text_that_a_project_forgot_comes_from_this_repository(self):
         """Fish names four licences, and its package has no text."""
         self.package("fish", "GPL-2.0-only AND ISC")
-        self.assertEqual(self.image()[0][6], "fish/fish.txt")
+        self.write("spdx/GPL-2.0-only.txt", "the GPL")
+        self.assertEqual(self.image()[0][6], "fish/fish.txt spdx/GPL-2.0-only.txt")
 
     def test_an_image_with_a_missing_text_is_refused(self):
         """Every fault is told at once, and there is no list."""

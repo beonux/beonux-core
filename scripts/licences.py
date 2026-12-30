@@ -26,8 +26,10 @@ TEXTS = re.compile(r"(licen[cs]e|copying|copyright|notice|unlicense|authors|ofl)
 OLD = {
     "GPL": "GPL-2.0-or-later", "GPL2": "GPL-2.0-only", "GPL3": "GPL-3.0-only", "LGPL": "LGPL-2.1-or-later",
     "LGPL2.1": "LGPL-2.1-only", "LGPL3": "LGPL-3.0-only", "APACHE": "Apache-2.0", "Apache": "Apache-2.0",
-    "EPL": "EPL-2.0", "PerlArtistic": "Artistic-1.0-Perl",
+    "EPL": "EPL-2.0", "PerlArtistic": "Artistic-1.0-Perl", "GFDL-1.3": "GFDL-1.3-or-later",
 }
+# These are the same words in every project, so one text serves all. Others, such as MIT, name people in the text itself.
+SAME_EVERYWHERE = re.compile(r"(A?GPL|LGPL|GFDL|Apache|MPL|EPL)-\d")
 # An offer that Beonux does not take: it uses Qt under the LGPL.
 NOT_TAKEN = {"LicenseRef-Qt-Commercial"}
 # Names that tell a reader nothing. The text beside them does.
@@ -160,7 +162,10 @@ def hold(root, folder):
 
 
 def texts_of(root, name, licences):
-    """The texts of a package: its own ones, or the common ones of its licences."""
+    """The texts of a package: its own ones, and the common ones of its licences.
+
+    What a package brings may be only a list of authors, so a licence that is the same everywhere is always added.
+    """
     own, manual = root / LICENCES / name, root / "usr/share/doc" / name
     hold(root, own)
     kept = [OURS / "packages" / f"{name}.txt", *(manual.iterdir() if manual.is_dir() and not own.is_dir() else ())]
@@ -171,17 +176,17 @@ def texts_of(root, name, licences):
             shutil.copyfile(text, own / text.name)
     texts = [path for path in sorted(own.rglob("*")) if path.is_file() and path.suffix not in (".patch", ".tsv")
              and "texts" not in path.relative_to(own).parts]
-    if texts:
-        return texts
     common = {path.stem: path for path in (root / LICENCES / "spdx").rglob("*.txt")}
     names = [part for licence in licences for part in names_in(licence) if part not in NOT_TAKEN]
     wanted = [OLD.get(name, name) for name in names]
     if any(part.startswith("LGPL-3.0") for part in wanted):
         wanted.append("GPL-3.0-only")  # The LGPL adds to the GPL, and does not repeat it.
+    if texts:
+        wanted = [part for part in wanted if SAME_EVERYWHERE.match(part)]
     lost = [part for part in wanted if part not in common]
-    if lost or not wanted:
+    if lost or not (texts or wanted):
         raise Missing(f"{name}: no text for {', '.join(lost) or 'its licence, and no licence'}")
-    return [common[part] for part in dict.fromkeys(wanted)]
+    return texts + [common[part] for part in dict.fromkeys(wanted)]
 
 
 def packages(root, lost):
