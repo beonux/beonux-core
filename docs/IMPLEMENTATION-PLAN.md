@@ -73,7 +73,7 @@ The night of 29 to 30 December brought Video Player and Audio Player, the page A
 | P1.48 Agents that ask first | Partial | looking, clicking and typing are proved on image 204, with question, Stop, pause and end | a real agent; the manual; a list of what was done |
 | P1.39 Real computers | Next | nothing yet | the GEEKOM A9 and the MacBook Air (D146) |
 
-**Next:** in this order: real computers (P1.39), the release key and Secure Boot (P0.7), Audio Player (P1.37), clicking and typing for agents (P1.48), memory and speed one measured cut at a time (P1.47).
+**Next:** in this order: real computers (P1.39), the release key and Secure Boot (P0.7), Video Player with two screens and subtitles, then playlists (P1.37), a real agent on the desktop (P1.48), the toolkit's start and the drawing of a window (P1.47).
 
 ### Status on 2026-12-29
 
@@ -388,10 +388,10 @@ Adoption was not measured.
 | Category | Score | Primary Bottleneck | Key Unlock to 10 |
 | --- | --- | --- | --- |
 | Architecture and Features | 7/10 | a second installer; defaults copied into each home; Python and shell still ship | P1.17, P1.22, P1.27, P1.37 |
-| Performance and Resources | 5/10 | 845 MB at sign-in against an aim of 500; no limit fails the build | P1.10, P1.24, P1.26, P1.47 |
+| Performance and Resources | 5/10 | 777 MB at sign-in against an aim of 500; a window needs 0.15 to 0.55 s against 0.1; no limit fails the build | P1.10, P1.24, P1.26, P1.47 |
 | Security and Supply Chain | 6/10 | Secure Boot is not on; the signature on `/usr` is not enforced; Arch packages are not frozen | P0.3, P0.7, P0.19, P0.23 |
 | Verification and Reliability | 7/10 | nothing proved on a real computer; no check is required on main | P0.11, P0.15, P1.18, P1.39 |
-| Product, DX and Observability | 6/10 | no release; Audio Player and a few first-day tools are missing | P1.37, P1.46, P1.49 |
+| Product, DX and Observability | 6/10 | no release; playlists, subtitles and a few first-day tools are missing | P1.37, P1.46, P1.49 |
 
 #### Architecture and Features: 7 to 10
 
@@ -413,7 +413,7 @@ Adoption was not measured.
 
 **Blockers.**
 
-- 845 MB at sign-in; the shell alone takes 258 MB (P1.47).
+- 777 MB at sign-in; the shell alone takes 264 MB (P1.47).
 - F86, F88: the SBOM has no sizes, and 462 MB of developer tools are still inside.
 - F72: znver4 and x86-64-v4 have no runner that builds them.
 
@@ -2361,7 +2361,7 @@ Budgets. "Today" is images 199 and 200 in a virtual computer with 4 processors a
 | UKI | 181.1 MiB | 150 MiB or less | 210 MiB |
 | Packages in the base | 654 | 420 or fewer | 660, then lowered with each cut |
 | Kernel, initrd and userspace | 5.7 to 7.0 s, images 199 and 200 | 3.0 s or less | 6.5 s |
-| Idle memory after sign-in | 845 MB; each sign-in test keeps a list of what every program takes (PSS) | less than 500 MB, counted as D47 says | 1,000 MB, then lowered with each cut |
+| Idle memory after sign-in | 777 MB on image 211; each sign-in test keeps a list of what every program takes (PSS) | less than 500 MB, counted as D47 says | 1,000 MB, then lowered with each cut |
 | First window of our own apps | Preview 0.18 s, Settings 0.26 s (image 203) | 0.1 s | 0.5 s |
 | Processes after sign-in | not measured | 90 or fewer | 120 |
 | Listening TCP and UDP sockets | 0; the sign-in test looks (`expect_closed_network`) | 0 | 1 |
