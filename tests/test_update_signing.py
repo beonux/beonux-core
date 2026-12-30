@@ -150,6 +150,17 @@ class Signing(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(sorted(path.name for path in folder.iterdir()), MADE)
 
+    def test_a_list_is_signed_when_a_program_starts_the_script(self):
+        """Such a program may give it a socket as standard input, and OpenSSL took that for a broken console."""
+        folder = self.folder / "list"
+        folder.mkdir()
+        (folder / "SHA256SUMS").write_text("0  file\n", encoding="utf-8")
+        ours, theirs = socket.socketpair()
+        with ours, theirs:
+            done = subprocess.run(["bash", ROOT / "scripts/sign-list.sh", folder, self.folder / "stick/update-key.pem"], env=self.env,
+                                  stdin=theirs, capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
     def test_a_password_file_without_an_end_of_line_is_read(self):
         """The script stopped without a word."""
         (self.folder / "password").write_text(PASSWORD, encoding="utf-8")

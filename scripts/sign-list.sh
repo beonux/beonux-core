@@ -11,7 +11,11 @@ cd "$folder"
 test -s SHA256SUMS
 # With a password file, gpg asks nobody either.
 ask=()
-if [[ -n "${BEONUX_UPDATE_PASSWORD_FILE:-}" ]]; then ask=(--pinentry-mode loopback --passphrase-file "$BEONUX_UPDATE_PASSWORD_FILE"); fi
+if [[ -n "${BEONUX_UPDATE_PASSWORD_FILE:-}" ]]; then
+    ask=(--pinentry-mode loopback --passphrase-file "$BEONUX_UPDATE_PASSWORD_FILE")
+    # OpenSSL opens its standard input as a console even then, and stops when that is a socket.
+    exec < /dev/null
+fi
 gpg --batch --yes ${ask[@]+"${ask[@]}"} --armor --local-user "$fingerprint" --detach-sign --output SHA256SUMS.asc SHA256SUMS
 gpg --batch --export "$fingerprint" > signer.gpg
 gpg --batch --yes --dearmor --output SHA256SUMS.gpg SHA256SUMS.asc
