@@ -223,6 +223,16 @@ class TestSignIn(WithGuest):
         with self.assertRaisesRegex(Failure, "interrupts the person: .*Shop: Buy now"):
             vm_settings.expect_calm(guest)
 
+    def test_a_person_who_was_not_removed_is_seen(self):
+        """Asked for two people at once, getent also ends with an error when only one of them is missing."""
+        guest = self.guest()
+        vm_settings.expect_people(guest)
+        command = next(command for command in guest.asked if "! test -e /home/dora" in command)
+        for left in ("", "dora", "nadia", "dora nadia"):
+            getent = f'getent() {{ shift; for name; do [[ " {left} " == *" $name "* ]] || return 2; done; }}; '
+            with self.subTest(left=left):
+                self.assertEqual(RUN(["bash", "-c", getent + command], check=False).returncode == 0, not left)
+
     def test_files_are_found_only_after_leave(self):
         """Files read before that, and a search that finds nothing after it, both fail."""
         guest = self.guest("files")
