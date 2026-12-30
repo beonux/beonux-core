@@ -107,6 +107,14 @@ class PicturesTests(unittest.TestCase):
         self.assertLessEqual(vm_pictures.SIZE[1], 2160)
         self.assertEqual(vm_pictures.SIZE[0] * 10, vm_pictures.SIZE[1] * 16)
 
+    def test_the_wide_screen_is_gone_before_the_next_scene(self):
+        """Each look begins on the screen of a laptop, and only its last picture shows a wide one."""
+        studio = self.studio()
+        vm_pictures.expect_pictures(studio, "correcthorse")
+        sizes = [command.split(" mode ")[1].split()[0] for command in studio.asked if " mode " in command]
+        self.assertEqual(sizes, ["3456x2160", "3840x2160"] * 4)
+        self.assertEqual((vm_pictures.SCENES[-1], vm_pictures.WIDE[1]), (vm_pictures.wide, 2160))
+
     def test_the_photos_have_names_in_the_language_of_the_picture(self):
         """Also their folder, and every scene opens a photo that is there."""
         for language, folder in (("en", "Pictures"), ("fr", "Images")):

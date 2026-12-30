@@ -16,6 +16,8 @@ from vm_video import hold
 # Twice as many points as an app is told, as on the screen of a good laptop. The pictures are read over VNC, and
 # QEMU cuts off what is below row 2160 (VNC_MAX_HEIGHT), so a higher screen would lose its dock.
 SIZE, SCALE = (3456, 2160), 2
+# The shape of a display on a desk. The website sets one empty desktop into such a display.
+WIDE = (3840, 2160)
 HOME, PHOTOS = "/home/beonux", "/usr/share/beonux/wallpapers"
 SAMPLES = f"{HOME}/.cache/samples"
 # Each photo of Beonux is the cover of one album. All names are made up.
@@ -109,6 +111,11 @@ def make_samples(machine):
     """Songs and a film in the folders of the person."""
     for command in (*(make_album(number, name, *words) for number, (name, words) in enumerate(ALBUMS.items(), 1)), make_film()):
         machine.run(as_person(command), 300)
+
+
+def set_size(machine, size):
+    """Give the screen this many points, and twice as many as an app is told."""
+    machine.run(f"{MESSAGE} output Virtual-1 mode {size[0]}x{size[1]} && {MESSAGE} output Virtual-1 scale {SCALE}")
 
 
 def clear(machine):
@@ -220,7 +227,12 @@ def overview(machine, words):
     machine.press("meta_l", "tab")
 
 
-SCENES = (desktop, launcher, controls, settings, files, photo, plan, terminal, music, film, songs, cinema, trip, overview)
+def wide(machine, _words):
+    """The empty desktop on a display that is wider than the screen of a laptop."""
+    set_size(machine, WIDE)
+
+
+SCENES = (desktop, launcher, controls, settings, files, photo, plan, terminal, music, film, songs, cinema, trip, overview, wide)
 
 
 def take(machine, scene, words, name):
@@ -241,12 +253,12 @@ def take_all(machine, language):
     """Every scene in this language, in the dark and in the light look."""
     words = LANGUAGES[language]
     machine.run(f"timedatectl set-ntp false && date -s '{MOMENT}'")
-    machine.run(f"{MESSAGE} output Virtual-1 scale {SCALE}")
     machine.run(as_person(make_photos(words)))
     write(machine, words.list_name, words.list_text.encode())
     write(machine, words.plan_name, document([sheet(*page) for page in words.plan]))
     lost = []
     for look in ("dark", "light"):
+        set_size(machine, SIZE)
         machine.run(f"{CALL} theme {look}")
         lost += [take(machine, scene, words, f"{scene.__name__}-{look}-{language}") for scene in SCENES]
     machine.run(f"rm -r {HOME}/{words.list_name} {HOME}/{words.plan_name} {HOME}/{words.folder}")

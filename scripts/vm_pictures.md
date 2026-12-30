@@ -11,4 +11,5 @@
 | A list for a weekend, in English and French | Written for this | Ours, CC0-1.0 |
 | A plan of two pages, as a PDF, in English and French | Drawn by `vm_pictures.py` | Ours, CC0-1.0. The hours are made up |
 
-The account is called "beonux". The clock is set to 1 January 2027, 10:09.
+The account is called "beonux". The clock is set to 12 January 2027, 10:09.
+The screen has 3456 by 2160 points, as on a laptop. Only the scene `wide` has 3840 by 2160, as on a display on a desk.
