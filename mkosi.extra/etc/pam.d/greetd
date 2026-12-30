@@ -3,8 +3,11 @@
 
 auth       required     pam_securetty.so
 auth       requisite    pam_nologin.so
-# A security key that this person added in System Settings. Without one, or when it is not touched, the password
-# follows. Never "nouserok": it would sign in everybody who has no key.
+# A security key that this person added in System Settings. Without one the password follows. While a key waits for
+# its touch, nobody can type a password: so it is asked for only after a press on its button in the login screen,
+# which writes the file below. The file lets nobody in. Without it the next line, and only that, is left out.
+auth       [success=ignore default=1] pam_exec.so quiet /usr/bin/test -f /var/cache/dms-greeter/key-wanted
+# Never "nouserok": it would sign in everybody who has no key.
 auth       sufficient   pam_u2f.so authfile=/etc/beonux/security-keys origin=pam://beonux appid=pam://beonux cue
 auth       include      system-local-login
 auth       optional     pam_gnome_keyring.so

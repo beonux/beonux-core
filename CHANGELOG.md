@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Each window has a handle in the middle of its top edge. A click or a tap opens what can be done with the window, in plain words: Width, Keep in view, Hide, Close. Pulling the handle moves the window.
+- Clock is in the image: the times of the world, alarms, timers and a stopwatch. A test of the image waits for a timer to ring.
+- With a security key plugged in, the login screen takes the password at once. It asks for the key only after a press on the button with the key.
+- Super + Alt + F changes the width of a window: half, a comfortable width to read, the whole screen.
 - An agent sees and uses a terminal only after a yes to that one window. A test of the image has it refused, asked about and allowed.
 - Beonux AI opens an app that a person names. A test of the image sees that nothing opens before Return.
 - Light and dark can follow the sun, with a wallpaper for each. Choose it in System Settings under Appearance. A test of the image sets a place where it is noon, and one where it is midnight.

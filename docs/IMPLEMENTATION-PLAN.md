@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 447: 272 Done, 106 Partial, 62 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 450: 272 Done, 110 Partial, 61 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -398,6 +398,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D255 | One standard for buttons, fields, choices, lists and tabs in all of Beonux, and on its website. It is learnt from Apple's guidelines and written in our own words. The owner: "this is everywhere in the beonux OS. You must enhance the beonux design and UX standards and its website as well" | 2026-12-30 | P1.53, P1.49 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D256 | Timer, alarms and stopwatch of Clock come closer to the layout of the clock on the owner's phone. This changes D252 | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D257 | The guide for the Secure Boot key is approved: "Add the Beonux key once" | 2026-12-30 | P0.7 ([docs/adr/0008](adr/0008-two-signatures-on-updates.md)) |
+| D258 | Each window has a handle in the middle of its top edge. A click, a tap or the key opens the pill, which has six dots to move the window by and plain words: Width, Keep in view, Hide, Close. This changes D141 for the pill, not for the bar. The owner: "there are still a too big assumptions that any users will know how to control Windows", and by form "Yes, build it" | 2026-12-30 | P1.41 ([docs/adr/0052](adr/0052-a-handle-on-every-window.md)) |
+| D259 | Every symbol and every control of the interface is an SVG, drawn at the size and scale of the screen. The owner: "all UI elements MUST be svg only". Photos and wallpapers are pictures. The start screen before the desktop reads only PNG | 2026-12-30 | P1.49 ([docs/adr/0053](adr/0053-the-interface-is-svg.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1060,13 +1062,16 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F438 | Low | Product, DX and Observability | Our apps showed the foot of GNOME beside the name of the person | the owner, 2026-12-30: "Still seeing the gnome logo on top left?"; our symbol is drawn by the apps now | Verified | Done | P1.46 |
 | F439 | Medium | Verification and Reliability | A test of the passkeys in System Settings failed now and then: a program that another test started held the socket for a moment | one of eight runs on this Mac; repaired in beonux-settings `af3d06f`, twelve runs green | Verified | Done | P1.18 |
 | F440 | High | Architecture and Features | After Beonux was removed from a Mac, the space did not come back to macOS, and our program did not notice: `diskutil` said that all was well | beonux-mac `637ded8` on macOS with Intel at GitHub, 2026-12-30: 141.5 of 214.5 GB | Verified | Open | P1.51 |
-| F441 | Medium | Product, DX and Observability | With a security key plugged in, a typed password waits until the key stops blinking, as `pam_u2f` has no time limit. How long is not measured | source of pam-u2f; `mkosi.extra/etc/pam.d/greetd` | Read | Open | P1.54 |
+| F441 | High | Product, DX and Observability | With a security key plugged in and not touched, the login screen took no password. It ended only when the key was pulled out, 104 s in the trial. On the lock screen a typed password did nothing for 30 s | a trial of the A9 session on image dev.241 with a key made in software, and the source of greetd. The key is now asked for only after a press on its button; the rule passed 14 cases through PAM. The login screen itself waits for the next image | Verified | Partial | P1.54 |
 | F442 | Low | Product, DX and Observability | The night light followed the sun of London when the place was left to the time zone | `LiveSettings.qml` of beonux-shell; repaired in `5eab97a`, with a test that fails without it | Read | Done | P1.49 |
 | F443 | High | Security and Supply Chain | An agent that was allowed to look saw what every open terminal showed. It could not click or type there, but it could read | `linux/src/draw.rs` of beonux-makiniri left out only the windows that a rule keeps private; repaired in `9600e47`, with tests on a virtual screen that fail without it | Verified | Done | P1.48 |
 | F444 | Low | Verification and Reliability | The image test measured the memory just after it had read the name of every system file, and the kernel kept those names: 66 MB that no person would see | the same test on images `20a3e58` and `f66c120`: 18 100 and 91 400 remembered files, 107 and 172 MB of kernel stores | Verified | Done | P1.47 |
 | F445 | High | Verification and Reliability | Once, the start partition was damaged after a good start: the first 512 bytes of its root folder held a piece of our start file. Thirteen more rounds stayed whole. The cause is not known | trial of the A9 session on image `20a3e58` with edk2-ovmf 202611-1, 2026-12-30; both copies of the partition are kept | Verified | Open | P0.7 |
 | F446 | Medium | Performance and Resources | The window manager takes 61 MB instead of 43. The shell shares fewer pages of the drawing library with it, so its part counts more; whether it needs more itself is not known yet | `memory-inside` of image `f66c120`; the next image notes what it holds alone | Read | Open | P1.47 |
 | F447 | Medium | Product, DX and Observability | Buttons, fields, choices and tabs look and work differently from app to app: corners of 5, 8, 13, 21, 22, 28 and 34 for similar things, three sizes of round buttons, several accent buttons on one page | the style sheets of our apps, read by the A9 session on 2026-12-30 | Read | Open | P1.53 |
+| F448 | Medium | Product, DX and Observability | Not every part of the interface was an SVG: two logos of other window managers and one symbol of a colour theme were pictures made of points. Pictures sent to the owner were made at 100 % and enlarged, and looked soft for that reason | the files of beonux-shell; repaired in `d3277bc`, whose build stops at a picture made of points. The other repositories have no such check yet | Verified | Partial | P1.49 |
+| F449 | High | Product, DX and Observability | Nothing on the screen showed how to move, hide or close a window. A person had to know that a pointer at rest on the top edge, or a key, shows it | beonux-makiniri before D258; the handle passes its tests on a virtual screen and waits for the next image | Verified | Partial | P1.41 |
+| F450 | Medium | Product, DX and Observability | Windows of the desktop itself, such as Welcome, still had buttons for closing and for their size, against D77 | pictures of image `fda8aec`; repaired in `d3277bc`, with a test. Three of them did not close with Escape either | Verified | Partial | P1.41 |
 
 ## 7. The Plan
 
@@ -2713,7 +2718,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F447, P0.24, P1.35 to P1.54 and D58 to D257; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F450, P0.24, P1.35 to P1.54 and D58 to D259; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

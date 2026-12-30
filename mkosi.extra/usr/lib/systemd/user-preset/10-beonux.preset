@@ -29,3 +29,6 @@ disable p11-kit-server.service
 disable p11-kit-server.socket
 disable podman-restart.service
 disable podman-clean-transient.service
+
+# systemd forgets the next alarm of a person when they sign out, so it is planned again.
+enable beonux-clock.service

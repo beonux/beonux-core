@@ -59,9 +59,8 @@ Super is the key with a logo beside Alt; on a Mac keyboard it is Command. Super 
 | Super + Alt + Shift + Right | Go to the screen on the right |
 | Control + Super + Alt + Shift + Left | Move the window to the screen on the left |
 | Control + Super + Alt + Shift + Right | Move the window to the screen on the right |
-| Super + Alt + R | Change the width of the window |
 | Super + Alt + Shift + R | Go back to the width before |
-| Super + Alt + F | Make the window as wide as the screen |
+| Super + Alt + F, or Super + Alt + R | Change the width of the window |
 | Control + Super + Alt + F | Widen the window into the free space |
 | Super + Alt + - | Make the window narrower |
 | Super + Alt + = | Make the window wider |

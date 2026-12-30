@@ -1,0 +1,28 @@
+# Maintainer: Beonux
+pkgname=beonux-clock
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Clock, with the times of the world, alarms, timers and a stopwatch"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-clock"
+license=('MIT OR Apache-2.0')
+depends=('gtk4' 'pipewire-audio' 'systemd' 'tzdata')
+makedepends=('cargo' 'git' 'make')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_clock=916f806e98abd7b31d66d24eadd46a6ce97dac5d
+source=("clock::git+https://github.com/beonux/beonux-clock.git#commit=${_clock}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/clock" rev-parse HEAD)" = "$_clock"
+}
+
+build() {
+    make -C "$srcdir/clock" app
+}
+
+package() {
+    make -C "$srcdir/clock" install DESTDIR="$pkgdir"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/clock" "$pkgdir/usr/share/licenses/$pkgname"
+}

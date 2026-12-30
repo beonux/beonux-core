@@ -1,4 +1,4 @@
-"""The image test of Calculator and Calendar: a sum, an event, and nothing left behind."""
+"""The image test of Calculator, Calendar and Clock: a sum, an event, a timer, and nothing left behind."""
 
 import json
 import re
@@ -15,12 +15,13 @@ ROOT = Path(SCRIPTS).parent
 
 
 class Computer(Guest):
-    """A system with both apps."""
+    """A system with the three apps."""
 
     def model(self):
         """An app opens its window, and the calendar has what was written."""
         return ((r"@.host beonux-calculator$", lambda _: self.open_once("org.beonux.Calculator")),
                 (r"@.host beonux-calendar$", lambda _: self.open_once("org.beonux.Calendar")),
+                (r"clock-window --page|beonux-clock plan$", lambda _: self.open_once("org.beonux.Clock")),
                 (r"calendar list [^|]*$", lambda _: json.dumps([{"title": "lunch"}])), *super().model())
 
 
@@ -37,14 +38,15 @@ class DailyTests(unittest.TestCase):
         return guest
 
     def test_a_sum_and_an_event_are_typed_and_kept_as_pictures(self):
-        """Both apps are used by keyboard alone."""
+        """All three apps are used by keyboard alone."""
         guest = self.computer()
         vm_daily.expect_daily_apps(guest)
-        self.assertLessEqual({"ai-opens", "calculator", "calendar-new", "calendar", "clock-panel"}, set(guest.shots))
+        self.assertLessEqual({"ai-opens", "calculator", "calendar-new", "calendar", "clock-panel", "clock-app", "clock-rings"}, set(guest.shots))
 
-    def test_each_answer_of_both_apps_must_be_right(self):
-        """A wrong sum, a lost event, a file that others can read, and an app that stays are refused."""
-        for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar", "dash open"):
+    def test_each_answer_of_the_daily_apps_must_be_right(self):
+        """A wrong sum, a lost event, a file that others can read, and an app that stays or never rings are refused."""
+        for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar", "dash open",
+                        "pw-play", "is-enabled beonux-clock", "clock plan", "grep -q org.beonux.Clock"):
             with self.subTest(command), self.assertRaises(vm_machine.Failure):
                 vm_daily.expect_daily_apps(self.computer({command: (1, "broken")}))
 
@@ -72,10 +74,10 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(sorted(places), [(x, y) for x in range(6) for y in range(5)])
         self.assertLessEqual({"calendar", "calculator", "clock"}, {card["id"] for card in cards})
 
-    def test_the_image_brings_both_apps_from_a_known_commit(self):
+    def test_the_image_brings_the_daily_apps_from_a_known_commit(self):
         """The list of packages and the recipes agree."""
         packages = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
-        for name in ("calculator", "calendar"):
+        for name in ("calculator", "calendar", "clock"):
             self.assertIn(f"\n    beonux-{name}\n", packages)
             self.assertRegex((ROOT / f"packages/beonux-{name}/PKGBUILD").read_text(encoding="utf-8"), rf"(?m)^_{name}=[0-9a-f]{{40}}$")
 

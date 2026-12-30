@@ -1,4 +1,4 @@
-"""Test Calculator and Calendar on the running image, by keyboard as a person uses them."""
+"""Test Calculator, Calendar and Clock on the running image, by keyboard as a person uses them."""
 import json
 import time
 
@@ -8,6 +8,8 @@ from vm_preview import SESSION, WINDOWS
 START = "systemd-run --quiet --collect --user --machine=beonux@.host"
 # What the top bar asks for.
 DAYS = f"{SESSION} beonux-calendar list $(date +%F) $(date +%F)"
+# Where Clock keeps its alarms and timers.
+ALARMS = "/home/beonux/.local/state/beonux-clock"
 
 
 def start(machine, name, app):
@@ -66,8 +68,26 @@ def expect_opening(machine):
     leave(machine, "beonux-calculator")
 
 
+def expect_clock(machine):
+    """Clock opens on its alarms. A timer that runs out while nobody has it open rings, until Escape."""
+    machine.run("test -x /usr/bin/pw-play")
+    machine.run(f"{SESSION} systemctl --user is-enabled beonux-clock.service")
+    start(machine, "beonux-clock-window --page=alarms", "org.beonux.Clock")
+    machine.picture("clock-app")
+    leave(machine, "beonux-clock-window")
+    machine.run(f"{SESSION} mkdir -p {ALARMS} && echo timer 1 60000 runs $(($(date +%s) + 20))000 chimes Tea > {ALARMS}/clock.txt")
+    machine.run(f"chown -R beonux: {ALARMS} && {SESSION} beonux-clock plan")
+    machine.wait_for("the timer that rings", f"{WINDOWS} | grep -q org.beonux.Clock", 60)
+    time.sleep(3 * PATIENCE)
+    machine.picture("clock-rings")
+    machine.press("esc")
+    machine.wait_for("the end of the ringing", "! pgrep -f '[b]eonux-clock-window'", 15)
+    machine.run(f"rm -r {ALARMS}")
+
+
 def expect_daily_apps(machine):
-    """Both apps, one after the other, and one of them on request."""
+    """All three apps, one after the other, and one of them on request."""
     expect_opening(machine)
     expect_calculator(machine)
     expect_calendar(machine)
+    expect_clock(machine)

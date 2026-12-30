@@ -55,5 +55,7 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Beonux has a terminal of its own](0049-terminal-of-our-own.md) | Accepted | 2026-12-30 |
 | [Our Rust has no unsafe code, but for named places](0050-no-unsafe-code.md) | Accepted | 2026-12-30 |
 | [The owner signs the image that GitHub tested](0051-sign-the-tested-image.md) | Accepted | 2026-12-30 |
+| [Every window shows where it is held](0052-a-handle-on-every-window.md) | Accepted | 2026-12-30 |
+| [The interface is made of SVG only](0053-the-interface-is-svg.md) | Accepted | 2026-12-30 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

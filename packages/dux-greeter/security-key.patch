@@ -1,6 +1,6 @@
 --- a/quickshell/Modules/Greetd/GreeterContent.qml
 +++ b/quickshell/Modules/Greetd/GreeterContent.qml
-@@ -118,10 +118,12 @@
+@@ -118,10 +118,12 @@ Item {
      readonly property bool greeterPamStackHasFprint: greeterPamStackHasModule("pam_fprintd")
      // Falls back to PAM-only detection until the fprintd D-Bus probe completes.
      readonly property bool greeterPamHasFprint: greeterPamStackHasFprint && (!fprintdProbeComplete || fprintdHasDevice)
@@ -15,31 +15,75 @@
      readonly property bool greeterPamHasExternalAuth: greeterPamHasFprint || greeterPamHasU2f || greeterPamHasFaceAuth
      readonly property bool externalAuthInProgress: GreeterState.awaitingExternalAuth || (Greetd.state !== GreetdState.Inactive && GreeterState.passwordSubmitRequested && greeterPamHasExternalAuth && !GreeterState.pendingPasswordResponse)
      readonly property string externalAuthStatusMessage: {
-@@ -133,7 +135,7 @@
+@@ -133,7 +135,7 @@ Item {
              return I18n.tr("Awaiting fingerprint authentication");
          if (greeterPamHasFaceAuth)
              return I18n.tr("Awaiting face authentication");
 -        return I18n.tr("Awaiting security key authentication");
-+        return I18n.tr("Touch your security key, or type your password");
++        return I18n.tr("Touch your security key, or pull it out to type your password");
      }
      readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage
      // Nobody who only stands in front of the computer may choose that it opens without a password.
-@@ -507,6 +509,15 @@
+@@ -506,6 +508,12 @@ Item {
+         }
      }
  
-     FileView {
++    FileView {
 +        path: "/etc/beonux/security-keys"
 +        printErrors: false
-+        onLoaded: {
-+            root.securityKeysText = text();
-+            root.maybeAutoStartExternalAuth();
-+        }
++        onLoaded: root.securityKeysText = text()
 +    }
 +
-+    FileView {
+     FileView {
          id: faillockConfigWatcher
          path: "/etc/security/faillock.conf"
-         printErrors: false
+@@ -669,7 +677,36 @@ Item {
+         GreeterState.pendingPasswordResponse = false;
+         GreeterState.passwordSubmitRequested = submitPassword;
+         GreeterState.awaitingExternalAuth = !submitPassword && !hasPasswordBuffer && root.greeterExternalAuthAvailable;
+-        Greetd.createSession(GreeterState.username);
++        keyWish.begin(GreeterState.awaitingExternalAuth && root.greeterPamHasU2f);
++    }
++
++    // The rules in /etc/pam.d/greetd ask for a key only while this file is there. While they wait for a key,
++    // greetd hears nothing, not even a password. So a key is asked for only when a person presses its button.
++    Process {
++        id: keyWish
++
++        readonly property string path: "/var/cache/dms-greeter/key-wanted"
++        property bool wanted: false
++        property bool written: false
++
++        function begin(wish) {
++            wanted = wish;
++            if (!running)
++                write();
++        }
++
++        function write() {
++            written = wanted;
++            command = written ? ["touch", path] : ["rm", "-f", path];
++            running = true;
++        }
++
++        onExited: {
++            if (written !== wanted)
++                write();
++            else if (GreeterState.username !== "" && Greetd.state === GreetdState.Inactive)
++                Greetd.createSession(GreeterState.username);
++        }
+     }
+ 
+     // PAM still holds the old password after a change, and would lock the store for saved passwords with it.
+@@ -701,7 +738,7 @@ Item {
+     function maybeAutoStartExternalAuth() {
+         if (!GreeterState.showPasswordInput || !GreeterState.username)
+             return;
+-        if (!root.greeterExternalAuthAvailable)
++        if (!(greeterPamHasFprint && SettingsData.greeterEnableFprint) && !greeterPamHasFaceAuth)
+             return;
+         if (GreeterState.unlocking || Greetd.state !== GreetdState.Inactive)
+             return;
 --- a/quickshell/translations/poexports/fr.json
 +++ b/quickshell/translations/poexports/fr.json
 @@ -83,8 +83,8 @@
@@ -48,8 +92,8 @@
    },
 -  "Awaiting security key authentication": {
 -    "Awaiting security key authentication": "En attente de l’authentification par clé de sécurité"
-+  "Touch your security key, or type your password": {
-+    "Touch your security key, or type your password": "Touchez votre clé de sécurité ou tapez votre mot de passe"
++  "Touch your security key, or pull it out to type your password": {
++    "Touch your security key, or pull it out to type your password": "Touchez votre clé de sécurité, ou retirez-la pour taper votre mot de passe"
    },
    "Back to user list": {
      "Back to user list": "Retour à la liste des utilisateurs"

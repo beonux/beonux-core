@@ -32,8 +32,20 @@ class SignInKeyTests(unittest.TestCase):
     def test_a_key_is_asked_for_after_the_sign_that_nobody_may_enter(self):
         """While the computer ends, pam_nologin refuses everyone, with a key too."""
         lines = (ROOT / "mkosi.extra/etc/pam.d/greetd").read_text(encoding="utf-8").splitlines()
-        modules = [line.split()[2] for line in lines if line.startswith("auth")]
-        self.assertEqual(modules, ["pam_securetty.so", "pam_nologin.so", "pam_u2f.so", "system-local-login", "pam_gnome_keyring.so"])
+        modules = [re.search(r"\]? +(pam_\w+\.so|system-local-login)", line)[1] for line in lines if line.startswith("auth")]
+        self.assertEqual(modules, ["pam_securetty.so", "pam_nologin.so", "pam_exec.so", "pam_u2f.so", "system-local-login", "pam_gnome_keyring.so"])
+
+    def test_a_key_that_stays_plugged_in_never_holds_the_password_back(self):
+        """While pam_u2f waits, greetd reads nothing: it is left out unless the person pressed the button for the key."""
+        lines = (ROOT / "mkosi.extra/etc/pam.d/greetd").read_text(encoding="utf-8").splitlines()
+        rules = [line for line in lines if line.startswith("auth")]
+        at = next(number for number, line in enumerate(rules) if "pam_u2f" in line)
+        words = rules[at - 1].split()
+        wish = words[-1]
+        self.assertEqual(words[1:-1], ["[success=ignore", "default=1]", "pam_exec.so", "quiet", "/usr/bin/test", "-f"])
+        patch = (ROOT / "packages/dux-greeter/security-key.patch").read_text(encoding="utf-8")
+        self.assertIn(f'readonly property string path: "{wish}"', patch)
+        self.assertIn('command = written ? ["touch", path] : ["rm", "-f", path];', patch)
 
     def test_a_new_computer_knows_no_key(self):
         """The file is there, so that the lock screen sees the first key, and it holds nobody."""
