@@ -70,7 +70,7 @@ class Guest(vm_machine.Machine):
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site, self.second = {"0.0.1"}, b"", None, b""
         self.windows = [self.window(1, "welcome")]
-        self.alerts = []
+        self.alerts, self.crashes = [], []
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
         self.failed, self.gone, self.stops = "", False, 0
         self.aside, self.sign_until, self.wallpaper, self.about = False, 0, "", False
@@ -90,6 +90,9 @@ class Guest(vm_machine.Machine):
             (r"^ss -Htulnp", ""),
             (r"^sysctl -n vm", "125"),
             (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
+            (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/kitty") if self.crashes else ""),
+            (r"kill -s SEGV", lambda _: self.crashes.append("4242") or "4242"),
+            (r"^coredumpctl .* list (\d+)$", lambda command: (int(command.split()[-1] not in self.crashes), "")),
             (r"^systemd-analyze blame", "3.012s ldconfig.service"),
             (r"^pgrep -u beonux$", (1, "")),
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),

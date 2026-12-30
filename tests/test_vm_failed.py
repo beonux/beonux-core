@@ -75,6 +75,11 @@ class FailedTests(unittest.TestCase):
         with self.assertRaisesRegex(Failure, "SIGSEGV present /usr/bin/kitty"):
             vm_failed.expect_no_crash(self.guest(coredumpctl=(1, "SIGSEGV present /usr/bin/kitty")))
 
+    def test_a_list_that_misses_a_crash_proves_nothing(self):
+        """The list was empty, and nobody knew whether a crash would be in it."""
+        with self.assertRaisesRegex(Failure, "vain for a crash in the list"):
+            vm_failed.expect_no_crash(self.guest(**{"kill -s SEGV": "4242"}))
+
 
 if __name__ == "__main__":
     unittest.main()

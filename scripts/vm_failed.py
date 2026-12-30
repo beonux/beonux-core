@@ -32,6 +32,9 @@ def expect_failed_version(machine, version):
 def expect_no_crash(machine):
     """Nobody may notice when a program crashes and is started again, so ask the list that systemd keeps."""
     machine.run("command -v coredumpctl >/dev/null && ! coredumpctl --no-pager --no-legend list 2>/dev/null")
+    # An empty list says something only when a crash would be in it. So one program crashes on purpose, after the others were looked for.
+    crashed = machine.run("sleep 60 >/dev/null 2>&1 & kill -s SEGV $!; echo $!")
+    machine.wait_for("a crash in the list", f"coredumpctl --no-pager --no-legend list {crashed}", 20)
 
 
 def expect_stopped_desktop(machine):
