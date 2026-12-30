@@ -12,7 +12,8 @@ from pathlib import Path
 SCHEMA_VERSION = "beonux.telemetry.v1"
 REPO_NAME = "beonux-core"
 SHA_ACTION_RE = re.compile(
-    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}$"
+    # A workflow of this repository has the commit of the one that calls it.
+    r"^(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}|\./\.github/workflows/[a-z-]+\.yml)$"
 )
 USES_RE = re.compile(r"uses:\s+([^\s#]+)")
 

@@ -8,6 +8,12 @@ on:
     paths-ignore: ["mkosi.profiles/arm64/**", mkosi.conf.d/arm64.conf, .github/workflows/build-arm.yml]
   pull_request:
   workflow_dispatch:
+  # release.yml builds the released image with the same steps and the same tests.
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -36,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON((github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
+        profile: ${{ fromJSON((inputs.version || github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
         build: [candidate]
         # A second, newer version, so the tests below have something to update to.
         include:
@@ -80,13 +86,22 @@ jobs:
           done
 
       - name: Build Beonux image (${{ matrix.profile }})
+        env:
+          RELEASE: ${{ inputs.version }}
         run: |
           MKOSI="$RUNNER_TEMP/mkosi-venv/bin/mkosi"
           if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
           # CI uses disposable trust material and produces development builds only.
-          VERSION="0.0.1-dev.$((GITHUB_RUN_NUMBER + ${{ matrix.build == 'next' && 1 || 0 }}))"
+          # A release has its own number, and the one to update to stands above it.
+          if [[ -z $RELEASE ]]; then
+            VERSION="0.0.1-dev.$((GITHUB_RUN_NUMBER + ${{ matrix.build == 'next' && 1 || 0 }}))"
+          elif [[ ${{ matrix.build }} == next ]]; then
+            VERSION="${RELEASE%.*}.$((${RELEASE##*.} + 1))-dev.1"
+          else
+            VERSION=$RELEASE
+          fi
           compression=(--compress-level=3)
           bash scripts/build-image-packages.sh
           "$MKOSI" genkey

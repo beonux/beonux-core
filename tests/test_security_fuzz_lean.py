@@ -61,6 +61,10 @@ class TestSecurityFuzzAndLean(unittest.TestCase):
             body = Path(wf).read_text(encoding="utf-8")
             self.assertIn("permissions:", body, wf)
             for match in uses_re.finditer(body):
+                if match[1].startswith("./"):
+                    # A workflow of this repository has the commit of the one that calls it.
+                    self.assertTrue(Path(ROOT, match[1]).is_file(), match[1])
+                    continue
                 self.assertRegex(match.group(1), sha_re, f"unpinned action in {wf}")
 
 
