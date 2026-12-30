@@ -5,6 +5,7 @@ app when it is told so, which saves the test from downloading one.
 """
 import time
 
+from vm_documents import expect_documents
 from vm_machine import PATIENCE, Failure
 from vm_preview import RUNNING, SESSION, count, expect_preview, page, wait_for_windows, write
 from vm_text import expect_text_file
@@ -39,5 +40,6 @@ def expect_portals(machine):
 def expect_open_and_print(machine):
     """Preview does both with the rights of the person, and then without them. A text file opens in the Notepad."""
     expect_preview(machine)
+    expect_documents(machine)
     expect_portals(machine)
     expect_text_file(machine)

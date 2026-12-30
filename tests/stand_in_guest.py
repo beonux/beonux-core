@@ -139,7 +139,7 @@ class Guest(vm_machine.Machine):
             (r"cat /run/beonux-names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"org.freedesktop.appearance color-scheme$", "v u 1"),
-            (r"gio open|GDK_DEBUG=portals", lambda _: self.open_once("org.beonux.Preview")),
+            (r"gio open|GDK_DEBUG=portals", self.open_preview),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
             (r"@.host kitty$", lambda _: self.open_once("kitty")),
             (r"close-window --id (\d+)$", self.close_window),
@@ -251,6 +251,13 @@ class Guest(vm_machine.Machine):
         if self.stops == self.gives_up:
             self.open_once("org.beonux.DesktopStopped")
 
+    def open_preview(self, command):
+        """A window with the file. One of the files has a page that lies on its side."""
+        self.lying = "turned.pdf" in command
+        self.open_once("org.beonux.Preview")
+
+    lying = False
+
     def is_told(self, wanted):
         """Whether that window is there, or is gone."""
         there = "org.beonux.DesktopStopped" in [window["app_id"] for window in self.windows]
@@ -326,6 +333,7 @@ class Guest(vm_machine.Machine):
         shown = [((said * 480)[:480])] * 120
         if "org.beonux.Preview" in [window["app_id"] for window in self.windows]:
             shown = [b"\xff\0\0" * 80 + b"\0\xff\0" * 80] * 60 + [b"\0\0\xff" * 80 + b"\xff\xff\0" * 80] * 60
+            shown = shown[::-1] if self.lying else shown
         rows = zlib.compress(b"".join(b"\0" + row for row in shown), 0)
         parts = (b"IHDR", bytes([0, 0, 0, 160, 0, 0, 0, 120, 8, 2, 0, 0, 0])), (b"IDAT", rows), (b"IEND", b"")
         return b"\x89PNG\r\n\x1a\n" + b"".join(len(part).to_bytes(4) + name + part + zlib.crc32(name + part).to_bytes(4) for name, part in parts)

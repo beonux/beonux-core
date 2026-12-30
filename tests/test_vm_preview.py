@@ -89,7 +89,7 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(vm_preview.missing((self.folder / "page.png").read_bytes()), [])
 
     def test_files_know_which_app_opens_them(self):
-        """A person who opens a photo or a PDF gets Preview. Papers stays, for forms, until Preview has shown every PDF of its test set."""
+        """A person who opens a photo or a PDF gets Preview. Papers stays, as it fills in forms."""
         root = Path(__file__).resolve().parent.parent
         opens = (root / "mkosi.extra/usr/share/applications/mimeapps.list").read_text(encoding="utf-8")
         for kind in ("application/pdf", "image/avif", "image/heic", "image/heif", "image/jpeg", "image/png", "image/tiff"):

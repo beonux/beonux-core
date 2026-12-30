@@ -1,5 +1,6 @@
 """Test Preview on the running image: a photo of a phone and a PDF, opened as Files opens them."""
 import base64
+import functools
 import json
 import re
 import time
@@ -68,13 +69,18 @@ def unfilter(way, row, above, each):
     return row
 
 
+def near(point, colour):
+    """Whether a point has nearly this colour."""
+    return all(abs(one - other) < 32 for one, other in zip(point, colour))
+
+
+@functools.lru_cache(maxsize=4)
 def missing(picture):
     """The colours that are not on the screen, or on too few points."""
     points = Counter()
     plain, each = rows(picture)
     for row in plain:
         points.update(zip(row[::each], row[1::each], row[2::each]))
-    near = lambda point, colour: all(abs(one - other) < 32 for one, other in zip(point, colour))
     found = {name: sum(many for point, many in points.items() if near(point, colour)) for name, colour in COLOURS.items()}
     return [f"{name} on {many} points" for name, many in found.items() if many < ENOUGH]
 
@@ -95,22 +101,32 @@ def wait_for_windows(machine, wanted, what):
 
 def write(machine, name, content):
     """Put a file into the home folder of the person."""
-    machine.run(f"{SESSION} sh -c 'echo {base64.b64encode(content).decode()} | base64 -d > ~/{name}'")
+    packed = base64.b64encode(zlib.compress(content, 9, wbits=31)).decode()
+    machine.run(f"{SESSION} sh -c 'echo {packed} | base64 -d | gzip -d > ~/{name}'")
 
 
-def show(machine, name, content):
-    """Open a file the way Files does, and look for its colours on the screen."""
+def open_file(machine, name, content):
+    """Open a file the way Files does."""
     write(machine, name, content)
     machine.run(f"{OPEN} /home/beonux/{name}")
     machine.wait_for(f"Preview with {name}", f"{WINDOWS} | grep -q org.beonux.Preview", 30)
     time.sleep(2 * PATIENCE)
-    shot = f"preview-{name.rpartition('.')[2]}"
+
+
+def shows(machine, name, shot):
+    """The colours of the file are on the screen, and its reader is locked in."""
     machine.picture(shot)
     lost = missing((machine.results / f"{shot}.png").read_bytes())
     if lost:
         raise Failure(f"Preview does not show {name}: {', '.join(lost)}")
     # The process that reads the file is locked in: 2 means that a filter watches every call to Linux.
     machine.run("grep -qx 'Seccomp:.2' /proc/$(pgrep -f '[l]ibexec/beonux-preview-reader')/status")
+
+
+def show(machine, name, content):
+    """Open a file and look for its colours."""
+    open_file(machine, name, content)
+    shows(machine, name, f"preview-{name.rpartition('.')[2]}")
 
 
 def close(machine, name):
