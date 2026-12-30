@@ -1,54 +1,23 @@
-"""Secure Boot with keys made for this one test: what they signed starts, and one changed byte in it does not.
+"""Secure Boot with keys made for this one test: what they signed starts, also from the disk that it was installed on,
+and one changed byte in it does not.
 
-The image itself carries no key. The release script signs with the owner's, which no test ever sees.
+The image itself carries no key. sign_image.py signs it with the owner's, which no test ever sees.
 """
-import json
+import os
 import re
-import subprocess
 import time
 import uuid
 from pathlib import Path
 
+from sign_image import Refused, StartPartition, sign_all, tool
+from vm_install import DISK, GERMAN, PASS, answer_installer, wait_for_question
 from vm_machine import PATIENCE, Failure
 
-ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 FIRMWARE = ("/usr/share/OVMF/OVMF_CODE_4M.secboot.fd", "/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd")
 # The firmware keeps its keys where only itself can write.
 GUARD = ("-global", "driver=cfi.pflash01,property=secure,value=on", "-global", "ICH9-LPC.disable_s3=1")
 VARIABLE = "NON_VOLATILE,BOOTSERVICE_ACCESS,RUNTIME_ACCESS,TIME_BASED_AUTHENTICATED_WRITE_ACCESS"
 REFUSED = re.compile(r"access denied|security violation", re.IGNORECASE)
-
-
-def tool(*command):
-    """Run one program of this computer, and return what it says."""
-    return subprocess.run([str(word) for word in command], check=True, capture_output=True, text=True).stdout
-
-
-class StartPartition:
-    """The partition with the programs that start the system, in the file of a disk."""
-
-    def __init__(self, disk):
-        table = json.loads(tool("sfdisk", "--json", disk))["partitiontable"]
-        start = next(part["start"] for part in table["partitions"] if part["type"].lower() == ESP)
-        self.place = f"{disk}@@{start * table.get('sectorsize', 512)}"
-
-    def programs(self):
-        """Every EFI program: the start menu, twice, and the system."""
-        said = tool("mdir", "-/", "-b", "-i", self.place, "::/EFI")
-        return [line.strip() for line in said.splitlines() if line.strip().lower().endswith(".efi")]
-
-    def make_folder(self, above, name):
-        """Make a folder, unless the image has it: mmd counts one that is there as a failure, whatever it was told."""
-        if f"{above}/{name}/" not in tool("mdir", "-b", "-i", self.place, f"{above}/").split("\n"):
-            tool("mmd", "-i", self.place, f"{above}/{name}")
-
-    def take(self, name, to):
-        """Copy a file out of it."""
-        tool("mcopy", "-o", "-n", "-i", self.place, name, to)
-
-    def put(self, file, name):
-        """Copy a file into it, over the one that is there."""
-        tool("mcopy", "-o", "-D", "o", "-i", self.place, file, name)
 
 
 def make_keys(folder):
@@ -61,19 +30,6 @@ def make_keys(folder):
     for name in ("PK", "KEK", "db"):
         tool("sbvarsign", "--attr", VARIABLE, "--key", key, "--cert", cert, "--output", folder / f"{name}.auth", name, listed)
     return key, cert
-
-
-def sign_all(partition, folder, key, cert):
-    """Sign every program that the firmware or the start menu loads, and return the name of the system's own."""
-    names = partition.programs()
-    systems = [name for name in names if "/EFI/Linux/" in name]
-    if len(systems) != 1 or len(names) < 2:
-        raise Failure(f"One system and its start menu should be there: {names}")
-    for name in names:
-        partition.take(name, folder / "plain.efi")
-        tool("sbsign", "--key", key, "--cert", cert, "--output", folder / "signed.efi", folder / "plain.efi")
-        partition.put(folder / "signed.efi", name)
-    return systems[0]
 
 
 def offer_keys(partition, folder):
@@ -112,6 +68,35 @@ def expect_refusal(machine):
     machine.screenshot("changed-system")
 
 
+def expect_protection(machine):
+    """The firmware checked what started."""
+    said = machine.run("bootctl status --no-pager 2>/dev/null | grep -m 1 'Secure Boot:'")
+    if "enabled (user)" not in said:
+        raise Failure(f"Secure Boot should be on: {said}")
+
+
+def install_and_start(machine):
+    """Install from this image on an empty disk, and start from that disk alone. Then the image is back in its place."""
+    image, target = machine.disk, machine.work / "target.raw"
+    target.touch()
+    os.truncate(target, DISK)
+    machine.disks, machine.usb = [target], True
+    machine.start()
+    answer_installer(machine, "stays")
+    machine.power_off()
+    machine.disk, machine.disks, machine.usb, machine.serial = target, [], False, False
+
+    def open_disk():
+        """Type the passphrase when the start screen asks."""
+        wait_for_question(machine, "installed")
+        machine.type(PASS.translate(GERMAN))
+
+    machine.start(answer=open_disk)
+    expect_protection(machine)
+    machine.power_off()
+    machine.disk, machine.serial = image, True
+
+
 def secure_boot(machine, _release):
     """Signed with keys that the firmware trusts, the image starts with Secure Boot on. One changed byte ends that."""
     folder = machine.work / "keys"
@@ -122,7 +107,10 @@ def secure_boot(machine, _release):
     machine.code, machine.guard = code, GUARD
     partition = StartPartition(machine.disk)
     key, cert = make_keys(folder)
-    system = sign_all(partition, folder, key, cert)
+    try:
+        system = sign_all(partition, folder, key, cert)
+    except Refused as why:
+        raise Failure(str(why)) from None
     offer_keys(partition, folder)
 
     # The start menu gives the firmware the keys and restarts, which ends this start.
@@ -130,11 +118,10 @@ def secure_boot(machine, _release):
     machine.process.wait(120 * PATIENCE)
     machine.close()
     machine.start()
-    said = machine.run("bootctl status --no-pager 2>/dev/null | grep -m 1 'Secure Boot:'")
-    if "enabled (user)" not in said:
-        raise Failure(f"Secure Boot should be on: {said}")
+    expect_protection(machine)
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
     machine.power_off()
+    install_and_start(machine)
 
     change_one_byte(partition, folder, system)
     expect_refusal(machine)

@@ -1,62 +1,17 @@
 """The Secure Boot trial, on a made-up start partition and a computer that says what a firmware would say."""
 
-import json
-import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from stand_in_guest import Guest, vm_machine
+from stand_in_start_partition import SYSTEM, Tools
 from stand_in_vm import Clock, load
 
 trial = load("vm_secure_boot")
 Failure = vm_machine.Failure
-SYSTEM = "::/EFI/Linux/beonux_0.0.1.efi"
-
-
-class Tools:
-    """What sfdisk, mtools, openssl and sbsigntool do, with the start partition as a dictionary."""
-
-    def __init__(self):
-        """A start menu in both of its places, and one system."""
-        self.files = {"::/EFI/BOOT/BOOTX64.EFI": b"menu", "::/EFI/systemd/systemd-bootx64.efi": b"menu", SYSTEM: b"system"}
-        self.asked = []
-
-    def run(self, *command):
-        """One program."""
-        words = [str(word) for word in command]
-        self.asked.append(words)
-        return getattr(self, words[0])(words) or ""
-
-    def sfdisk(self, _):
-        """Two partitions, the second with the start menu."""
-        return json.dumps({"partitiontable": {"partitions": [{"type": "0FC6", "start": 8}, {"type": trial.ESP.upper(), "start": 2048}]}})
-
-    def mdir(self, _):
-        """The names of all files, and two folders that every image has."""
-        return "\n".join(["::/EFI/Linux/", "::/loader/keys/", *self.files])
-
-    def mcopy(self, words):
-        """A file out of the partition, or into it."""
-        source, target = words[-2:]
-        if source.startswith("::"):
-            Path(target).write_bytes(self.files[source])
-        else:
-            self.files[target] = Path(source).read_bytes()
-
-    def sbsign(self, words):
-        """A signature at the end of the program."""
-        Path(words[-2]).write_bytes(Path(words[-1]).read_bytes() + b" signed")
-
-    def sbvarsign(self, words):
-        """The variable with this name."""
-        Path(words[words.index("--output") + 1]).write_text(words[-2], encoding="utf-8")
-
-    def openssl(self, _):
-        """Nothing to look at later."""
-
-    mmd = sbsiglist = openssl
 
 
 class SecureBootTests(unittest.TestCase):
@@ -67,8 +22,10 @@ class SecureBootTests(unittest.TestCase):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.tools = Tools()
         self.enterContext(mock.patch.object(trial, "tool", self.tools.run))
+        self.enterContext(mock.patch.object(sys.modules["sign_image"], "tool", self.tools.run))
         self.enterContext(mock.patch.multiple(trial, time=Clock(), PATIENCE=1))
         self.enterContext(mock.patch.object(vm_machine, "time", Clock()))
+        self.enterContext(mock.patch.multiple(sys.modules["vm_install"], time=Clock(), PATIENCE=1))
         code = self.folder / "firmware.fd"
         code.touch()
         self.enterContext(mock.patch.object(trial, "FIRMWARE", ("/nowhere", str(code))))
@@ -110,6 +67,14 @@ class SecureBootTests(unittest.TestCase):
         with self.assertRaisesRegex(Failure, "should be on: .*disabled"):
             trial.secure_boot(self.guest, None)
 
+    def test_a_disk_that_starts_without_protection_fails_the_trial(self):
+        """The installer left a start menu there that nobody signed."""
+        said = iter(["enabled (user)", "disabled"])
+        self.guest.answers.insert(0, (trial.re.compile("bootctl status"), lambda _: next(said)))
+        with self.assertRaisesRegex(Failure, "should be on: disabled"):
+            trial.secure_boot(self.guest, None)
+        self.assertEqual((self.guest.disk.name, self.guest.disks), ("target.raw", []))
+
     def test_two_systems_or_no_firmware_fail_the_trial(self):
         """The trial says what is missing."""
         self.tools.files["::/EFI/Linux/other.efi"] = b"other"
@@ -125,13 +90,3 @@ class SecureBootTests(unittest.TestCase):
             (self.folder / f"{name}.auth").write_text(name, encoding="utf-8")
         trial.offer_keys(trial.StartPartition("disk"), self.folder)
         self.assertEqual([words[-1] for words in self.tools.asked if words[0] == "mmd"], ["::/loader/keys/auto"])
-
-
-class ToolTests(unittest.TestCase):
-    """The programs of the computer that runs the trial."""
-
-    def test_a_tool_that_fails_ends_the_trial(self):
-        """Its words come back when it works."""
-        self.assertEqual(trial.tool("echo", Path("a")), "a\n")
-        with self.assertRaises(subprocess.CalledProcessError):
-            trial.tool("false")

@@ -134,7 +134,7 @@ pub fn compare(system: &Source, table: &str, disk: &str) -> Option<Call> {
 pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
     let (at, file) = (format!("{WORK}/start"), keyboard::FILE);
     let folder = file.rsplit_once('/').map_or("", |(folder, _)| folder);
-    let name = &system.name;
+    let (name, from) = (&system.name, &system.start);
     vec![
         call(&format!("mkdir --parents {at}")),
         call(&format!("mount {start} {at}")),
@@ -154,6 +154,11 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
         // reason to fail.
         call(&format!(
             "bootctl install --graceful --esp-path={at} --random-seed=no --make-entry-directory=no"
+        )),
+        // That step also put its own copy of the start menu there, which nobody
+        // signed. The one on the key is what this computer started from.
+        call(&format!(
+            "cp --recursive {from}/EFI/BOOT {from}/EFI/systemd {at}/EFI"
         )),
         call(&format!("umount {at}")),
     ]
@@ -280,9 +285,11 @@ mod tests {
     }
 
     #[test]
-    fn the_firmware_is_told_of_the_disk_last() {
+    fn the_signed_start_menu_stays_when_the_firmware_is_told_of_the_disk() {
         let steps = start("/dev/sda1", &system(), "");
-        let list = steps[steps.len() - 2].words.join(" ");
+        let menu = steps[steps.len() - 2].words.join(" ");
+        assert_eq!(menu, "cp --recursive /efi/EFI/BOOT /efi/EFI/systemd /run/beonux-install/start/EFI");
+        let list = steps[steps.len() - 3].words.join(" ");
         assert!(
             list.starts_with("bootctl install --graceful --esp-path=/run/beonux-install/start ")
         );

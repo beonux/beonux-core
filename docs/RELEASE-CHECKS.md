@@ -25,12 +25,14 @@ Read [the kernel’s dm-verity guide](https://docs.kernel.org/admin-guide/device
 1. The owner runs `python3 scripts/release.py open`. It names every open issue and Dependabot alert, and a release waits until there is none.
 2. The owner pushes a signed tag, such as `v0.0.1`, with the first line `beonux-core v0.0.1`. The tag has to be on `main`.
 3. [release.yml](../.github/workflows/release.yml) looks at the tag, builds the image, runs every image test, records which commit and which run made each file, and leaves a draft. It has none of the owner's keys.
-4. The owner runs `scripts/sign-release.sh v0.0.1 DATABASE.kdbx`. It refuses a list that this workflow did not make at this tag, and a draft whose files differ from the list. Then it adds both signatures. The draft stays a draft.
+4. The owner runs `scripts/sign-release.sh v0.0.1 DATABASE.kdbx` on a Linux computer with mtools, sbsigntool and zstd. It refuses a list that this workflow did not make at this tag, and a draft whose files differ from the list. Then [sign_image.py](../scripts/sign_image.py) signs each program that a computer starts, inside the image and in the file for updates, and puts the certificate `beonux.cer` on the start partition. The new list gets both signatures for updates. The draft stays a draft.
 5. The owner looks at the draft and publishes it.
 
-Anybody can check where a file came from: `gh attestation verify FILE --repo beonux/beonux-core`.
+Anybody can check where a file came from: `gh attestation verify FILE --repo beonux/beonux-core`. That holds for all files but three: the image, the start file and the list change when the owner signs them. `/usr` inside the image is byte for byte the one that GitHub built, and its hash is in the start file.
 
-Not solved yet: the start file and the signature of `/usr` still carry throwaway keys in an image that GitHub builds, so it does not start with Secure Boot on. The section below signs them, on a computer of the owner.
+The image test `secureboot` does the same with a key of its own: the signed image starts with Secure Boot on, so does the disk that it was installed on, and one changed bit ends that. `scripts/make-secure-boot-key.sh` makes the owner's key.
+
+Not solved yet: the signature of `/usr` still carries a throwaway key. Nothing relies on it, because the signed start file holds the hash.
 
 ## Produce an authenticated candidate
 

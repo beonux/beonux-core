@@ -61,6 +61,13 @@ sys.exit(status)
 """
 
 
+def answer_installer(machine, how):
+    """Run the installer as a person does, who "stays" to the end or "closes" the window. Returns the recovery key."""
+    person = base64.b64encode(PERSON.encode()).decode()
+    machine.run(f"echo {person} | base64 -d > /run/person.py")
+    return machine.run(f"python3 /run/person.py '{PASS}' {how} beonux-install --keyboard de --disk /dev/vda", 900)
+
+
 def install(machine):
     """Start from a USB key, run the installer on an empty disk, and leave the computer with only that disk.
 
@@ -75,15 +82,12 @@ def install(machine):
     machine.run("touch /etc/only-on-the-key")
     # Only the language does. This shell keeps the one it started with.
     machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
-    person = base64.b64encode(PERSON.encode()).decode()
-    machine.run(f"echo {person} | base64 -d > /run/person.py")
-    person = f"python3 /run/person.py '{PASS}' {{}} beonux-install --keyboard de --disk /dev/vda"
     # Nothing that happens to the window may leave half a system on the disk.
-    machine.run(person.format("closes"), 900)
+    answer_installer(machine, "closes")
     machine.run("systemctl is-active beonux-writing")
     machine.run("! beonux-install --dry-run --disk /dev/vda")
     machine.run("while systemctl is-active --quiet beonux-writing; do sleep 1; done; test -e /run/beonux-installed", 900)
-    key = machine.run(person.format("stays"), 900)
+    key = answer_installer(machine, "stays")
     if not re.fullmatch(r"[a-z-]{40,}", key):
         raise Failure(f"The installer gave no recovery key:\n{key}")
     machine.run("test ! -e /run/beonux-install")
