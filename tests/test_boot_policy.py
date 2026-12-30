@@ -74,8 +74,9 @@ class BootPolicyTests(unittest.TestCase):
                 file.parent.mkdir()
                 file.touch()
                 file.chmod(rights)
+            files[0].parent.chmod(0o775)
             subprocess.run(["bash", "-euc", command], env={"ROOT": folder, "PATH": os.environ["PATH"]}, check=True)
-            self.assertEqual([file.stat().st_mode & 0o777 for file in files], [0o644, 0o755])
+            self.assertEqual([path.stat().st_mode & 0o777 for path in (*files, files[0].parent)], [0o644, 0o755, 0o755])
 
     def test_no_company_is_asked_for_names(self):
         """Without the empty line systemd would fall back to servers of its own choice."""

@@ -17,6 +17,8 @@ from pathlib import Path
 
 ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 CERTIFICATE = "beonux.cer"
+# Alone in a folder: in a list of files the one above it was chosen by mistake, and the firmware says nothing.
+FOLDER = "beonux-key"
 LEVEL = 19  # as CompressLevel in mkosi.conf
 
 
@@ -71,7 +73,8 @@ def sign_all(partition, folder, key, cert):
         tool("sbverify", "--cert", cert, folder / "signed.efi")
         partition.put(folder / "signed.efi", name)
     tool("openssl", "x509", "-in", cert, "-outform", "DER", "-out", folder / CERTIFICATE)
-    partition.put(folder / CERTIFICATE, f"::/{CERTIFICATE}")
+    partition.make_folder("::", FOLDER)
+    partition.put(folder / CERTIFICATE, f"::/{FOLDER}/{CERTIFICATE}")
     return systems[0]
 
 

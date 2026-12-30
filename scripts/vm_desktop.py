@@ -12,7 +12,7 @@ def version(machine):
 
 def expect_closed_files(machine):
     """Nobody but root changes a file of the system, whoever built it."""
-    machine.run("found=$(find /etc /usr -xdev -type f -perm /022); echo \"$found\"; test -z \"$found\"")
+    machine.run("found=$(find /etc /usr -xdev -type f,d -perm /022); echo \"$found\"; test -z \"$found\"")
 
 
 def expect_open_store(machine):

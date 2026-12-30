@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 - An image built on a computer whose files a group may change no longer keeps that right. ssh refused to work in such an image.
 - Calculator and Calendar are in the image. A sum keeps its fractions and is not rounded on the way, and the days of a person stay in one file on this computer. Calendar files open in it.
-- The owner can sign the very image that GitHub built and tested, so that it starts with Secure Boot on. The certificate that a person adds to the computer lies on the USB key as `beonux.cer`.
+- The owner can sign the very image that GitHub built and tested, so that it starts with Secure Boot on. The certificate that a person adds to the computer lies on the USB key as `beonux-key/beonux.cer`, alone in its folder.
 - A computer starts from the disk after an installation with Secure Boot on: the installer keeps the signed start menu of the USB key. The one it put there before had no signature.
 - The menu of an app in the dock shows all of its windows at once. Four fingers up or down lead from the desktop to the
   windows and on to all of them. No window in use hides behind another any more.
