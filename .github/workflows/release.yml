@@ -62,6 +62,10 @@ jobs:
           cd files
           sha256sum --check --quiet SHA256SUMS
           cp ../KEYS.asc beonux-release.pub
+          # macOS cannot unpack zstd. The app that puts Beonux beside macOS fetches these three.
+          for part in *.usr.*.zst *.usr-verity.*.zst *.usr-verity-sig.*.zst; do
+            zstd -q -dc "$part" | gzip -n > "${part%.zst}.gz"
+          done
           sha256sum -- * | grep -v ' SHA256SUMS$' > ../SHA256SUMS
           mv ../SHA256SUMS SHA256SUMS
       - name: Record which commit and which run made each file
