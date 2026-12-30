@@ -1,0 +1,53 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# greetd 0.10.3, the release in Arch, refuses an account whose password has expired. Upstream replaces
+# the password at sign-in since 2025-12-11, in no release yet. This is 0.10.3 with that one change. Arch's
+# package stays for its unit, user and files; remove this one when Arch ships a release with the change.
+pkgname=beonux-greetd
+pkgver=0.10.3
+pkgrel=1
+pkgdesc="The sign-in service greetd, which also replaces an expired password"
+arch=('x86_64' 'aarch64')
+url="https://git.sr.ht/~kennylevinsen/greetd"
+license=('GPL-3.0-only')
+depends=('greetd' 'glibc' 'libgcc' 'pam')
+makedepends=('git' 'cargo' 'patch')
+_commit=08efe60feceea8c81f9571c666880ff1e1c2e3ff
+source=("greetd::git+https://github.com/kennylevinsen/greetd.git#commit=${_commit}"
+        "change-expired-password.patch"
+        "greetd.conf")
+sha256sums=('SKIP'
+            'c52f4032452c26dba05915e69ef818e9eb2f556c138fa7a106e73ecd8d6ee099'
+            'eb7195db85ce348d10dcdedd1914e1591a1f922e3245f2f3053941777c0dcb6f')
+
+prepare() {
+    cd "$srcdir/greetd"
+    test "$(git rev-parse HEAD)" = "$_commit"
+    patch -p1 -i "$srcdir/change-expired-password.patch"
+    cargo fetch --locked
+}
+
+build() {
+    cd "$srcdir/greetd"
+    # A build host may have PAM's libraries without the names a linker looks for.
+    mkdir -p "$srcdir/lib"
+    local name found
+    for name in pam pam_misc; do
+        found="$(ldconfig -p | awk -v file="lib$name.so.0" '$1 == file { print $NF; exit }')"
+        ln -sf "$found" "$srcdir/lib/lib$name.so"
+    done
+    export RUSTFLAGS="${RUSTFLAGS:-} -L native=$srcdir/lib"
+    cargo build --release --locked --offline --target-dir target -p greetd
+}
+
+check() {
+    # The released greetd never calls this, and then nobody with an expired password can sign in.
+    nm -D "$srcdir/greetd/target/release/greetd" | grep pam_chauthtok
+}
+
+package() {
+    install -Dm755 "$srcdir/greetd/target/release/greetd" "$pkgdir/usr/lib/beonux/greetd"
+    install -Dm644 "$srcdir/greetd.conf" "$pkgdir/usr/lib/systemd/system/greetd.service.d/10-beonux.conf"
+    install -Dm644 "$srcdir/greetd/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$srcdir/change-expired-password.patch" -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/greetd/greetd" "$pkgdir/usr/share/licenses/$pkgname"
+}

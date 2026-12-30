@@ -1,0 +1,31 @@
+version = 1
+
+[[annotations]]
+# Made by beonux-video for its tests and for the image test here. The PDF is made for the image test alone.
+path = ["scripts/vm_stripes.mp4", "scripts/vm_stripes.webm", "scripts/vm_locked.pdf"]
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau and Beonux contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+# D15 covers original Core code. Imported desktop code, artwork and other
+# third-party material have their own notices as described in LICENSE.
+path = [
+    "cli/beonux-ctl/src/**",
+    "cli/beonux-ctl/tests/**",
+    "cli/beonux-ctl/benches/**",
+    "cli/beonux-install/src/**",
+    "cli/beonux-install/tests/**",
+    "fuzz/fuzz_targets/**",
+    "tools/kyber-judge/**",
+    "proofs/BeonuxProofs.lean",
+    "proofs/BeonuxProofs/**",
+    "scripts/observability.py",
+    "tests/test_observability_and_supply_chain.py",
+    "docs/THREAT_MODEL.md",
+    "docs/RUNBOOK.md",
+    "docs/PRODUCT-EXPERIENCE.md",
+    "scripts/sbom.py",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

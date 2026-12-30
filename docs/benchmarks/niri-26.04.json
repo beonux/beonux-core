@@ -1,0 +1,26 @@
+{
+  "niri": "26.04",
+  "build": "Arch package in 0.0.1-dev.82, CI run 52156502500",
+  "machine": "QEMU on GEEKOM A9 Max, 4 processors, virgl, 1920x1080",
+  "date": "2026-12-27",
+  "unit": "ms or MB",
+  "results": {
+    "memory_rest": [100.1, 100.1, 100.1],
+    "memory_rest_written": [23.8, 23.8, 23.8],
+    "cpu_rest_percent": [0.05],
+    "pictures_per_second_at_rest": [0.0],
+    "open_window": [18.95, 16.73, 29.46, 39.33, 51.89, 34.59, 23.59, 26.65, 20.95, 22.56],
+    "overview_open": [3.43, 7.84, 6.43, 10.75, 6.67, 6.4, 5.95, 6.3, 6.31, 4.31],
+    "focus_step": [5.34, 6.48, 5.99, 6.22, 6.02, 8.35, 6.46, 7.86, 5.79, 6.44],
+    "resize_step": [19.12, 10.03, 12.64, 12.82, 10.16, 9.89, 10.99, 9.09, 14.84, 10.12],
+    "resize_step_10_windows": [11.24, 9.78, 12.72, 11.01, 9.83, 10.39, 8.9, 9.03, 9.24, 10.63],
+    "resize_step_50_windows": [69.08, 6.68, 10.93, 11.32, 6.09, 11.95, 8.92, 13.46, 11.06, 9.87],
+    "memory_10_windows": [78.5, 78.5, 78.5],
+    "memory_10_windows_written": [23.8, 23.8, 23.8],
+    "memory_50_windows": [81.9, 87.9, 87.9],
+    "memory_50_windows_written": [24.8, 24.8, 24.8],
+    "memory_after_closing": [87.7],
+    "key_to_picture": [4.7, 3.18, 5.54, 8.94, 4.73, 2.18, 3.01, 4.56, 4.11, 5.48, 3.3, 7.81],
+    "start_to_first_picture": [88.9, 86.9, 96.4]
+  }
+}

@@ -1,0 +1,14 @@
+# GTK reads its icon theme and fonts here on Wayland, not in settings.ini.
+[org.gnome.desktop.interface]
+icon-theme='beonux-dark'
+color-scheme='prefer-dark'
+font-name='Beonux Sans 9.75'
+# GTK 3 apps, such as Disks, find their colours by this name.
+gtk-theme='Beonux-dark'
+
+# The window that asks for a file starts in the home folder. "Recent" is empty on a new computer.
+[org.gtk.Settings.FileChooser]
+startup-mode='cwd'
+
+[org.gtk.gtk4.Settings.FileChooser]
+startup-mode='cwd'

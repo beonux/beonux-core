@@ -1,0 +1,8 @@
+#compdef beonux-ctl
+local -a words_of_it
+words_of_it=(
+    'go:Start it'
+    'version:The version of this program'
+    '--fast:Do not wait'
+)
+_describe 'beonux-ctl' words_of_it

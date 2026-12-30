@@ -1,0 +1,1 @@
+This package is the collection of licence texts itself, from <https://spdx.org/licenses/>.

@@ -1,0 +1,1 @@
+PATH="/dev/sda" PKNAME="" TYPE="disk" SIZE="1000000000000" RO="1" MOUNTPOINTS="" MODEL="Locked"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# beonux-create-account: make the first account at the first start.
+#
+# Every computer starts with the account "beonux" and the password "beonux".
+# That password is public, so it is made already expired: the login screen
+# asks for a new one before the desktop opens, and nothing on the network
+# accepts it. A computer that has a person's account is left alone.
+set -euo pipefail
+
+NAME=beonux
+STATE="${BEONUX_STATE_DIR:-/var/lib}"
+# It exists while the account is being made, so a power cut cannot leave half of one.
+PENDING="$STATE/beonux/account-pending"
+
+person_exists() {
+    getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { found = 1 } END { exit !found }'
+}
+
+if person_exists && [ ! -e "$PENDING" ]; then
+    exit 0
+fi
+install -d "$STATE/beonux"
+touch "$PENDING"
+sync "$STATE/beonux"
+if ! getent passwd "$NAME" >/dev/null; then
+    useradd --create-home --comment Beonux --groups wheel,video --shell /usr/bin/zsh "$NAME"
+fi
+printf '%s:%s\n' "$NAME" "$NAME" | chpasswd
+chage --lastday 0 "$NAME"
+sync
+rm "$PENDING"

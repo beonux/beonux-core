@@ -1,0 +1,2 @@
+# Nothing about printers comes in any more.
+flush chain inet filter printers

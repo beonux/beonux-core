@@ -1,0 +1,50 @@
+name: Lean 4 — Formal Verification
+
+on:
+  push:
+    branches: [main, "night/*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-proofs:
+    name: Verify Lean 4 Security & Correctness Proofs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ensure zero sorry or custom axiom escapes
+        run: |
+          if grep -rnE '\b(sorry|admit|axiom)\b' proofs --include='*.lean' --exclude-dir=.lake; then
+            echo "FAIL: Lean proof files must not contain sorry, admit, or custom axiom." >&2
+            exit 1
+          fi
+
+      - name: Build and verify Lean 4 proofs
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: proofs
+          use-github-cache: true
+
+      # The gate that an image must pass before a person is asked to test it.
+      - name: The image gate accepts a good image and refuses a bad one
+        run: |
+          scripts/image-ready.sh proofs/facts/good.lean
+          if scripts/image-ready.sh proofs/facts/bad.lean > bad.log 2>&1; then
+            echo "FAIL: the gate accepted an image that breaks every rule." >&2
+            exit 1
+          fi
+          cat bad.log
+          test "$(grep -c '^RED' bad.log)" -eq 8
+          if grep -q '^GREEN' bad.log; then exit 1; fi
+          if scripts/image-ready.sh proofs/BeonuxGate/Facts.lean > none.log 2>&1; then
+            echo "FAIL: the gate is green although no image was measured." >&2
+            exit 1
+          fi
+          grep -q '^RED' none.log
+          git diff --exit-code -- proofs

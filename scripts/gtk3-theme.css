@@ -1,0 +1,105 @@
+/* Beonux for GTK 3 apps. The colours are those of gtk-4.0/gtk.css.
+   generate-gtk3-theme.py adds them and writes both sheets. */
+* { -gtk-outline-radius: 8px; outline-color: @bx_accent; }
+window, .background, dialog, assistant { background-color: @bx_window; color: @bx_fg; }
+.view, iconview, textview text, treeview.view { background-color: @bx_window; color: @bx_fg; }
+label { color: inherit; }
+.dim-label, label.dim-label, .subtitle, headerbar .subtitle, entry image, placeholder { color: @bx_quiet; opacity: 1; }
+label:disabled, button:disabled, button:disabled label, menuitem:disabled, menuitem:disabled label { color: mix(@bx_quiet, @bx_window, 0.3); }
+selection, *:selected { background-color: @bx_accent; color: @bx_on; }
+
+/* title bar */
+headerbar, .titlebar:not(headerbar) { min-height: 42px; background: @bx_window; color: @bx_fg; border: 0 solid @bx_line; border-bottom-width: 1px; box-shadow: none; text-shadow: none; }
+headerbar:backdrop, .titlebar:backdrop { background: @bx_window; color: @bx_quiet; }
+headerbar .title { font-weight: 600; }
+
+/* buttons */
+button { min-height: 24px; padding: 3px 13px; border: 1px solid @bx_edge; border-radius: 8px; background: @bx_raised; color: @bx_fg; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background: @bx_top; }
+button:active, button:checked { background: @bx_accent; color: @bx_on; border-color: @bx_accent; }
+button:disabled { background: transparent; border-color: @bx_line; }
+button.image-button { padding: 3px 8px; }
+button.flat, headerbar button.titlebutton, headerbar button.image-button, modelbutton.flat { background: transparent; border-color: transparent; }
+button.flat:hover, headerbar button.titlebutton:hover, headerbar button.image-button:hover { background: @bx_top; }
+button.flat:active, button.flat:checked, headerbar button.image-button:active, headerbar button.image-button:checked { background: @bx_accent; color: @bx_on; }
+button.suggested-action { background: @bx_button; border-color: @bx_button; color: #FFFFFF; }
+button.suggested-action:hover { background: mix(@bx_button, #FFFFFF, 0.08); }
+button.destructive-action { background: @bx_red; border-color: @bx_red; color: #FFFFFF; }
+button.destructive-action:hover { background: mix(@bx_red, #FFFFFF, 0.08); }
+button.suggested-action:disabled, button.destructive-action:disabled { background: transparent; border-color: @bx_line; color: mix(@bx_quiet, @bx_window, 0.3); }
+.linked:not(.vertical) > button:not(:first-child), .linked:not(.vertical) > entry:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.linked:not(.vertical) > button:not(:last-child), .linked:not(.vertical) > entry:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
+button:focus, row:focus, entry:focus, check:focus, radio:focus, switch:focus, notebook tab:focus { outline: 2px solid @bx_accent; outline-offset: -3px; }
+button.suggested-action:focus, button.destructive-action:focus, button:checked:focus { outline-color: #FFFFFF; }
+
+/* fields */
+entry, spinbutton:not(.vertical), textview border { min-height: 32px; border: 1px solid @bx_edge; border-radius: 8px; background: @bx_raised; color: @bx_fg; caret-color: @bx_accent; box-shadow: none; }
+entry:focus, spinbutton:focus { border-color: @bx_accent; }
+entry:disabled, spinbutton:disabled { background: transparent; border-color: @bx_line; color: @bx_quiet; }
+spinbutton:not(.vertical) entry { border: 0; background: transparent; }
+spinbutton button { border: 0; border-radius: 0; background: transparent; }
+entry progress { border-bottom: 2px solid @bx_accent; background: transparent; }
+
+/* lists and the sidebar: lines of 34, corners of 8, as in System Settings */
+list { background-color: @bx_side; border-color: @bx_line; color: @bx_fg; }
+.frame, frame > border { border-color: @bx_line; }
+list row { background: transparent; color: @bx_fg; }
+list row.activatable:hover { background: @bx_top; }
+list row:selected, list row.activatable:selected, list row.activatable:selected:hover, .view:selected, .view:selected:focus, treeview.view:selected, treeview.view:selected:focus, iconview:selected, iconview:selected:focus, label selection, label:selected, entry selection, textview text selection, textview text selection:focus { background-color: @bx_accent; color: @bx_on; }
+list row:selected label, list row:selected image, list row:selected .dim-label { color: @bx_on; opacity: 1; }
+.sidebar, .sidebar list, .sidebar viewport, placessidebar list { background-color: @bx_side; border-color: @bx_line; }
+.sidebar list row, placessidebar row { min-height: 34px; margin: 0 8px; padding: 3px 8px; border-radius: 8px; }
+separator { background: @bx_line; min-width: 1px; min-height: 1px; }
+separator.sidebar, paned > separator { background: @bx_line; border: 0; }
+treeview.view header button { border-width: 0 0 1px 0; border-radius: 0; background: @bx_window; color: @bx_quiet; }
+
+/* menus */
+menu, .menu, .context-menu, popover, popover.background { background-color: @bx_raised; color: @bx_fg; border: 1px solid @bx_line; border-radius: 13px; padding: 5px; box-shadow: 0 5px 13px rgba(0,0,0,0.21); }
+menuitem, modelbutton { min-height: 28px; padding: 3px 13px; border-radius: 8px; color: @bx_fg; background: transparent; }
+menuitem:hover, modelbutton:hover, modelbutton:selected { background: @bx_accent; color: @bx_on; }
+menuitem:hover label, menuitem:hover accelerator { color: @bx_on; }
+accelerator { color: @bx_quiet; }
+tooltip, tooltip.background { background-color: @bx_raised; color: @bx_fg; border: 1px solid @bx_edge; border-radius: 8px; }
+tooltip * { background-color: transparent; color: @bx_fg; }
+popover *:link, menu *:link, tooltip *:link { color: @bx_fg; } /* the accent is barely 7 to 1 on this ground in the dark */
+
+/* switches, ticks, sliders, progress */
+switch { min-width: 42px; min-height: 24px; border: 1px solid @bx_edge; border-radius: 13px; background: @bx_raised; color: transparent; box-shadow: none; }
+switch slider { min-width: 18px; min-height: 18px; margin: 2px; border: 0; border-radius: 50%; background: @bx_quiet; box-shadow: none; }
+switch:checked { background: @bx_accent; border-color: @bx_accent; }
+switch:checked slider { background: @bx_on; }
+check, radio { min-width: 16px; min-height: 16px; border: 1px solid @bx_edge; background: @bx_raised; color: @bx_on; box-shadow: none; }
+check { border-radius: 5px; }
+radio { border-radius: 50%; }
+check:checked, radio:checked, check:indeterminate { background: @bx_accent; border-color: @bx_accent; color: @bx_on; }
+scale trough, progressbar trough, levelbar trough { min-height: 5px; border: 0; border-radius: 3px; background: @bx_edge; }
+scale highlight, progressbar progress { min-height: 5px; border: 0; border-radius: 3px; background: @bx_accent; }
+levelbar block { min-height: 5px; border: 0; border-radius: 3px; background: @bx_accent; }
+levelbar block.empty { background: transparent; }
+scale slider { min-width: 16px; min-height: 16px; border: 1px solid @bx_edge; border-radius: 50%; background: @bx_raised; box-shadow: none; }
+progressbar text { color: @bx_quiet; }
+scrollbar { background: transparent; border: 0; }
+scrollbar slider { min-width: 5px; min-height: 34px; border-radius: 5px; background: @bx_edge; }
+
+/* tabs, bars, messages */
+notebook, notebook > stack:not(:only-child) { background: @bx_window; }
+notebook > header { background: @bx_window; border-color: @bx_line; box-shadow: none; }
+notebook > header tab { color: @bx_quiet; }
+notebook > header tab:checked { color: @bx_accent; box-shadow: inset 0 -2px @bx_accent; }
+actionbar > revealer > box, toolbar, statusbar { background: @bx_window; border-color: @bx_line; color: @bx_fg; }
+infobar > revealer > box { background: @bx_side; color: @bx_fg; border: 1px solid @bx_edge; border-radius: 8px; }
+infobar > revealer > box label { color: @bx_fg; text-shadow: none; }
+.inline-toolbar, searchbar > revealer > box, .location-bar { background-color: @bx_side; border-color: @bx_line; color: @bx_fg; }
+messagedialog .titlebar { background: transparent; border: 0; }
+/* Room around the buttons of a dialog, such as the one that asks for the password of the saved passwords. */
+dialog .dialog-action-box { margin: 8px 13px 13px; }
+link, *:link, button.link, button.link label { color: @bx_accent; }
+
+/* Disks: its list of disks is a plain list without the name of a sidebar */
+leaflet > box:first-child, leaflet > box:first-child headerbar, leaflet > box:first-child treeview.view { background-color: @bx_side; }
+leaflet > box:first-child treeview.view:selected { background-color: @bx_accent; color: @bx_on; }
+#devtab-grid-toolbar { background-color: transparent; }
+#devtab-grid-toolbar separator { border-color: transparent; }
+.gnome-disk-utility-grid { background-color: @bx_side; color: @bx_fg; }
+/* The name of the chosen volume is drawn by a plain element, over the colour "chosen". */
+widget:selected, .gnome-disk-utility-grid:selected { background-color: @bx_chosen; color: #FFFFFF; }

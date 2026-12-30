@@ -1,0 +1,13 @@
+[Unit]
+Description=Create the first Beonux account
+Documentation=https://github.com/beonux/beonux-core/blob/main/docs/IMPLEMENTATION-PLAN.md
+After=systemd-sysusers.service systemd-tmpfiles-setup.service
+Before=greetd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/beonux-create-account
+
+[Install]
+WantedBy=multi-user.target graphical.target

@@ -1,0 +1,5 @@
+NAME="Beonux"
+PRETTY_NAME="Beonux 0.0.1 (Prodigy)"
+ID=beonux
+IMAGE_ID=beonux-x86-64-v3
+IMAGE_VERSION=0.0.1

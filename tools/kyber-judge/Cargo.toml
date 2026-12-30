@@ -1,0 +1,19 @@
+[package]
+name = "kyber-judge"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+description = "Checks the ML-KEM-768 of a Beonux image against kyberlib. Used by the tests only."
+repository = "https://github.com/beonux/beonux-core"
+publish = false
+
+[dependencies]
+# The owner approved kyberlib for the tests on 2026-12-29 (D136).
+# Without its default features it brings rand_core and zeroize, and nothing else.
+kyberlib = { version = "0.0.27", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]

@@ -1,0 +1,16 @@
+#%PAM-1.0
+# Signing in: the rules of the greetd package, and the login password opens the store for saved passwords.
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+auth       optional     pam_gnome_keyring.so
+account    include      system-local-login
+# An expired password is replaced here, and the new one also opens the store.
+# How long it must be stands in /etc/security/pwquality.conf.d/beonux.conf.
+password   requisite    pam_pwquality.so
+password   include      system-local-login
+# It only takes the new password over. Without use_authtok it asks for one itself after two that differ.
+password   optional     pam_gnome_keyring.so use_authtok
+session    include      system-local-login
+session    optional     pam_gnome_keyring.so auto_start

@@ -1,0 +1,58 @@
+--- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
+@@ -267,6 +267,32 @@
+             }
+         }
+ 
++        // Whose password it is, when more than one person uses this computer. A touch chooses someone else.
++        Item {
++            Layout.fillWidth: true
++            Layout.leftMargin: root.showProfileImage && !root.ring ? LockMetrics.avatarSize + Theme.spacingM : 0
++            Layout.preferredHeight: 44
++            visible: (root.host?.multipleUsersAvailable ?? false) && GreeterState.showPasswordInput && GreeterState.username !== ""
++
++            StyledText {
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.verticalCenter: parent.verticalCenter
++                text: GreeterUsersService.displayName(GreeterState.username)
++                color: root.plainColor
++                font.pixelSize: Theme.fontSizeXLarge
++                horizontalAlignment: root.ring ? Text.AlignHCenter : Text.AlignLeft
++                elide: Text.ElideRight
++            }
++
++            MouseArea {
++                anchors.fill: parent
++                enabled: !GreeterState.unlocking
++                cursorShape: Qt.PointingHandCursor
++                onClicked: root.host.returnToUserPicker()
++            }
++        }
++
+         RowLayout {
+             LayoutMirroring.enabled: I18n.isRtl
+             LayoutMirroring.childrenInherit: true
+--- a/quickshell/Modules/Greetd/GreeterContent.qml
++++ b/quickshell/Modules/Greetd/GreeterContent.qml
+@@ -136,7 +136,8 @@
+         return I18n.tr("Awaiting security key authentication");
+     }
+     readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage
+-    readonly property bool autoLoginAvailable: GreetdSettings.rememberLastUser && GreetdSettings.rememberLastSession
++    // Nobody who only stands in front of the computer may choose that it opens without a password.
++    readonly property bool autoLoginAvailable: false
+     readonly property bool multipleUsersAvailable: GreeterUsersService.loaded && GreeterUsersService.users.length > 1
+     // Single-user systems get the picker too when auto-login is available, so the
+     // auto-login toggle lives inside the dropdown instead of floating on its own.
+--- a/quickshell/translations/poexports/fr.json
++++ b/quickshell/translations/poexports/fr.json
+@@ -108,7 +108,7 @@
+     "Login": "Connexion"
+   },
+   "Not listed?": {
+-    "Not listed?": "Non répertorié ?"
++    "Not listed?": "Pas dans la liste ?"
+   },
+   "Password...": {
+     "Password...": "Mot de passe…"

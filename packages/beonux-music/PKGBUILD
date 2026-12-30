@@ -1,0 +1,28 @@
+# Maintainer: Beonux
+pkgname=beonux-music
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Audio Player, the app that plays the music on this computer"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-music"
+license=('MIT OR Apache-2.0')
+depends=('gst-libav' 'gst-plugin-dav1d' 'gst-plugin-va' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'gtk4')
+makedepends=('cargo' 'git' 'make')
+# The programs are stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_music=8a9b37f50cbaea9373e8da30d2ccd954970de971
+source=("music::git+https://github.com/beonux/beonux-music.git#commit=${_music}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/music" rev-parse HEAD)" = "$_music"
+}
+
+build() {
+    make -C "$srcdir/music" app
+}
+
+package() {
+    make -C "$srcdir/music" install DESTDIR="$pkgdir"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/music" "$pkgdir/usr/share/licenses/$pkgname"
+}

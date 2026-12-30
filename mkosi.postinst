@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="${BUILDROOT:?BUILDROOT must be set by mkosi}"
+
+# 1. Enforce memory-safe sudo-rs symlinks (C sudo is omitted from the image)
+if [ -x "${ROOT}/usr/bin/sudo-rs" ]; then
+    ln -sf sudo-rs "${ROOT}/usr/bin/sudo"
+fi
+if [ -x "${ROOT}/usr/bin/visudo-rs" ]; then
+    ln -sf visudo-rs "${ROOT}/usr/bin/visudo"
+fi
+
+# 2. Wire dux-greeter into greetd if present in the image
+if [ -x "${ROOT}/usr/bin/dux-greeter" ]; then
+    mkdir -p "${ROOT}/var/cache/dms-greeter"
+    cp -f "${ROOT}/usr/share/beonux/dms/settings.json" "${ROOT}/var/cache/dms-greeter/settings.json"
+    cp -f "${ROOT}/usr/share/beonux/dms/session.json" "${ROOT}/var/cache/dms-greeter/session.json"
+    cp -f "${ROOT}/usr/share/beonux/theme/dms-theme.json" "${ROOT}/var/cache/dms-greeter/colors.json"
+    chroot "${ROOT}" chown -R greeter:greeter /var/cache/dms-greeter
+    cat >"${ROOT}/etc/greetd/config.toml" <<'EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "dux-greeter --command niri"
+user = "greeter"
+EOF
+fi
+
+# 3. Ensure Beonux CLI & first-login bootstrap are executable + sudoers perms
+chmod 0755 "${ROOT}/usr/libexec/beonux-first-login" "${ROOT}/usr/libexec/beonux-create-account"
+chmod 0440 "${ROOT}/etc/sudoers.d/10-wheel"
+
+mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
+if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
+    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Icon=.*/Icon=beonux-updates/' \
+        -e 's/^Name=.*/Name=Software Update\nName[fr]=Mise à jour logicielle/' \
+        -e 's/^Comment=.*/Comment=Keep Beonux up to date\nComment[fr]=Garder Beonux à jour/' \
+        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
+fi
+
+# 3b. The image ships no account and a locked root. The first account is made
+# at the first start by beonux-create-account, with a password that has already
+# expired, and is the administrator (wheel, through sudo-rs, with its own password).
+if [ -f "${ROOT}/etc/shadow" ]; then
+    sed -i -E 's/^root:[^:]*:/root:!*:/' "${ROOT}/etc/shadow"
+fi
+
+# 3c. A password window that is closed is no wrong password. Without this, five
+# closed windows locked the account for ten minutes. When the package changes
+# the line, the build stops here and a person looks at it.
+if [ -f "${ROOT}/etc/pam.d/system-auth" ]; then
+    sed -i -E 's/^(auth +\[success=1) (default=bad\] +pam_unix\.so)/\1 authtok_err=die \2/' "${ROOT}/etc/pam.d/system-auth"
+    grep -qE '^auth +\[success=1 authtok_err=die default=bad\] +pam_unix\.so' "${ROOT}/etc/pam.d/system-auth"
+fi
+
+# 4. Enable core Beonux systemd services inside the target image
+systemctl --root="${ROOT}" enable \
+    greetd.service \
+    beonux-create-account.service \
+    systemd-networkd.service \
+    systemd-resolved.service \
+    iwd.service \
+    bluetooth.service \
+    nftables.service \
+    apparmor.service \
+    ntpd-rs.service \
+    power-profiles-daemon.service \
+    ananicy-cpp.service \
+    systemd-repart.service
+
+for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/bin/beonux-preview usr/libexec/beonux-preview-reader usr/bin/beonux-video usr/lib/beonux-video/beonux-video-decoder usr/bin/beonux-music usr/lib/beonux-music/beonux-music-decoder usr/lib/beonux-music/beonux-music-reader usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
+    usr/lib/beonux-shell/{shell.qml,DCommon/Widgets/Symbols.js,PLUGINS/BeonuxAI/plugin.json} \
+    usr/share/icons/{beonux,beonux-dark}/index.theme; do
+    test -s "${ROOT}/$file" || { echo "Missing desktop component: $file" >&2; exit 1; }
+done
+# Every basic command is a Rust program that is there, and none is the GNU one.
+for name in "${ROOT}"/usr/bin/{'[',cat,chown,cp,date,install,ln,ls,mkdir,mv,rm,sort,stat,test,uname}; do
+    [[ "$(readlink "$name")" == uu-* && -x "$(dirname "$name")/$(readlink "$name")" ]] \
+        || { echo "Not a program of uutils: ${name#"$ROOT"}" >&2; exit 1; }
+done
+# The shell and the system carry one code name.
+grep -qx Prodigy "${ROOT}/usr/lib/beonux-shell/CODENAME" || { echo "The shell has another code name" >&2; exit 1; }
+systemctl --root="${ROOT}" --global enable beonux-seed-config.service dms.service
+
+# 5. Explicitly disable insecure, redundant, or tty1-conflicting services
+systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@tty1.service systemd-networkd-wait-online.service
+systemctl --root="${ROOT}" set-default graphical.target
+# This timer would download and install a new version by itself. A person starts an update and chooses to keep it.
+systemctl --root="${ROOT}" disable systemd-sysupdate-update.timer
+
+# Boot assessment is required on disk images. Failure must stop the build.
+if [ -f "${ROOT}/usr/lib/systemd/system/systemd-bless-boot.service" ]; then
+    systemctl --root="${ROOT}" enable beonux-health.service beonux-failed-version.service
+fi
+
+# 6. Generate en_GB.UTF-8 and en_US.UTF-8 locales so LC_ALL/LANG never warn
+if [ -f "${ROOT}/etc/locale.gen" ]; then
+    sed -i -E 's/^#(en_GB\.UTF-8 UTF-8|en_US\.UTF-8 UTF-8|fr_FR\.UTF-8 UTF-8|de_DE\.UTF-8 UTF-8|es_ES\.UTF-8 UTF-8|ja_JP\.UTF-8 UTF-8)/\1/' "${ROOT}/etc/locale.gen"
+    chroot "${ROOT}" /usr/bin/locale-gen
+fi
+
+# 7. Write Beonux os-release metadata
+cat >"${ROOT}/usr/lib/os-release" <<EOF
+NAME="Beonux"
+PRETTY_NAME="Beonux Linux"
+ID=beonux
+ID_LIKE=arch
+VERSION_ID="${IMAGE_VERSION:-0.0.1}"
+VERSION="${IMAGE_VERSION:-0.0.1} (Prodigy)"
+VERSION_CODENAME=prodigy
+ANSI_COLOR="38;2;156;162;255"
+HOME_URL="https://beonux.org/"
+DOCUMENTATION_URL="https://github.com/beonux/beonux-core"
+SUPPORT_URL="https://github.com/beonux/beonux-core/issues"
+BUG_REPORT_URL="https://github.com/beonux/beonux-core/issues"
+IMAGE_ID="${IMAGE_ID:-beonux}"
+IMAGE_VERSION="${IMAGE_VERSION:-0.0.1}"
+LOGO=distributor-logo-symbolic
+EOF
+
+# A terminal starts a bash that reads neither /etc/profile nor its folder, and Arch's file for a new person would
+# take "ls" and "grep" back to the old programs.
+echo 'shopt -q login_shell || . /etc/profile.d/90-beonux-rust-userland.sh' >>"${ROOT}/etc/bash.bashrc"
+sed -i -E '/^alias (ls|grep)=/d' "${ROOT}/etc/skel/.bashrc"
+
+# 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
+# packages, no test tools of hwloc and v4l-utils among the apps, and not the
+# web page of CUPS: System Settings has the printers. bottom answers to "top" in
+# the terminal.
+chroot "${ROOT}" /usr/bin/glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+rm -f "${ROOT}/etc/xdg/autostart/arch-update-tray.desktop"
+for app in bottom cups lstopo qv4l2 qvidcap; do
+    if [ -f "${ROOT}/usr/share/applications/$app.desktop" ]; then
+        sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${ROOT}/usr/share/applications/$app.desktop"
+    fi
+done
+
+# 7c. Every app that the launcher shows is in our words and on our tile. Another
+# company's logo goes on the tile unchanged.
+if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
+    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Name=kitty$/Name=Terminal/' \
+        -e 's/^Comment=.*/Comment=Type commands\nComment[fr]=Saisir des commandes/' "${ROOT}/usr/share/applications/kitty.desktop"
+fi
+if [ -f "${ROOT}/usr/share/applications/Alacritty.desktop" ]; then
+    sed -i -e 's/^Comment=.*/Comment=Another terminal, with fewer functions\nComment[fr]=Un autre terminal, avec moins de fonctions/' \
+        "${ROOT}/usr/share/applications/Alacritty.desktop"
+fi
+if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
+    sed -i -e '/^\(Comment\|GenericName\)\[/d' \
+        -e 's/^Comment=.*/Comment=Find and install apps\nComment[fr]=Trouver et installer des applications/' \
+        "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop"
+fi
+python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"
+
+# 7d. Files offers no search over the whole computer: no index service answers it.
+python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
+
+# 7e. Everything in the image has its licence text, which System Settings shows.
+python3 "${SRCDIR}/scripts/licences.py" image "${ROOT}" "${OUTPUTDIR:?OUTPUTDIR must be set by mkosi}/packages.json"
+
+# 7f. systemd takes the public half of our OpenPGP key only in its binary form.
+sed -e '/^-/d' -e '/^$/d' -e '/^=/d' "${ROOT:?}/usr/share/beonux/keys/beonux-release.pub" |
+    base64 -d > "${ROOT:?}/etc/systemd/import-pubring.gpg"
+
+# 8. Look names up through systemd-resolved. The filesystem package ships an
+# empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
+ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"

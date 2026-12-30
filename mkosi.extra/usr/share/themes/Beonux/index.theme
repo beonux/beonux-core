@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Beonux
+Comment=The colours of Beonux for GTK 3 apps
+
+[X-GNOME-Metatheme]
+GtkTheme=Beonux

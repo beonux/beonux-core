@@ -1,0 +1,109 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# Pinned-source reproducible PKGBUILD for dux-greeter (never pulls unverified AUR -bin)
+pkgname=dux-greeter
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Material 3 greetd login greeter from Dux Labs for Wayland compositors"
+arch=('x86_64' 'aarch64')
+url="https://github.com/duxlabs-dev/dux-greeter"
+license=('MIT')
+depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
+makedepends=('git' 'go' 'patch')
+_commit=afa12bf298d96fce4d3111aa435167534d0220a1
+# The shell commit whose icon list and keyboard the login screen shares; its package installs the drawings.
+_shell=a82de80d5905c874105525a1dbec13688525efd6
+source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
+        "beonux-fonts.patch"
+        "sign-in.patch"
+        "symbol.patch"
+        "people.patch"
+        "keys.patch"
+        "symbols.json::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/symbols.json"
+        "Keyboard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/overlay/Keyboard.qml"
+        "TouchBoard.qml::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchBoard.qml"
+        "TouchKeyboard.js::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchKeyboard.js")
+sha256sums=('SKIP'
+            '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
+            '2323dc32911c4d8c429b240f30ddb605112d48ad3ea4888bc02f4ae2b542492b'
+            '425859e2f7779264bd61ab0b6cd1e9a2bb12f7c3d0f8ee8f7f462969ac93a167'
+            'bc7828880b115049a7701bc8186c6124e3c48f74ff2ebca23ef0b7f5ed22ba77'
+            'c02ab69f36e912125e5b7229da78714a6ab1eec00f71c688f0bffa21898518eb'
+            '363adebe4d43e58508c42737e9cc3e2e5a4df49e7e179d6345354d1e0d7c1837'
+            '185a958ef11890aefbf4f72531da42e5ba0cca304de1c2762ab55d32bef19a33'
+            '26fc45b22553170e95da358662f4960e5a8c4ccd6230902277fb81506f5aebec'
+            '9263b57486e675fdab99983ff4447e5486a6b59b644a8bcdde80118aa5a63a0d')
+
+prepare() {
+    cd "${srcdir}/${pkgname}"
+    test "$(git rev-parse HEAD)" = "$_commit"
+    git submodule update --init --recursive
+    # The login screen uses the installed Beonux fonts and icons, so no typeface is bundled.
+    patch -p1 -i "${srcdir}/beonux-fonts.patch"
+    # One account is selected by itself, an expired password is replaced, and a locked account says so.
+    patch -p1 -i "${srcdir}/sign-in.patch"
+    # A person without a picture gets our bare symbol, not one in a circle.
+    patch -p1 -i "${srcdir}/symbol.patch"
+    # The screen names who signs in, and no stranger can choose that it opens without a password.
+    patch -p1 -i "${srcdir}/people.patch"
+    # An empty field sends nothing, and the list of people works by keyboard.
+    patch -p1 -i "${srcdir}/keys.patch"
+    # The weather is off until a person switches it on, as on the desktop: nothing is asked for before anyone signs in.
+    local all=dux-qml-common/DCommon/Common/settings/SharedSettingsSpec.js content=quickshell/Modules/Greetd/GreeterContent.qml
+    test "$(grep -A1 '^    weatherEnabled: {$' "$all" | tail -n 1)" = '        def: true'
+    sed -i '/^    weatherEnabled: {$/,/^    }/s/def: true/def: false/' "$all"
+    grep -q '^        if (weatherInitialized)$' "$content"
+    sed -i '/function initWeatherService/,/return;/s/^        if (weatherInitialized)$/        if (weatherInitialized || !SettingsData.weatherEnabled)/' "$content"
+    # It starts in London, as on the desktop.
+    local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
+    grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
+    sed -i -e 's/def: "New York, NY"/def: "London"/' -e 's/def: "40.7128,-74.0060"/def: "51.5074,-0.1278"/' "$spec"
+    # The hint in an empty field is text: 7 to 1 or more, not the colour of a line.
+    local field=quickshell/Modules/Greetd/GreeterAuthWidget.qml
+    grep -q 'root.contained ? Theme.outline :' "$field"
+    sed -i 's/root.contained ? Theme.outline :/root.contained ? Theme.surfaceVariantText :/' "$field"
+    # The password field has the 13 px corner of our scale, as on the lock screen.
+    grep -q 'radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)' "$field"
+    sed -i 's/radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)/radius: 13/' "$field"
+    # The small lock stands on the tile of Beonux, as on the lock screen: its corner is 0.236 of its side.
+    grep -q '^                    DMaterialShape {$' "$field" && grep -q '^                        shape: root.morphShape$' "$field"
+    sed -i -e 's/^                    DMaterialShape {$/                    Rectangle {/' \
+        -e 's/^                        shape: root.morphShape$/                        radius: width * 0.236/' "$field"
+    # A finger finds each button in the field, which is 55 high.
+    grep -q 'buttonSize: Theme.buttonHeightXS$' "$field"
+    sed -i 's/buttonSize: Theme.buttonHeightXS$/buttonSize: 44/' "$field"
+    # The keyboard for a finger is the one of the desktop, in the person's own layout.
+    cp "${srcdir}/TouchBoard.qml" "${srcdir}/TouchKeyboard.js" quickshell/Common/
+    cp "${srcdir}/Keyboard.qml" dux-qml-common/DCommon/Session/
+    rm dux-qml-common/DCommon/Session/{CustomButtonKeyboard,ExpressiveKeyboardKey}.qml
+    # Bold is the real Bold of our fonts. From 700 on Qt adds a bold of its own to it.
+    local style=dux-qml-common/DCommon/Common/Style.qml
+    grep -q 'Math.min(Font.Black, weight + fontWeight' "$style"
+    sed -i 's/Math.min(Font.Black, weight + fontWeight/Math.min(699, weight + fontWeight/' "$style"
+    rm -r dux-qml-common/DCommon/assets/fonts
+    {
+        printf '.pragma library\nvar symbols = '
+        cat "${srcdir}/symbols.json"
+        printf ';\nfunction path(name) { return Object.prototype.hasOwnProperty.call(symbols, name)'
+        printf ' ? "file:///usr/share/icons/beonux/" + symbols[name] : ""; }\n'
+    } > dux-qml-common/DCommon/Widgets/Symbols.js
+    fetch_go core
+}
+
+build() {
+    cd "${srcdir}/${pkgname}"
+    export CGO_CPPFLAGS="${CPPFLAGS:-}"
+    export CGO_CFLAGS="${CFLAGS:-}"
+    export CGO_CXXFLAGS="${CXXFLAGS:-}"
+    export CGO_LDFLAGS="${LDFLAGS:-}"
+    export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+
+    QTRUNTIME=0 make -C core build
+}
+
+package() {
+    cd "${srcdir}/${pkgname}"
+    install -Dm0755 "core/bin/dms-greeter" "${pkgdir}/usr/bin/dms-greeter"
+    ln -sf dms-greeter "${pkgdir}/usr/bin/dux-greeter"
+    install -Dm0644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" 2>/dev/null || true
+    python3 "$startdir/../../scripts/licences.py" go "$srcdir/dux-greeter/core/cmd/dms-greeter" "$pkgdir/usr/share/licenses/$pkgname"
+}

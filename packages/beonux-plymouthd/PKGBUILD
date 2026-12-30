@@ -1,0 +1,60 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# plymouth 26.134.222, the release in Arch, frees the keyboard of the first screen when the real graphics
+# driver takes over, and tells nobody. The start picture keeps it and plymouthd crashes when the picture
+# ends: beonux-health.service then takes a good system for a faulty one. This is the one library with that
+# repair, beside Arch's package, which stays. Remove this one when Arch ships a release with the repair.
+pkgname=beonux-plymouthd
+pkgver=26.134.222
+pkgrel=1
+pkgdesc="The plymouth library that announces a keyboard that goes away"
+arch=('x86_64' 'aarch64')
+url="https://gitlab.freedesktop.org/plymouth/plymouth"
+license=('GPL-2.0-or-later')
+# The very version: another one may use the library in another way.
+depends=("plymouth=${pkgver}" 'glibc' 'libevdev' 'libxkbcommon' 'systemd-libs')
+makedepends=('git' 'meson' 'patch' 'libevdev' 'libxkbcommon')
+_commit=d15928a8e06c217aad0f2e3579df23fec93dc009
+source=("plymouth::git+${url}.git#commit=${_commit}"
+        "tell-that-a-keyboard-is-gone.patch"
+        "keyboard-test.c"
+        "keyboard.conf")
+sha256sums=('SKIP'
+            '265810edf8e491676f376feb82c3e25082ac878f221156a74abb331092baa4a4'
+            '710dacee2663d88e99b63897eb38f95a58327d761231b98600eca93530fdf765'
+            'd0b89b008aa95ec0426ba57b667a12482851ad6beae06b0bae341ab851b57280')
+_part=src/libply-splash-core
+
+prepare() {
+    cd "$srcdir/plymouth"
+    test "$(git rev-parse HEAD)" = "$_commit"
+    patch -p1 -i "$srcdir/tell-that-a-keyboard-is-gone.patch"
+    # Themes, pictures, scripts and texts are not built, and need further tools.
+    sed -i -E "/^subdir\('(src)'\)/!{/^subdir\(/d}" meson.build
+}
+
+build() {
+    cd "$srcdir/plymouth"
+    # Only what this library needs. The start picture and its drivers are those of Arch's package.
+    meson setup build --prefix=/usr --libdir=lib --buildtype=plain -Dudev=enabled -Dpango=disabled \
+        -Dfreetype=disabled -Dgtk=disabled -Ddrm=false -Ddocs=false -Dsystemd-integration=false
+    meson compile -C build ply-splash-core
+}
+
+check() {
+    cd "$srcdir/plymouth"
+    # shellcheck disable=SC2046 # one word for each option
+    gcc -include build/config.h -I"$_part" -Isrc/libply -o keyboard-test "$srcdir/keyboard-test.c" \
+        $(pkg-config --cflags --libs libudev libevdev xkbcommon) \
+        -Lbuild/"$_part" -Lbuild/src/libply -lply-splash-core -lply -lm
+    LD_LIBRARY_PATH="build/$_part:build/src/libply" ./keyboard-test
+}
+
+package() {
+    install -Dm755 "$srcdir/plymouth/build/$_part/libply-splash-core.so.5" -t "$pkgdir/usr/lib/beonux/plymouth/"
+    local when
+    for when in start poweroff reboot halt kexec; do
+        install -Dm644 "$srcdir/keyboard.conf" "$pkgdir/usr/lib/systemd/system/plymouth-$when.service.d/10-beonux.conf"
+    done
+    install -Dm644 "$srcdir/plymouth/COPYING" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$srcdir/tell-that-a-keyboard-is-gone.patch" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

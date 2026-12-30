@@ -1,0 +1,19 @@
+/* On a computer with a touch screen every control of a GTK 4 app is 44 high from the start: 34 and
+   twice 5 around it. 64-beonux-touch.rules puts this file where gtk.css looks for it. */
+window .navigation-sidebar > row,
+popover modelbutton,
+popover listview > row { min-height: 44px; }
+
+headerbar button,
+windowcontrols > button {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 5px;
+}
+headerbar button.text-button,
+headerbar button.image-text-button { padding: 5px 13px; }
+
+/* This file is a person's own style, so it outranks each app: 34 is not the least height here but the new one, and a
+   button that an app made 55 high became 34. The buttons of beonux-look are 44 already. An app with taller ones says
+   so with the class "own-size". */
+window button:not(.round):not(.plain):not(.main):not(.own-size) { min-height: 34px; }

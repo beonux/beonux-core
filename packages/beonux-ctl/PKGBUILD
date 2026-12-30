@@ -1,0 +1,29 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# The program lives in this repository, so it is built from the files beside this recipe.
+pkgname=beonux-ctl
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Says how this Beonux computer stands, and starts an update"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-core"
+license=('MIT OR Apache-2.0')
+depends=('beonux-system-tools' 'coreutils' 'iproute2' 'systemd' 'util-linux')
+makedepends=('cargo' 'git')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+
+build() {
+    cargo build --release --locked --offline --target-dir "$srcdir/target" \
+        --manifest-path "$startdir/../../cli/beonux-ctl/Cargo.toml"
+}
+
+package() {
+    install -Dm755 "$srcdir/target/release/beonux-ctl" "$pkgdir/usr/bin/beonux-ctl"
+    # The Tab key completes its words. The manual page stays out: the image has no program that shows one.
+    python3 "$startdir/../../scripts/command-files.py" "$srcdir/target/release/beonux-ctl" "$srcdir/command"
+    install -Dm644 "$srcdir/command/bash/beonux-ctl" -t "$pkgdir/usr/share/bash-completion/completions/"
+    install -Dm644 "$srcdir/command/zsh/_beonux-ctl" -t "$pkgdir/usr/share/zsh/site-functions/"
+    install -Dm644 "$srcdir/command/fish/beonux-ctl.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+    install -Dm644 "$startdir/../../LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$startdir/../../cli/beonux-ctl" "$pkgdir/usr/share/licenses/$pkgname"
+}

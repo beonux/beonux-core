@@ -1,0 +1,262 @@
+--- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
+@@ -63,10 +63,29 @@
+         inputField.syncingFromState = false;
+     }
+ 
++    readonly property Item sessions: host?.sessionDropdownItem?.visible ? host.sessionDropdownItem : null
++
++    // After the last control comes the list of people, or the field again when there is one person.
++    function afterLast() {
++        if (pickerAvailable)
++            host.returnToUserPicker();
++        else
++            inputField.forceActiveFocus(Qt.TabFocusReason);
++    }
++
+     function focusInput() {
+-        inputField.forceActiveFocus();
++        if (userPicker.visible)
++            userPicker.forceActiveFocus();
++        else
++            inputField.forceActiveFocus();
+     }
+ 
++    // An empty field sends nothing: PAM would count it as a wrong password, and five lock the account.
++    function submitTyped() {
++        if (GreeterState.passwordBuffer !== "")
++            root.host.startAuthSession(true);
++    }
++
+     onLockHostChanged: {
+         if (!lockHost)
+             return;
+@@ -447,6 +466,7 @@
+                     autoLoginVisible: root.host?.autoLoginAvailable ?? false
+                     autoLoginChecked: root.host?.autoLoginOnSuccess ?? false
+                     manualEntryVisible: true
++                    onVisibleChanged: Qt.callLater(root.focusInput)
+                     onUserSelected: username => root.host.selectUser(username)
+                     onToggleRequested: root.host.userListOpen = !root.host.userListOpen
+                     onAutoLoginToggled: root.host.autoLoginOnSuccess = !root.host.autoLoginOnSuccess
+@@ -550,7 +570,7 @@
+                     font.pixelSize: masked ? (root.contained ? Theme.fontSizeLarge : Theme.fontSizeXLarge) : Theme.fontSizeMedium
+                     font.letterSpacing: dotted ? Theme.spacingXS : 0
+                     keyNavigationTab: tabStartsExternalAuth ? null : (virtualKeyboardButton.visible ? virtualKeyboardButton : (root.host?.sessionDropdownItem ?? inputField))
+-                    keyNavigationBacktab: root.host?.sessionDropdownItem ?? inputField
++                    keyNavigationBacktab: root.pickerAvailable ? null : (root.sessions ?? enterButton)
+                     keyForwardTargets: [inputKeyHandler]
+ 
+                     Item {
+@@ -558,13 +578,28 @@
+ 
+                         Keys.onPressed: event => {
+                             event.accepted = false;
++                            // Back from the password lies the list of people.
++                            if (event.key === Qt.Key_Backtab && root.pickerAvailable && !GreeterState.unlocking) {
++                                root.host.returnToUserPicker();
++                                event.accepted = true;
++                                return;
++                            }
+                             if (event.key === Qt.Key_Tab && inputField.tabStartsExternalAuth && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                                 root.host.startAuthSession(false);
+                                 event.accepted = true;
+                                 return;
+                             }
+-                            if (event.key !== Qt.Key_Escape || !GreeterState.showPasswordInput)
++                            if (event.key !== Qt.Key_Escape)
+                                 return;
++                            // A name typed after "Not listed?": first it goes, then the list comes back.
++                            if (!GreeterState.showPasswordInput) {
++                                if (inputField.text.length > 0)
++                                    inputField.text = "";
++                                else
++                                    root.host.returnToUserListFromManualEntry();
++                                event.accepted = true;
++                                return;
++                            }
+                             if (inputField.text.length > 0) {
+                                 root.clearInput();
+                                 GreeterState.passwordBuffer = "";
+@@ -591,7 +626,7 @@
+                     }
+                     onAccepted: {
+                         if (GreeterState.showPasswordInput) {
+-                            root.host.startAuthSession(true);
++                            root.submitTyped();
+                             return;
+                         }
+                         if (!text.trim())
+@@ -717,7 +752,7 @@
+                     id: virtualKeyboardButton
+ 
+                     Accessible.name: I18n.tr("Keyboard")
+-                    KeyNavigation.tab: root.host?.sessionDropdownItem ?? inputField
++                    KeyNavigation.tab: enterButton
+                     KeyNavigation.backtab: inputField
+                     Keys.onEscapePressed: {
+                         keyboardController.hide();
+@@ -752,8 +787,11 @@
+                 LockActionButton {
+                     id: enterButton
+ 
+-                    focusPolicy: Qt.NoFocus
++                    // A press leaves the keyboard in the field.
++                    focusPolicy: Qt.TabFocus
+                     Accessible.name: I18n.tr("Login")
++                    KeyNavigation.backtab: virtualKeyboardButton
++                    Keys.onTabPressed: root.sessions ? root.sessions.forceActiveFocus(Qt.TabFocusReason) : root.afterLast()
+ 
+                     anchors.right: parent.right
+                     anchors.rightMargin: Theme.spacingXXS
+@@ -762,8 +800,9 @@
+                     buttonSize: Theme.buttonHeightXS
+                     visible: !root.minimal && !root.authenticating && !GreeterState.unlocking && (!root.pickerPhase || GreeterState.showPasswordInput)
+                     onClicked: {
++                        inputField.forceActiveFocus();
+                         if (GreeterState.showPasswordInput) {
+-                            root.host.startAuthSession(true);
++                            root.submitTyped();
+                             return;
+                         }
+                         if (!inputField.text.trim())
+--- a/quickshell/Modules/Greetd/GreeterSessionWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterSessionWidget.qml
+@@ -56,7 +56,7 @@
+         id: sessionDropdown
+         anchors.fill: parent
+         focusReturnTarget: root.authInput
+-        KeyNavigation.tab: root.authInput ?? sessionDropdown
++        Keys.onTabPressed: root.lockHost.pickerAvailable ? root.lockHost.returnToUserPicker() : root.authInput?.forceActiveFocus(Qt.TabFocusReason)
+         KeyNavigation.backtab: root.authInput ?? sessionDropdown
+         text: ""
+         description: ""
+--- a/quickshell/Modules/Greetd/GreeterUserPicker.qml
++++ b/quickshell/Modules/Greetd/GreeterUserPicker.qml
+@@ -16,6 +16,59 @@
+     property bool autoLoginChecked: false
+     property bool manualEntryVisible: false
+ 
++    // The row the keyboard stands on: the people, and after them "Not listed?".
++    property int current: 0
++    readonly property int rows: GreeterUsersService.users.length + (manualEntryVisible ? 1 : 0)
++
++    onExpandedChanged: {
++        const at = GreeterUsersService.users.findIndex(user => user.username === GreeterState.username);
++        current = Math.max(0, at);
++    }
++
++    function choose() {
++        if (current < GreeterUsersService.users.length)
++            userSelected(GreeterUsersService.users[current].username);
++        else
++            manualEntryRequested();
++    }
++
++    function move(by) {
++        if (!expanded)
++            toggleRequested();
++        else if (rows > 0)
++            current = (current + by + rows) % rows;
++        if (current < GreeterUsersService.users.length)
++            userListView.positionViewAtIndex(current, ListView.Contain);
++    }
++
++    Keys.onPressed: event => {
++        switch (event.key) {
++        case Qt.Key_Down:
++        case Qt.Key_Tab:
++            move(1);
++            break;
++        case Qt.Key_Up:
++        case Qt.Key_Backtab:
++            move(-1);
++            break;
++        case Qt.Key_Return:
++        case Qt.Key_Enter:
++        case Qt.Key_Space:
++            if (expanded)
++                choose();
++            else
++                toggleRequested();
++            break;
++        case Qt.Key_Escape:
++            if (expanded)
++                toggleRequested();
++            break;
++        default:
++            return;
++        }
++        event.accepted = true;
++    }
++
+     signal userSelected(string username)
+     signal toggleRequested
+     signal autoLoginToggled
+@@ -23,12 +76,14 @@
+ 
+     readonly property int rowHeight: Theme.listItemHeight
+     readonly property int collapsedBarHeight: Theme.buttonHeightXS
+-    readonly property int actionRowHeight: Theme.menuItemHeight
++    // A finger needs 44.
++    readonly property int actionRowHeight: Math.max(44, Theme.menuItemHeight)
+ 
+     component StateRow: Rectangle {
+         id: stateRow
+ 
+         property bool selected: false
++        property bool focused: false
+         readonly property color contentColor: selected ? Theme.onSecondaryContainer : Theme.surfaceText
+         readonly property color iconColor: selected ? Theme.onSecondaryContainer : Theme.surfaceVariantText
+         default property alias content: rowLayout.data
+@@ -36,6 +91,8 @@
+         signal clicked
+ 
+         width: parent ? parent.width : 0
++        border.width: focused ? 2 : 0
++        border.color: Theme.primary
+         radius: rowArea.pressed ? Theme.cornerRadiusS : Theme.fullRadius(width, height)
+         color: selected ? Theme.secondaryContainer : Theme.withAlpha(Theme.surfaceText, rowArea.pressed ? Theme.stateLayerPressed : (rowArea.containsMouse ? Theme.stateLayerHover : 0))
+ 
+@@ -105,6 +162,17 @@
+         height: collapsedBarHeight
+         visible: !expanded
+ 
++        // The keyboard stands here.
++        Rectangle {
++            anchors.fill: parent
++            anchors.margins: -Theme.spacingS
++            visible: root.activeFocus
++            color: "transparent"
++            radius: 13
++            border.width: 2
++            border.color: Theme.primary
++        }
++
+         RowLayout {
+             anchors.fill: parent
+             spacing: Theme.spacingM
+@@ -159,6 +227,7 @@
+                 width: userListView.width
+                 height: root.rowHeight
+                 selected: GreeterState.username === modelData.username
++                focused: root.activeFocus && root.current === index
+                 onClicked: root.userSelected(modelData.username)
+ 
+                 DCircularImage {
+@@ -181,11 +250,14 @@
+         StateRow {
+             height: root.actionRowHeight
+             visible: root.manualEntryVisible
++            focused: root.activeFocus && root.current === GreeterUsersService.users.length
+             onClicked: root.manualEntryRequested()
+ 
+             DIcon {
+                 Layout.alignment: Qt.AlignVCenter
+-                Layout.leftMargin: Theme.spacingS
++                // Its middle is under that of the pictures, so the words begin under the names.
++                Layout.leftMargin: (Theme.avatarSize - size) / 2
++                Layout.rightMargin: Layout.leftMargin
+                 name: "person_add"
+                 size: Theme.iconSizeMedium
+                 color: Theme.surfaceVariantText

@@ -1,0 +1,88 @@
+name: Draft a release
+
+# A signed tag builds and tests the image again and leaves a draft with every
+# file. Nothing is public after this: the owner signs the list of files with
+# scripts/sign-release.sh and publishes. No key of the owner ever comes here.
+# Started by hand, it does all of this except the draft.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is signed, fits this commit, and the commit is on main
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release.py preflight "$GITHUB_REF_NAME"
+      - id: version
+        run: sed -n 's/^ImageVersion=/version=/p' mkosi.conf >> "$GITHUB_OUTPUT"
+
+  images:
+    needs: preflight
+    uses: ./.github/workflows/build-release.yml
+    permissions:
+      contents: read
+      actions: read # the tests fetch the images that this run built
+    with:
+      version: ${{ needs.preflight.outputs.version }}
+
+  draft:
+    needs: [preflight, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # to make the draft
+      actions: read # to fetch what this run built
+      id-token: write # to say who built it
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the tested files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name beonux-x86-64-v3 --dir files
+          cd files
+          sha256sum --check --quiet SHA256SUMS
+          cp ../KEYS.asc beonux-release.pub
+          # macOS cannot unpack zstd. The app that puts Beonux beside macOS fetches these three.
+          for part in *.usr.*.zst *.usr-verity.*.zst *.usr-verity-sig.*.zst; do
+            zstd -q -dc "$part" | gzip -n > "${part%.zst}.gz"
+          done
+          sha256sum -- * | grep -v ' SHA256SUMS$' > ../SHA256SUMS
+          mv ../SHA256SUMS SHA256SUMS
+      - name: Record which commit and which run made each file
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: files/SHA256SUMS
+      - name: Record the same for the list itself, which the owner signs
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: files/SHA256SUMS
+      - name: Make the draft
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: beonux-core ${{ needs.preflight.outputs.version }}
+        run: |
+          python3 scripts/release.py notes "$GITHUB_REF_NAME" files > notes.md
+          name=$(sed -n 's/^VERSION="[^(]*(\(.*\))"$/\1/p' mkosi.postinst)
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "$TITLE ($name)" --notes-file notes.md files/*

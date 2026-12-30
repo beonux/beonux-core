@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# First-login bootstrap for Beonux user environment:
+# seeds niri, dms, kitty, yazi, starship, fontconfig, gtk, and mise defaults if absent.
+# It applies no one's dotfiles: a person who wants their own runs
+# `beonux-ctl dotfiles <repository>`.
+set -euo pipefail
+
+# The shell watches the folder of Flatpak's apps from its start. Without the folder it would miss the first app that
+# a person installs until the next sign-in.
+mkdir -p \
+    "${HOME}/Applications" \
+    "${HOME}/.config/niri" \
+    "${HOME}/.config/dms" \
+    "${HOME}/.local/state/dms" \
+    "${HOME}/.local/share/flatpak/exports/share/applications" \
+    "${HOME}/.config/kitty" \
+    "${HOME}/.config/mise" \
+    "${HOME}/.config/fontconfig/conf.d" \
+    "${HOME}/.config/gtk-4.0" \
+    "${HOME}/.config/gtk-3.0"
+
+[ -f "${HOME}/.config/niri/config.kdl" ] || \
+    install -Dm0644 /usr/share/beonux/niri/config.kdl "${HOME}/.config/niri/config.kdl"
+
+[ -f "${HOME}/.config/dms/settings.json" ] || \
+    install -Dm0644 /usr/share/beonux/dms/settings.json "${HOME}/.config/dms/settings.json"
+
+[ -f "${HOME}/.local/state/dms/session.json" ] || \
+    install -Dm0644 /usr/share/beonux/dms/session.json "${HOME}/.local/state/dms/session.json"
+
+[ -f "${HOME}/.config/kitty/kitty.conf" ] || \
+    install -Dm0644 /usr/share/beonux/kitty/kitty.conf "${HOME}/.config/kitty/kitty.conf"
+
+# kitty reads these by itself and follows light and dark. They point at our files, so that an update of the
+# image reaches them. Neovim takes its light or dark from the terminal. The shell asks for dark by name, and
+# says "no preference" when it is light.
+for theme in "dark:kitty-beonux" "no-preference:kitty-beonux-light" "light:kitty-beonux-light"; do
+    file="${HOME}/.config/kitty/${theme%%:*}-theme.auto.conf"
+    [ -e "$file" ] || ln -sfn "/usr/share/beonux/theme/${theme#*:}.conf" "$file"
+done
+
+[ -f "${HOME}/.config/yazi/theme.toml" ] || \
+    install -Dm0644 /usr/share/beonux/yazi/theme.toml "${HOME}/.config/yazi/theme.toml"
+
+[ -f "${HOME}/.config/starship.toml" ] || \
+    install -Dm0644 /usr/share/beonux/theme/starship.toml "${HOME}/.config/starship.toml"
+
+[ -f "${HOME}/.config/mise/config.toml" ] || \
+    install -Dm0644 /usr/share/beonux/mise/config.toml "${HOME}/.config/mise/config.toml"
+
+[ -f "${HOME}/.config/tealdeer/config.toml" ] || \
+    install -Dm0644 /usr/share/beonux/tealdeer/config.toml "${HOME}/.config/tealdeer/config.toml"
+
+[ -f "${HOME}/.config/fontconfig/conf.d/60-beonux.conf" ] || \
+    install -Dm0644 /etc/fonts/conf.d/60-beonux.conf "${HOME}/.config/fontconfig/conf.d/60-beonux.conf"
+
+# Without a file of their own, a person's first Terminal opens with a questionnaire of zsh.
+[ -e "${HOME}/.zshrc" ] || \
+    echo '# Your own settings for the terminal. Beonux has set up the rest in /etc/zsh/zshrc.' > "${HOME}/.zshrc"
+
+# One line that names our file, so that an update of the image reaches it.
+[ -f "${HOME}/.config/gtk-4.0/gtk.css" ] || \
+    echo '@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");' > "${HOME}/.config/gtk-4.0/gtk.css"
+
+[ -f "${HOME}/.config/gtk-4.0/settings.ini" ] || \
+    install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-4.0/settings.ini"
+
+# GTK 3 would stay dark in light mode with the line that asks for dark. The shell names the theme instead.
+[ -f "${HOME}/.config/gtk-3.0/settings.ini" ] || \
+    grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
+        > "${HOME}/.config/gtk-3.0/settings.ini"
+
+# On a USB key the launcher and the welcome window offer to install Beonux. An installed system is always encrypted,
+# and a key never is, so that tells them apart. Only an administrator may install.
+installer="${HOME}/.local/share/applications/org.beonux.Install.desktop"
+case "$(findmnt --noheadings --output SOURCE / || true)" in
+    /dev/mapper/*) rm -f "$installer" ;;
+    /dev/*)
+        if id -nG | grep -qw wheel; then
+            install -Dm0644 /usr/share/beonux/install/org.beonux.Install.desktop "$installer"
+        fi
+        ;;
+esac
+
+# Optional default Flathub app (Chrome) — strictly opt-in
+# so first login produces zero unsolicited outbound network traffic by default.
+if { [ "${BEONUX_INSTALL_DEFAULT_FLATPAKS:-0}" = "1" ] || [ -f "${HOME}/.config/beonux/enable-flathub-apps" ]; } \
+    && command -v flatpak >/dev/null 2>&1 \
+    && curl -sf --max-time 3 https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1; then
+    (
+        # The image has Flathub for everybody. A second one of the person's own would leave every later install without
+        # an answer to which of the two is meant.
+        for app_id in com.google.Chrome; do
+            if ! flatpak info "$app_id" >/dev/null 2>&1; then
+                flatpak install --system -y --noninteractive flathub "$app_id" || true
+            fi
+        done
+    ) >/dev/null 2>&1 &
+fi

@@ -1,0 +1,3 @@
+# Let answers about printers in. close.nft takes this back.
+flush chain inet filter printers
+add rule inet filter printers ip ttl 255 udp sport 5353 udp dport 5353 accept

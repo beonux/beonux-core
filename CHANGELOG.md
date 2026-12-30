@@ -1,0 +1,98 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [0.0.1] - Unreleased
+
+- The modern tools answer to `ls`, `grep` and the others in every bash too. `man` and `help` show examples for a command. Alacritty has the colours and the font of Terminal, and no longer hides the first letters.
+- A new terminal asks no server for tools for developers. You add them yourself, with `mise use`.
+- The parts for signing in with a security key or a fingerprint are in the image. Nothing asks for either yet.
+- `make check` tries the 62 kept inputs of the fuzzers again, in under three seconds and without a fuzzer. There were 9 of them.
+- Every decision of the plan leads to a page that gives its reason and its price.
+- A second image is built, for Macs with an M1 or M2 chip. It has not started on a real Mac yet.
+- The play key starts a song again that has played to its end.
+- A film keeps its size when it is carried to a smaller screen and back.
+- Audio Player makes, sorts, saves and opens playlists.
+- Every image trusts the two keys that sign the updates of Beonux, and the test of the image proves it.
+- An image that does not start with Secure Boot is a failed image.
+- Every text of the desktop that came new from Dux Shell is there in French.
+- The window of a film fits the screen it opens on, also with two screens of different size. Subtitles and sound tracks have a button.
+- The keys for updates are stronger: ML-DSA-87 beside Ed25519, made by one script, with a password that is slow to guess.
+- An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It may also ask to click and type; the person can let it look only, and terminals, System Settings and password windows stay closed to it. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
+- Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
+- A text file opens in a window of the Notepad, not in Neovim. Neovim is in "Open With".
+- The automatic place of the weather follows a time zone changed in System Settings, and nobody is asked for its name.
+- A text from the clipboard history keeps its bold and its links.
+- GNOME's windows for files and sharing are out of the image. Those of GTK and wlroots do the work.
+- The sign-in screen asks nobody for anything. It fetched the weather of London before anyone had signed in.
+- The sign-in test of the image locks the screen, tries a wrong password, which must not open it, and then the right one.
+- Video Player is there, and films open in it from Files. Its window has the shape of the film.
+- One click on the bell of a new message keeps its app quiet for an hour.
+- A build without a profile makes the `x86-64-v3` image, the one that is tested. It was the one for Zen 4.
+- WebP and SVG pictures open in Chrome. The apps that were named for them are not in Beonux.
+- While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
+- The window of Video Player takes the shape of the film, without black bars.
+- Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
+- `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it.
+- Two services for homes that can be carried away no longer run: nothing used them.
+- `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and its updates check both signatures. The shell script is gone.
+- On a touch screen, buttons that an app made taller keep their height.
+- A new version that did not start well is remembered: Beonux says which one it was, does not offer it again, and offers the one after it.
+- System Settings notices a screen that is plugged in or out while its page Displays is open.
+- Audio Player opens songs. Media keys and the bar do not reach it yet.
+- The inventory beside each image names the maker, licences, website and size of every package.
+- The proof of the way back describes the health check that is really used.
+- The page on architecture is a map now: which programs run, as whom, what they talk to and which trusts which.
+- The print window lists printers and "Print to File". "Print to LPR", a second way to the same printers, is gone.
+- The window "The desktop stopped" opens only when Beonux has given up. One stop, or a slow end, opened it over a desktop that worked.
+- When the desktop stops five times in two minutes, a window says so and offers to start it again, to go back to the version before or to restart the computer. It was started again for ever.
+- The sign-in test of the image opens the list of everyone whose work is in Beonux, and proves that it heard which names the system looks up. An empty list could have meant that nobody listened.
+- Nobody on the internet is asked where the computer is. The weather and the evening colours take the city of the time zone.
+- The keys for the light of the keyboard work, also on the lock screen. Nothing was bound to them. Not tried on a real keyboard yet.
+- The image proves that the notepad takes letters at once when it opens.
+- Everything in Beonux comes with its licence, also the libraries inside our own programs: each package, library and wallpaper is listed with the text that a person can read without a network. An image with one text missing is not built.
+- System Settings has a page About: everyone whose work is in Beonux, with the whole text of every licence, without a network. An image with one text missing is not built.
+- The licences of xz, systemd and others are in the image. They were links into manuals that the image leaves out.
+- An update needs two signatures: OpenPGP, and ML-DSA, which a quantum computer cannot forge. With a wrong one nothing is installed, and the window for updates says why.
+- Passkeys: on a computer with a security chip (TPM 2.0), Beonux keeps passkeys for websites itself. System Settings shows and erases them.
+- Windows that ask for a password stay out of shared screens and of pictures of the screen, always.
+- Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB key ([guide](docs/MAC.md)). Not tried on such a Mac yet.
+- Windows that ask for a password are never seen by others while you share the screen.
+- Tab reaches every control of System Settings, and the sign-in test of the image looks at that.
+- 0.0.1 has no date any more: it comes out when everything in the plan is ready.
+- A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
+- The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).
+- Preview is new: it opens pictures, also the photos of phones (HEIC), and PDF files, says what they are, and prints them. It cannot fill in forms yet. Papers can, and is one click away in the store.
+- Six new wallpapers come with the system: Balloon, Peak, Peacock, Golden light, Boat and Jetty, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.
+- Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
+- Tests read every settings file of the image, and hold the firewall, the kernel's protection and the choice of keys for SSH. They used to check copies in another repository.
+- At the sign-in screen Tab goes round every button with one account too, and Escape leads from the field for a name back to the list of people.
+- The list of people at the sign-in screen works by keyboard: the arrows, Return and Escape. Tab reaches it after the password and the keyboard button, Shift and Tab at once. Its last row is 44 high, enough for a finger.
+- A laptop on battery turns its screen off after 5 minutes and sleeps after 15. Both were "Never".
+- Files no longer offers "Search Everywhere", which found nothing. Searching inside a folder stays.
+- Every colour of the terminal can be read, in both looks: 7 to 1 on its ground. The prompt had the colours of the dark look on the light one. The text editor's default colours reach it too; a colour scheme that a person chose stays.
+- The installer takes a "yes" for a yes when it asks whether the letters came out right, and says when it asks again.
+- The assistant knows more ways to ask what Beonux sends over the internet.
+- A tap on an app in the launcher starts it. It opened the menu of the right button.
+- The keyboard of the screen no longer rises into a picture of the screen.
+- System Settings says which keyboard the sign-in screen keeps when the password question is closed, and a search in a long list says when nothing matches.
+- Hold half as much memory in the window manager after signing in again: large pages of memory only where a program asks for them.
+- What lies behind the bar, the Dock and the menus is soft, like frosted glass.
+- The installer asks for the password itself, in English or French, and sudo adds no words of its own. After three wrong ones it says that nothing was changed.
+- The window that asks for a file starts in the home folder, and has larger lines and buttons on a computer with a touch screen.
+- The control centre has a tile for a picture of the screen, and every tile says its name.
+- The installer says when Beonux is on a disk already and its recovery key was not confirmed. Stopping it at the password no longer says that Beonux is installed.
+- What is typed right after Super and Space reaches the launcher. The first letters went to the window in use.
+- The launcher knows the assistant. The image had it in a folder where the shell did not look; the test of the image asks for it now.
+- Super with S, Z, A, F and X reaches the text editor and nothing else in the terminal, where it would paste, scroll or move a window.
+- With more than one person the sign-in screen names who signs in, and a touch on the name chooses someone else. Its box for an automatic sign-in, which did nothing, is gone.
+- The installer writes the disk in a unit of the system. Closing its window, or a terminal that fails, left half a system on the disk and said nothing. A dot every three seconds shows that it works.
+- The installer says the truth when it is stopped: that nothing was changed, or that Beonux is installed and the recovery key was not confirmed.
+- The launcher shows the first apps that a person installs without starting again.
+- A held key repeats after 400 ms, no longer 250.
+- Nothing stops the installer while it writes the disk: Control and C left a half-written disk and no word about it. Before that, its window says that nothing was changed. Its lines break between words, and its French is whole.
+- Start sooner: the first stage leaves out 19,829 files of documentation that were unpacked at every start, and the rules of AppArmor are translated once and then kept.
+- Write the name Beonux one way in every page, and check it with the other tests.
+- In the terminal a command with options, such as `cat -v`, `ps aux` or `find . -name`, runs the program that it names. The modern tools, which do not know those options, answer the plain commands.
+- Make lines, buttons and menus of GTK apps large enough for a finger on a computer with a touch screen.
+- Measure every Python script, also the ones that a test starts, and run each of their lines in a test. The scripts that test the image are run against a stand-in for QEMU.

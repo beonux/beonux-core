@@ -1,0 +1,2 @@
+# An input of a fuzzer is kept byte by byte, line ends too.
+fuzz/corpus/** -text

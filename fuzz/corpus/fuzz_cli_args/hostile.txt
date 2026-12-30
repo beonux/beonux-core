@@ -1,0 +1,2 @@
+status [2J
+--json --json --lang ../../en

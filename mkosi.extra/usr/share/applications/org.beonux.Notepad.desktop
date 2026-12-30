@@ -1,0 +1,11 @@
+[Desktop Entry]
+# A text file opens in a window of the notepad. The launcher has the notepad itself.
+Type=Application
+Name=Notepad
+Name[fr]=Bloc-notes
+Comment=Write and change text files
+Comment[fr]=Écrire et modifier des fichiers texte
+Exec=dms ipc call notepad editFile %f
+Icon=accessories-text-editor
+NoDisplay=true
+MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/json;application/toml;application/yaml;

@@ -1,0 +1,7 @@
+# mise keeps tools for developers in your own folder. Nothing is fetched until you ask, for example:
+#   mise use --global node@lts
+
+[settings]
+idiomatic_version_file_enable_tools = ["rust", "node", "python", "go"]
+paranoid = true
+status = { missing_tools = "if_other_versions_installed", show_env = false, show_tools = false }

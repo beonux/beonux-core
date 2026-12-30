@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+cff-version: 1.2.0
+title: beonux-core
+message: >-
+  If you use this software in research or development, please cite it using
+  these metadata.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/beonux/beonux-core
+url: https://beonux.com
+abstract: >-
+  The system image of Beonux, a Linux desktop with a read-only system, two
+  copies of it for safe updates, and an installer. It holds the image, its
+  installer and the tests that start each built image.
+keywords:
+  - linux
+  - desktop
+  - immutable
+  - dm-verity
+license: Apache-2.0 OR MIT
+version: 0.0.1

@@ -1,0 +1,37 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# The start screen, which also asks for the passphrase of the disk, and the one typeface it needs.
+# The initrd holds the font alone: beonux-fonts, with its languages and emoji, would slow every start.
+pkgname=('beonux-plymouth' 'beonux-plymouth-font')
+pkgver=0.0.1
+pkgrel=1
+arch=('any')
+url="https://github.com/beonux/beonux-plymouth"
+license=('MIT')
+makedepends=('git' 'make')
+_plymouth=7eb9dd2d422b974770c3c61cddf00cd778bf5c19
+_fonts=09ff37a61068002a93331871e0733e0f6a3c1bca
+source=("plymouth::git+https://github.com/beonux/beonux-plymouth.git#commit=${_plymouth}"
+        "fonts::git+https://github.com/beonux/beonux-fonts.git#commit=${_fonts}")
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/plymouth" rev-parse HEAD)" = "$_plymouth"
+    test "$(git -C "$srcdir/fonts" rev-parse HEAD)" = "$_fonts"
+    (cd "$srcdir/fonts/fonts" && sha256sum --quiet -c SHA256SUMS)
+}
+
+package_beonux-plymouth() {
+    pkgdesc="The start screen of Beonux"
+    depends=('plymouth')
+    make -C "$srcdir/plymouth" install DESTDIR="$pkgdir"
+}
+
+package_beonux-plymouth-font() {
+    pkgdesc="Beonux Sans alone, for the start screen in the initrd"
+    license=('OFL-1.1')
+    # Plymouth asks for adwaita-fonts by name. This takes its place, as beonux-fonts does in the system.
+    provides=('adwaita-fonts')
+    conflicts=('adwaita-fonts' 'beonux-fonts')
+    install -Dm644 "$srcdir/fonts/fonts/beonux-sans/beonux-sans.ttf" -t "$pkgdir/usr/share/fonts/beonux-sans/"
+    install -Dm644 "$srcdir/fonts/fonts/beonux-sans/OFL.txt" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

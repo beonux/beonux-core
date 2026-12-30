@@ -1,0 +1,37 @@
+# Beonux systemd service presets (applied automatically by mkosi and systemd-firstboot)
+enable beonux-create-account.service
+enable beonux-mac-files.service
+enable beonux-passkey.service
+enable greetd.service
+enable systemd-networkd.service
+enable systemd-resolved.service
+enable iwd.service
+enable bluetooth.service
+enable nftables.service
+enable apparmor.service
+enable ntpd-rs.service
+enable power-profiles-daemon.service
+enable ananicy-cpp.service
+enable systemd-bless-boot.service
+enable beonux-health.service
+enable beonux-failed-version.service
+enable systemd-repart.service
+enable cups.socket
+enable cups.path
+
+disable getty@tty1.service
+disable systemd-timesyncd.service
+disable systemd-networkd-wait-online.service
+disable sshd.service
+# A person starts an update; nothing installs one by itself.
+disable systemd-sysupdate-update.timer
+disable systemd-sysupdate-reboot.timer
+# The socket starts the print service when something is printed.
+disable cups.service
+disable avahi-daemon.service
+disable avahi-daemon.socket
+# Homes that a person can carry to another computer come after 0.0.1. Nothing uses these until then.
+disable systemd-homed.service
+disable systemd-homed-activate.service
+disable systemd-nsresourced.service
+disable systemd-nsresourced.socket

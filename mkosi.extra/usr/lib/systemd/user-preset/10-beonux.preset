@@ -1,0 +1,31 @@
+# llama.cpp's package starts a web server for every account, without a key and
+# open to any web page. beonux-ai.service is the one we offer.
+disable llama-server.service
+
+# beonux is updated as a whole image, not by package.
+disable arch-update.timer
+
+# podman starts when it is used, through podman.socket.
+disable podman.service
+disable podman-auto-update.service
+disable podman-auto-update.timer
+
+# The app store starts when it is opened, so signing in contacts nobody.
+disable io.github.kolunmi.Bazaar.service
+
+# The store for saved passwords starts when a person signs in, through its
+# socket, and not for the login screen.
+disable gnome-keyring-daemon.service
+
+# Comes with gnome-keyring and would take over SSH_AUTH_SOCK from the person's own agent.
+disable gcr-ssh-agent.socket
+disable gcr-ssh-agent.service
+
+# These would start at every sign-in, for nobody: a filter for sound without a
+# setting, a door to security chips for other computers, and two helpers for
+# containers that podman itself leaves off.
+disable filter-chain.service
+disable p11-kit-server.service
+disable p11-kit-server.socket
+disable podman-restart.service
+disable podman-clean-transient.service

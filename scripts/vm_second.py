@@ -1,0 +1,65 @@
+"""The two signatures of an update (D136): each one alone is not enough.
+
+The second one is ML-DSA. The computer of the test may have an OpenSSL without
+it, so the image itself makes the throwaway keys and signs.
+"""
+import base64
+import hashlib
+from pathlib import Path
+
+from vm_machine import Failure
+
+KEYS = Path(__file__).resolve().parents[1] / "mkosi.extra/usr/share/beonux/keys"
+
+TRUST = ("cd /run && umask 077 && openssl genpkey -algorithm ML-DSA-87 -out second-{0} 2>/dev/null && mkdir -p /etc/beonux && "
+         "openssl pkey -in second-{0} -pubout -out /etc/beonux/update-key.pem")
+SIGN = ("cd /run && echo {1} | base64 -d > second-list && openssl pkeyutl -sign -inkey second-{0} -rawin -in second-list "
+        "-pkeyopt context-string:beonux-update -out second-signature && base64 -w0 second-signature")
+
+
+def expect_owner_keys(machine):
+    """The image trusts the two keys of the owner, and says so in the form that each updater reads."""
+    lines = (KEYS / "beonux-release.pub").read_text(encoding="utf-8").splitlines()
+    ring = base64.b64decode("".join(line for line in lines if line and line[0] not in "-="))
+    second = (KEYS / "update-key.pem").read_bytes()
+    for data, path in ((ring, "/etc/systemd/import-pubring.gpg"), (second, "/usr/share/beonux/keys/update-key.pem")):
+        machine.run(f"echo '{hashlib.sha256(data).hexdigest()}  {path}' | sha256sum --check --quiet")
+
+
+def sign_again(machine, site, name):
+    """Put the second signature on the list of files, with the key of this name."""
+    words = base64.b64encode((site / "SHA256SUMS").read_bytes()).decode()
+    (site / "SHA256SUMS.mldsa").write_bytes(base64.b64decode(machine.run(SIGN.format(name, words))))
+
+
+def offer_signed(machine, release):
+    """Offer an update that the machine accepts: it trusts both throwaway keys, and both signed."""
+    release.offer(machine, release.sign("trusted"))
+    machine.run(TRUST.format("trusted"))
+    sign_again(machine, release.site, "trusted")
+
+
+def expect_refused(machine, slots, signer, reason):
+    """Nothing is installed, and the answer says why."""
+    before = slots(machine)
+    status, output = machine.try_run("beonux-update --try-once", 600)
+    if status == 0 or slots(machine) != before:
+        raise Failure(f"An update signed by {signer} was not refused:\n{output}")
+    if reason not in output or "in the future" in output:
+        raise Failure(f"The update was refused, but not for its signature:\n{output}")
+    print(f"Refused an update signed by {signer}")
+
+
+def expect_two_signatures(machine, release, slots):
+    """A stranger's first signature is refused, and a stranger's second one. Afterwards both are right."""
+    for name in ("stranger", "trusted"):
+        machine.run(TRUST.format(name))
+    trusted = release.sign("trusted")
+    release.sign("stranger")
+    release.offer(machine, trusted)
+    sign_again(machine, release.site, "trusted")
+    expect_refused(machine, slots, "a stranger", "No public key")
+    release.offer(machine, release.sign("trusted-again"))
+    sign_again(machine, release.site, "stranger")
+    expect_refused(machine, slots, "a stranger the second time", "the second signature is not right: ")
+    sign_again(machine, release.site, "trusted")

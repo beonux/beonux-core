@@ -1,0 +1,23 @@
+# Maintainer: Beonux
+pkgname=beonux-ai
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="The offline assistant of Beonux, off until you turn it on"
+arch=('any')
+url="https://github.com/beonux/beonux-ai"
+license=('MIT OR Apache-2.0')
+depends=('bash' 'python' 'systemd')
+makedepends=('git' 'make')
+_ai=881650b9c03bba1abf8aa90020a62183869eba16
+source=("ai::git+https://github.com/beonux/beonux-ai.git#commit=${_ai}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/ai" rev-parse HEAD)" = "$_ai"
+}
+
+# The plugin goes into the folder of the shell, /usr/lib/beonux-shell/PLUGINS.
+package() {
+    make -C "$srcdir/ai" install DESTDIR="$pkgdir"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/ai/LICENSE" "$srcdir/ai/LICENSES/"{Apache-2.0,MIT}.txt
+}
