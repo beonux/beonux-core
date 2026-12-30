@@ -107,7 +107,8 @@ jobs:
           manifests=(*.manifest)
           [[ ${#manifests[@]} -eq 1 ]]
           stem="${manifests[0]%.manifest}"
-          python3 ../scripts/image-sbom.py "$stem.manifest" "$stem.cdx.json"
+          python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json"
+          rm packages.json
           test -s "$stem.raw.zst"
           test -s "$stem.efi"
           disk=$(mktemp "$RUNNER_TEMP/beonux-layout.XXXXXX")

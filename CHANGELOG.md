@@ -25,6 +25,8 @@ All notable changes to this project will be documented in this file.
 - On a touch screen, buttons that an app made taller keep their height.
 - A new version that did not start well is remembered: Beonux says which one it was, does not offer it again, and offers the one after it.
 - System Settings notices a screen that is plugged in or out while its page Displays is open.
+- The inventory beside each image names the maker, licences, website and size of every package.
+- The proof of the way back describes the health check that is really used.
 - The page on architecture is a map now: which programs run, as whom, what they talk to and which trusts which.
 - The print window lists printers and "Print to File". "Print to LPR", a second way to the same printers, is gone.
 - The window "The desktop stopped" opens only when Beonux has given up. One stop, or a slow end, opened it over a desktop that worked.

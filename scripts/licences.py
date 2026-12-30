@@ -4,7 +4,8 @@
 `rust DIR OUT` and `go DIR OUT` collect the licences of the libraries inside one of our
 programs while it is packaged: their texts go to OUT/texts, and OUT/parts.tsv lists them.
 `image ROOT` then lists everything in a finished system in usr/share/beonux/attributions.tsv,
-which System Settings shows. It stops the build when something has no licence text, so what
+which System Settings shows. With a file as OUT it writes there what pacman knows of each package,
+for the inventory beside the image (image-sbom.py). It stops the build when something has no licence text, so what
 the list says can always be read on the computer itself.
 """
 import argparse
@@ -198,6 +199,25 @@ def packages(root, lost):
         yield row("package", name, about["VERSION"][0], shown(licences), address, "", places)
 
 
+def maker(name, packager):
+    """Who built a package: us, CachyOS or Arch Linux. Empty when its own record does not say."""
+    if (OURS.parent / "packages" / name).is_dir():
+        return "beonux"
+    return next((who for who, mark in (("cachyos", "cachyos"), ("arch", "@archlinux.org")) if mark in packager.lower()), "")
+
+
+def facts(root):
+    """What pacman knows of each package. `known` are the names of licences that SPDX has a text for."""
+    common = {path.stem for path in (root / LICENCES / "spdx").rglob("*.txt")}
+    for description in sorted((root / "var/lib/pacman/local").glob("*/desc")):
+        about = {name: lines for name, lines in fields(description.read_text(encoding="utf-8")).items() if lines}
+        first = {name: lines[0] for name, lines in about.items()}
+        said = [OLD.get(name, name) for name in about.get("LICENSE", []) if name not in NOT_TAKEN]
+        yield {"name": first["NAME"], "version": first["VERSION"], "address": first.get("URL", ""),
+               "size": int(first.get("SIZE", 0)), "maker": maker(first["NAME"], first.get("PACKAGER", "")),
+               "licences": said, "known": [name for name in said if set(names_in(name)) <= common]}
+
+
 def parts(root, lost):
     """One line for each library inside our own programs."""
     lines = {}
@@ -246,6 +266,8 @@ def main(words):
     if asked.what == "image":
         to = asked.folder / "usr/share/beonux/attributions.tsv"
         lines = image(asked.folder)
+        if asked.out:
+            asked.out.write_text(json.dumps(list(facts(asked.folder)), indent=1) + "\n", encoding="utf-8")
     else:
         to = asked.out / "parts.tsv"
         lines = list({"rust": rust, "go": go}[asked.what](asked.folder, asked.out))

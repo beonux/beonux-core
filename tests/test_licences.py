@@ -129,6 +129,28 @@ class Licences(unittest.TestCase):
         self.assertEqual(rows[0][6], "spdx/GPL-3.0-only.txt spdx/exceptions/Linux-syscall-note.txt spdx/MIT.txt")
         self.assertEqual(rows[1][6], "spdx/LGPL-3.0-only.txt spdx/GPL-3.0-only.txt")
 
+    def test_the_inventory_hears_who_built_a_package(self):
+        """Our own by its recipe, the others by the person who packed them."""
+        for name, packager in (("beonux-ctl", "Unknown Packager"), ("glibc", "CachyOS <admin@cachyos.org>"),
+                               ("acl", "Ada <ada@archlinux.org>"), ("x", "Somebody")):
+            self.package(name, "MIT")
+            with (self.root / f"var/lib/pacman/local/{name}-1/desc").open("a", encoding="utf-8") as file:
+                file.write(f"%PACKAGER%\n{packager}\n\n%SIZE%\n42\n\n")
+        out = self.root / "packages.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            licences.main(["image", str(self.root), str(out)])
+        told = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual({part["name"]: part["maker"] for part in told},
+                         {"beonux-ctl": "beonux", "glibc": "cachyos", "acl": "arch", "x": ""})
+        self.assertEqual(told[0], {"name": "acl", "version": "1-1", "address": "https://example.org", "size": 42,
+                                   "maker": "arch", "licences": ["MIT"], "known": ["MIT"]})
+
+    def test_the_inventory_knows_which_licences_have_a_name(self):
+        """A name that SPDX does not have stays a word, and a combined one needs all its parts."""
+        self.package("a", "GPL3", "MIT OR Unheard-1.0", "LicenseRef-Qt-Commercial")
+        told, = licences.facts(self.root)
+        self.assertEqual((told["licences"], told["known"]), (["GPL-3.0-only", "MIT OR Unheard-1.0"], ["GPL-3.0-only"]))
+
     def test_a_text_that_lies_only_with_the_manual_is_kept(self):
         """The image leaves the manuals out."""
         self.package("acl", "Strange")
