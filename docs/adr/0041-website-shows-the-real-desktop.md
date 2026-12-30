@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-28
-- Plan: D92
+- Plan: D92, D234
 
 ## Context
 
@@ -14,7 +14,7 @@ It shows the laptop behind a row of windows. The owner corrected the first answe
 
 ## Consequences
 
-- The pictures are taken again once the image is ready.
+- The pictures are taken again once the image is ready. No drawing stands in for them on the first day.
 - The website itself waits for the signed image ([the release](0037-release-when-everything-is-ready.md)).
 
 ## Evidence

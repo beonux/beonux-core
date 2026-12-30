@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-30
-- Plan: D33, D103, D149, D158, D193, D194, D198
+- Plan: D33, D103, D149, D158, D193, D194, D198, D232, D233
 
 ## Context
 
@@ -16,6 +16,8 @@ Approved are `petitcarnets` for our tools in the terminal, never in a core; `sof
 
 - `beonux-t2bce` was approved too and turned out not to be needed.
 - `gst-plugins-ugly` is not taken, so .wmv and .wma do not open.
+- The help pages of the tldr project (CC BY 4.0) come into the image as texts, named in Attributions.
+- The package files that went into a release are kept beside our build, because Arch removes old versions.
 - An approval covers the package that it names and nothing else.
 
 ## Evidence

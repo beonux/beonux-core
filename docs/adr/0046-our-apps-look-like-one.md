@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-30
-- Plan: D199, D200, D201, D214, D215, D220, D224, D225
+- Plan: D199, D200, D201, D214, D215, D220, D224, D225, D227, D229, D230, D231
 
 ## Context
 
@@ -19,6 +19,7 @@ Every app of ours has its menu under the "b" in the top left corner. The two pla
 - What they do is known from macOS; the design, the icons and the code are ours.
 - The calendar keeps its events on the computer and does not follow an account.
 - No skin of somebody else is shipped.
+- An app that is not good enough by the last test waits for the next version.
 
 ## Evidence
 

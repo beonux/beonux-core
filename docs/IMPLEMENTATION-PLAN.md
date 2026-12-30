@@ -50,12 +50,12 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 The night of 29 to 30 December brought Video Player and Audio Player, the page About with every licence, agents that ask before they see the screen, a window that says when the desktop stopped, and one style for all our apps. Images 204, 207, 209 and 211 passed every test, the last in CI run 52688150887: sign-in, two screens with agents, films and songs, starts, an app from Flathub, update, trial, rollback, tampering, installation and Secure Boot with a throwaway key. Image 210 passed all but one line: with a newer Video Player a film opened too small when a second, smaller screen was there. So 0.0.1 keeps the Video Player of image 209, and the newer one, with subtitles, is work for the day (F388). Images 200 to 203 each failed in one or two jobs: a sign-in screen that showed the weather although it is off, a city's name that was asked for on the internet, and faults of the tests. Nothing is released yet.
 
-The day brought ten small tools under their usual names, the page Apps, the general part of the owner's dotfiles for everybody, a list of what agents did, the record of who built a release, and signing a release from KeePassXC. The image for ARM reached the desktop in a virtual machine on a Mac, with a borrowed kernel. The owner decided D199 to D225, among them three small apps of our own. Image 0.0.1-dev.234 (`16ef191`, CI run 52771532863) passed all ten tests: 2.4 to 2.5 s from the password to the desktop, 753 MB used. The image before it did not: Preview ended once with SIGABRT, which is repaired (F421). Nothing of today has been started on a real computer.
+The day brought ten small tools under their usual names, the page Apps, the general part of the owner's dotfiles for everybody, a list of what agents did, the record of who built a release, and signing a release from KeePassXC. The image for ARM reached the desktop in a virtual machine on a Mac, with a borrowed kernel. The owner decided D199 to D235: among them three small apps of our own, a first release for PCs with our own Secure Boot key, and 9 of 10 in every score. Image 0.0.1-dev.234 (`16ef191`, CI run 52771532863) passed all ten tests: 2.4 to 2.5 s from the password to the desktop, 753 MB used. The image before it did not: Preview ended once with SIGABRT, which is repaired (F421). Nothing of today has been started on a real computer.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 424: 259 Done, 103 Partial, 55 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 425: 259 Done, 103 Partial, 56 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -366,6 +366,16 @@ The critical findings of plan version 2 (default root password, default user, au
 | D223 | `libgusb` and `libcbor` are approved: the drivers for fingerprint readers and the library for security keys need them | 2026-12-30 | P1.54 ([docs/adr/0047](adr/0047-sign-in-with-a-key-or-a-finger.md)) |
 | D224 | Three public repositories for the small apps: beonux-clock, beonux-calculator and beonux-calendar. "these apps MUST be in Rust" | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D225 | The clock, calendar and calculator work like the ones of macOS, and each also opens from the top bar, "like Dato on macOS" | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D226 | The release aimed at 1 January 2027 is Beonux for PCs and Intel Macs, by USB key. The Mac app and the image for M1 and M2 follow. This changes D181 and D184 | 2026-12-30 | P1.51, P1.52 ([docs/adr/0048](adr/0048-first-release-for-pcs-with-our-own-key.md)) |
+| D227 | Calculator, Calendar and Clock go into the release only if they pass in the image; if not, they come with the next version | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D228 | The first release does not ask people to turn Secure Boot off. The owner builds and signs the image, and each person adds our key once. A signature through Microsoft was not chosen | 2026-12-30 | P0.7 ([docs/adr/0048](adr/0048-first-release-for-pcs-with-our-own-key.md)) |
+| D229 | Calculator as drawn: ready to type; Scientific, Programmer and Units under the "b"; the last sums stay in sight | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D230 | Calendar as drawn: drag over an empty hour, type a name, press Enter; no small month beside the large one | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D231 | The top bar as drawn: a click on the time shows the month, the next events and the world times; a timer shows while it runs; a small calculator opens beside it | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D232 | The help pages of the tldr project (CC BY 4.0) go into the image, so that help works offline, and are named in Attributions | 2026-12-30 | P1.46 ([docs/adr/0034](adr/0034-packages-approved-by-name.md)) |
+| D233 | The exact package files of a release are kept beside our build, so that it can be built again | 2026-12-30 | P0.3 ([docs/adr/0034](adr/0034-packages-approved-by-name.md)) |
+| D234 | Release, website, handbook and press go online together, with real pictures. "All must be in sync as part as the same ecosystem" | 2026-12-30 | P1.49 ([docs/adr/0041](adr/0041-website-shows-the-real-desktop.md)) |
+| D235 | "All scores must be at 9/10 in all categories no exceptions. All must be 100% unit tested, LEAN tested, benchmark at 100%, all metrics, golden ratio algorithm must be validated everywhere" | 2026-12-30 | P1.42 ([docs/adr/0037](adr/0037-release-when-everything-is-ready.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1010,6 +1020,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F422 | Medium | Verification and Reliability | The whole way from a tag to a draft cannot be rehearsed yet. GitHub starts a workflow by hand only when its file is on the default branch, and `main` is empty (D147) | `.github/workflows/release.yml`; its parts have tests, the whole has never run | Read | Open | P0.2 |
 | F423 | Medium | Product, DX and Observability | A floating window that gets smaller for the keyboard on the screen stays small when that keyboard goes | A9 session, 2026-12-30: "New playlist" in Audio Player by touch, then Enter; 706 high before, about 408 afterwards | Verified | Open | P1.35 |
 | F424 | Medium | Verification and Reliability | In Audio Player the first line of every list could not be pressed: a hidden notice lay over it. Preview and System Settings have no test that asks what lies on top of a control | A9 session, 2026-12-30; repaired in Audio Player with such a test | Verified | Partial | P1.42 |
+| F425 | Medium | Performance and Resources | An app that is removed on the page Apps leaves its shared parts behind: 1.3 GB in use before, 2.6 GB after both apps were gone | A9 session, image 0.0.1-dev.234, by touch | Verified | Open | P1.49 |
 
 ## 7. The Plan
 
@@ -2481,9 +2492,9 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.51, P1.52, P1.53, P1.54 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.53, P1.54 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.1 done | P0 | P0.1 | No | C2; C8 | done |
-| 0.0.2 | P0 | P0.12, P0.23, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
+| 0.0.2 | P0 | P0.12, P0.23, P1.15, P1.51, P1.52 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
 | 0.0.5 | P1 | P1.17, P1.18, P1.19, P1.27, P1.28, P1.2, P1.8 | No | Architecture and Features; Verification and Reliability; C7 | 2027-04 to 2027-05 |
@@ -2656,7 +2667,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F424, P0.24, P1.35 to P1.54 and D58 to D225; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F425, P0.24, P1.35 to P1.54 and D58 to D235; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

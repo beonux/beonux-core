@@ -51,5 +51,6 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Everyday tools come with Beonux, large programs with one click](0045-everyday-tools-and-one-click.md) | Accepted | 2026-12-30 |
 | [Our apps look and work like one](0046-our-apps-look-like-one.md) | Accepted | 2026-12-30 |
 | [A security key can sign a person in](0047-sign-in-with-a-key-or-a-finger.md) | Accepted, not built yet | 2026-12-30 |
+| [The first release is for PCs, and starts with our own key](0048-first-release-for-pcs-with-our-own-key.md) | Accepted, not tried on a real computer | 2026-12-30 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.
