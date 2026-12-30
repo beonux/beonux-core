@@ -6,6 +6,11 @@ download_mb = 1750      # what a person downloads
 start_file_mib = 190    # the kernel and all it needs before the disk opens
 packages = 690
 
+[quick]                 # the same for a test build, which is packed quickly and a quarter less tightly
+download_mb = 1900
+start_file_mib = 190
+packages = 690
+
 [desktop]               # 20 seconds after signing in, 4 processors, 4 GB
 memory_mb = 800         # "used" of free -m, with about 280 MB that the kernel keeps free for itself
 shell_mb = 280          # the desktop itself

@@ -68,6 +68,19 @@ class BudgetTests(unittest.TestCase):
         self.build(download=1_750_000_001)
         self.assertEqual(self.check("image")[1], "FAIL: above the limit in budgets.toml: download_mb")
 
+    def test_a_test_build_may_be_packed_less_tightly(self):
+        """It is packed quickly, so it has a limit of its own. The one for people stays."""
+        self.build(download=1_850_000_000)
+        self.assertIsNone(self.check("quick")[1])
+        self.assertIsNotNone(self.check("image")[1])
+
+    def test_what_people_download_is_packed_as_tightly_as_it_can(self):
+        """Only a build without a version, or the one to update to, is packed quickly."""
+        text = (ROOT / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
+        self.assertIn("PACKED: ${{ inputs.version && matrix.build != 'next' && 'image' || 'quick' }}", text)
+        self.assertIn('[[ $PACKED == image ]] || compression=(--compress-level=3)', text)
+        self.assertIn("CompressLevel=19", (ROOT / "mkosi.conf").read_text(encoding="utf-8"))
+
     def test_two_images_in_one_folder_are_refused(self):
         """Nobody would know which one was measured."""
         self.build()
@@ -111,7 +124,9 @@ class BudgetTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
         for kind in budgets.READ:
             with self.subTest(kind):
-                self.assertEqual(workflow.count(f"check-budgets.py {kind} "), 1)
+                # The build chooses between its two by whether people download the result.
+                name = '"$PACKED"' if kind in ("image", "quick") else kind
+                self.assertEqual(workflow.count(f"check-budgets.py {name} "), 1)
 
 
 if __name__ == "__main__":

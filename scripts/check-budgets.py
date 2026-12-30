@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold an image to the limits in budgets.toml.
 
-usage: check-budgets.py image FOLDER | desktop FOLDER | starts FOLDER
+usage: check-budgets.py image FOLDER | quick FOLDER | desktop FOLDER | starts FOLDER
 
 FOLDER is what mkosi wrote, or the results of the image test `signin` or `starts`.
 A value that cannot be read counts as a fault: a limit that measures nothing holds nothing.
@@ -47,7 +47,7 @@ def starts(folder):
             "sign_in": middle["from the password to the desktop"], "launcher": middle["Launcher, first: from Return to the window"]}
 
 
-READ = {"image": image, "desktop": desktop, "starts": starts}
+READ = {"image": image, "quick": image, "desktop": desktop, "starts": starts}
 
 
 def over(kind, folder, limits):

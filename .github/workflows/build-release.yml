@@ -38,6 +38,8 @@ jobs:
   build-images:
     name: build-images (${{ matrix.profile }}${{ matrix.build == 'next' && ', next version' || '' }})
     needs: check
+    env:
+      PACKED: ${{ inputs.version && matrix.build != 'next' && 'image' || 'quick' }}
     runs-on: ${{ matrix.profile == 'x86-64-v3' && 'ubuntu-latest' || fromJSON('["self-hosted", "linux", "x64", "avx512"]') }}
     strategy:
       fail-fast: false
@@ -102,7 +104,9 @@ jobs:
           else
             VERSION=$RELEASE
           fi
-          compression=(--compress-level=3)
+          # mkosi.conf packs what people download as tightly as it can. A test build has no time for that.
+          compression=()
+          [[ $PACKED == image ]] || compression=(--compress-level=3)
           bash scripts/build-image-packages.sh
           "$MKOSI" genkey
           /usr/lib/systemd/systemd-measure sign --bank=sha256 --linux=/usr/bin/true \
@@ -134,7 +138,7 @@ jobs:
           sfdisk --json "$disk" > "$stem.gpt.json"
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py "$stem.efi"
-          python3 ../scripts/check-budgets.py image .
+          python3 ../scripts/check-budgets.py "$PACKED" .
           sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
           sha256sum -c SHA256SUMS
           {
