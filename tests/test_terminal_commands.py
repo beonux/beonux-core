@@ -167,6 +167,16 @@ class TerminalCommandTests(unittest.TestCase):
             with self.subTest(shell=shell):
                 self.assertEqual(self.answers(shell, ["ls $EDITOR $VISUAL", "ls -d $EDITOR"])[1], "ls -d nvim")
 
+    @unittest.skipUnless("zsh" in HERE, "zsh is not here")
+    def test_escape_in_zsh_keeps_the_keys_and_the_last_answer(self):
+        """An editor of the vi kind gave zsh the keys of vi, and there starship drew over the last answer."""
+        tool = self.folder / "starship"
+        tool.write_text("#!/bin/sh\necho 'again() { :; }; zle -N zle-keymap-select again; echo sed drawn'\n", encoding="utf-8")
+        tool.chmod(0o755)
+        keys = 'case "$(bindkey "^A")" in *beginning-of-line) echo sed plain;; *) echo sed vi;; esac'
+        drawn = "zle -l zle-keymap-select && echo sed over || echo sed kept"
+        self.assertEqual(self.answers("zsh", ["bindkey -v", f'. "{PROFILE}"', keys, drawn]), ["sed drawn", "sed drawn", "sed plain", "sed kept"])
+
     def test_the_folders_come_last(self):
         """zoxide warns when another program changes the prompt behind it."""
         for name in ("atuin", "starship", "zoxide"):

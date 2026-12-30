@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- In zsh, Esc no longer changes what the keys do, and the last answer above the prompt stays. zsh had taken the keys of vi because the editor is Neovim. Who wants them writes `bindkey -v` in `~/.zshrc`.
 - A usual command in the terminal, such as `grep`, `du` or `diff`, leads to the modern tool only on a screen. A pipe and a
   file get the original, and so does a search with a sign that the two read differently. `find` shows hidden files again.
 - The repair shell of the USB key opens an installed Beonux. It asked for parts of the disk that do not exist, and ended.

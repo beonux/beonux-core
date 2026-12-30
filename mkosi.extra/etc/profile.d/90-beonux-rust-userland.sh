@@ -82,9 +82,13 @@ case "$-" in
             command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
             command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init --cmd cd bash)"
         elif [ -n "${ZSH_VERSION:-}" ]; then
+            # zsh takes the keys of vi when the editor is one. A person has to ask for that: "bindkey -v".
+            bindkey -e
             command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
             command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
             command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+            # With the keys of vi this draws the prompt again two lines too high, over the last answer.
+            zle -D zle-keymap-select 2>/dev/null
             command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init --cmd cd zsh)"
         fi
         ;;
