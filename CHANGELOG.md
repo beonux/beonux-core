@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A film keeps its size when it is carried to a smaller screen and back.
+- Audio Player makes, sorts, saves and opens playlists.
 - Every image trusts the two keys that sign the updates of Beonux, and the test of the image proves it.
 - An image that does not start with Secure Boot is a failed image.
 - Every text of the desktop that came new from Dux Shell is there in French.
