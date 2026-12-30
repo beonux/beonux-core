@@ -28,8 +28,8 @@ This plan covers `night/2026-12-29` of the Beonux organisation, on top of `feat/
 | Download, x86-64-v3 | 1.7 GB (`raw.zst`) | log of CI run 52629783851 (image 199) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
 | Profiles built in CI | 1 of 4 (x86-64-v3, the default since 2026-12-29) | `mkosi.conf`; 0 registered runners |
-| Memory at sign-in | 853 MB used of 4 GB; the aim is under 500 MB (D47) | `free -m`, image 203 |
-| Password to desktop | 3.0 s | median of five, image 203, virtual computer |
+| Memory at sign-in | 845 MB used of 4 GB; the aim is under 500 MB (D47) | `free -m`, image 204 |
+| Password to desktop | 3.2 s | median of five, image 204, virtual computer; 3.0 on image 203 |
 
 **Engineering Scorecard:**
 
@@ -48,29 +48,29 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-29`. N
 
 ### Status on 2026-12-30
 
-The night of 29 to 30 December brought Video Player, the page About with every licence, agents that ask before they see the screen, a window that says when the desktop stopped, and one style for all our apps. On image 200 (CI run 52634606348) sign-in, starts, update, trial, rollback, tampering and installation passed. Two jobs did not, both through faults of the tests: the one with agents and films could not write a setting, and the Secure Boot trial tripped over a folder that the image already has. Both are repaired. Nothing is signed or released yet.
+The night of 29 to 30 December brought Video Player, the page About with every licence, agents that ask before they see the screen, a window that says when the desktop stopped, and one style for all our apps. Image 204 (CI run 52654745311) passed every test: sign-in, two screens with agents and films, starts, update, trial, rollback, tampering, installation and Secure Boot with a throwaway key. Images 200 to 203 each failed in one or two jobs: a sign-in screen that showed the weather although it is off, a city's name that was asked for on the internet, and faults of the tests. Nothing is signed or released yet.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; no public key for releases exists yet | the owner makes it with `scripts/make-update-key.sh` (D143) |
-| Findings | 383: 233 Done, 93 Partial, 51 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 383: 235 Done, 91 Partial, 51 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 444 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
-| Memory at sign-in | 853 MB used: the shell 265, the kernel 196, the window manager 43 | image 203, `free -m` and PSS |
-| Five starts (medians) | kernel 1.4 s, initrd 1.4, userspace 3.8; password to desktop 3.0; restart to sign-in screen 10.2 | image 203, virtual computer, 4 processors, 4 GB |
+| Memory at sign-in | 845 MB used: the shell 258, the kernel 194, the window manager 43 | image 204, `free -m` and PSS |
+| Five starts (medians) | kernel 1.6 s, initrd 1.4, userspace 3.9; password to desktop 3.2; restart to sign-in screen 10.9 | image 204, virtual computer, 4 processors, 4 GB |
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P0.6 Disk encryption | Partial | the installer makes a LUKS2 disk; the test opens it with the passphrase and with the recovery key, on every image | a real computer |
-| P0.7 Signing and Secure Boot | Partial | images 201, 202 and 203 start with Secure Boot on, with a throwaway key made in the test, and a boot file that was changed is refused | the owner's release key; enrolment by a person on a real computer |
+| P0.7 Signing and Secure Boot | Partial | images 201 to 204 start with Secure Boot on, with a throwaway key made in the test, and a boot file that was changed is refused | the owner's release key; enrolment by a person on a real computer |
 | P0.8 Updates | Partial | a signed update installs, a stranger's is refused, a second quantum-safe signature is checked | the place that people download from (D157) |
 | P0.9 Health check | Done | a crashed sign-in screen brings the old version back; a desktop that keeps stopping says so in a window, whose button starts it again (image 200) | none |
 | P0.11 Virtual machine tests | Partial | eight jobs for every image: sign-in, screens, starts, update, trial, rollback, tamper, install; Secure Boot is the ninth | required on main |
-| P1.37 Preview, Video Player, Audio Player | Partial | Preview opens photos of phones and PDFs and prints; Video Player is in the image and not yet proved there | a program for Audio Player; Papers leaves when Preview shows every PDF of its test set (D139) |
+| P1.37 Preview, Video Player, Audio Player | Partial | Preview opens photos of phones and PDFs and prints; Video Player plays MP4 and WebM in the shape of the film on image 204 | a program for Audio Player; Papers leaves when Preview shows every PDF of its test set (D139) |
 | P1.46 About, licences and source | Partial | 654 packages, 222 libraries and 6 pictures with their licence texts in System Settings | the approved legal texts; the source beside the first release |
-| P1.47 Under 1 GB, 0.1 s | Partial | 853 MB at sign-in with 4 GB; a terminal opens in 0.16 s, Settings in 0.26 s, Files in 0.52 s (image 203) | a computer with 16 GB; the launcher's 26 to 31 MB; 500 MB |
-| P1.48 Agents that ask first | Partial | looking is proved on image 203, with question, Stop, pause and end; clicking and typing is built and runs first on image 204 | a real agent; the manual; a list of what was done |
+| P1.47 Under 1 GB, 0.1 s | Partial | 845 MB at sign-in with 4 GB; a terminal opens in 0.16 s, Settings in 0.26 s, Files in 0.52 s (image 203) | a computer with 16 GB; the launcher's 26 to 31 MB; 500 MB |
+| P1.48 Agents that ask first | Partial | looking, clicking and typing are proved on image 204, with question, Stop, pause and end | a real agent; the manual; a list of what was done |
 | P1.39 Real computers | Next | nothing yet | the GEEKOM A9 and the MacBook Air (D146) |
 
 **Next:** in this order: real computers (P1.39), the release key and Secure Boot (P0.7), Audio Player (P1.37), clicking and typing for agents (P1.48), memory and speed one measured cut at a time (P1.47).
@@ -388,7 +388,7 @@ Adoption was not measured.
 | Category | Score | Primary Bottleneck | Key Unlock to 10 |
 | --- | --- | --- | --- |
 | Architecture and Features | 7/10 | a second installer; defaults copied into each home; Python and shell still ship | P1.17, P1.22, P1.27, P1.37 |
-| Performance and Resources | 5/10 | 853 MB at sign-in against an aim of 500; no limit fails the build | P1.10, P1.24, P1.26, P1.47 |
+| Performance and Resources | 5/10 | 845 MB at sign-in against an aim of 500; no limit fails the build | P1.10, P1.24, P1.26, P1.47 |
 | Security and Supply Chain | 6/10 | Secure Boot is not on; the signature on `/usr` is not enforced; Arch packages are not frozen | P0.3, P0.7, P0.19, P0.23 |
 | Verification and Reliability | 7/10 | nothing proved on a real computer; no check is required on main | P0.11, P0.15, P1.18, P1.39 |
 | Product, DX and Observability | 6/10 | no release; Audio Player and a few first-day tools are missing | P1.37, P1.46, P1.49 |
@@ -413,7 +413,7 @@ Adoption was not measured.
 
 **Blockers.**
 
-- 853 MB at sign-in; the shell alone takes 265 MB (P1.47).
+- 845 MB at sign-in; the shell alone takes 258 MB (P1.47).
 - F86, F88: the SBOM has no sizes, and 462 MB of developer tools are still inside.
 - F72: znver4 and x86-64-v4 have no runner that builds them.
 
@@ -883,11 +883,11 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F373 | Medium | Security and Supply Chain | The sign-in screen fetched the weather of London before anyone had signed in | the weather of the sign-in screen is off, and `greeter.png` of image 203 shows none. From image 205 on the test listens from the start of the computer and allows the three time servers only | Verified | Partial | P1.34 |
 | F374 | Medium | Security and Supply Chain | After the time zone was changed, the desktop asked OpenStreetMap for the name of the city, though the computer has it | image 202 failed on it; beonux-shell `912b59d3` takes the name from the list of time zones, and image 203 asked the weather service alone | Verified | Done | P1.34 |
 | F375 | Low | Security and Supply Chain | The launcher keeps the last 50 things that were typed, and questions to Beonux AI are among them. A switch in System Settings turns this off and erases the list | `launcherHistoryEnabled` in beonux-shell | Read | Open | P1.32 |
-| F376 | Medium | Product, DX and Observability | A text of the Notepad that could not be saved was lost in silence | beonux-shell `3ab3b7f1` says so and keeps the text; a test runs the code of the message | Read | Done | P1.49 |
+| F376 | Medium | Product, DX and Observability | A text of the Notepad that could not be saved was lost in silence | beonux-shell `3ab3b7f1` says so and keeps the text; a test runs the code of the message. Image 204 saves a text file in it | Read | Done | P1.49 |
 | F377 | Medium | Product, DX and Observability | An icon in the tray said its name nowhere, and gave its menu only to a right click, which a finger does not have | beonux-shell `14595bbf`: resting shows the name, holding opens the menu; tested in Node, not seen on a screen | Read | Partial | P1.32 |
 | F378 | Low | Performance and Resources | Opening the list of processes takes about one second of a processor, in Dux Shell and so probably here | issue 4249 of Dux Shell; not measured on Beonux | Claimed | Open | P1.47 |
-| F379 | Medium | Verification and Reliability | No image test noticed a program that crashed and was started again | `expect_no_crash` asks systemd's list at the end of two jobs, first on image 204 | Read | Partial | P0.11 |
-| F380 | Medium | Product, DX and Observability | The window "The desktop stopped several times in a row" opened after a single crash or a slow end, over a desktop that worked. systemd calls `OnFailure=` at every automatic start | the A9 session, once in 21 stops on image 200; repeated with systemd 261; beonux-core `d5b4ca0`, first on image 204 | Verified | Partial | P0.9 |
+| F379 | Medium | Verification and Reliability | No image test noticed a program that crashed and was started again | `expect_no_crash` asks systemd's list at the end of two jobs, first on image 204. Image 204 passed it: no program crashed | Read | Done | P0.11 |
+| F380 | Medium | Product, DX and Observability | The window "The desktop stopped several times in a row" opened after a single crash or a slow end, over a desktop that worked. systemd calls `OnFailure=` at every automatic start | the A9 session, once in 21 stops on image 200; repeated with systemd 261; beonux-core `d5b4ca0`, first on image 204; on it no window came after each of four stops, and one after the fifth | Verified | Done | P0.9 |
 | F381 | Low | Verification and Reliability | The shell's service sometimes does not end within ten seconds, and systemd has to kill it. The journal says nothing in that time. dux-go sends the signal, waits half a second and returns, so the wait is in the shell's window or in closing its backend | the A9 session, once in 21 stops on image 200 | Verified | Open | P0.9 |
 | F382 | Medium | Performance and Resources | The first opening of the launcher adds 26 to 31 MB to the shell, which it keeps | the A9 session on image 200, 150 MB before and 176 to 179 after. The setting `dankLauncherV2UnloadOnClose` would free it on closing, and each opening would be a first one again: 0.42 s instead of 0.22 | Verified | Open | P1.47 |
 | F383 | Low | Verification and Reliability | The test of a quiet sign-in screen read the memory of the resolver, which is emptied when the clock is set after a start, so an early question could be missed | `scripts/vm_names.py` listens from the start now, first on image 205 | Verified | Partial | P0.11 |
@@ -1885,7 +1885,7 @@ petitcarnets = "=0.0.12"
 
 - **Problem:** The image has no app of ours for pictures, videos or music.
 - **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
-- **State:** Partial. Preview opens photos of phones (HEIC) and PDF files, says what they are and prints them, on image 199; the window and the locked process that reads the file take 65 MB there. A file from a stranger is read by a process that can reach nothing else. The whole test set, pages of three sizes, a turned page, a locked file and 1,000 pages, is shown right on a virtual screen, and from image 205 on in the image. Papers stays all the same, as it fills in forms and Preview does not. Video Player plays, keeps the computer awake and takes the shape of the film, and is in the image since image 200. Audio Player has its library, its queue and the search for files, and no program yet. beonux-common holds the lock, the colours, the buttons and the French words for all three. The packages are approved by name (D139, D149, D162).
+- **State:** Partial. Preview opens photos of phones (HEIC) and PDF files, says what they are and prints them, on image 199; the window and the locked process that reads the file take 65 MB there. A file from a stranger is read by a process that can reach nothing else. The whole test set, pages of three sizes, a turned page, a locked file and 1,000 pages, is shown right on a virtual screen, and from image 205 on in the image. Papers stays all the same, as it fills in forms and Preview does not. Video Player plays, keeps the computer awake and takes the shape of the film, and image 204 proves it with an MP4 and a WebM film. Audio Player has its library, its queue and the search for files, and no program yet. beonux-common holds the lock, the colours, the buttons and the French words for all three. The packages are approved by name (D139, D149, D162).
 - **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
 - **Interface:** each app opens the files given on its command line; MPRIS for what plays.
 - **Test first:** a picture, a PDF, a video and a song opened from Files start no app of ours today.
@@ -2070,7 +2070,7 @@ petitcarnets = "=0.0.12"
 - **For the person:** the computer has its memory for the person's own work, and an app is there as soon as it is clicked.
 - **Problem:** F132, F141, F360, F361, F362, F371. Also F378. Also F382.
 - **Change:** in this order: measure on a computer with 16 GB; the kernel setting that keeps memory free; the settings portal of GNOME; the shell's own 260 MB; `ananicy-cpp`. For speed: split the time of a start into its parts, then the way GTK draws (a waiting terminal is out: 150 MB on the GEEKOM A9, D165), chosen by measurement.
-- **State:** Partial. 853 MB after sign-in on image 203 (856 on 202, 861 on 200, 875 on 199) in a virtual computer with 4 GB. The portal of GNOME and the programs of F371 are gone. Five settings for the shell's memory were measured on image 200, three rounds each: only `QT_QPA_PLATFORMTHEME=xdgdesktopportal` saves something clear, about 5 MB, and it is not in the image, because the light look, windows for files and menus of the tray were not checked with it. Two pools of memory, one pool for jemalloc and the interpreter for QML changed nothing beyond chance. The first opening of the launcher adds 26 to 31 MB (F382), so that is next. The cuts that are known add up to about 760 MB, calculated. Starts on image 203: a terminal 0.16 s, Preview 0.18, Settings 0.26, Files 0.52; from Return in the launcher 0.42, again 0.22. A waiting terminal would take 112 MB, so it is not built in (D165).
+- **State:** Partial. 845 MB after sign-in on image 204 (853 on 203, 856 on 202, 861 on 200, 875 on 199) in a virtual computer with 4 GB. The portal of GNOME and the programs of F371 are gone. Five settings for the shell's memory were measured on image 200, three rounds each: only `QT_QPA_PLATFORMTHEME=xdgdesktopportal` saves something clear, about 5 MB, and it is not in the image, because the light look, windows for files and menus of the tray were not checked with it. Two pools of memory, one pool for jemalloc and the interpreter for QML changed nothing beyond chance. The first opening of the launcher adds 26 to 31 MB (F382), so that is next. The cuts that are known add up to about 760 MB, calculated. Starts on image 203: a terminal 0.16 s, Preview 0.18, Settings 0.26, Files 0.52; from Return in the launcher 0.42, again 0.22. A waiting terminal would take 112 MB, so it is not built in (D165).
 - **Files:** `scripts/vm_times.py`, `scripts/vm_memory.py`, `mkosi.extra/usr/lib/sysctl.d/99-beonux-hardening.conf`, beonux-shell.
 - **Interface:** none.
 - **Test first:** a limit of 0.1 s in `scripts/vm_times.py` fails today.
@@ -2086,7 +2086,7 @@ petitcarnets = "=0.0.12"
 - **For the person:** Claude Code, Codex or another agent can look at the desktop when the person allows it. A Stop button stays in the bar, and a touch of the pointer or a key pauses it.
 - **Problem:** F199, F350, F351.
 - **Change:** the window manager holds the permission, for one connection and never on disk. beonux-ai speaks MCP over standard input. The shell asks, shows Stop and Resume. Agents never see messages, password windows or the lock screen. Looking comes first; clicking and typing follow with their own question.
-- **State:** Partial. Looking is proved on image 203: an agent is refused until the person turns this on, asks, sees the windows without bar and Dock after a yes, waits after a key and ends with Super+Alt+Escape. After a stop no agent may ask for a minute. Clicking and typing is built and proved on a virtual screen; it runs first on image 204. Terminals, System Settings and password windows stay closed to agents. All of it is off until the person turns it on in System Settings. Not yet: a real agent, a list of what agents did, and the clipboard (F351).
+- **State:** Partial. Looking is proved on image 203: an agent is refused until the person turns this on, asks, sees the windows without bar and Dock after a yes, waits after a key and ends with Super+Alt+Escape. After a stop no agent may ask for a minute. Clicking and typing is proved on image 204: after a yes the agent opens the search of Files and types, with Stop in the bar. Terminals, System Settings and password windows stay closed to agents. All of it is off until the person turns it on in System Settings. Not yet: a real agent, a list of what agents did, and the clipboard (F351).
 - **Files:** beonux-makiniri `linux/src/agent.rs`, `linux/src/named.rs`; beonux-ai `beonux-agent`; beonux-shell `Modules/Agent`; `scripts/vm_agent.py`.
 - **Interface:** `agents "ask"` and `pictures-by` in `config.kdl`; `BeonuxAgent` on the socket; three MCP tools.
 - **Test first:** `linux/tests/agent_test.py` and `scripts/vm_agent.py`.
@@ -2356,7 +2356,7 @@ Budgets. "Today" is images 199 and 200 in a virtual computer with 4 processors a
 | UKI | 181.1 MiB | 150 MiB or less | 210 MiB |
 | Packages in the base | 654 | 420 or fewer | 660, then lowered with each cut |
 | Kernel, initrd and userspace | 5.7 to 7.0 s, images 199 and 200 | 3.0 s or less | 6.5 s |
-| Idle memory after sign-in | 853 MB; each sign-in test keeps a list of what every program takes (PSS) | less than 500 MB, counted as D47 says | 1,000 MB, then lowered with each cut |
+| Idle memory after sign-in | 845 MB; each sign-in test keeps a list of what every program takes (PSS) | less than 500 MB, counted as D47 says | 1,000 MB, then lowered with each cut |
 | First window of our own apps | Preview 0.18 s, Settings 0.26 s (image 203) | 0.1 s | 0.5 s |
 | Processes after sign-in | not measured | 90 or fewer | 120 |
 | Listening TCP and UDP sockets | 0; the sign-in test looks (`expect_closed_network`) | 0 | 1 |
