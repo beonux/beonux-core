@@ -6,6 +6,7 @@ from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure, silent_on
 from vm_names import expect_private_weather, write_names
 from vm_preview import changed
+from vm_sun import expect_sun
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
@@ -199,6 +200,7 @@ def expect_app(machine):
     machine.picture("scaled")
     screen(machine, "scale 1")
     machine.picture("settings-wide")
+    expect_sun(machine)
     machine.run(f"{SESSION} dms ipc call theme light")
     time.sleep(2 * PATIENCE)
     machine.picture("settings-light")
