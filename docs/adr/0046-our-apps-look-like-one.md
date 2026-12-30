@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-30
-- Plan: D199, D200, D201, D214, D215, D220, D224
+- Plan: D199, D200, D201, D214, D215, D220, D224, D225
 
 ## Context
 
@@ -10,12 +10,13 @@ The players were drawn with skins first. The owner: "Ideally the top left corner
 
 ## Decision
 
-Every app of ours has its menu under the "b" in the top left corner. The two players share one frame. The Audio Player has five colours of our own in place of skins. A clock, a calculator and a calendar are written by us in Rust, in the same way, and belong to 0.0.1. Preview is the only app for PDFs.
+Every app of ours has its menu under the "b" in the top left corner. The two players share one frame. The Audio Player has five colours of our own in place of skins. A clock, a calculator and a calendar are written by us in Rust, in the same way, and belong to 0.0.1. They work like the ones of macOS, and each also opens from the top bar. Preview is the only app for PDFs.
 
 ## Consequences
 
 - Files is an app of GNOME and keeps its own menu in 0.0.1.
 - Forms in a PDF cannot be filled in until Preview can do it.
+- What they do is known from macOS; the design, the icons and the code are ours.
 - The calendar keeps its events on the computer and does not follow an account.
 - No skin of somebody else is shipped.
 

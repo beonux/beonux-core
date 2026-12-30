@@ -363,6 +363,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D222 | A security key can sign in and unlock: `pam-u2f` and `libfido2` are approved. Off at first, and the password always works | 2026-12-30 | P1.54 ([docs/adr/0047](adr/0047-sign-in-with-a-key-or-a-finger.md)) |
 | D223 | `libgusb` and `libcbor` are approved: the drivers for fingerprint readers and the library for security keys need them | 2026-12-30 | P1.54 ([docs/adr/0047](adr/0047-sign-in-with-a-key-or-a-finger.md)) |
 | D224 | Three public repositories for the small apps: beonux-clock, beonux-calculator and beonux-calendar. "these apps MUST be in Rust" | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D225 | The clock, calendar and calculator work like the ones of macOS, and each also opens from the top bar, "like Dato on macOS" | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1089,7 +1090,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.50 Dux Shell, both ways | Added | Partial | their fixes here, ours there (D160) | each open issue and pull request of Dux Shell has an answer in our list, and each fix of ours that helps them has been offered |
 | P1.51 Beonux beside macOS | Added | Partial | a Mac app in place of the USB key (D180) | on the MacBook Air of the owner Beonux moves in, starts and moves out, and macOS is as before |
 | P1.52 Beonux on M1 and M2 | Added | Partial | a second image, for ARM (D184) | a MacBook Air with M1 starts Beonux beside macOS, with graphics, sound, Wi-Fi and sleep |
-| P1.53 Clock, Calculator and Calendar | Added | Next | three small apps of our own over beonux-common (D220) | an alarm rings while the screen is locked, and a calendar file opens and is saved |
+| P1.53 Clock, Calculator and Calendar | Added | Partial | three apps of our own that work like those of macOS, each also in the top bar (D220, D225) | an alarm rings while the screen is locked, a calendar file opens and is saved, and all three open from the bar |
 | P1.54 Sign in with a key or a finger | Added | Next | a security key in place of the password; the fingerprint, hidden (D221, D222) | the owner's YubiKey signs in and unlocks, and the password works without it |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
@@ -2288,10 +2289,10 @@ petitcarnets = "=0.0.12"
 
 - **For the person:** you set an alarm, work something out or write down an appointment without installing anything or making an account.
 - **Problem:** D220: a first day needs all three, and the image has none.
-- **Change:** three apps in Rust with the "b" menu, one after the other: Calculator, then Clock (alarms, timer, stopwatch, world times), then Calendar (day, week, month; opens and saves `.ics`; sends nothing). An alarm is a timer of the person's own systemd, so it rings while the app is closed. To be tried first: whether it wakes a sleeping computer. After a restart it stays silent until somebody signs in. Where it cannot ring, the app says so when the alarm is set. Each has a repository of its own, as the players do (D224). The A9 session builds Clock, as it knows the sound; this one Calculator and Calendar.
-- **State:** Next. Nothing is written yet.
-- **Files:** three new repositories, beonux-common, `packages/`.
-- **Interface:** three apps; the calendar page of the bar shows its events.
+- **Change:** three apps in Rust with the "b" menu, with the functions that people know from macOS, in our own design and with our own icons (D225). Calculator: basic, scientific and programmer, units, and a list of earlier sums. Clock: world times, alarms, stopwatch, timers. Calendar: day, week, month and year, several calendars with colours, repeated events, `.ics` files; it sends nothing. Each has its place in the top bar too, as Dato does it: a click on the time shows the month, the events of the next seven days and the world times with a slider for another hour; a running timer counts down in the bar; a button opens a small calculator. Each of the three can be left out in System Settings. App and bar use the same Rust core, so both give the same answer. Currencies need the network and wait for a decision of their own. An alarm is a timer of the person's own systemd, so it rings while the app is closed. To be tried first: whether it wakes a sleeping computer. After a restart it stays silent until somebody signs in. Where it cannot ring, the app says so when the alarm is set. Each has a repository of its own, as the players do (D224). The A9 session builds Clock, as it knows the sound; this one Calculator and Calendar, and the bar.
+- **State:** Partial. The core of the calculator is written and tested on the owner's Mac: exact fractions, brackets, percentages, powers and roots. No app and no repository yet.
+- **Files:** three new repositories, beonux-common, beonux-shell, `packages/`.
+- **Interface:** three apps and three places in the bar.
 - **Test first:** `1/0`, `0.1+0.2` and a sum of 40 digits; an alarm across the change to summer time; a hostile `.ics`.
 - **States tested:** none yet.
 - **Done when:** an alarm rings on a locked screen after the app was closed, and a calendar from another program opens, is changed, is saved and opens there again.
@@ -2646,7 +2647,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F417, P0.24, P1.35 to P1.54 and D58 to D224; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F417, P0.24, P1.35 to P1.54 and D58 to D225; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
