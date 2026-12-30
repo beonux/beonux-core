@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Beonux AI opens an app that a person names. A test of the image sees that nothing opens before Return.
 - Light and dark can follow the sun, with a wallpaper for each. Choose it in System Settings under Appearance. A test of the image sets a place where it is noon, and one where it is midnight.
 - Terminal is our own app, Beonux Terminal, and kitty has left the image. It follows light and dark by itself, and Alacritty stays as the other one.
 - A security key signs its person in and unlocks the screen. It is off until somebody adds one on the page Passkeys in System Settings, and the password always works too.

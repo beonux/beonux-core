@@ -40,13 +40,22 @@ class DailyTests(unittest.TestCase):
         """Both apps are used by keyboard alone."""
         guest = self.computer()
         vm_daily.expect_daily_apps(guest)
-        self.assertLessEqual({"calculator", "calendar-new", "calendar", "clock-panel"}, set(guest.shots))
+        self.assertLessEqual({"ai-opens", "calculator", "calendar-new", "calendar", "clock-panel"}, set(guest.shots))
 
     def test_each_answer_of_both_apps_must_be_right(self):
         """A wrong sum, a lost event, a file that others can read, and an app that stays are refused."""
         for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar", "dash open"):
             with self.subTest(command), self.assertRaises(vm_machine.Failure):
                 vm_daily.expect_daily_apps(self.computer({command: (1, "broken")}))
+
+    def test_an_app_that_opens_before_a_person_says_so_is_refused(self):
+        """So is one that does not open with Return."""
+        guest = self.computer()
+        vm_daily.expect_opening(guest)
+        early = next(command for command in guest.asked if command.startswith("!") or "&& !" in command or "! " in command)
+        for command in (early, "windows | grep -q org.beonux.Calculator"):
+            with self.subTest(command), self.assertRaises(vm_machine.Failure):
+                vm_daily.expect_opening(self.computer({command: (1, "broken")}))
 
     def test_a_second_event_that_nobody_wrote_is_refused(self):
         """The list has what was typed, and no more."""
