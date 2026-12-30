@@ -311,6 +311,10 @@ The critical findings of plan version 2 (default root password, default user, au
 | D172 | Agents that see, click and type are in 0.0.1, off until a person switches them on | 2026-12-30 | P1.48 |
 | D173 | The two keys for updates get the strongest settings: ML-DSA-87 beside Ed25519, one password of at least 20 characters. The owner: "I want to make sure that key is pQC ideally or extremly secure" | 2026-12-30 | P0.7, P1.44 |
 | D174 | A check of our own for tests that were lost, skipped or silenced, instead of Skylos: a public repository `sebastienrousseau/nulskip`, without other packages | 2026-12-30 | P1.18 |
+| D175 | The website says that the software is open source, and that icons, logo and name are protected. The icons keep all rights for now | 2026-12-30 | P1.46 |
+| D176 | Terms and Privacy Policy go to the owner for approval once each statement was checked against the finished image | 2026-12-30 | P1.46 |
+| D177 | The button for support leads to GitHub Sponsors | 2026-12-30 | P1.46 |
+| D178 | Agents ask every time. There is no "always allow" | 2026-12-30 | P1.48 |
 
 ## 3. Snapshot
 
@@ -2471,7 +2475,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F394, P0.24, P1.35 to P1.50 and D58 to D174; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F394, P0.24, P1.35 to P1.50 and D58 to D178; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
