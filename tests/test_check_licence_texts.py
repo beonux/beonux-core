@@ -3,6 +3,8 @@
 import contextlib
 import importlib.util
 import io
+import runpy
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -137,6 +139,14 @@ class LicenceTexts(unittest.TestCase):
         answer, said = self.run_tool("packages", str(self.root / "none"))
         self.assertEqual(answer, 1)
         self.assertIn("No lists of packages", said)
+
+    def test_the_program_ends_with_its_answer(self):
+        """`make check` and the build read the exit status."""
+        program = str(ROOT / "scripts/check-licence-texts.py")
+        with mock.patch.object(sys, "argv", [program, "recipes"]), self.assertRaises(SystemExit) as end, \
+                contextlib.redirect_stdout(io.StringIO()):
+            runpy.run_path(program, run_name="__main__")
+        self.assertEqual(end.exception.code, 0)
 
     def test_the_recipes_of_this_repository_have_their_texts(self):
         """The real recipes, as `make check` looks at them."""

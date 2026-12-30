@@ -5,7 +5,9 @@ from vm_install import PASS
 
 # Unlocks the disk, reads a file and leaves one. The numbers are added up, so that the echo of the terminal is no answer.
 REPAIR = r"""
-import os, pty, re, sys, time
+import os, pty, re, select, sys, time
+# The question for the secret is in the language of the system. Here it is always the same one.
+os.environ["LC_ALL"] = "C.UTF-8"
 pid, fd = pty.fork()
 if not pid:
     os.execvp(sys.argv[2], sys.argv[2:])
@@ -13,6 +15,8 @@ seen, sent = "", 0
 def wait(what):
     global seen, sent
     while not (found := re.search(what, seen[sent:])):
+        if not select.select([fd], [], [], 60)[0]:
+            sys.exit(seen + "\nThe repair shell said nothing for 60 seconds. It should say: " + what)
         try:
             part = os.read(fd, 4096).decode()
         except OSError:

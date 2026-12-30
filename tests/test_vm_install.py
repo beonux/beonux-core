@@ -41,13 +41,17 @@ sys.exit(3 if fault == "fails" else 0)
 
 # A repair shell in the words of beonux-recovery. It answers as a disk would, or has one fault.
 SHELL = r"""
-import sys, termios
+import os, sys, termios, time
 fault = sys.argv[1]
 quiet = termios.tcgetattr(0)
 quiet[3] &= ~termios.ECHO
 termios.tcsetattr(0, termios.TCSANOW, quiet)
 print("This disk is locked. Type your passphrase or your recovery key.")
-print("Enter passphrase for /dev/vda5:", end=" ", flush=True)
+# cryptsetup asks in the language of the system. Run 52811723880 waited in vain for the English words.
+asks = "Enter passphrase for" if os.environ["LC_ALL"] == "C.UTF-8" else "Saisissez la phrase secrète pour"
+print(asks, "/dev/vda5:", end=" ", flush=True)
+if fault == "silent":
+    time.sleep(20)
 secret = input()
 if fault == "stops":
     sys.exit("No key available with this passphrase.")
@@ -204,7 +208,7 @@ class TestPerson(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             shell, person = Path(folder, "shell.py"), Path(folder, "person.py")
             shell.write_text(SHELL, encoding="utf-8")
-            person.write_text(vm_repair.REPAIR, encoding="utf-8")
+            person.write_text(vm_repair.REPAIR.replace("60)[0]", "2)[0]"), encoding="utf-8")
             done = subprocess.run([sys.executable, person, secret, sys.executable, shell, fault],
                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, check=False)
         return done.returncode, done.stderr
@@ -214,7 +218,8 @@ class TestPerson(unittest.TestCase):
         self.assertEqual(self.mend("none"), (0, ""))
 
     def test_each_fault_of_a_repair_is_told(self):
-        """No shell, the wrong disk, a system that can be changed, a secret on the screen, and an exit status."""
+        """No shell, silence, the wrong disk, a system that can be changed, a secret on the screen, and an exit status."""
+        self.assertRegex(self.mend("silent")[1], "said nothing for 60 seconds. It should say: to leave it")
         self.assertRegex(self.mend("stops")[1], "ended before: to leave it")
         self.assertRegex(self.mend("elsewhere")[1], "ended before: disk-42 keep")
         self.assertRegex(self.mend("open")[1], "ended before: whole-42")
