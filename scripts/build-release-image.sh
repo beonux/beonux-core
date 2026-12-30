@@ -12,7 +12,8 @@ case "$profile" in x86-64-v3) id=beonux-v3 ;; znver4) id=beonux-znver4 ;; *) ech
 : "${BEONUX_VERITY_KEY:?set the verity key path}" "${BEONUX_VERITY_CERT:?set the verity certificate path}"
 mkdir -p "$out"
 [[ -z $(ls -A "$out") ]] || { echo "Use an empty output directory for each build." >&2; exit 1; }
-stage=$(mktemp -d)
+# The unpacked image is too large for a /tmp that lies in memory.
+stage=$(mktemp -d "$out.work.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 
 mkosi=$(command -v mkosi)
@@ -28,6 +29,8 @@ sudo chown -R "$(id -u):$(id -g)" "$out"
 cp "$root/mkosi.extra/usr/share/beonux/keys/update-key.pem" "$out/"
 python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/packages.json" "$out/$stem.cdx.json" "$root/mkosi.cache" "$root/mkosi.localrepo"
 rm "$out/packages.json"
+# The list of mkosi still names it.
+sed -i "/packages\.json\$/d" "$out"/*SHA256SUMS
 disk="$stage/disk.raw"
 zstd -q -d --sparse "$out/$stem.raw.zst" -o "$disk"
 sfdisk --json "$disk" > "$out/$stem.gpt.json"
