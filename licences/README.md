@@ -16,6 +16,7 @@ Everything in Beonux comes with its licence, and System Settings shows them with
 | `packages/e2fsprogs.txt` | `tytso/e2fsprogs`, `NOTICE` |
 | `packages/fish.txt` | `fish-shell/fish-shell`, `doc_src/license.rst` |
 | `packages/licenses.txt` | our own note: the package is the collection itself |
+| `packages/python-protobuf.txt` | `protocolbuffers/protobuf`, `LICENSE` at v37.1, copied on 30 December 2026; only the image for ARM has this package |
 | `spdx/*.txt` | `spdx/license-list-data`, `text/` |
 
 `scripts/licences.py` uses them while an image is built. It stops the build when anything has no text, so a new gap is seen before a person is.

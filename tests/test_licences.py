@@ -82,6 +82,11 @@ class Licences(unittest.TestCase):
         listing = (self.root / "usr/share/beonux/attributions.tsv").read_text(encoding="utf-8")
         return [line.split("\t") for line in listing.splitlines()]
 
+    def test_the_protobuf_library_of_the_arm_image_has_its_text(self):
+        """The second build for ARM ended here: the package names BSD-3-Clause and brings no text."""
+        self.package("python-protobuf", "BSD-3-Clause")
+        self.assertEqual(self.image()[0][6], "python-protobuf/python-protobuf.txt")
+
     def test_a_text_that_is_a_link_becomes_the_text(self):
         """xz and systemd link to their manuals, which the image leaves out."""
         self.package("xz", "custom")
@@ -234,10 +239,12 @@ class Licences(unittest.TestCase):
                                   {"id": "right", "deps": []}]},
         })
         out = self.root / "out"
-        answers = [mock.Mock(stdout="rustc 1.98.0 (abc 2026-11-01)\n"), mock.Mock(stdout=told)]
-        with mock.patch.object(licences.subprocess, "run", side_effect=answers), \
+        answers = [mock.Mock(stdout="rustc 1.98.0 (abc 2026-11-01)\nhost: aarch64-unknown-linux-gnu\nrelease: 1.98.0\n"), mock.Mock(stdout=told)]
+        with mock.patch.object(licences.subprocess, "run", side_effect=answers) as run, \
                 contextlib.redirect_stdout(io.StringIO()):
             licences.main(["rust", str(self.root), str(out)])
+        # The image for ARM has the libraries of ARM.
+        self.assertIn("--filter-platform=aarch64-unknown-linux-gnu", run.call_args.args[0])
         rows = [line.split("\t") for line in (out / "parts.tsv").read_text().splitlines()]
         self.assertEqual([row[:5] for row in rows], [
             ["Rust", "1.98.0", "MIT OR Apache-2.0", "https://www.rust-lang.org", ""],
