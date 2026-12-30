@@ -12,6 +12,7 @@ STORE = "io.github.kolunmi.Bazaar"
 # Small, and with the runtime that most apps of Flathub share.
 APP = "org.gnome.Calculator"
 MENU = "/var/lib/flatpak/exports/share/applications"
+OPEN = "systemd-run --quiet --collect -p ExitType=cgroup --user --machine=beonux@.host gio launch"
 
 
 def keep(machine, name, command):
@@ -23,7 +24,8 @@ def keep(machine, name, command):
 
 def open_entry(machine, entry, app):
     """Open an app by its menu entry, as the launcher does, and wait for its window."""
-    machine.run(f"{SESSION} systemd-run --user --quiet gio launch {entry}")
+    # gio ends at once. Without ExitType the app would end with it.
+    machine.run(f"{OPEN} {entry}")
     machine.wait_for(f"the window of {app}", f"{WINDOWS} | grep -q {app}", 60)
 
 
@@ -34,11 +36,14 @@ def store(machine, _release):
     machine.wait_for("the end of the start", "systemctl is-system-running | grep -qE 'running|degraded'", 60)
     machine.run(f"echo beonux:{PASSWORD} | chpasswd")
     sign_in(machine, PASSWORD)
+    machine.wait_for("the welcome", f"{WINDOWS} | grep -q Welcome", 30)
+    machine.run(f"{SESSION} niri msg action close-window")
+    shops = keep(machine, "store-remotes", f"{SESSION} flatpak remotes --columns=name,url,options")
     open_entry(machine, f"/usr/share/applications/{STORE}.desktop", STORE)
     # It reads the list of apps from Flathub first.
     time.sleep(30 * PATIENCE)
     machine.picture("store")
-    if "flathub" not in keep(machine, "store-remotes", f"{SESSION} flatpak remotes --columns=name,url,options"):
+    if "flathub" not in shops:
         raise Failure("The store has no shop: Flathub is not set up")
     begin = time.monotonic()
     machine.run(f"{SESSION} flatpak install --noninteractive -y flathub {APP}", 900)

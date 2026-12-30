@@ -53,7 +53,7 @@ The night of 29 to 30 December brought Video Player, the page About with every l
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; no public key for releases exists yet | the owner makes it with `scripts/make-update-key.sh` (D143) |
-| Findings | 384: 241 Done, 92 Partial, 45 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 385: 242 Done, 92 Partial, 45 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 444 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -892,6 +892,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F382 | Medium | Performance and Resources | The first opening of the launcher adds 12 to 20 MB of its own memory to the shell, which it keeps | the A9 session on image 204, two rounds: own memory 77 MB before, 89 to 96 MB 40 s after closing. With `dankLauncherV2UnloadOnClose` 84 MB, so it gives back 5 to 11, and each opening would be a first one again: 0.38 s instead of 0.20 (image 206). It stays off. The 26 to 31 MB of image 200 counted Qt's program files too, which the system can drop | Verified | Done | P1.47 |
 | F383 | Low | Verification and Reliability | The test of a quiet sign-in screen read the memory of the resolver, which is emptied when the clock is set after a start, so an early question could be missed | `scripts/vm_names.py` listens from the start; seen on images 205 and 206, and it takes a zone in an answer no longer for a question | Verified | Done | P0.11 |
 | F384 | High | Verification and Reliability | A film can stay black without a word: once, a WebM opened in a black window that had not taken the shape of the film, for at least seven seconds. The decoder ran and nothing crashed | image 206, job screens, `video-webm.png`. The A9 session found the cause: when the sound came first, the decoder told the window about a film without pictures. That happened in 294 of 800 openings of the decoder; one window in 18 was black. Repaired in beonux-video `0e131a2`: 0 of 800 openings and 0 of 120 windows; three tests put the sound first on purpose. Left: see it in an image, first 208 | Verified | Partial | P1.37 |
+| F385 | High | Security and Supply Chain | With a song on the page of the player, the desktop sent its title, artist and album to as many as six outside services for the words of the song. Nobody had switched that on | `lyrics: true` in `MediaOptions.qml` of beonux-shell. Off at first since `f2f0cf9`, and `sends-names.test.mjs` holds that every switch of that page which says that it sends something starts off | Verified | Done | P1.34 |
 
 ## 7. The Plan
 
