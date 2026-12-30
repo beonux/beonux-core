@@ -41,7 +41,7 @@ class TestCheckPlan(unittest.TestCase):
         errors = self.cp.check(text, _as_of(self.cp, text), level="standard")
         self.assertEqual(errors, [])
 
-    def test_main_cli_success_and_missing_file(self):
+    def test_a_missing_plan_is_an_error(self):
         """Verify CLI exit code 0 on valid plan and exit code 1 on missing plan."""
         today = _as_of(self.cp, PLAN_PATH.read_text(encoding="utf-8")).isoformat()
         rc_ok = self.cp.main([str(PLAN_PATH), "--today", today])

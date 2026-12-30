@@ -7,7 +7,6 @@
 import BeonuxProofs.Firewall
 import BeonuxProofs.Gtk3Colours
 import BeonuxProofs.Pin
-import BeonuxProofs.PowerMode
 import BeonuxProofs.Version
 import BeonuxProofs.Security
 import BeonuxProofs.I18n

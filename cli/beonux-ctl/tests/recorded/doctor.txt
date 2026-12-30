@@ -1,0 +1,12 @@
+=== Beonux Security & Hardware Doctor ===
+[1] Listening ports (expected: none):
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+udp   UNCONN 0      0         127.0.0.54:53        0.0.0.0:*
+udp   UNCONN 0      0      127.0.0.53%lo:53        0.0.0.0:*
+[2] Secure Boot status:
+Installed:	no
+Secure Boot:	Disabled
+[3] mise toolchain:
+2026.12.0 linux-x64
+[4] sudo-rs verification:
+/usr/bin/sudo-rs

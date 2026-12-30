@@ -112,7 +112,7 @@ class TestEditorKeys(unittest.TestCase):
                     self.press(*keys)
                     self.assertEqual(self.text(), "one\ntwo\n")
 
-    def test_save(self):
+    def test_save_writes_the_file_at_once(self):
         """The file has the text at once."""
         self.open()
         self.press("ix", desktop("s"))
@@ -134,7 +134,7 @@ class TestEditorKeys(unittest.TestCase):
         self.wait_for(True, lambda: b"readonly" in self.shown)
         self.leave()
 
-    def test_all_copy_and_cut(self):
+    def test_select_all_copy_and_cut_use_the_clipboard(self):
         """The clipboard is the one of all apps. The terminal itself pastes."""
         self.open()
         self.press(desktop("a"), desktop("c"))
@@ -143,7 +143,7 @@ class TestEditorKeys(unittest.TestCase):
         self.wait_for("o", self.kept)
         self.assertEqual(self.text(), "ne\ntwo\n")
 
-    def test_find(self):
+    def test_find_goes_to_the_word(self):
         """Then the first letters of a word go there."""
         self.open()
         self.press("i", desktop("f"), "two\r", "X")

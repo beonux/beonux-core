@@ -11,7 +11,7 @@ depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 # The shell commit whose icon list and keyboard the login screen shares; its package installs the drawings.
-_shell=16583f4c6a504eca67b50367f1da977fe7460096
+_shell=a82de80d5905c874105525a1dbec13688525efd6
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
@@ -47,7 +47,13 @@ prepare() {
     patch -p1 -i "${srcdir}/people.patch"
     # An empty field sends nothing, and the list of people works by keyboard.
     patch -p1 -i "${srcdir}/keys.patch"
-    # The weather starts in London, as on the desktop.
+    # The weather is off until a person switches it on, as on the desktop: nothing is asked for before anyone signs in.
+    local all=dux-qml-common/DCommon/Common/settings/SharedSettingsSpec.js content=quickshell/Modules/Greetd/GreeterContent.qml
+    test "$(grep -A1 '^    weatherEnabled: {$' "$all" | tail -n 1)" = '        def: true'
+    sed -i '/^    weatherEnabled: {$/,/^    }/s/def: true/def: false/' "$all"
+    grep -q '^        if (weatherInitialized)$' "$content"
+    sed -i '/function initWeatherService/,/return;/s/^        if (weatherInitialized)$/        if (weatherInitialized || !SettingsData.weatherEnabled)/' "$content"
+    # It starts in London, as on the desktop.
     local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
     grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
     sed -i -e 's/def: "New York, NY"/def: "London"/' -e 's/def: "40.7128,-74.0060"/def: "51.5074,-0.1278"/' "$spec"
@@ -99,4 +105,5 @@ package() {
     install -Dm0755 "core/bin/dms-greeter" "${pkgdir}/usr/bin/dms-greeter"
     ln -sf dms-greeter "${pkgdir}/usr/bin/dux-greeter"
     install -Dm0644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" 2>/dev/null || true
+    python3 "$startdir/../../scripts/licences.py" go "$srcdir/dux-greeter/core/cmd/dms-greeter" "$pkgdir/usr/share/licenses/$pkgname"
 }

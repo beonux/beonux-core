@@ -19,17 +19,23 @@ import threading
 import time
 from pathlib import Path
 
+import vm_times
 from vm_drivers import expect_drivers
+from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
+from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
+from vm_names import expect_closed_network, expect_quiet_screen
 from vm_password import expect_fair_count
+from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
 from vm_screens import expect_editor, expect_screens
+from vm_second import expect_two_signatures
+from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
-from vm_times import open_app
-from vm_times import restart as timed_restart
-from vm_times import sign_in as timed_sign_in
+from vm_starts import five_starts
+from vm_store import store
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -120,13 +126,6 @@ def expect_open_store(machine):
     machine.run('! pgrep -f gnome-keyring-daemon -u greeter')
 
 
-def expect_closed_network(machine):
-    """Only systemd-resolved, which answers this computer's own programs, may listen."""
-    ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")
-    if ports:
-        raise Failure(f"Something listens on the network:\n{ports}")
-
-
 def expect_printing(machine):
     """An administrator can add a printer, nobody else can, and the network is listened to only while looking."""
     machine.run("runuser -u beonux -- lpadmin -p Check -E -v ipp://127.0.0.1:9/ipp/print </dev/null")
@@ -179,6 +178,7 @@ def sign_in(machine):
     machine.picture("greeter-again")
     refuse(machine, ["beonux"], "new-password")
     refuse(machine, ["abcdefg"], "too-short")
+    expect_quiet_screen(machine)
     refuse(machine, ["correcthorse", "correcthouse"], "slip")
     # After a slip the screen asks for the new password again, not for the old one.
     choose_password(machine)
@@ -201,7 +201,7 @@ def sign_in_again(machine, password):
                     "niri msg action quit --skip-confirmation")
     machine.wait_for("the end of the session", "! pgrep -u beonux")
     machine.picture("signed-out")
-    timed_sign_in(machine, password)
+    vm_times.sign_in(machine, password)
     machine.run("pgrep -u beonux -x makiniri")
     expect_open_store(machine)
 
@@ -289,10 +289,14 @@ def case_signin(machine, _release):
     show_a_window(machine)
     expect_settings(machine)
     expect_editor(machine)
+    expect_open_and_print(machine)
     expect_closed_network(machine)
     keep_the_store(machine)
     time.sleep(2 * PATIENCE)
-    open_app(machine)
+    expect_lock(machine, "batterystaple")
+    vm_times.open_app(machine)
+    expect_stopped_desktop(machine)
+    expect_no_crash(machine)
 
 
 def case_screens(machine, _release):
@@ -308,28 +312,21 @@ def case_screens(machine, _release):
     choose_password(machine)
     close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
     expect_screens(machine)
+    expect_no_crash(machine)
 
 
 def case_update(machine, release):
-    """An update that is not signed by the trusted key is refused; a signed one starts and stays."""
+    """An update without both signatures of the trusted keys is refused; a signed one starts and stays."""
     machine.start()
     old = version(machine)
     leave_file(machine)
     expect_trial(machine, passes=True)
-    trusted = release.sign("trusted")
-    release.sign("stranger")
-    release.offer(machine, trusted)
-    status, output = machine.try_run("beonux-update --try-once", 600)
-    if status == 0 or slots(machine) != ["_empty", f"usr_{old}"]:
-        raise Failure(f"An update signed by a stranger was not refused:\n{output}")
-    if "No public key" not in output or "in the future" in output:
-        raise Failure(f"The update was refused, but not for its signature:\n{output}")
-    print("Refused an update signed by a stranger")
-
-    release.offer(machine, release.sign("trusted-again"))
+    if slots(machine) != ["_empty", f"usr_{old}"]:
+        raise Failure(f"The second place for a system is not empty: {slots(machine)}")
+    expect_two_signatures(machine, release, slots)
     # What the button of the update window starts, after the password.
     machine.run("/usr/libexec/beonux-settings-helper version try", 600)
-    timed_restart(machine, "an update")
+    vm_times.restart(machine, "an update")
     if version(machine) != release.version:
         raise Failure(f"Expected {release.version} to start, found {version(machine)}")
     expect_trial(machine, passes=True)
@@ -341,7 +338,7 @@ def case_update(machine, release):
         ("keep", release.version, "a plain restart", "The update did not stay after it was kept"),
         ("back", old, "going back", "The version before did not come back when it was asked for")):
         machine.run(f"/usr/libexec/beonux-settings-helper version {way}", 60)
-        timed_restart(machine, what)
+        vm_times.restart(machine, what)
         if version(machine) != expected:
             raise Failure(wrong)
     machine.run("grep -qx keep /home/beonux/file")
@@ -369,6 +366,7 @@ def case_trial(machine, release):
         if found != expected:
             raise Failure(f"Expected {expected} to start, found {found}")
         expect_trial(machine, passes=passes)
+    expect_failed_version(machine, release.version)
     machine.run("grep -qx keep /home/beonux/file")
 
 
@@ -393,6 +391,7 @@ def case_rollback(machine, release):
     if version(machine) != old:
         raise Failure(f"Expected {old} to return, found {version(machine)}")
     expect_trial(machine, passes=True)
+    expect_failed_version(machine, release.version)
     machine.run("grep -qx keep /home/beonux/file")
 
 
@@ -465,7 +464,7 @@ def log_of(machine):
         return f"No answer: {silent}\n"
 
 
-CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")}
+CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store}
 
 
 def main():

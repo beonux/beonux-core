@@ -10,7 +10,7 @@ depends=('beonux-shell' 'gtk4' 'niri' 'polkit' 'shadow' 'systemd')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_settings=c33c6fb178fc05a8a93685888b20d77654e4ae64
+_settings=f4b4e80d36caa55375fd03c87389eed113bb0376
 source=("settings::git+https://github.com/beonux/beonux-settings.git#commit=${_settings}")
 sha256sums=('SKIP')
 
@@ -25,4 +25,5 @@ build() {
 package() {
     make -C "$srcdir/settings" app-install DESTDIR="$pkgdir"
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/settings/LICENSE"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/settings" "$pkgdir/usr/share/licenses/$pkgname"
 }

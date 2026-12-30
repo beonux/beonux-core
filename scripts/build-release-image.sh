@@ -11,6 +11,10 @@ case "$profile" in x86-64-v3) id=beonux-v3 ;; znver4) id=beonux-znver4 ;; *) ech
 : "${BEONUX_BOOT_KEY:?set the boot signing key path}" "${BEONUX_BOOT_CERT:?set the boot certificate path}"
 : "${BEONUX_VERITY_KEY:?set the verity key path}" "${BEONUX_VERITY_CERT:?set the verity certificate path}"
 : "${BEONUX_RELEASE_FINGERPRINT:?set the approved OpenPGP primary fingerprint}"
+: "${BEONUX_UPDATE_PUBLIC_KEY:?set the path of the public key for the second signature}"
+kind=$(openssl pkey -pubin -in "$BEONUX_UPDATE_PUBLIC_KEY" -noout -text)
+[[ "$kind" == "ML-DSA-65 Public-Key:"* ]] ||
+    { echo "The key for the second signature is not a public ML-DSA-65 key." >&2; exit 1; }
 fingerprint=${BEONUX_RELEASE_FINGERPRINT^^}
 [[ "$fingerprint" =~ ^([0-9A-F]{40}|[0-9A-F]{64})$ ]]
 mkdir -p "$out"
@@ -21,6 +25,7 @@ mkdir -p "$stage/etc/systemd" "$stage/usr/share/beonux/keys"
 gpg --batch --export "$fingerprint" > "$stage/etc/systemd/import-pubring.gpg"
 test -s "$stage/etc/systemd/import-pubring.gpg"
 gpg --batch --armor --export "$fingerprint" > "$stage/usr/share/beonux/keys/beonux-release.pub"
+install -m 644 "$BEONUX_UPDATE_PUBLIC_KEY" "$stage/usr/share/beonux/keys/update-key.pem"
 
 mkosi=$(command -v mkosi)
 cd "$root"
@@ -32,7 +37,9 @@ sudo "$mkosi" --profile="$profile" --image-version="$version" --output-directory
 
 stem="${id}_${version}"
 sudo chown -R "$(id -u):$(id -g)" "$out"
-python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/$stem.cdx.json"
+cp "$stage/usr/share/beonux/keys/update-key.pem" "$out/"
+python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/packages.json" "$out/$stem.cdx.json"
+rm "$out/packages.json"
 disk="$stage/disk.raw"
 zstd -q -d --sparse "$out/$stem.raw.zst" -o "$disk"
 sfdisk --json "$disk" > "$out/$stem.gpt.json"

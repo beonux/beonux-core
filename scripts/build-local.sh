@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROFILE="${1:-znver4}"
+PROFILE="${1:-x86-64-v3}"
 VERSION="${2:-0.0.1}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -21,13 +21,6 @@ fi
 
 cd "$ROOT_DIR"
 mkdir -p mkosi.localrepo
-
-if command -v cargo >/dev/null 2>&1; then
-    echo "[beonux] Building native Rust beonux-ctl..."
-    cargo build --release --manifest-path cli/beonux-ctl/Cargo.toml
-    mkdir -p mkosi.extra/usr/local/bin
-    install -Dm0755 cli/beonux-ctl/target/release/beonux-ctl mkosi.extra/usr/local/bin/beonux-ctl-preview
-fi
 
 bash scripts/build-image-packages.sh
 

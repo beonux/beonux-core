@@ -13,7 +13,7 @@ provides=('niri')
 conflicts=('niri')
 # The program is stripped by Cargo's own profile, and its optimiser joins the crates.
 options=('!debug' '!lto')
-_makiniri=bce4fbc0886d602489a0fb36373d2f3da7c8bc28
+_makiniri=8d12168e98d8a217396db0f4c939f9e666f4a209
 source=("makiniri::git+https://github.com/beonux/beonux-makiniri.git#commit=${_makiniri}")
 sha256sums=('SKIP')
 
@@ -36,4 +36,5 @@ package() {
     install -Dm644 linux/session/beonux.desktop -t "$pkgdir/usr/share/wayland-sessions/"
     install -Dm644 linux/session/beonux-portals.conf -t "$pkgdir/usr/share/xdg-desktop-portal/"
     install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/makiniri/linux" "$pkgdir/usr/share/licenses/$pkgname"
 }

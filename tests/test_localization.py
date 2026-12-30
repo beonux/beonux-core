@@ -32,7 +32,7 @@ class TestLocalizationAccuracy(unittest.TestCase):
             escaped = posix.replace(".", r"\.")
             self.assertIn(escaped, content, f"mkosi.postinst missing locale {posix}")
 
-    def test_rust_beonux_ctl_locale_json_and_all_locales_runtime(self):
+    def test_beonux_ctl_answers_in_six_languages(self):
         """Verify compiled Rust beonux-ctl emits accurate JSON and native text in all 6 locales."""
         subprocess.run(["cargo", "build", "--manifest-path", CARGO_TOML, "--quiet"], check=True, timeout=120)
         bin_path = os.path.join(ROOT, "cli/beonux-ctl/target/debug/beonux-ctl")

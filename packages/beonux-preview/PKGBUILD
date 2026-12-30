@@ -1,0 +1,29 @@
+# Maintainer: Beonux
+pkgname=beonux-preview
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Preview, the app that shows pictures and PDF files"
+arch=('x86_64')
+url="https://github.com/beonux/beonux-preview"
+license=('GPL-3.0-or-later')
+depends=('cairo' 'gtk4' 'libheif' 'poppler-glib')
+makedepends=('cargo' 'git' 'make')
+# The programs are stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_preview=df4a7fb8511b83982c9110d4877fb201831b776e
+source=("preview::git+https://github.com/beonux/beonux-preview.git#commit=${_preview}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/preview" rev-parse HEAD)" = "$_preview"
+}
+
+build() {
+    make -C "$srcdir/preview" app
+}
+
+package() {
+    make -C "$srcdir/preview" install DESTDIR="$pkgdir"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/preview/LICENSE"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/preview" "$pkgdir/usr/share/licenses/$pkgname"
+}

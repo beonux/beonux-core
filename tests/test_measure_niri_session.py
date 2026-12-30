@@ -40,9 +40,9 @@ class Desktop:
         self.run.mkdir()
         (self.run / "wayland-1").touch()
         (self.trace / "trace").touch()
-        self.write_proc()
+        self.write_process_files()
 
-    def write_proc(self):
+    def write_process_files(self):
         """Each window takes 10 MB, 1 of them its own. The program uses 2 ticks each second."""
         used = 1024 * 10 * (5 + len(self.windows))
         (self.proc / "smaps_rollup").write_text(f"Rss: {used} kB\nPrivate_Dirty: {used // 10} kB\n")
@@ -55,7 +55,7 @@ class Desktop:
             self.opening.pop(0)
             self.last += 1
             self.windows.append(self.last)
-        self.write_proc()
+        self.write_process_files()
 
     def start(self, command, **given):
         """A window that was asked for comes a moment later."""
@@ -79,6 +79,7 @@ class Desktop:
 class Handler(socketserver.StreamRequestHandler):
     """One request on niri's socket."""
 
+    # Name asked for by socketserver.
     def handle(self):
         """Read a line and answer with a line."""
         self.wfile.write((json.dumps(self.server.desktop.answer(json.loads(self.rfile.readline()))) + "\n").encode())

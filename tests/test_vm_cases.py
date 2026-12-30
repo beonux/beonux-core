@@ -6,6 +6,7 @@ import http.client
 import http.server
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,8 +19,9 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_screens, vm_settings, vm_times = (sys.modules[f"vm_{name}"] for name in ("screens", "settings", "times"))
-Failure = vm_machine.Failure
+vm_agent, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
+    sys.modules[f"vm_{name}"] for name in ("agent", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
+Failure, vm_memory = vm_machine.Failure, load("vm_memory")
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
 RUN = subprocess.run
@@ -43,7 +45,7 @@ class WithGuest(unittest.TestCase):
         warnings.simplefilter("ignore", ResourceWarning)
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.clock = Clock()
-        for module in (test_vm, vm_screens, vm_settings, vm_times, vm_machine):
+        for module in (test_vm, vm_agent, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
         self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
         self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))
@@ -122,23 +124,23 @@ class TestEveryPromise(WithGuest):
             silent.append(command)
         return asked, silent
 
-    def test_the_first_sign_in_and_the_desktop(self):
+    def test_the_sign_in_case_asks_and_stops_at_a_failure(self):
         """Every command that fails there stops the case."""
         asked, silent = self.check("signin")
         self.assertGreater(len(asked), 70)
         self.assertEqual(silent, [])
 
-    def test_the_changed_system(self):
+    def test_the_tamper_case_ends_with_a_refusal(self):
         """The last command there must fail, so it is not tried here."""
         _, silent = self.check("tamper")
         self.assertEqual(silent, [])
 
-    def test_the_update(self):
+    def test_the_update_case_is_refused_once_and_then_works(self):
         """The first try must be refused, and the second must work."""
         _, silent = self.check("update")
         self.assertEqual(silent, [])
 
-    def test_the_way_back(self):
+    def test_the_rollback_case_fails_only_on_the_new_version(self):
         """The check of the login screen fails there on purpose, on the new version only."""
         _, silent = self.check("rollback")
         self.assertEqual(silent, [])
@@ -152,20 +154,32 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "abcdefg", "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "dyz", "ixszsaccorrecthorse", "batterystaple", "spckitty"])
+                                         "correcthorse", "dteaspcspcspcyz", "ixszsaciwpwendwendwendwwendwwrong", "beonux",
+                                         "wopwtsqcorrecthorse", "batterystaple",
+                                         "wrongpassword", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
         self.assertEqual(shots[:7], ["greeter", "wrong", "same-again", "greeter-again", "new-password", "too-short", "slip"])
-        self.assertLessEqual({"empty", "window", "settings", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out",
-                              "wallpaper-balloon", "wallpaper-gold", "wallpaper-beonux"}, set(shots))
+        self.assertLessEqual({"empty", "window", "settings", "settings-attributions", "notepad", "overview", "pill", "desktop", "shortcut-sign", "settings-light", "signed-out", "locked", "unlocked",
+                              "wallpaper-balloon", "wallpaper-gold", "wallpaper-jetty", "wallpaper-beonux", "preview-heic", "preview-print", "text-file", "desktop-stopped"}, set(shots))
         self.assertEqual((guest.results / "window-size").read_text(encoding="utf-8"), "1165 720\n")
         self.assertEqual((guest.results / "settings-pages").read_text(encoding="utf-8"), "wifi\nsound\n")
         self.assertIn("Memory with an idle desktop", self.said.getvalue())
-        self.assertIn("   100.0 MB  quickshell\n    50.0 MB  kernel:Slab\n     3.0 MB  python3 ×2\n", self.said.getvalue())
-        self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 3)
+        self.assertIn("   100.0 MB  quickshell\n    50.0 MB  kernel:Slab\n     3.0 MB  python3 ×2: 2.0, 1.0\n", self.said.getvalue())
+        self.assertEqual(len((guest.results / "memory").read_text(encoding="utf-8").splitlines()), 4)
         times = (guest.results / "times").read_text(encoding="utf-8").splitlines()
         self.assertRegex(times[0], "^Virtual computer, 4 processors, 4 GB, (KVM|emulated), on ")
         self.assertEqual([line.split("  ")[-1] for line in times[1:]], [
             *["from the password to the desktop"] * 2, "from Return in the launcher to the window of an app"])
+
+    def test_services_that_nobody_uses_do_not_run(self):
+        """Homes that can be carried away come after 0.0.1."""
+        guest = mock.Mock(results=Path(tempfile.mkdtemp()))
+        self.addCleanup(shutil.rmtree, guest.results)
+        guest.run.side_effect = ["free", "9000 /usr/lib/systemd/systemd-homed\n50 /usr/bin/sh", "== kernel"]
+        with self.assertRaisesRegex(Failure, "Nobody uses these programs, and they run: systemd-homed"):
+            vm_memory.report(guest)
+        self.assertIn("systemd-homed", (guest.results / "memory").read_text(encoding="utf-8"), "the list is kept")
+        self.assertEqual((guest.results / "memory-inside").read_text(encoding="utf-8"), "== kernel\n")
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""
@@ -181,12 +195,15 @@ class TestSignIn(WithGuest):
             ("Looking for updates needs a password: Access denied", {"CheckNew": "Access denied"}),
             (r"Files would show partitions of the system: \['/dev/vda3='\]", {"UDISKS_IGNORE": "/dev/vda2=1\n/dev/vda3="}),
             (r"Files would show partitions of the system: \['/dev/vda2=1'\]", {"UDISKS_IGNORE": "/dev/vda2=1"}),
+            ("Return did not open the list of everybody", {"about Attributions": ""}),
+            ("Nobody heard which names", {"cat /run/beonux-names-asked": ""}),
             ("The boot check ended with status 1:\ngreetd failed", {
                 "systemctl start beonux-health": (1, ""), "systemctl --failed": "greetd failed"}),
             ("The launcher would find only 2 settings", {"catalogue": "[1, 2]"}),
             ("does not tell the values of its settings: ''", {"settings values": ""}),
             (r"The desktop shows '/old.png' and not balloon-dark.jpg", {"wallpaper get": "/old.png"}),
             ("does not know this, so a key does nothing:\nno action of ours", {"niri validate": "no action of ours"}),
+            ("the letters in the notepad", {"grep -qx tea": (1, "")}),
             ("System Settings should be 900 wide", {"beonux-system-settings size": "900 556"}),
         ):
             self.fails("signin", words, broken)
@@ -283,7 +300,8 @@ class TestUpdates(WithGuest):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
         self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 4, b"trusted-again"))
-        self.assertIn("Refused an update signed by a stranger", self.said.getvalue())
+        for signer in ("a stranger", "a stranger the second time"):
+            self.assertIn(f"Refused an update signed by {signer}\n", self.said.getvalue())
         times = (guest.results / "times").read_text(encoding="utf-8")
         for what in ("an update", "a plain restart", "going back"):
             self.assertRegex(times, rf" s  {what}, until the sign-in screen\n")
@@ -292,9 +310,13 @@ class TestUpdates(WithGuest):
         """Each step has its own reason."""
         for words, broken in (
             ("An update signed by a stranger was not refused", {"beonux-update --try-once": "installed"}),
-            ("An update signed by a stranger was not refused", {"PARTTYPE,PARTLABEL": "usr_0.0.1\nusr_0.0.2"}),
+            ("The second place for a system is not empty", {"PARTTYPE,PARTLABEL": "usr_0.0.1\nusr_0.0.2"}),
+            ("signed by a stranger the second time was not refused", {"-out second-trusted": ""}),
             ("refused, but not for its signature:\nno room", {"beonux-update --try-once": (1, "no room")}),
             ("refused, but not for its signature", {"beonux-update --try-once": (1, "No public key, made in the future")}),
+            # Run 52569755336 took these words for a refusal, though no signature had arrived.
+            ("refused, but not for its signature:\nNo public key. The second signature of this update is not right.", {
+                "beonux-update --try-once": (1, "No public key. The second signature of this update is not right.")}),
             ("Expected 0.0.2 to start, found 0.0.1", {"echo $IMAGE_VERSION": "0.0.1"}),
             ("the update is still on trial", {"ls /efi/EFI/Linux": "beonux_0.0.2+2-1.efi"}),
         ):

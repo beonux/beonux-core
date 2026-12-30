@@ -1,21 +1,11 @@
-//! Zero-dependency internationalization (i18n) catalogs for `beonux-ctl`.
+//! The texts of `beonux-ctl` in six languages. UK English is used when the computer asks for another one.
 //!
-//! Supports six locales with UK English (`en-GB`) as the default matching
-//! `mkosi.conf` (`Locale=en_GB.UTF-8`):
-//! - `en-GB` — English (United Kingdom)
-//! - `en-US` — English (United States)
-//! - `fr-FR` — Français (France)
-//! - `de-DE` — Deutsch (Deutschland)
-//! - `es-ES` — Español (España)
-//! - `ja-JP` — 日本語 (日本)
-//!
-//! Every [`MessageKey`] is matched exhaustively across all [`Locale`] variants,
-//! guaranteeing at compile time that no translation can ever be omitted.
+//! Each language is one [`Texts`], so the compiler refuses a language in which a text is missing.
 
-/// Supported UI and CLI locales for `beonux`.
+/// The languages of `beonux-ctl`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Locale {
-    /// English (United Kingdom) — default locale.
+    /// English (United Kingdom) - default locale.
     EnGb,
     /// English (United States).
     EnUs,
@@ -125,498 +115,352 @@ impl Locale {
     }
 }
 
-/// Exhaustive set of localized message keys for `beonux-ctl`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum MessageKey {
-    /// CLI help banner with `{0}` version.
-    HelpHeader,
-    /// Usage section heading and command summary.
-    HelpUsage,
-    /// System status section heading.
-    StatusHeader,
-    /// Doctor audit section heading.
-    DoctorHeader,
-    /// Kernel version field label.
-    LabelKernel,
-    /// dm-verity state field label.
-    LabelVerity,
-    /// AppArmor state field label.
-    LabelAppArmor,
-    /// Firewall state field label.
-    LabelFirewall,
-    /// NTS time sync state field label.
-    LabelNts,
-    /// AMD P-State EPP driver label.
-    LabelAmdEpp,
-    /// Active status word.
-    StateActive,
-    /// Inactive status word.
-    StateInactive,
-    /// Available status word.
-    StateAvailable,
-    /// Missing status word.
-    StateMissing,
-    /// Unavailable status word.
-    StateUnavailable,
-    /// Unset status word.
-    StateUnset,
-    /// Power mode: Saver.
-    PowerSaver,
-    /// Power mode: Balanced.
-    PowerBalanced,
-    /// Power mode: Performance.
-    PowerPerformance,
-    /// Selected power mode confirmation (`{0}` label, `{1}` EPP hint).
-    PowerModeSet,
-    /// Current power mode summary (`{0}` label).
-    PowerModeCurrent,
-    /// Listening sockets count line (`{0}` count).
-    SocketsListening,
-    /// Supported locales list heading.
-    LocalesHeader,
-    /// Active locale line (`{0}` code, `{1}` native name).
-    LocaleCurrent,
-    /// Command ready notice (`{0}` command name).
-    CommandReady,
-    /// Dotfiles repository argument required error.
-    ErrDotfilesRepoRequired,
-    /// Unknown CLI command error (`{0}` token).
-    ErrUnknownCommand,
-    /// Unknown power mode error (`{0}` token).
-    ErrUnknownPowerMode,
-    /// Unknown locale error (`{0}` token).
-    ErrUnknownLocale,
-    /// Missing option value error (`{0}` option name).
-    ErrMissingOptionValue,
-    /// Strict doctor check failure summary (`{0}` count of findings).
-    ErrDoctorStrictFailed,
+/// Everything that the program says, in one language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Texts {
+    /// What the program is, with its version as `{0}`.
+    pub header: &'static str,
+    /// Every command and every option.
+    pub usage: &'static str,
+    /// The heading of `status`.
+    pub status: &'static str,
+    /// The heading of `doctor`.
+    pub doctor: &'static str,
+    /// Names the kernel.
+    pub kernel: &'static str,
+    /// Names the firewall.
+    pub firewall: &'static str,
+    /// Names the signed time from the network.
+    pub time: &'static str,
+    /// Something runs.
+    pub active: &'static str,
+    /// Something does not run.
+    pub inactive: &'static str,
+    /// The computer could not say.
+    pub unknown: &'static str,
+    /// Heading of the open ports.
+    pub ports: &'static str,
+    /// The open ports could not be read.
+    pub no_ports: &'static str,
+    /// Heading of Secure Boot.
+    pub secure_boot: &'static str,
+    /// Heading of mise.
+    pub mise: &'static str,
+    /// Heading of sudo-rs.
+    pub sudo: &'static str,
+    /// Heading of the languages.
+    pub locales: &'static str,
+    /// The language in use, `{0}` its code and `{1}` its name.
+    pub locale: &'static str,
+    /// `dotfiles` without a repository.
+    pub needs_repository: &'static str,
+    /// A word that is no command, `{0}`.
+    pub unknown_command: &'static str,
+    /// A language that is not here, `{0}`.
+    pub unknown_locale: &'static str,
+    /// An option without its value, `{0}`.
+    pub missing_value: &'static str,
+    /// `--strict` found something, `{0}` how often.
+    pub findings: &'static str,
 }
 
-impl MessageKey {
-    /// Complete slice of every message key for exhaustive verification.
-    pub const ALL: [MessageKey; 31] = [
-        Self::HelpHeader,
-        Self::HelpUsage,
-        Self::StatusHeader,
-        Self::DoctorHeader,
-        Self::LabelKernel,
-        Self::LabelVerity,
-        Self::LabelAppArmor,
-        Self::LabelFirewall,
-        Self::LabelNts,
-        Self::LabelAmdEpp,
-        Self::StateActive,
-        Self::StateInactive,
-        Self::StateAvailable,
-        Self::StateMissing,
-        Self::StateUnavailable,
-        Self::StateUnset,
-        Self::PowerSaver,
-        Self::PowerBalanced,
-        Self::PowerPerformance,
-        Self::PowerModeSet,
-        Self::PowerModeCurrent,
-        Self::SocketsListening,
-        Self::LocalesHeader,
-        Self::LocaleCurrent,
-        Self::CommandReady,
-        Self::ErrDotfilesRepoRequired,
-        Self::ErrUnknownCommand,
-        Self::ErrUnknownPowerMode,
-        Self::ErrUnknownLocale,
-        Self::ErrMissingOptionValue,
-        Self::ErrDoctorStrictFailed,
-    ];
+impl Texts {
+    /// All texts, for the tests.
+    pub const fn all(&self) -> [&'static str; 22] {
+        [
+            self.header,
+            self.usage,
+            self.status,
+            self.doctor,
+            self.kernel,
+            self.firewall,
+            self.time,
+            self.active,
+            self.inactive,
+            self.unknown,
+            self.ports,
+            self.no_ports,
+            self.secure_boot,
+            self.mise,
+            self.sudo,
+            self.locales,
+            self.locale,
+            self.needs_repository,
+            self.unknown_command,
+            self.unknown_locale,
+            self.missing_value,
+            self.findings,
+        ]
+    }
 }
 
-/// Look up the localized template string for a given [`Locale`] and [`MessageKey`].
-pub const fn translate(locale: Locale, key: MessageKey) -> &'static str {
-    match (locale, key) {
-        // ---- en-GB (UK English, default) ----
-        (Locale::EnGb, MessageKey::HelpHeader) => {
-            "beonux-ctl {0} - beonux immutable workstation control"
-        }
-        (Locale::EnGb, MessageKey::HelpUsage) => {
-            "Usage:\n  \
-             beonux-ctl status [--json]            Show OS metadata, integrity, and hardware state\n  \
-             beonux-ctl doctor [--json] [--strict] Audit listening sockets, sudo-rs, and tools\n  \
-             beonux-ctl check-update               Check GitHub Releases for atomic A/B updates\n  \
-             beonux-ctl update                     Apply atomic A/B update via systemd-sysupdate\n  \
-             beonux-ctl dotfiles <repository>      Apply your own dotfiles with chezmoi\n  \
-             beonux-ctl power-mode [mode]          Show or set power mode (saver|balanced|performance)\n  \
-             beonux-ctl locale [list]              Show active or supported locales\n\n\
-             Global options:\n  \
-             --lang <code>   Override display locale (en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP)\n  \
-             --json          Emit structured JSON output (status, doctor, locale)\n  \
-             --strict        Return non-zero if doctor detects open sockets or missing controls"
-        }
-        (Locale::EnGb, MessageKey::StatusHeader) => "=== beonux System Status ===",
-        (Locale::EnGb, MessageKey::DoctorHeader) => "=== beonux Security & Hardware Doctor ===",
-        (Locale::EnGb, MessageKey::LabelKernel) => "Kernel",
-        (Locale::EnGb, MessageKey::LabelVerity) => "dm-verity",
-        (Locale::EnGb, MessageKey::LabelAppArmor) => "AppArmor",
-        (Locale::EnGb, MessageKey::LabelFirewall) => "Firewall",
-        (Locale::EnGb, MessageKey::LabelNts) => "NTS Time",
-        (Locale::EnGb, MessageKey::LabelAmdEpp) => "AMD EPP",
-        (Locale::EnGb, MessageKey::StateActive) => "active",
-        (Locale::EnGb, MessageKey::StateInactive) => "inactive",
-        (Locale::EnGb, MessageKey::StateAvailable) => "available",
-        (Locale::EnGb, MessageKey::StateMissing) => "missing",
-        (Locale::EnGb, MessageKey::StateUnavailable) => "unavailable",
-        (Locale::EnGb, MessageKey::StateUnset) => "unset",
-        (Locale::EnGb, MessageKey::PowerSaver) => "Saver",
-        (Locale::EnGb, MessageKey::PowerBalanced) => "Balanced",
-        (Locale::EnGb, MessageKey::PowerPerformance) => "Performance",
-        (Locale::EnGb, MessageKey::PowerModeSet) => "Power mode: {0} (AMD EPP hint: {1})",
-        (Locale::EnGb, MessageKey::PowerModeCurrent) => {
-            "Power mode: {0} (specify saver | balanced | performance)"
-        }
-        (Locale::EnGb, MessageKey::SocketsListening) => "{0} listening",
-        (Locale::EnGb, MessageKey::LocalesHeader) => "Supported beonux locales:",
-        (Locale::EnGb, MessageKey::LocaleCurrent) => "Active locale: {0} ({1})",
-        (Locale::EnGb, MessageKey::CommandReady) => {
-            "Command '{0}' ready (executes on beonux target host)."
-        }
-        (Locale::EnGb, MessageKey::ErrDotfilesRepoRequired) => {
-            "dotfiles requires a repository argument: beonux-ctl dotfiles <repository>"
-        }
-        (Locale::EnGb, MessageKey::ErrUnknownCommand) => "unknown command: {0}",
-        (Locale::EnGb, MessageKey::ErrUnknownPowerMode) => "unknown power mode: {0}",
-        (Locale::EnGb, MessageKey::ErrUnknownLocale) => "unsupported locale: {0}",
-        (Locale::EnGb, MessageKey::ErrMissingOptionValue) => "missing value for option: {0}",
-        (Locale::EnGb, MessageKey::ErrDoctorStrictFailed) => {
-            "strict security audit failed with {0} finding(s)"
-        }
-
-        // ---- en-US (US English) ----
-        (Locale::EnUs, MessageKey::HelpHeader) => {
-            "beonux-ctl {0} - beonux immutable workstation control"
-        }
-        (Locale::EnUs, MessageKey::HelpUsage) => {
-            "Usage:\n  \
-             beonux-ctl status [--json]            Show OS metadata, integrity, and hardware state\n  \
-             beonux-ctl doctor [--json] [--strict] Audit listening sockets, sudo-rs, and tools\n  \
-             beonux-ctl check-update               Check GitHub Releases for atomic A/B updates\n  \
-             beonux-ctl update                     Apply atomic A/B update via systemd-sysupdate\n  \
-             beonux-ctl dotfiles <repository>      Apply your own dotfiles with chezmoi\n  \
-             beonux-ctl power-mode [mode]          Show or set power mode (saver|balanced|performance)\n  \
-             beonux-ctl locale [list]              Show active or supported locales\n\n\
-             Global options:\n  \
-             --lang <code>   Override display locale (en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP)\n  \
-             --json          Emit structured JSON output (status, doctor, locale)\n  \
-             --strict        Return nonzero if doctor detects open sockets or missing controls"
-        }
-        (Locale::EnUs, MessageKey::StatusHeader) => "=== beonux System Status ===",
-        (Locale::EnUs, MessageKey::DoctorHeader) => "=== beonux Security & Hardware Doctor ===",
-        (Locale::EnUs, MessageKey::LabelKernel) => "Kernel",
-        (Locale::EnUs, MessageKey::LabelVerity) => "dm-verity",
-        (Locale::EnUs, MessageKey::LabelAppArmor) => "AppArmor",
-        (Locale::EnUs, MessageKey::LabelFirewall) => "Firewall",
-        (Locale::EnUs, MessageKey::LabelNts) => "NTS Time",
-        (Locale::EnUs, MessageKey::LabelAmdEpp) => "AMD EPP",
-        (Locale::EnUs, MessageKey::StateActive) => "active",
-        (Locale::EnUs, MessageKey::StateInactive) => "inactive",
-        (Locale::EnUs, MessageKey::StateAvailable) => "available",
-        (Locale::EnUs, MessageKey::StateMissing) => "missing",
-        (Locale::EnUs, MessageKey::StateUnavailable) => "unavailable",
-        (Locale::EnUs, MessageKey::StateUnset) => "unset",
-        (Locale::EnUs, MessageKey::PowerSaver) => "Power Saver",
-        (Locale::EnUs, MessageKey::PowerBalanced) => "Balanced",
-        (Locale::EnUs, MessageKey::PowerPerformance) => "Performance",
-        (Locale::EnUs, MessageKey::PowerModeSet) => "Power mode: {0} (AMD EPP hint: {1})",
-        (Locale::EnUs, MessageKey::PowerModeCurrent) => {
-            "Power mode: {0} (specify saver | balanced | performance)"
-        }
-        (Locale::EnUs, MessageKey::SocketsListening) => "{0} listening",
-        (Locale::EnUs, MessageKey::LocalesHeader) => "Supported beonux locales:",
-        (Locale::EnUs, MessageKey::LocaleCurrent) => "Active locale: {0} ({1})",
-        (Locale::EnUs, MessageKey::CommandReady) => {
-            "Command '{0}' ready (executes on beonux target host)."
-        }
-        (Locale::EnUs, MessageKey::ErrDotfilesRepoRequired) => {
-            "dotfiles requires a repository argument: beonux-ctl dotfiles <repository>"
-        }
-        (Locale::EnUs, MessageKey::ErrUnknownCommand) => "unknown command: {0}",
-        (Locale::EnUs, MessageKey::ErrUnknownPowerMode) => "unknown power mode: {0}",
-        (Locale::EnUs, MessageKey::ErrUnknownLocale) => "unsupported locale: {0}",
-        (Locale::EnUs, MessageKey::ErrMissingOptionValue) => "missing value for option: {0}",
-        (Locale::EnUs, MessageKey::ErrDoctorStrictFailed) => {
-            "strict security audit failed with {0} finding(s)"
-        }
-
-        // ---- fr-FR (French) ----
-        (Locale::FrFr, MessageKey::HelpHeader) => {
-            "beonux-ctl {0} - contrôle du poste de travail immuable beonux"
-        }
-        (Locale::FrFr, MessageKey::HelpUsage) => {
-            "Utilisation :\n  \
-             beonux-ctl status [--json]            Afficher les métadonnées, l'intégrité et le matériel\n  \
-             beonux-ctl doctor [--json] [--strict] Auditer les ports ouverts, sudo-rs et les outils\n  \
-             beonux-ctl check-update               Vérifier les mises à jour atomiques A/B sur GitHub\n  \
-             beonux-ctl update                     Appliquer une mise à jour A/B via systemd-sysupdate\n  \
-             beonux-ctl dotfiles <dépôt>           Appliquer vos propres dotfiles avec chezmoi\n  \
-             beonux-ctl power-mode [mode]          Afficher ou définir le mode d'énergie (saver|balanced|performance)\n  \
-             beonux-ctl locale [list]              Afficher la langue active ou les langues prises en charge\n\n\
-             Options globales :\n  \
-             --lang <code>   Définir la langue d'affichage (en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP)\n  \
-             --json          Produire une sortie JSON structurée (status, doctor, locale)\n  \
-             --strict        Retourner un code d'erreur si l'audit détecte un problème"
-        }
-        (Locale::FrFr, MessageKey::StatusHeader) => "=== État du système beonux ===",
-        (Locale::FrFr, MessageKey::DoctorHeader) => "=== Diagnostic sécurité et matériel beonux ===",
-        (Locale::FrFr, MessageKey::LabelKernel) => "Noyau",
-        (Locale::FrFr, MessageKey::LabelVerity) => "dm-verity",
-        (Locale::FrFr, MessageKey::LabelAppArmor) => "AppArmor",
-        (Locale::FrFr, MessageKey::LabelFirewall) => "Pare-feu",
-        (Locale::FrFr, MessageKey::LabelNts) => "Heure NTS",
-        (Locale::FrFr, MessageKey::LabelAmdEpp) => "AMD EPP",
-        (Locale::FrFr, MessageKey::StateActive) => "actif",
-        (Locale::FrFr, MessageKey::StateInactive) => "inactif",
-        (Locale::FrFr, MessageKey::StateAvailable) => "disponible",
-        (Locale::FrFr, MessageKey::StateMissing) => "manquant",
-        (Locale::FrFr, MessageKey::StateUnavailable) => "indisponible",
-        (Locale::FrFr, MessageKey::StateUnset) => "non défini",
-        (Locale::FrFr, MessageKey::PowerSaver) => "Économie",
-        (Locale::FrFr, MessageKey::PowerBalanced) => "Équilibré",
-        (Locale::FrFr, MessageKey::PowerPerformance) => "Performance",
-        (Locale::FrFr, MessageKey::PowerModeSet) => {
-            "Mode d'énergie : {0} (indicateur AMD EPP : {1})"
-        }
-        (Locale::FrFr, MessageKey::PowerModeCurrent) => {
-            "Mode d'énergie : {0} (indiquez saver | balanced | performance)"
-        }
-        (Locale::FrFr, MessageKey::SocketsListening) => "{0} en écoute",
-        (Locale::FrFr, MessageKey::LocalesHeader) => "Langues prises en charge par beonux :",
-        (Locale::FrFr, MessageKey::LocaleCurrent) => "Langue active : {0} ({1})",
-        (Locale::FrFr, MessageKey::CommandReady) => {
-            "Commande '{0}' prête (s'exécute sur l'hôte cible beonux)."
-        }
-        (Locale::FrFr, MessageKey::ErrDotfilesRepoRequired) => {
-            "dotfiles nécessite un dépôt : beonux-ctl dotfiles <dépôt>"
-        }
-        (Locale::FrFr, MessageKey::ErrUnknownCommand) => "commande inconnue : {0}",
-        (Locale::FrFr, MessageKey::ErrUnknownPowerMode) => "mode d'énergie inconnu : {0}",
-        (Locale::FrFr, MessageKey::ErrUnknownLocale) => "langue non prise en charge : {0}",
-        (Locale::FrFr, MessageKey::ErrMissingOptionValue) => "valeur manquante pour l'option : {0}",
-        (Locale::FrFr, MessageKey::ErrDoctorStrictFailed) => {
-            "l'audit de sécurité strict a échoué avec {0} anomalie(s)"
-        }
-
-        // ---- de-DE (German) ----
-        (Locale::DeDe, MessageKey::HelpHeader) => {
-            "beonux-ctl {0} - Steuerung für unveränderliche beonux-Workstations"
-        }
-        (Locale::DeDe, MessageKey::HelpUsage) => {
-            "Verwendung:\n  \
-             beonux-ctl status [--json]            Systemmetadaten, Integrität und Hardware anzeigen\n  \
-             beonux-ctl doctor [--json] [--strict] Offene Ports, sudo-rs und Werkzeuge prüfen\n  \
-             beonux-ctl check-update               Auf atomare A/B-Aktualisierungen auf GitHub prüfen\n  \
-             beonux-ctl update                     Atomare A/B-Aktualisierung via systemd-sysupdate ausführen\n  \
-             beonux-ctl dotfiles <Repository>      Eigene Dotfiles mit chezmoi anwenden\n  \
-             beonux-ctl power-mode [Modus]         Energiemodus anzeigen oder setzen (saver|balanced|performance)\n  \
-             beonux-ctl locale [list]              Aktive oder unterstützte Sprachen anzeigen\n\n\
-             Globale Optionen:\n  \
-             --lang <Code>   Anzeigesprache festlegen (en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP)\n  \
-             --json          Strukturierte JSON-Ausgabe erzeugen (status, doctor, locale)\n  \
-             --strict        Fehlercode liefern, wenn der Audit Probleme meldet"
-        }
-        (Locale::DeDe, MessageKey::StatusHeader) => "=== beonux Systemstatus ===",
-        (Locale::DeDe, MessageKey::DoctorHeader) => "=== beonux Sicherheits- & Hardware-Diagnose ===",
-        (Locale::DeDe, MessageKey::LabelKernel) => "Kernel",
-        (Locale::DeDe, MessageKey::LabelVerity) => "dm-verity",
-        (Locale::DeDe, MessageKey::LabelAppArmor) => "AppArmor",
-        (Locale::DeDe, MessageKey::LabelFirewall) => "Firewall",
-        (Locale::DeDe, MessageKey::LabelNts) => "NTS-Zeit",
-        (Locale::DeDe, MessageKey::LabelAmdEpp) => "AMD EPP",
-        (Locale::DeDe, MessageKey::StateActive) => "aktiv",
-        (Locale::DeDe, MessageKey::StateInactive) => "inaktiv",
-        (Locale::DeDe, MessageKey::StateAvailable) => "verfügbar",
-        (Locale::DeDe, MessageKey::StateMissing) => "fehlt",
-        (Locale::DeDe, MessageKey::StateUnavailable) => "nicht verfügbar",
-        (Locale::DeDe, MessageKey::StateUnset) => "nicht gesetzt",
-        (Locale::DeDe, MessageKey::PowerSaver) => "Energiesparen",
-        (Locale::DeDe, MessageKey::PowerBalanced) => "Ausgewogen",
-        (Locale::DeDe, MessageKey::PowerPerformance) => "Leistung",
-        (Locale::DeDe, MessageKey::PowerModeSet) => "Energiemodus: {0} (AMD-EPP-Hinweis: {1})",
-        (Locale::DeDe, MessageKey::PowerModeCurrent) => {
-            "Energiemodus: {0} (saver | balanced | performance angeben)"
-        }
-        (Locale::DeDe, MessageKey::SocketsListening) => "{0} lauschend",
-        (Locale::DeDe, MessageKey::LocalesHeader) => "Unterstützte beonux-Sprachen:",
-        (Locale::DeDe, MessageKey::LocaleCurrent) => "Aktive Sprache: {0} ({1})",
-        (Locale::DeDe, MessageKey::CommandReady) => {
-            "Befehl '{0}' bereit (wird auf dem beonux-Zielsystem ausgeführt)."
-        }
-        (Locale::DeDe, MessageKey::ErrDotfilesRepoRequired) => {
-            "dotfiles erfordert ein Repository: beonux-ctl dotfiles <Repository>"
-        }
-        (Locale::DeDe, MessageKey::ErrUnknownCommand) => "unbekannter Befehl: {0}",
-        (Locale::DeDe, MessageKey::ErrUnknownPowerMode) => "unbekannter Energiemodus: {0}",
-        (Locale::DeDe, MessageKey::ErrUnknownLocale) => "nicht unterstützte Sprache: {0}",
-        (Locale::DeDe, MessageKey::ErrMissingOptionValue) => "fehlender Wert für Option: {0}",
-        (Locale::DeDe, MessageKey::ErrDoctorStrictFailed) => {
-            "strenge Sicherheitsprüfung fehlgeschlagen ({0} Befunde)"
-        }
-
-        // ---- es-ES (Spanish) ----
-        (Locale::EsEs, MessageKey::HelpHeader) => {
-            "beonux-ctl {0} - control de estación de trabajo inmutable beonux"
-        }
-        (Locale::EsEs, MessageKey::HelpUsage) => {
-            "Uso:\n  \
-             beonux-ctl status [--json]            Mostrar metadatos, integridad y estado del hardware\n  \
-             beonux-ctl doctor [--json] [--strict] Auditar puertos abiertos, sudo-rs y herramientas\n  \
-             beonux-ctl check-update               Comprobar actualizaciones atómicas A/B en GitHub\n  \
-             beonux-ctl update                     Aplicar actualización A/B mediante systemd-sysupdate\n  \
-             beonux-ctl dotfiles <repositorio>     Aplicar tus propios dotfiles con chezmoi\n  \
-             beonux-ctl power-mode [modo]          Mostrar o definir el modo de energía (saver|balanced|performance)\n  \
-             beonux-ctl locale [list]              Mostrar el idioma activo o los idiomas compatibles\n\n\
-             Opciones globales:\n  \
-             --lang <código> Seleccionar idioma de salida (en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP)\n  \
-             --json          Emitir salida JSON estructurada (status, doctor, locale)\n  \
-             --strict        Devolver código de error si la auditoría detecta hallazgos"
-        }
-        (Locale::EsEs, MessageKey::StatusHeader) => "=== Estado del sistema beonux ===",
-        (Locale::EsEs, MessageKey::DoctorHeader) => "=== Diagnóstico de seguridad y hardware beonux ===",
-        (Locale::EsEs, MessageKey::LabelKernel) => "Núcleo",
-        (Locale::EsEs, MessageKey::LabelVerity) => "dm-verity",
-        (Locale::EsEs, MessageKey::LabelAppArmor) => "AppArmor",
-        (Locale::EsEs, MessageKey::LabelFirewall) => "Cortafuegos",
-        (Locale::EsEs, MessageKey::LabelNts) => "Hora NTS",
-        (Locale::EsEs, MessageKey::LabelAmdEpp) => "AMD EPP",
-        (Locale::EsEs, MessageKey::StateActive) => "activo",
-        (Locale::EsEs, MessageKey::StateInactive) => "inactivo",
-        (Locale::EsEs, MessageKey::StateAvailable) => "disponible",
-        (Locale::EsEs, MessageKey::StateMissing) => "ausente",
-        (Locale::EsEs, MessageKey::StateUnavailable) => "no disponible",
-        (Locale::EsEs, MessageKey::StateUnset) => "sin definir",
-        (Locale::EsEs, MessageKey::PowerSaver) => "Ahorro",
-        (Locale::EsEs, MessageKey::PowerBalanced) => "Equilibrado",
-        (Locale::EsEs, MessageKey::PowerPerformance) => "Rendimiento",
-        (Locale::EsEs, MessageKey::PowerModeSet) => "Modo de energía: {0} (sugerencia AMD EPP: {1})",
-        (Locale::EsEs, MessageKey::PowerModeCurrent) => {
-            "Modo de energía: {0} (indica saver | balanced | performance)"
-        }
-        (Locale::EsEs, MessageKey::SocketsListening) => "{0} en escucha",
-        (Locale::EsEs, MessageKey::LocalesHeader) => "Idiomas compatibles con beonux:",
-        (Locale::EsEs, MessageKey::LocaleCurrent) => "Idioma activo: {0} ({1})",
-        (Locale::EsEs, MessageKey::CommandReady) => {
-            "Comando '{0}' listo (se ejecuta en el equipo destino beonux)."
-        }
-        (Locale::EsEs, MessageKey::ErrDotfilesRepoRequired) => {
-            "dotfiles requiere un repositorio: beonux-ctl dotfiles <repositorio>"
-        }
-        (Locale::EsEs, MessageKey::ErrUnknownCommand) => "comando desconocido: {0}",
-        (Locale::EsEs, MessageKey::ErrUnknownPowerMode) => "modo de energía desconocido: {0}",
-        (Locale::EsEs, MessageKey::ErrUnknownLocale) => "idioma no compatible: {0}",
-        (Locale::EsEs, MessageKey::ErrMissingOptionValue) => "falta un valor para la opción: {0}",
-        (Locale::EsEs, MessageKey::ErrDoctorStrictFailed) => {
-            "la auditoría estricta de seguridad falló con {0} hallazgo(s)"
-        }
-
-        // ---- ja-JP (Japanese) ----
-        (Locale::JaJp, MessageKey::HelpHeader) => {
-            "beonux-ctl {0} - イミュータブルワークステーション beonux 制御ツール"
-        }
-        (Locale::JaJp, MessageKey::HelpUsage) => {
-            "使い方:\n  \
-             beonux-ctl status [--json]            OS メタデータ・整合性・ハードウェア状態を表示\n  \
-             beonux-ctl doctor [--json] [--strict] 待機ソケット・sudo-rs・ツールを監査\n  \
-             beonux-ctl check-update               GitHub Releases のアトミック A/B 更新を確認\n  \
-             beonux-ctl update                     systemd-sysupdate でアトミック A/B 更新を適用\n  \
-             beonux-ctl dotfiles <リポジトリ>       chezmoi で自身の dotfiles を適用\n  \
-             beonux-ctl power-mode [モード]         電源モードを表示または設定 (saver|balanced|performance)\n  \
-             beonux-ctl locale [list]              現在のロケールまたは対応ロケール一覧を表示\n\n\
-             共通オプション:\n  \
-             --lang <コード> 表示ロケールを上書き (en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP)\n  \
-             --json          構造化 JSON を出力 (status, doctor, locale)\n  \
-             --strict        監査で問題が検出された場合に非ゼロ終了コードを返す"
-        }
-        (Locale::JaJp, MessageKey::StatusHeader) => "=== beonux システム状態 ===",
-        (Locale::JaJp, MessageKey::DoctorHeader) => "=== beonux セキュリティ・ハードウェア診断 ===",
-        (Locale::JaJp, MessageKey::LabelKernel) => "カーネル",
-        (Locale::JaJp, MessageKey::LabelVerity) => "dm-verity",
-        (Locale::JaJp, MessageKey::LabelAppArmor) => "AppArmor",
-        (Locale::JaJp, MessageKey::LabelFirewall) => "ファイアウォール",
-        (Locale::JaJp, MessageKey::LabelNts) => "NTS 時刻同期",
-        (Locale::JaJp, MessageKey::LabelAmdEpp) => "AMD EPP",
-        (Locale::JaJp, MessageKey::StateActive) => "有効",
-        (Locale::JaJp, MessageKey::StateInactive) => "無効",
-        (Locale::JaJp, MessageKey::StateAvailable) => "利用可能",
-        (Locale::JaJp, MessageKey::StateMissing) => "未検出",
-        (Locale::JaJp, MessageKey::StateUnavailable) => "利用不可",
-        (Locale::JaJp, MessageKey::StateUnset) => "未設定",
-        (Locale::JaJp, MessageKey::PowerSaver) => "省電力",
-        (Locale::JaJp, MessageKey::PowerBalanced) => "バランス",
-        (Locale::JaJp, MessageKey::PowerPerformance) => "パフォーマンス",
-        (Locale::JaJp, MessageKey::PowerModeSet) => "電源モード: {0} (AMD EPP ヒント: {1})",
-        (Locale::JaJp, MessageKey::PowerModeCurrent) => {
-            "電源モード: {0} (saver | balanced | performance を指定)"
-        }
-        (Locale::JaJp, MessageKey::SocketsListening) => "待機中 {0} 件",
-        (Locale::JaJp, MessageKey::LocalesHeader) => "beonux 対応ロケール:",
-        (Locale::JaJp, MessageKey::LocaleCurrent) => "現在のロケール: {0} ({1})",
-        (Locale::JaJp, MessageKey::CommandReady) => {
-            "コマンド '{0}' の準備完了 (beonux 対象ホスト上で実行されます)。"
-        }
-        (Locale::JaJp, MessageKey::ErrDotfilesRepoRequired) => {
-            "dotfiles にはリポジトリ引数が必要です: beonux-ctl dotfiles <リポジトリ>"
-        }
-        (Locale::JaJp, MessageKey::ErrUnknownCommand) => "不明なコマンドです: {0}",
-        (Locale::JaJp, MessageKey::ErrUnknownPowerMode) => "不明な電源モードです: {0}",
-        (Locale::JaJp, MessageKey::ErrUnknownLocale) => "未対応のロケールです: {0}",
-        (Locale::JaJp, MessageKey::ErrMissingOptionValue) => "オプションの値がありません: {0}",
-        (Locale::JaJp, MessageKey::ErrDoctorStrictFailed) => {
-            "厳格セキュリティ監査が {0} 件の検出事項により失敗しました"
+impl Locale {
+    /// The texts of this language.
+    pub const fn texts(self) -> &'static Texts {
+        match self {
+            Self::EnGb | Self::EnUs => &ENGLISH,
+            Self::FrFr => &FRENCH,
+            Self::DeDe => &GERMAN,
+            Self::EsEs => &SPANISH,
+            Self::JaJp => &JAPANESE,
         }
     }
 }
 
-/// Format a localized message template by replacing positional placeholders
-/// `{0}`, `{1}`, ... with the supplied arguments.
-///
-/// # Examples
+/// Put `values` in the places `{0}`, `{1}` and so on of a text.
 ///
 /// ```
-/// use beonux_ctl::i18n::{format_message, Locale, MessageKey};
+/// use beonux_ctl::i18n::fill;
 ///
-/// let msg = format_message(Locale::FrFr, MessageKey::PowerModeSet, &["Équilibré", "balance_performance"]);
-/// assert_eq!(msg, "Mode d'énergie : Équilibré (indicateur AMD EPP : balance_performance)");
+/// assert_eq!(fill("{0} ({1})", &["fr-FR", "Français"]), "fr-FR (Français)");
 /// ```
-pub fn format_message(locale: Locale, key: MessageKey, args: &[&str]) -> String {
-    let mut rendered = translate(locale, key).to_string();
-    for (idx, value) in args.iter().enumerate() {
-        let token = format!("{{{idx}}}");
-        rendered = rendered.replace(&token, value);
+pub fn fill(text: &str, values: &[&str]) -> String {
+    let mut filled = text.to_string();
+    for (place, value) in values.iter().enumerate() {
+        filled = filled.replace(&format!("{{{place}}}"), value);
     }
-    rendered
+    filled
 }
 
-/// Extract sorted, deduplicated placeholder indices (e.g. `0`, `1`) from a
-/// message template for localization accuracy tests.
-pub fn extract_placeholders(template: &str) -> Vec<usize> {
-    let mut indices = Vec::new();
-    let bytes = template.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'{' {
-            let start = i + 1;
-            let mut end = start;
-            while end < bytes.len() && bytes[end].is_ascii_digit() {
-                end += 1;
-            }
-            if end > start && end < bytes.len() && bytes[end] == b'}' {
-                if let Ok(n) = template[start..end].parse::<usize>() {
-                    if !indices.contains(&n) {
-                        indices.push(n);
-                    }
+const ENGLISH: Texts = Texts {
+    header: "beonux-ctl {0} - says how this Beonux computer stands",
+    usage: "Usage:\n\
+             \x20 beonux-ctl status [--json]             The version, the protected system, the firewall and the clock\n\
+             \x20 beonux-ctl doctor [--json] [--strict]  Open ports, Secure Boot, mise and sudo-rs\n\
+             \x20 beonux-ctl check-update                Look for a new version\n\
+             \x20 beonux-ctl update                      Install the new version\n\
+             \x20 beonux-ctl dotfiles <repository>       Apply your own dotfiles with chezmoi\n\
+             \x20 beonux-ctl locale [list]               The language in use, or all of them\n\
+             \x20 beonux-ctl version                     The version of this program\n\
+             \n\
+             Options:\n\
+             \x20 --lang <code>                          Answer in en-GB, en-US, fr-FR, de-DE, es-ES or ja-JP\n\
+             \x20 --json                                 Answer for programs\n\
+             \x20 --strict                               End with 1 when doctor finds something",
+    status: "=== Beonux System Status ===",
+    doctor: "=== Beonux Security & Hardware Doctor ===",
+    kernel: "Kernel",
+    firewall: "Firewall",
+    time: "NTS Time",
+    active: "active",
+    inactive: "inactive",
+    unknown: "unknown",
+    ports: "[1] Listening ports (expected: none):",
+    no_ports: "Socket check unavailable. Check that iproute2 is installed.",
+    secure_boot: "[2] Secure Boot status:",
+    mise: "[3] mise toolchain:",
+    sudo: "[4] sudo-rs verification:",
+    locales: "Languages of Beonux:",
+    locale: "Language in use: {0} ({1})",
+    needs_repository: "Usage: beonux-ctl dotfiles <repository>",
+    unknown_command: "unknown command: {0}",
+    unknown_locale: "this language is not here: {0}",
+    missing_value: "this option needs a value: {0}",
+    findings: "doctor found {0} thing(s) to look at",
+};
+
+const FRENCH: Texts = Texts {
+    header: "beonux-ctl {0} - indique l'état de cet ordinateur Beonux",
+    usage: "Utilisation :\n\
+             \x20 beonux-ctl status [--json]             La version, le système protégé, le pare-feu et l'heure\n\
+             \x20 beonux-ctl doctor [--json] [--strict]  Ports ouverts, Secure Boot, mise et sudo-rs\n\
+             \x20 beonux-ctl check-update                Chercher une nouvelle version\n\
+             \x20 beonux-ctl update                      Installer la nouvelle version\n\
+             \x20 beonux-ctl dotfiles <dépôt>            Appliquer vos propres dotfiles avec chezmoi\n\
+             \x20 beonux-ctl locale [list]               La langue utilisée, ou toutes les langues\n\
+             \x20 beonux-ctl version                     La version de ce programme\n\
+             \n\
+             Options :\n\
+             \x20 --lang <code>                          Répondre en en-GB, en-US, fr-FR, de-DE, es-ES ou ja-JP\n\
+             \x20 --json                                 Répondre pour des programmes\n\
+             \x20 --strict                               Finir avec 1 si doctor trouve quelque chose",
+    status: "=== État du système Beonux ===",
+    doctor: "=== Diagnostic de sécurité et du matériel Beonux ===",
+    kernel: "Noyau",
+    firewall: "Pare-feu",
+    time: "Heure NTS",
+    active: "actif",
+    inactive: "inactif",
+    unknown: "inconnu",
+    ports: "[1] Ports en écoute (attendu : aucun) :",
+    no_ports: "Impossible de lire les ports. Vérifiez qu'iproute2 est installé.",
+    secure_boot: "[2] État de Secure Boot :",
+    mise: "[3] Outils mise :",
+    sudo: "[4] Vérification de sudo-rs :",
+    locales: "Langues de Beonux :",
+    locale: "Langue utilisée : {0} ({1})",
+    needs_repository: "Utilisation : beonux-ctl dotfiles <dépôt>",
+    unknown_command: "commande inconnue : {0}",
+    unknown_locale: "cette langue n'est pas disponible : {0}",
+    missing_value: "cette option demande une valeur : {0}",
+    findings: "doctor a trouvé {0} point(s) à vérifier",
+};
+
+const GERMAN: Texts = Texts {
+    header: "beonux-ctl {0} - sagt, wie es um diesen Beonux-Computer steht",
+    usage: "Verwendung:\n\
+             \x20 beonux-ctl status [--json]             Version, geschütztes System, Firewall und Uhr\n\
+             \x20 beonux-ctl doctor [--json] [--strict]  Offene Ports, Secure Boot, mise und sudo-rs\n\
+             \x20 beonux-ctl check-update                Nach einer neuen Version suchen\n\
+             \x20 beonux-ctl update                      Die neue Version installieren\n\
+             \x20 beonux-ctl dotfiles <Repository>       Eigene Dotfiles mit chezmoi anwenden\n\
+             \x20 beonux-ctl locale [list]               Die benutzte Sprache oder alle Sprachen\n\
+             \x20 beonux-ctl version                     Die Version dieses Programms\n\
+             \n\
+             Optionen:\n\
+             \x20 --lang <Code>                          Antwort in en-GB, en-US, fr-FR, de-DE, es-ES oder ja-JP\n\
+             \x20 --json                                 Antwort für Programme\n\
+             \x20 --strict                               Mit 1 enden, wenn doctor etwas findet",
+    status: "=== Beonux Systemstatus ===",
+    doctor: "=== Beonux Sicherheits- und Hardware-Diagnose ===",
+    kernel: "Kernel",
+    firewall: "Firewall",
+    time: "NTS-Zeit",
+    active: "aktiv",
+    inactive: "inaktiv",
+    unknown: "unbekannt",
+    ports: "[1] Offene Ports (erwartet: keine):",
+    no_ports: "Die Ports lassen sich nicht lesen. Ist iproute2 installiert?",
+    secure_boot: "[2] Status von Secure Boot:",
+    mise: "[3] Werkzeuge von mise:",
+    sudo: "[4] Prüfung von sudo-rs:",
+    locales: "Sprachen von Beonux:",
+    locale: "Benutzte Sprache: {0} ({1})",
+    needs_repository: "Verwendung: beonux-ctl dotfiles <Repository>",
+    unknown_command: "unbekannter Befehl: {0}",
+    unknown_locale: "diese Sprache gibt es hier nicht: {0}",
+    missing_value: "diese Option braucht einen Wert: {0}",
+    findings: "doctor hat {0} Punkt(e) zum Prüfen gefunden",
+};
+
+const SPANISH: Texts = Texts {
+    header: "beonux-ctl {0} - indica el estado de este ordenador Beonux",
+    usage: "Uso:\n\
+             \x20 beonux-ctl status [--json]             La versión, el sistema protegido, el cortafuegos y la hora\n\
+             \x20 beonux-ctl doctor [--json] [--strict]  Puertos abiertos, Secure Boot, mise y sudo-rs\n\
+             \x20 beonux-ctl check-update                Buscar una versión nueva\n\
+             \x20 beonux-ctl update                      Instalar la versión nueva\n\
+             \x20 beonux-ctl dotfiles <repositorio>      Aplicar tus propios dotfiles con chezmoi\n\
+             \x20 beonux-ctl locale [list]               El idioma en uso, o todos los idiomas\n\
+             \x20 beonux-ctl version                     La versión de este programa\n\
+             \n\
+             Opciones:\n\
+             \x20 --lang <código>                        Responder en en-GB, en-US, fr-FR, de-DE, es-ES o ja-JP\n\
+             \x20 --json                                 Responder para programas\n\
+             \x20 --strict                               Terminar con 1 si doctor encuentra algo",
+    status: "=== Estado del sistema Beonux ===",
+    doctor: "=== Diagnóstico de seguridad y hardware de Beonux ===",
+    kernel: "Núcleo",
+    firewall: "Cortafuegos",
+    time: "Hora NTS",
+    active: "activo",
+    inactive: "inactivo",
+    unknown: "desconocido",
+    ports: "[1] Puertos a la escucha (esperado: ninguno):",
+    no_ports: "No se pueden leer los puertos. Comprueba que iproute2 está instalado.",
+    secure_boot: "[2] Estado de Secure Boot:",
+    mise: "[3] Herramientas de mise:",
+    sudo: "[4] Verificación de sudo-rs:",
+    locales: "Idiomas de Beonux:",
+    locale: "Idioma en uso: {0} ({1})",
+    needs_repository: "Uso: beonux-ctl dotfiles <repositorio>",
+    unknown_command: "comando desconocido: {0}",
+    unknown_locale: "este idioma no está disponible: {0}",
+    missing_value: "esta opción necesita un valor: {0}",
+    findings: "doctor encontró {0} punto(s) que revisar",
+};
+
+const JAPANESE: Texts = Texts {
+    header: "beonux-ctl {0} - この Beonux コンピューターの状態を表示",
+    usage: "使い方:\n\
+             \x20 beonux-ctl status [--json]             バージョン、保護されたシステム、ファイアウォール、時刻\n\
+             \x20 beonux-ctl doctor [--json] [--strict]  開いているポート、Secure Boot、mise、sudo-rs\n\
+             \x20 beonux-ctl check-update                新しいバージョンを探す\n\
+             \x20 beonux-ctl update                      新しいバージョンをインストール\n\
+             \x20 beonux-ctl dotfiles <repository>       chezmoi で自分の dotfiles を適用\n\
+             \x20 beonux-ctl locale [list]               使用中の言語、またはすべての言語\n\
+             \x20 beonux-ctl version                     このプログラムのバージョン\n\
+             \n\
+             オプション:\n\
+             \x20 --lang <code>                          en-GB, en-US, fr-FR, de-DE, es-ES, ja-JP のいずれかで表示\n\
+             \x20 --json                                 プログラム向けに表示\n\
+             \x20 --strict                               doctor が何かを見つけたら 1 で終了",
+    status: "=== Beonux システム状態 ===",
+    doctor: "=== Beonux セキュリティ・ハードウェア診断 ===",
+    kernel: "カーネル",
+    firewall: "ファイアウォール",
+    time: "NTS 時刻",
+    active: "有効",
+    inactive: "無効",
+    unknown: "不明",
+    ports: "[1] 待機中のポート (想定: なし):",
+    no_ports: "ポートを確認できません。iproute2 がインストールされているか確認してください。",
+    secure_boot: "[2] Secure Boot の状態:",
+    mise: "[3] mise ツール:",
+    sudo: "[4] sudo-rs の確認:",
+    locales: "Beonux の言語:",
+    locale: "使用中の言語: {0} ({1})",
+    needs_repository: "使い方: beonux-ctl dotfiles <repository>",
+    unknown_command: "不明なコマンドです: {0}",
+    unknown_locale: "この言語はありません: {0}",
+    missing_value: "このオプションには値が必要です: {0}",
+    findings: "doctor が確認すべき点を {0} 件見つけました",
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_language_is_found_by_each_of_its_names() {
+        for language in Locale::ALL {
+            assert_eq!(Locale::parse(language.code()), Some(language));
+            assert_eq!(Locale::parse(language.posix_locale()), Some(language));
+            assert!(!language.native_name().is_empty());
+        }
+        assert_eq!(Locale::parse("fr_FR.UTF-8@euro"), Some(Locale::FrFr));
+        assert_eq!(Locale::parse(""), None);
+        assert_eq!(Locale::parse("C"), None);
+    }
+
+    #[test]
+    fn the_first_language_that_we_speak_wins() {
+        let asked = [None, Some("C"), Some("fr_FR.UTF-8"), Some("de")];
+        assert_eq!(Locale::from_env_vars(&asked), Locale::FrFr);
+        assert_eq!(Locale::from_env_vars(&[None, Some("POSIX")]), Locale::EnGb);
+    }
+
+    #[test]
+    fn every_language_has_the_same_places_and_the_name_beonux() {
+        for language in Locale::ALL {
+            for (text, english) in language.texts().all().iter().zip(ENGLISH.all()) {
+                assert!(!text.is_empty());
+                for place in ["{0}", "{1}"] {
+                    assert_eq!(text.contains(place), english.contains(place), "{text}");
                 }
-                i = end + 1;
-                continue;
+                assert!(!text.replace("beonux-ctl", "").contains("beonux"), "{text}");
             }
         }
-        i += 1;
     }
-    indices.sort_unstable();
-    indices
+
+    #[test]
+    fn every_language_names_every_command_and_option() {
+        let words = [
+            "status",
+            "doctor",
+            "check-update",
+            "update",
+            "dotfiles",
+            "locale",
+            "version",
+            "--lang",
+            "--json",
+            "--strict",
+        ];
+        for language in Locale::ALL {
+            for word in words {
+                assert!(language.texts().usage.contains(word), "{language:?} {word}");
+            }
+        }
+    }
 }

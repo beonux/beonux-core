@@ -13,4 +13,7 @@ windowcontrols > button {
 headerbar button.text-button,
 headerbar button.image-text-button { padding: 5px 13px; }
 
-window button { min-height: 34px; }
+/* This file is a person's own style, so it outranks each app: 34 is not the least height here but the new one, and a
+   button that an app made 55 high became 34. The buttons of beonux-look are 44 already. An app with taller ones says
+   so with the class "own-size". */
+window button:not(.round):not(.plain):not(.main):not(.own-size) { min-height: 34px; }

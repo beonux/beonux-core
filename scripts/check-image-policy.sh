@@ -45,19 +45,22 @@ grep -qE '^ +beonux-greetd$' mkosi.conf ||
     fail "the image lacks the greetd that can replace an expired password"
 grep -qx 'ExecStart=/usr/lib/beonux/greetd' packages/beonux-greetd/greetd.conf ||
     fail "the image starts a greetd that refuses an expired password"
+[[ "$(grep -cE '^ +beonux-plymouthd$' mkosi.conf)" == 2 ]] ||
+    fail "the image or its start system lacks the plymouth that does not crash as the start picture ends"
 if grep -rnE '^enable (sshd|sshd.*[.]socket)' mkosi.extra/usr/lib/systemd/system-preset; then
     fail "SSH would accept connections before the first password is replaced"
 fi
 
 echo "[check] Verifying nothing personal is applied (P0.14)..."
 # The one allowed use: `beonux-ctl dotfiles <repository>`, run by the
-# person, on the repository they name ("$repo"). QML is left out: the
+# person, on the repository they name (`repo`). QML is left out: the
 # shell's settings only show text there, they run nothing.
 while IFS= read -r line; do
     fail "the image applies or names personal dotfiles: $line"
 done < <(grep -rnE --exclude='*.qml' --exclude='settings_search_index.json' \
     'chezmoi (init|apply|update)|mise trust --all|sebastienrousseau/dotfiles' \
-    "${image_sources[@]}" cli/beonux-ctl/src |
-    grep -vE '^mkosi\.extra/usr/bin/beonux-ctl:[0-9]+:.*chezmoi init --apply -- "[$]repo"$' || true)
+    "${image_sources[@]}" cli/beonux-ctl/src || true)
+[[ "$(grep -hoE '"chezmoi"[^)]*' cli/beonux-ctl/src/*.rs)" == '"chezmoi", &["init", "--apply", "--", repo]' ]] ||
+    fail "beonux-ctl starts chezmoi in another way than on the repository that the person named"
 
 exit "$status"

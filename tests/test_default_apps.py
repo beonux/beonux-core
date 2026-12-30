@@ -31,13 +31,18 @@ def niri_config():
 class DefaultAppsTests(unittest.TestCase):
     """The desktop of a new account."""
 
-    def test_one_files_app(self):
+    def test_folders_open_in_one_app(self):
         """GNOME Files opens folders. yazi stays, for the terminal."""
         self.assertIn("nautilus", packages())
         self.assertIn("NoDisplay=true", (SHARE / "applications/yazi.desktop").read_text(encoding="utf-8"))
         self.assertIn("inode/directory=org.gnome.Nautilus.desktop;",
                       (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8"))
         self.assertIn('spawn "nautilus" "--new-window"', niri_config())
+
+    def test_no_program_waits_for_the_desktop_of_gnome(self):
+        """GNOME's windows for files and sharing speak only to GNOME. Those of GTK and wlroots are used."""
+        named = {name for name in packages() if name.startswith("xdg-desktop-portal")}
+        self.assertEqual(named, {"xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr"})
 
     def test_windows_follow_light_and_dark(self) -> None:
         """The shell writes the shadow of the mode; its file comes after the fixed dark one."""
@@ -62,7 +67,15 @@ class DefaultAppsTests(unittest.TestCase):
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
         self.assertIn("disable gnome-keyring-daemon.service", preset)
         self.assertNotIn("disable gnome-keyring-daemon.socket", preset)
-        self.assertIn("disable gcr-ssh-agent.socket", preset)
+        for idle in ("gcr-ssh-agent.socket", "gcr-ssh-agent.service", "filter-chain.service", "p11-kit-server.service",
+                     "podman-restart.service"):
+            self.assertIn(f"disable {idle}\n", preset)
+
+    def test_the_keys_of_the_keyboard_light_do_something(self):
+        """No key was bound to it, so on a laptop they did nothing."""
+        rules = niri_config()
+        for key, way in (("Up", "up"), ("Down", "down")):
+            self.assertRegex(rules, rf'(?m)^    XF86KbdBrightness{key} allow-when-locked=true .*"brightness" "keyboard" "{way}"; }}$')
 
     def test_a_new_password_is_long_enough(self):
         """One letter was accepted (F274). The rule comes before the one that saves, and the factory password goes past it."""
@@ -198,7 +211,7 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("\nExec=dms ipc call welcome open\n", entry)
         self.assertIn("\nNoDisplay=true\n", entry)
 
-    def test_one_settings_entry(self):
+    def test_the_launcher_has_one_settings_app(self):
         """System Settings is the app of beonux-settings, from its own package. The shell offers none of its own."""
         self.assertFalse((SHARE / "applications/beonux-ctl.desktop").exists())
         self.assertIn("beonux-system-settings", packages())
@@ -217,7 +230,7 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertLess(files.index("dms/input.kdl"), files.index("beonux/input.kdl"), "the later one wins")
         self.assertLess(files.index("beonux/displays.kdl"), files.index("dms/outputs.kdl"), "the first one wins")
 
-    def test_apps_the_owner_asked_for(self):
+    def test_the_apps_the_owner_asked_for_are_there(self):
         """An app store, disks, documents and two editors. Chrome comes from the store, so no second browser."""
         self.assertLessEqual({"flatpak", "bazaar", "gnome-disk-utility", "papers", "neovim", "nano"}, packages())
         self.assertFalse({"brave-bin", "chromium", "firefox"} & packages())
@@ -225,11 +238,24 @@ class DefaultAppsTests(unittest.TestCase):
     def test_documents_and_text_open_in_an_installed_app(self):
         """GTK cannot start a terminal program itself, so Neovim's entry opens kitty."""
         defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
-        self.assertIn("application/pdf=org.gnome.Papers.desktop;", defaults)
-        self.assertIn("text/plain=org.neovim.nvim.desktop;", defaults)
+        self.assertIn("application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;", defaults)
+        self.assertIn("text/plain=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;", defaults)
         entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
         self.assertIn("Exec=kitty -e nvim %F", entry)
         self.assertIn("Terminal=false", entry)
+        notepad = (SHARE / "applications/org.beonux.Notepad.desktop").read_text(encoding="utf-8")
+        self.assertIn("Exec=dms ipc call notepad editFile %f\n", notepad)
+        for kind in re.search(r"^MimeType=(.+);$", notepad, re.MULTILINE)[1].split(";"):
+            self.assertIn(f"\n{kind}=org.beonux.Notepad.desktop;", defaults)
+
+    def test_pictures_and_text_open_in_an_app_that_is_there(self):
+        """The first one that is named is in the image, or is Chrome, which the welcome installs."""
+        defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
+        first = dict(line.split(";")[0].split("=") for line in defaults.splitlines() if "=" in line)
+        kinds = [kind for kind in first if kind.startswith("image/") or kind in ("text/plain", "text/html", "application/pdf")]
+        self.assertGreater(len(kinds), 8)
+        there = {"org.beonux.Preview.desktop", "org.beonux.Notepad.desktop", "com.google.Chrome.desktop"}
+        self.assertEqual({kind: first[kind] for kind in kinds if first[kind] not in there}, {})
 
     @unittest.skipUnless(shutil.which("nvim"), "needs Neovim")
     def test_neovim_shows_the_background_of_the_terminal(self):
@@ -244,12 +270,12 @@ class DefaultAppsTests(unittest.TestCase):
         preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
         self.assertIn("disable io.github.kolunmi.Bazaar.service", preset)
 
-    def test_no_x11_and_no_second_wallpaper(self):
+    def test_x11_and_a_second_wallpaper_are_left_out(self):
         """The shell draws the wallpaper, and X11 programs are not supported."""
         self.assertFalse(packages() & {"xwayland-satellite", "swaybg"})
         self.assertNotIn("spawn-at-startup", niri_config())
 
-    def test_icons_of_gtk_apps(self):
+    def test_gtk_apps_use_our_icons(self):
         """GTK takes its icon theme from this setting, not from settings.ini."""
         defaults = configparser.ConfigParser()
         defaults.read(SHARE / "glib-2.0/schemas/90_beonux.gschema.override")
@@ -287,6 +313,9 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r"min-height: (\d+)px", large)), {"34", "44"})
         for control in ("headerbar button", "windowcontrols > button", "window .navigation-sidebar > row", "popover modelbutton"):
             self.assertIn(control, large)
+        # The rule for every button outranks the app's own height, so it leaves those out that are large already.
+        self.assertIn("window button:not(.round):not(.plain):not(.main):not(.own-size) {", large)
+        self.assertNotRegex(large, r"window button \{")
 
     def test_the_launcher_sees_the_first_app(self):
         """The shell watches only folders that are there when it starts, and Flatpak makes this one with its first app."""
@@ -372,7 +401,7 @@ class DefaultAppsTests(unittest.TestCase):
         names = set(re.findall(r'(?m)^    \w+\+.*hotkey-overlay-title="([^"]+?)(?: \d)?"', niri_config()))
         self.assertEqual([name for name in names if not re.search(rf"\| {re.escape(name)}(?:, by its number)? \|", manual)], [])
 
-    def test_the_corners_of_the_screen(self):
+    def test_three_corners_of_the_screen_do_something(self):
         """All windows, the windows of this app, and the desktop."""
         corners = re.search(r"hot-corners \{([^}]*)\}", niri_config())[1].split()
         self.assertEqual(corners, ["bottom-left", '"windows"', "bottom-right", '"app"', "top-right", '"desktop"'])

@@ -1,0 +1,15 @@
+[Unit]
+Description=Wi-Fi and Bluetooth files of this Mac
+ConditionPathExists=/sys/class/dmi/id/sys_vendor
+ConditionPathExists=!/var/lib/beonux/firmware
+After=local-fs.target
+Before=iwd.service bluetooth.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/beonux-mac-files
+TimeoutStartSec=60
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

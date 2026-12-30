@@ -1,6 +1,12 @@
 version = 1
 
 [[annotations]]
+# Made by beonux-video for its tests and for the image test here. The PDF is made for the image test alone.
+path = ["scripts/vm_stripes.mp4", "scripts/vm_stripes.webm", "scripts/vm_locked.pdf"]
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau and Beonux contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
 # D15 covers original Core code. Imported desktop code, artwork and other
 # third-party material have their own notices as described in LICENSE.
 path = [

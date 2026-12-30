@@ -1,5 +1,7 @@
 # Beonux systemd service presets (applied automatically by mkosi and systemd-firstboot)
 enable beonux-create-account.service
+enable beonux-mac-files.service
+enable beonux-passkey.service
 enable greetd.service
 enable systemd-networkd.service
 enable systemd-resolved.service
@@ -12,6 +14,7 @@ enable power-profiles-daemon.service
 enable ananicy-cpp.service
 enable systemd-bless-boot.service
 enable beonux-health.service
+enable beonux-failed-version.service
 enable systemd-repart.service
 enable cups.socket
 enable cups.path
@@ -27,3 +30,8 @@ disable systemd-sysupdate-reboot.timer
 disable cups.service
 disable avahi-daemon.service
 disable avahi-daemon.socket
+# Homes that a person can carry to another computer come after 0.0.1. Nothing uses these until then.
+disable systemd-homed.service
+disable systemd-homed-activate.service
+disable systemd-nsresourced.service
+disable systemd-nsresourced.socket

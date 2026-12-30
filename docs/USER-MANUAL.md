@@ -92,6 +92,38 @@ Super is the key with a logo beside Alt; on a Mac keyboard it is Command. Super 
 
 Let the pointer rest in a corner of the screen: the lower left one shows all windows, the lower right one the windows of the app in use, and the upper right one the desktop. For the desktop the windows leave along the four arms of the Beonux X, and a small piece stays in each corner. Do it again, press Escape or click such a piece, and they come back. System Settings, Windows, changes each corner.
 
+## Let an agent see or use the screen
+
+An agent is a program that works for you, such as Claude Code or Codex. Once you allow it, it can look at your windows, or click and type in them too.
+
+1. Open System Settings, Privacy & security, and switch on **Agents may ask to see and use the screen**. It is off at first.
+2. Tell the agent once about `beonux-agent`, the program that shows it the screen:
+
+   ```sh
+   claude mcp add --scope user beonux-screen -- beonux-agent
+   codex mcp add beonux-screen -- beonux-agent
+   ```
+
+3. Ask the agent to look at something. Beonux names the program and asks you each time it starts. If the agent wants to click and type, you can still choose **Only Look**. No answer is a no.
+
+The pictures go to the agent. An agent that works with a service on the internet sends them there. Close what it should not see before you say yes.
+
+While it may look, the bar shows its name and a Stop button. Touch the pointer or a key and it waits until you press Continue. Super + Alt + Escape stops it at any time. It never sees the window that asks for a password.
+
+An agent cannot use a terminal, System Settings or a window that asks for a password. In every other window it can do what you can do: send a message, delete a file, or buy something where you are signed in. Watch it, and do not leave it alone with something that matters. A page or a mail that it reads may try to give it orders.
+
+## Watch a film
+
+Open a film from Files and Video Player starts. Its window takes the shape of the film. The screen stays awake while the film plays, and the bar shows that; after the film it goes dark again as you have set it.
+
+## When the desktop stops
+
+Your windows and files stay as they are. The desktop starts again by itself. If it stops several times in a row, a window says so and offers to start it again, to go back to the version before, if there is one, or to restart the computer.
+
+## What the launcher keeps
+
+The launcher remembers the last 50 things you typed, also questions to Beonux AI, so that the arrow keys bring them back. They are in your home folder and stay on this computer. System Settings, Launcher, **Search history** switches that off and erases them.
+
 ## Check what started
 
 Run these commands in the guest and save the output with the image checksum.
@@ -105,7 +137,7 @@ systemctl status beonux-health.service
 ss -tulnp
 ```
 
-The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. Record loopback listeners separately from sockets bound to a network interface. Enabling the optional local AI server can add a loopback listener.
+The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list no listener. The optional local AI answers on a private socket file, which is not on the network.
 
 ## Evaluate updates
 

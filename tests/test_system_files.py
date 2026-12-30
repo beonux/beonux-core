@@ -44,7 +44,7 @@ class FormTests(unittest.TestCase):
         self.assertTrue(found, pattern)
         return found
 
-    def test_json_and_toml(self):
+    def test_every_json_and_toml_file_can_be_read(self):
         """Each has the form of its name."""
         for path in self.files("**/*.json"):
             with self.subTest(path.name):
@@ -62,7 +62,7 @@ class FormTests(unittest.TestCase):
                 keys.append(line.split("=")[0].strip())
         self.assertEqual(sorted(keys), sorted(set(keys)))
 
-    def test_programs_in_the_launcher(self):
+    def test_every_program_in_the_launcher_has_a_name_and_a_command(self):
         """The launcher leaves out one without a name or a command."""
         for path in self.files("usr/share/**/*.desktop"):
             parser = configparser.ConfigParser(interpolation=None)
@@ -71,7 +71,7 @@ class FormTests(unittest.TestCase):
             with self.subTest(path.name):
                 self.assertEqual([key for key in ("Type", "Name", "Exec") if not parser["Desktop Entry"].get(key)], [])
 
-    def test_services_and_devices(self):
+    def test_every_line_for_systemd_and_udev_is_understood(self):
         """systemd and udev pass over a line that they do not understand."""
         for path in [*self.files("**/systemd/**/*.service"), *self.files("**/systemd/**/*.conf"), *self.files("**/systemd/**/*.network")]:
             parser = configparser.ConfigParser(interpolation=None, strict=False, allow_no_value=False)
@@ -116,6 +116,19 @@ class ProtectionTests(unittest.TestCase):
 class LookTests(unittest.TestCase):
     """What a new account starts with."""
 
+    def test_a_failure_is_told_once_and_not_at_each_start(self):
+        """systemd calls OnFailure= at every automatic start too, unless RestartMode= is direct."""
+        told = [path for path in EXTRA.glob("usr/lib/systemd/**/*.*") if path.is_file() and "\nOnFailure=" in path.read_text(encoding="utf-8")]
+        self.assertTrue(told)
+        for path in told:
+            self.assertIn("RestartMode=direct", lines(path), path)
+        window = lines(EXTRA / "usr/lib/systemd/user/beonux-desktop-stopped.service")
+        self.assertTrue([line for line in window if line.startswith("ExecCondition=") and "start-limit-hit" in line])
+
+    def test_the_print_window_names_each_printer_once(self):
+        """GTK also offers the command lpr, which leads to the same printers and says nothing to a person."""
+        self.assertIn("gtk-print-backends=cups,file", lines(SHARE / "theme/gtk-4.0/settings.ini"))
+
     def test_only_the_shell_blurs_its_panels(self):
         """A rule of the window manager would blur whole surfaces and cover the edges of windows."""
         rules = re.findall(r"^layer-rule \{\n(.*?)^\}", niri(), re.DOTALL | re.MULTILINE)
@@ -123,7 +136,7 @@ class LookTests(unittest.TestCase):
         self.assertEqual([rule for rule in rules if "blur true" in rule], [])
         self.assertIs(json.loads(read("usr/share/beonux/dms/settings.json"))["blurEnabled"], True)
 
-    def test_one_face_everywhere(self):
+    def test_every_part_uses_the_same_font(self):
         """The shell, the apps, the terminal and the design tokens agree."""
         settings = json.loads(read("usr/share/beonux/dms/settings.json"))
         tokens = json.loads(read("usr/share/beonux/theme/tokens.json"))["typography"]

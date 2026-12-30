@@ -90,7 +90,27 @@ window-rule {
 
 window-rule {
     match app-id="^org\\.beonux\\.Security$"
-    block-out-from "screencast"
+    // The window that asks for the password of the saved passwords. The shell writes a rule for its own.
+    match app-id="^gcr-prompter$"
+    // Neither on a shared screen nor on a picture.
+    block-out-from "screen-capture"
+}
+
+// The window of a film has the shape of the film, without black bars. It asks for its size itself.
+window-rule {
+    match app-id="^org\\.beonux\\.Video$"
+    open-floating true
+}
+
+window-rule {
+    match app-id="^gcr-prompter$"
+    open-floating true
+}
+
+layer-rule {
+    // The sign of the shortcut that was just used, which would be on every picture taken with a shortcut.
+    match namespace="^dms:osd$"
+    block-out-from "screen-capture"
 }
 
 layer-rule {
@@ -220,6 +240,8 @@ binds {
     XF86AudioPrev repeat=false allow-when-locked=true hotkey-overlay-title="Previous track" { spawn "dms" "ipc" "call" "mpris" "previous"; }
     XF86MonBrightnessUp { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
     XF86MonBrightnessDown { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+    XF86KbdBrightnessUp allow-when-locked=true hotkey-overlay-title="Brighter keyboard light" { spawn "dms" "ipc" "call" "brightness" "keyboard" "up"; }
+    XF86KbdBrightnessDown allow-when-locked=true hotkey-overlay-title="Darker keyboard light" { spawn "dms" "ipc" "call" "brightness" "keyboard" "down"; }
 
     Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
     // Signing out ends every app, so a key only opens the menu that asks.
@@ -241,4 +263,9 @@ include optional=true "beonux/windows.kdl"
 include optional=true "beonux/input.kdl"
 include optional=true "beonux/displays.kdl"
 include optional=true "beonux/shortcuts.kdl"
+// Who takes pictures of the screen without a question: the keys above, the shell, and what the
+// question of a video call starts. Other programs ask through that question.
+pictures-by "/usr/bin/dms" "/usr/bin/quickshell" "/usr/lib/xdg-desktop-portal-wlr"
+// Whether an agent may ask to see the desktop. Without this file it is refused.
+include optional=true "beonux/agents.kdl"
 include optional=true "dms/outputs.kdl"

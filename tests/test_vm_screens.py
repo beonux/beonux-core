@@ -25,6 +25,8 @@ class Desk(Guest):
         """The second screen is there from now on."""
         if self.fault != "plug":
             self.on.append((ONE, TWO)[which])
+        if self.fault != "still":
+            self.draw()
 
     def model(self):
         """The commands of this case, before those of the others."""
@@ -99,28 +101,34 @@ class TestScreens(WithGuest):
         found.fault, found.broken = fault, broken
         return found
 
-    def test_the_case(self):
+    def test_the_case_of_two_screens_comes_to_the_end(self):
         """It signs in, opens four windows and comes to the end."""
         desk = self.desk()
-        with mock.patch.object(test_vm, "close_welcome"):
+        with mock.patch.object(test_vm, "close_welcome"), mock.patch.object(vm_screens, "expect_agent") as agent, \
+                mock.patch.object(vm_screens, "expect_video") as video:
             test_vm.case_screens(desk, None)
+        agent.assert_called_once_with(desk)
+        video.assert_called_once_with(desk)
         self.assertEqual((desk.screens, desk.rows), (2, {ONE: [2, 3], TWO: [4, 5]}))
-        self.assertLessEqual({"greeter", "screen-1", "screen-2", "one-screen", "left"}, set(desk.shots))
+        self.assertLessEqual({"greeter", "displays-one", "displays-two", "screen-1", "screen-2", "one-screen", "left"}, set(desk.shots))
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
 
-    def test_each_fault_is_told(self):
+    def test_each_fault_of_two_screens_is_told(self):
         """With where the windows are."""
         for fault, words in (("first", "opens on the screen in use"), ("deaf", "Two screens: from window 2 the keys"),
                              ("wide", "Two screens: the windows were at"), ("alone", "With Control, window 3 should be in use"),
                              ("off", "One screen is off, and the windows"), ("lost", "second screen is back, but"),
-                             ("gap", "should end where the first one starts")):
+                             ("gap", "should end where the first one starts"),
+                             ("still", "did not notice the second screen: 0 of 120 rows changed")):
             with self.subTest(fault), self.assertRaisesRegex(Failure, words):
                 vm_screens.expect_screens(self.desk(fault))
         with self.assertRaisesRegex(Failure, r"has two screens, and the window manager \['Virtual-1'\]"):
             vm_screens.expect_screens(self.desk("plug"))
 
-    def test_no_command_fails_unnoticed(self):
+    @mock.patch.object(vm_screens, "expect_video")
+    @mock.patch.object(vm_screens, "expect_agent")
+    def test_no_command_fails_unnoticed(self, *_):
         """Each one stops the case."""
         whole = self.desk()
         vm_screens.expect_screens(whole)

@@ -7,6 +7,9 @@ v3=$(realpath "${2:?missing v3 output}")
 zen=$(realpath "${3:?missing znver4 output}")
 out=$(realpath -m "${4:?missing bundle destination}")
 fingerprint=${BEONUX_RELEASE_FINGERPRINT:?set the approved OpenPGP primary fingerprint}
+second=${BEONUX_UPDATE_KEY:?set the path of the private key for the second signature}
+public="$v3/update-key.pem"
+cmp "$public" "$zen/update-key.pem" || { echo "The two builds trust different keys for the second signature." >&2; exit 1; }
 [[ "${fingerprint^^}" =~ ^([0-9A-F]{40}|[0-9A-F]{64})$ ]]
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-dev\.[0-9]+)?$ ]]
 [[ ! -e "$out" ]] || { echo "Bundle already exists." >&2; exit 1; }
@@ -36,6 +39,12 @@ done
     gpgv --keyring "$stage/signer.gpg" SHA256SUMS.gpg SHA256SUMS
     gpgv --keyring "$stage/signer.gpg" SHA256SUMS.asc SHA256SUMS
     rm signer.gpg
+    # The images hold this public key. A signature that it does not fit would stop every update.
+    # OpenSSL asks for the password, or reads it from the file that BEONUX_UPDATE_PASSWORD_FILE names.
+    purpose=(-rawin -in SHA256SUMS -pkeyopt context-string:beonux-update)
+    openssl pkeyutl -sign -inkey "$second" ${BEONUX_UPDATE_PASSWORD_FILE:+-passin "file:$BEONUX_UPDATE_PASSWORD_FILE"} \
+        "${purpose[@]}" -out SHA256SUMS.mldsa
+    openssl pkeyutl -verify -pubin -inkey "$public" "${purpose[@]}" -sigfile SHA256SUMS.mldsa
     sha256sum -c SHA256SUMS
 )
 mv -T "$stage" "$out"

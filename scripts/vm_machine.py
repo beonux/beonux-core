@@ -1,7 +1,6 @@
 """One virtual computer that runs a built image: start it, look at its screen, type, click and run commands."""
 import base64
 import hashlib
-import importlib.util
 import json
 import os
 import platform
@@ -12,6 +11,8 @@ import socket
 import subprocess
 import time
 from pathlib import Path
+
+from vm_screen import Viewer
 
 PORT = "beonux.test"
 KVM = platform.machine() == "x86_64" and os.access("/dev/kvm", os.R_OK | os.W_OK)
@@ -36,7 +37,32 @@ ExecStart=/usr/bin/bash -c 'exec /usr/bin/bash <>/dev/virtio-ports/{PORT} >&0 2>
 """
 # The login screen and the desktop write why they did or did not load here.
 INTERFACE_LOG = "/run/user/*/quickshell/by-id/*/*.log"
-SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service\n"
+SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service beonux-test-names.service beonux-test-journal.service\n"
+# Every name that is looked up, from the start of the computer on. What the resolver remembers is gone once the clock is set.
+NAMES = "/run/beonux-names-asked"
+NAMES_UNIT = f"""[Unit]
+ConditionPathExists=!/etc/initrd-release
+DefaultDependencies=no
+After=systemd-resolved.service
+StartLimitIntervalSec=0
+[Service]
+Restart=always
+RestartSec=200ms
+StandardError=null
+ExecStart=/bin/sh -c 'exec resolvectl monitor --json=short >>{NAMES}'
+"""
+# Without a serial line nobody would know why a start stopped half way, so the journal is written down outside, from
+# the start system on. It is sent again from its beginning whenever the port was not ready.
+JOURNAL_UNIT = f"""[Unit]
+DefaultDependencies=no
+After=systemd-journald.socket
+StartLimitIntervalSec=0
+[Service]
+Restart=always
+RestartSec=500ms
+StandardError=null
+ExecStart=/bin/sh -c 'test -c /dev/virtio-ports/{PORT}.journal && exec journalctl -b -f -n all -o short-monotonic >/dev/virtio-ports/{PORT}.journal'
+"""
 
 
 class Failure(Exception):
@@ -78,13 +104,10 @@ def connect(path):
     raise Failure("QEMU did not start. See qemu.log.")
 
 
-def vnc_client():
-    """Load the VNC client of the screenshot tour, whose file name cannot be imported."""
-    path = Path(__file__).with_name("capture-vm-screenshots.py")
-    spec = importlib.util.spec_from_file_location("capture", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.VncClient
+def journal_to(path):
+    """Write the journal of the guest into this file, while it runs."""
+    return ["-chardev", f"file,id=journal,path={path}", "-device", f"virtserialport,chardev=journal,name={PORT}.journal",
+            *credential("systemd.extra-unit.beonux-test-journal.service", JOURNAL_UNIT)]
 
 
 class Machine:
@@ -98,6 +121,7 @@ class Machine:
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         self.usb = False  # whether the first disk is a USB key
         self.screens = 1
+        self.guard = ()  # what a firmware with Secure Boot asks of QEMU
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
         self.code, variables = firmware()
@@ -127,7 +151,7 @@ class Machine:
         log = self.results / f"serial-{self.starts}.log"
         sockets = {name: self.work / f"{name}-{self.starts}" for name in ("shell", "monitor")}
         qemu = [
-            "qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if KVM else "tcg,thread=multi",
+            "qemu-system-x86_64", "-machine", "q35,smm=on" if self.guard else "q35", *self.guard, "-accel", "kvm" if KVM else "tcg,thread=multi",
             "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
@@ -142,12 +166,14 @@ class Machine:
             "-device", "virtio-serial",
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",
             "-device", f"virtserialport,chardev=shell,name={PORT}",
+            *([] if self.serial else journal_to(self.results / f"journal-{self.starts}.log")),
             "-qmp", f"unix:{sockets['monitor']},server=on,wait=off",
             # Accelerated pictures can only be read over VNC.
             *(["-device", "virtio-tablet-pci"] if RENDER else []),
             *(word for which in range(self.screens if RENDER else 0)
               for word in ("-vnc", f"unix:{self.work / 'vnc'}{which or ''},display=gpu,head={which}")),
             *credential("systemd.extra-unit.beonux-test-shell.service", SHELL_UNIT),
+            *credential("systemd.extra-unit.beonux-test-names.service", NAMES_UNIT),
             *credential("systemd.unit-dropin.sysinit.target", SHELL_WANTED),
         ]
         with (self.results / "qemu.log").open("a") as errors:
@@ -170,7 +196,7 @@ class Machine:
 
     def plug_in(self, which, size=(1280, 800)):
         """Connect one more screen of the graphics card. Only the first one is there from the start."""
-        viewer = vnc_client()(f"{self.work / 'vnc'}{which}")
+        viewer = Viewer(f"{self.work / 'vnc'}{which}")
         try:
             viewer.plug_in(*size)
         finally:
@@ -179,7 +205,7 @@ class Machine:
     def screenshot(self, name, which=0):
         """Save what the screen shows, or another one with accelerated pictures."""
         if RENDER:
-            viewer = vnc_client()(f"{self.work / 'vnc'}{which or ''}")
+            viewer = Viewer(f"{self.work / 'vnc'}{which or ''}")
             try:
                 viewer.screendump(str(self.results / f"{name}.png"))
             finally:
@@ -187,8 +213,8 @@ class Machine:
             return
         self.ask("screendump", filename=str(self.results / f"{name}.png"), format="png")
 
-    def picture(self, name, seconds=60):
-        """Wait until the screen shows more than plain colour and holds still, and save it."""
+    def picture(self, name, seconds=60, least=40_000):
+        """Wait until the screen shows more than plain colour and holds still, and save it. A plain window packs into less."""
         path = self.results / f"{name}.png"
         end = time.monotonic() + seconds * PATIENCE
         before = b""
@@ -196,7 +222,7 @@ class Machine:
             self.screenshot(name)
             now = path.read_bytes()
             # A blank screen, or one with only text, packs into a few kilobytes.
-            if len(now) > 40_000 and now == before:
+            if len(now) > least and now == before:
                 return
             before = now
             time.sleep(1)

@@ -178,6 +178,8 @@ class TestMachine(WithMachine):
         command = " ".join(self.computers[0].command)
         self.assertRegex(command, "disk.raw -drive if=virtio,format=raw,file=[^ ]*/more.raw ")
         self.assertIn("-serial none", command)
+        self.assertIn(f"-chardev file,id=journal,path={self.results}/journal-1.log -device virtserialport,chardev=journal,name=beonux.test.journal", command)
+        self.assertIn("beonux-test-journal.service=", command)
         self.assertEqual(self.computers[0].monitor.keys(), [["a"], ["minus"], ["b"], ["ret"]])
         self.machine.power_off()
         self.assertEqual((self.computers[0].code, self.machine.process), (0, None))

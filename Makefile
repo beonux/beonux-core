@@ -1,4 +1,4 @@
-PROFILE ?= znver4
+PROFILE ?= x86-64-v3
 VERSION ?= 0.0.1
 
 .PHONY: help check test coverage rustdoc bench docs build build-dux-greeter test-vm clean
@@ -18,6 +18,7 @@ check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-name.py
+	@python3 scripts/check_names.py
 	@python3 scripts/ecosystem.py check
 	@bash scripts/check.sh
 

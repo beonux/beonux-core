@@ -8,7 +8,7 @@ url="https://github.com/beonux/beonux-upgrade"
 license=('MIT OR Apache-2.0')
 depends=('bash' 'systemd' 'python')
 makedepends=('git' 'cargo')
-_upgrade=599e442404878849a4f56d0e1951a51bf5205b3a
+_upgrade=69ce4db8ace553a49ac314f7357f4844900bc5e3
 _recovery=dc7c98454a9f27e1f0a2cf17ecfbb6bbed99c5d8
 source=("upgrade::git+https://github.com/beonux/beonux-upgrade.git#commit=${_upgrade}"
         "recovery::git+https://github.com/beonux/beonux-recovery.git#commit=${_recovery}")
@@ -34,4 +34,5 @@ package() {
         install -Dm644 "$srcdir/$project/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$project/LICENSE"
         install -Dm644 "$srcdir/$project/LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/$project/"
     done
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/upgrade" "$pkgdir/usr/share/licenses/$pkgname"
 }

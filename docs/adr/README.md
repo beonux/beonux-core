@@ -10,9 +10,9 @@ These records describe design decisions. Check [release evidence](../RELEASE-CHE
 | D4 | Slot blessed only after a health check of greeter and shell (`beonux-health.service`) | Planned, verify on image |
 | D5 | Kernel `linux-cachyos-bore` (7.x line) with `linux-cachyos-lts` (6.18) as rescue UKI | Open |
 | D6 | Three image variants: `v3`, `v4`, `znver4` | Active |
-| D7 | Desktop: `niri` `v26.04`, DankMaterialShell (`dux-shell`) with `beonux/beonux-shell` overlay (`v0.0.1`), DMS greeter (`dux-greeter`) built from pinned source | Active |
+| D7 | Desktop: `niri` `v26.04`, DankMaterialShell (`dux-shell`) with `beonux/beonux-shell` overlay (`v0.0.1`), DMS greeter (`dux-greeter`) built from pinned source | Replaced: the window manager is beonux-makiniri since D70 |
 | D8 | NVIDIA only through a signed `beonux-nvidia` sysext | Planned, verify on image |
 | D9 | Default terminal: `kitty` | Active |
-| D10 | Update hosting: Cloudflare R2 behind `updates.beonux.org`, GitHub Releases as mirror | Planned, verify on image |
+| D10 | Update hosting: GitHub Releases of this repository. A place of our own on Cloudflare R2 may follow; `updates.beonux.org` does not exist | First release |
 | D11 | Versioning per `AGENTS.md` §3: `v0.0.1`, steps of `0.0.1`, rollover `0.0.999` to `0.1.0` | Done |
 | D12 | Repository and organisation name (`beonux`) | Open |

@@ -2,11 +2,16 @@
 import json
 import time
 
+from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure
+from vm_names import expect_private_weather, write_names
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
 HELPER = "/usr/libexec/beonux-settings-helper"
+SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
+# The bell of an alert, in thousandths of the screen.
+BELL = (916, 97)
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
 SHORTCUTS = """binds {
     Mod+Alt+E hotkey-overlay-title=null { spawn "/usr/bin/true"; }
@@ -26,7 +31,7 @@ Endpoint = 192.0.2.1:51820
 def photos(machine):
     """Take each photo of Beonux as the wallpaper, as the tiles of the page do, and then the standard pair again."""
     folder = "/usr/share/beonux/wallpapers"
-    pairs = [(f"{name}-dark.jpg", f"{name}-light.jpg") for name in ("balloon", "peak", "bay", "gold")]
+    pairs = [(f"{name}-dark.jpg", f"{name}-light.jpg") for name in ("balloon", "peak", "peacock", "gold", "boat", "jetty")]
     for dark, light in [*pairs, ("beonux-dark.png", "beonux-light.png")]:
         machine.run(f"test -s {folder}/{dark} && test -s {folder}/{light}")
         said = machine.run(f"{SESSION} dms ipc call wallpaper setPair {folder}/{dark} {folder}/{light}")
@@ -129,6 +134,17 @@ def expect_files(machine):
     machine.run(f"{SESSION} beonux-assist policy --allow-read false")
 
 
+def expect_notepad(machine):
+    """The notepad takes the first letter without a click, and keeps what was written."""
+    machine.run(f"{SESSION} dms ipc call notepad open")
+    time.sleep(2 * PATIENCE)
+    for key in ("t", "e", "a"):
+        machine.press(key)
+    machine.picture("notepad")
+    machine.wait_for("the letters in the notepad", "grep -qx tea /home/beonux/.local/state/dms/notepad-files/*.txt", 15)
+    machine.run(f"{SESSION} dms ipc call notepad close")
+
+
 def expect_help(machine):
     """Without the model, the assistant answers how Beonux is used. The model once invented an app drawer and an App Store."""
     found = machine.run(f"{SESSION} dms ipc call plugins list")
@@ -166,6 +182,14 @@ def expect_app(machine):
     # It keeps one window, also when it is asked for another page.
     machine.run(f"{SESSION} dms ipc call settings openWith users")
     machine.picture("settings-users")
+    # The list of everybody whose work is in Beonux. The check above has read every licence in it.
+    machine.run(f"{SESSION} {APP} about Attributions")
+    machine.picture("settings-about")
+    machine.press("ret")
+    time.sleep(2 * PATIENCE)
+    machine.picture("settings-attributions")
+    if (machine.results / "settings-about.png").read_bytes() == (machine.results / "settings-attributions.png").read_bytes():
+        raise Failure("Return did not open the list of everybody whose work is in Beonux")
     # Such a screen of 15 inches draws everything half as large again, and the bar must stay whole.
     screen(machine, "mode 1920x1080", "scale 1.5")
     machine.picture("scaled")
@@ -180,6 +204,7 @@ def expect_app(machine):
         raise Failure(f"System Settings has {len(own)} windows")
     expect_overview(machine)
     expect_files(machine)
+    expect_notepad(machine)
     expect_help(machine)
     # The window manager gives it 0.618 of the screen, and the app asks for 1.618 times its height. On this
     # screen both come to 1165 and a part, which one may round up and the other down.
@@ -232,7 +257,11 @@ def expect_vpn(machine):
 
 
 def expect_names(machine):
-    """The network looks up names. With private lookups on, Cloudflare does, encrypted; off again, nothing is left."""
+    """The network looks up names. With private lookups on, Cloudflare does, encrypted; off again, nothing is left.
+
+    The privacy text says that no service asks the internet where the computer is.
+    """
+    machine.run("! pacman -Q geoclue 2>/dev/null && ! busctl list --activatable | grep -i geoclue")
     shipped = "! resolvectl status | grep -E '1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback'"
     machine.run(shipped)
     machine.run(f"{HELPER} names private")
@@ -284,16 +313,26 @@ def alerts(machine):
 
 
 def expect_calm(machine):
-    """Nothing asked for attention since the first sign-in. An alert of an app is shown and kept."""
+    """Nothing asked for attention since the first sign-in. An alert is shown and kept, and one click keeps its app quiet."""
     if alerts(machine):
         raise Failure(f"A new system interrupts the person: {alerts(machine)}")
-    machine.run(f"{SESSION} gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
-                "--method org.freedesktop.Notifications.Notify Chat 0 '' 'A test' 'Is anybody there?' '[]' '{}' 5000")
+    kept = "/home/beonux/.cache/dms/notification_history.json"
+    say = (f"{SESSION} gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
+           "--method org.freedesktop.Notifications.Notify Chat 0 '' '{}' 'Is anybody there?' '[]' '{{}}' 20000")
+    machine.run(say.format("A test"))
     machine.picture("alert")
-    machine.wait_for("the alert among those that were kept", "grep -q 'A test' /home/beonux/.cache/dms/notification_history.json", 15)
+    machine.wait_for("the alert among those that were kept", f"grep -q 'A test' {kept}", 15)
+    machine.click(*BELL)
+    machine.wait_for("the rule that keeps the app quiet", f"grep -A 12 notificationRules {SHELL_SETTINGS} | grep -q mute", 15)
+    machine.run(say.format("Another one"))
+    machine.wait_for("the quiet alert among those that were kept", f"grep -q 'Another one' {kept}", 15)
+    machine.picture("alert-quiet")
 
 
 def expect_settings(machine):
-    """Everything above, one after the other."""
-    for check in (expect_app, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
+    """Everything above, one after the other, and which names the system looks up while the desktop is used."""
+    expect_app(machine)
+    expect_private_weather(machine)
+    write_names(machine)
+    for check in (expect_controls, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
         check(machine)

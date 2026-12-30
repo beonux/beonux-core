@@ -263,8 +263,8 @@ class TestBeonuxAISearch(unittest.TestCase):
                 )
                 self.assertEqual(json.loads(out)["count"], 0)
 
-    def test_shift_tab_zsh_syntax(self):
-        """Run `test_shift_tab_zsh_syntax`."""
+    def test_zsh_can_read_the_widget(self):
+        """Run `test_zsh_can_read_the_widget`."""
         res = subprocess.run(["zsh", "-n", str(ZSH_WIDGET)], check=False, capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stderr)
 
