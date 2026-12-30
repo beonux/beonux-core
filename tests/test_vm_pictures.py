@@ -80,16 +80,23 @@ class PicturesTests(unittest.TestCase):
                 self.assertEqual(vm_pictures.take(studio, vm_pictures.desktop, words, "one"), f"one: {reason}")
 
     def test_three_windows_share_the_screen(self):
-        """Each has about a third, by the keys that the image has for it, and the first one is in use at the end."""
+        """All fit side by side, none is too narrow to read, and the first one is in use at the end."""
         studio = self.studio()
         with mock.patch.object(studio, "press") as press:
-            vm_pictures.share_the_screen(studio, 3)
-        self.assertEqual(press.call_args_list, [mock.call("meta_l", "alt", "minus")] * 9)
-        self.assertEqual([command.split("action ")[1] for command in studio.asked], ["focus-column-left"] * 3)
-        settings = (ROOT / "mkosi.extra/usr/share/beonux/niri/config.kdl").read_text(encoding="utf-8")
-        self.assertRegex(settings, r'Mod\+Alt\+Minus [^\n]*set-column-width "-10%"')
-        first = float(re.search(r"default-column-width \{ proportion ([\d.]+)", settings)[1])
-        self.assertTrue(0.3 < first - 0.3 <= 1 / 3)
+            vm_pictures.share_the_screen(studio, vm_pictures.SHARES)
+        press.assert_not_called()
+        orders = [order for command in studio.asked for order in re.findall(r"action (\S+(?: \d+%)?)", command)]
+        wide = [f"set-column-width {share}%" for share in reversed(vm_pictures.SHARES)]
+        self.assertEqual(orders, [wide[0], "focus-column-left", wide[1], "focus-column-left", wide[2]])
+        self.assertTrue(min(vm_pictures.SHARES) >= 25 and sum(vm_pictures.SHARES) <= 97)
+
+    def test_the_bar_never_shows_the_hour_of_the_test(self):
+        """The bar reads the clock when it starts and then each minute, so the clock is set before the sign-in."""
+        studio = self.studio()
+        order = mock.Mock()
+        with mock.patch.object(vm_times, "sign_in", order.sign_in), mock.patch.object(vm_pictures, "set_clock", order.set_clock):
+            vm_pictures.expect_pictures(studio, "correcthorse")
+        self.assertEqual([call[0] for call in order.mock_calls], ["set_clock", "sign_in"] * 2)
 
     def test_the_players_leave_the_place_above_the_other_windows_by_the_key_of_the_image(self):
         """It is the last key of the scene, and the image has it."""

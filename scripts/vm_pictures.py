@@ -18,6 +18,8 @@ from vm_video import hold
 SIZE, SCALE = (3456, 2160), 2
 # The shape of a display on a desk. The website sets one empty desktop into such a display.
 WIDE = (3840, 2160)
+# How the list, the photo and the folder share the screen, in hundredths. The rest is the gaps between them.
+SHARES = (26, 38, 32)
 HOME, PHOTOS = "/home/beonux", "/usr/share/beonux/wallpapers"
 SAMPLES = f"{HOME}/.cache/samples"
 # Each photo of Beonux is the cover of one album. All names are made up.
@@ -113,6 +115,11 @@ def make_samples(machine):
         machine.run(as_person(command), 300)
 
 
+def set_clock(machine):
+    """Stop the clock from following the network, and set it."""
+    machine.run(f"timedatectl set-ntp false && date -s '{MOMENT}'")
+
+
 def set_size(machine, size):
     """Give the screen this many points, and twice as many as an app is told."""
     machine.run(f"{MESSAGE} output Virtual-1 mode {size[0]}x{size[1]} && {MESSAGE} output Virtual-1 scale {SCALE}")
@@ -135,12 +142,13 @@ def show(machine, *files):
         time.sleep(3 * PATIENCE)
 
 
-def share_the_screen(machine, count):
-    """Make each window narrower by its keys, from 62 to 32 hundredths of the screen, and begin at the first one."""
-    for _ in range(count):
-        for _ in range(3):
-            machine.press("meta_l", "alt", "minus")
-        machine.run(f"{MESSAGE} action focus-column-left")
+def share_the_screen(machine, shares):
+    """Give the windows these hundredths of the screen, from the last to the first, which is then in use.
+
+    By messages and not by keys: a key comes over the screen's line, and a message sent after it can arrive before it.
+    """
+    orders = [f"{MESSAGE} action set-column-width {share}%" for share in reversed(shares)]
+    machine.run(f" && {MESSAGE} action focus-column-left && ".join(orders))
 
 
 def desktop(_machine, _words):
@@ -218,7 +226,7 @@ def cinema(machine, words):
 def trip(machine, words):
     """Three windows for one weekend: the list, a photo and the folder it came from."""
     show(machine, words.list_name, f"{words.folder}/{words.photos['jetty']}.jpg", words.folder)
-    share_the_screen(machine, 3)
+    share_the_screen(machine, SHARES)
 
 
 def overview(machine, words):
@@ -252,7 +260,6 @@ def take(machine, scene, words, name):
 def take_all(machine, language):
     """Every scene in this language, in the dark and in the light look."""
     words = LANGUAGES[language]
-    machine.run(f"timedatectl set-ntp false && date -s '{MOMENT}'")
     machine.run(as_person(make_photos(words)))
     write(machine, words.list_name, words.list_text.encode())
     write(machine, words.plan_name, document([sheet(*page) for page in words.plan]))
@@ -272,6 +279,7 @@ def expect_pictures(machine, password):
     for language, words in LANGUAGES.items():
         machine.run(f"echo LANG={words.locale} > /etc/locale.conf")
         vm_times.restart(machine, f"the change to {language}")
+        set_clock(machine)
         vm_times.sign_in(machine, password)
         lost += take_all(machine, language)
     (machine.results / "missing").write_text("".join(f"{reason}\n" for reason in lost), encoding="utf-8")
