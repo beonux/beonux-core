@@ -223,6 +223,29 @@ class TestSignIn(WithGuest):
         with self.assertRaisesRegex(Failure, "interrupts the person: .*Shop: Buy now"):
             vm_settings.expect_calm(guest)
 
+    def test_a_clock_that_goes_on_is_no_change(self):
+        """A minute passes between two pictures, or a cursor blinks. Nothing else happens, whatever is pressed."""
+        for check, words in ((vm_settings.expect_desktop, "did not show the desktop"), (vm_settings.expect_pill, "nothing was offered")):
+            guest = self.guest(check.__name__)
+
+            def tick(name, guest=guest):
+                """The bar is another one each time, and so is one point below it."""
+                guest.look += 1
+                points = bytes([guest.look]) * 160 * 3 * 7 + b"\7" * 160 * 3 * 112 + b"\7" * 159 * 3 + bytes([guest.look]) * 3
+                (guest.results / f"{name}.png").write_bytes(sys.modules["vm_screen"].png(160, 120, points))
+
+            with (mock.patch.multiple(guest, screenshot=tick, picture=tick), self.subTest(words=words),
+                  self.assertRaisesRegex(Failure, words)):
+                check(guest)
+
+    def test_windows_that_stay_aside_are_seen(self):
+        """Escape has to bring them back, and not only change something."""
+        guest = self.guest("stay")
+        press = guest.press
+        with (mock.patch.object(guest, "press", lambda *keys: None if keys == ("esc",) else press(*keys)),
+              self.assertRaisesRegex(Failure, "Escape did not bring the windows back")):
+            vm_settings.expect_desktop(guest)
+
     def test_a_tile_that_space_does_not_use_is_seen(self):
         """The answer of the desktop was kept in a file, and nobody compared it."""
         guest = self.guest("tile")

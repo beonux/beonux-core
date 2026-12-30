@@ -5,11 +5,14 @@ import time
 from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure, silent_on
 from vm_names import expect_private_weather, write_names
+from vm_preview import changed
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
 HELPER = "/usr/libexec/beonux-settings-helper"
 SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
+# Less than this part of the screen is a cursor that blinks, and nothing that a person was shown.
+SEEN = 0.001
 # The bell of an alert, in thousandths of the screen.
 BELL = (916, 97)
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
@@ -94,9 +97,10 @@ def expect_desktop(machine):
     time.sleep(PATIENCE)
     machine.screenshot(names[3])
     before, sign, desktop, after = ((machine.results / f"{name}.png").read_bytes() for name in names)
-    if desktop in (before, after):
+    aside = changed(before, desktop)
+    if aside < SEEN or changed(before, after) > aside / 2:
         raise Failure("Super, Alt and D did not show the desktop, or Escape did not bring the windows back")
-    if sign == desktop:
+    if changed(sign, desktop) < SEEN:
         raise Failure("The shortcut that was used was not shown")
 
 
@@ -112,7 +116,7 @@ def expect_pill(machine):
         machine.screenshot(name)
     for name in ("pill-before", "pill", "pill-after"):
         shots[name] = (machine.results / f"{name}.png").read_bytes()
-    if shots["pill"] in (shots["pill-before"], shots["pill-after"]):
+    if min(changed(shots["pill"], shots[name]) for name in ("pill-before", "pill-after")) < SEEN:
         raise Failure("Super was held and nothing was offered for the window")
 
 
