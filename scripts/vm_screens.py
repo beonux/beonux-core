@@ -3,6 +3,7 @@ import json
 import time
 
 from vm_agent import expect_agent
+from vm_daily import expect_daily_apps
 from vm_machine import PATIENCE, Failure, silent_on
 from vm_music import expect_music
 from vm_preview import rows
@@ -168,3 +169,4 @@ def expect_screens(machine):
     expect_agent(machine)
     expect_video(machine)
     expect_music(machine)
+    expect_daily_apps(machine)

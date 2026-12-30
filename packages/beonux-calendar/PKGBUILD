@@ -1,0 +1,29 @@
+# Maintainer: Beonux
+pkgname=beonux-calendar
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Calendar, the app that keeps your days on this computer"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-calendar"
+license=('GPL-3.0-or-later')
+depends=('gtk4')
+makedepends=('cargo' 'git' 'make')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_calendar=30e5890448877126dc24a307b80732c152f59937
+source=("calendar::git+https://github.com/beonux/beonux-calendar.git#commit=${_calendar}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/calendar" rev-parse HEAD)" = "$_calendar"
+}
+
+build() {
+    make -C "$srcdir/calendar" app
+}
+
+package() {
+    make -C "$srcdir/calendar" install DESTDIR="$pkgdir"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/calendar/LICENSE"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/calendar" "$pkgdir/usr/share/licenses/$pkgname"
+}

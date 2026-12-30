@@ -105,10 +105,11 @@ class TestScreens(WithGuest):
         """It signs in, opens four windows and comes to the end."""
         desk = self.desk()
         with mock.patch.object(test_vm, "close_welcome"), mock.patch.object(vm_screens, "expect_agent") as agent, \
-                mock.patch.object(vm_screens, "expect_video") as video:
+                mock.patch.object(vm_screens, "expect_video") as video, mock.patch.object(vm_screens, "expect_daily_apps") as daily:
             test_vm.case_screens(desk, None)
         agent.assert_called_once_with(desk)
         video.assert_called_once_with(desk)
+        daily.assert_called_once_with(desk)
         self.assertEqual((desk.screens, desk.rows), (2, {ONE: [2, 3], TWO: [4, 5]}))
         self.assertLessEqual({"greeter", "displays-one", "displays-two", "screen-1", "screen-2", "one-screen", "left"}, set(desk.shots))
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
@@ -126,6 +127,7 @@ class TestScreens(WithGuest):
         with self.assertRaisesRegex(Failure, r"has two screens, and the window manager \['Virtual-1'\]"):
             vm_screens.expect_screens(self.desk("plug"))
 
+    @mock.patch.object(vm_screens, "expect_daily_apps")
     @mock.patch.object(vm_screens, "expect_video")
     @mock.patch.object(vm_screens, "expect_agent")
     def test_no_command_fails_unnoticed(self, *_):

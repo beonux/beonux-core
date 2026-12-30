@@ -8,6 +8,7 @@ application/xhtml+xml=com.google.Chrome.desktop;google-chrome.desktop;
 x-scheme-handler/terminal=kitty.desktop;
 application/x-terminal-emulator=kitty.desktop;
 
+text/calendar=org.beonux.Calendar.desktop;
 application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;ai.storyteller.pdfcraft.nightly.desktop;pdfcraft.desktop;
 
 application/msword=ai.storyteller.wordcraft.nightly.desktop;wordcraft.desktop;

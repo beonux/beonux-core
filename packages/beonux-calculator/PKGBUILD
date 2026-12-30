@@ -1,0 +1,29 @@
+# Maintainer: Beonux
+pkgname=beonux-calculator
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Calculator, the app that takes a whole sum and does not round on the way"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-calculator"
+license=('GPL-3.0-or-later')
+depends=('gtk4')
+makedepends=('cargo' 'git' 'make')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_calculator=23e123de515510433eebad6ba425c27bbe0928a5
+source=("calculator::git+https://github.com/beonux/beonux-calculator.git#commit=${_calculator}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/calculator" rev-parse HEAD)" = "$_calculator"
+}
+
+build() {
+    make -C "$srcdir/calculator" app
+}
+
+package() {
+    make -C "$srcdir/calculator" install DESTDIR="$pkgdir"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/calculator/LICENSE"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/calculator" "$pkgdir/usr/share/licenses/$pkgname"
+}
