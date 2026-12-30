@@ -20,6 +20,18 @@ A passing source test establishes only what it exercises. Keep the original resu
 Read [the kernel’s dm-verity guide](https://docs.kernel.org/admin-guide/device-mapper/verity.html), [systemd boot assessment](https://systemd.io/AUTOMATIC_BOOT_ASSESSMENT/) and [OpenSSH’s post-quantum guidance](https://www.openssh.com/pq.html) for the limits of each mechanism.
 
 
+## From a tag to a release
+
+1. The owner runs `python3 scripts/release.py open`. It names every open issue and Dependabot alert, and a release waits until there is none.
+2. The owner pushes a signed tag, such as `v0.0.1`, with the first line `beonux-core v0.0.1`. The tag has to be on `main`.
+3. [release.yml](../.github/workflows/release.yml) looks at the tag, builds the image, runs every image test, records which commit and which run made each file, and leaves a draft. It has none of the owner's keys.
+4. The owner runs `scripts/sign-release.sh v0.0.1 DATABASE.kdbx`. It refuses a list that this workflow did not make at this tag, and a draft whose files differ from the list. Then it adds both signatures. The draft stays a draft.
+5. The owner looks at the draft and publishes it.
+
+Anybody can check where a file came from: `gh attestation verify FILE --repo beonux/beonux-core`.
+
+Not solved yet: the start file and the signature of `/usr` still carry throwaway keys in an image that GitHub builds, so it does not start with Secure Boot on. The section below signs them, on a computer of the owner.
+
 ## Produce an authenticated candidate
 
 Run `make release-image PROFILE=x86-64-v3 VERSION=0.0.1 OUTPUT=/path/to/new-v3` on a compatible x86-64 Linux builder. Repeat with `PROFILE=znver4` on a Zen 4 or later builder. Both builders use the same approved boot certificate and verity certificate. Supply absolute credential paths in `BEONUX_BOOT_KEY`, `BEONUX_BOOT_CERT`, `BEONUX_VERITY_KEY` and `BEONUX_VERITY_CERT`. Every image holds the public halves of the two keys for updates, from `mkosi.extra/usr/share/beonux/keys`. The OpenPGP one has the fingerprint `E6A8C8FDEBD4A081C22C58F96BA711AF81E156AE`. The manifest signer holds the private halves. Keep private material outside the source tree and build artifacts.
