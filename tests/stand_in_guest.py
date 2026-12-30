@@ -87,6 +87,7 @@ class Guest(vm_machine.Machine):
         return (
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
             (r"^ss -Htulnp", ""),
+            (r"^systemd-analyze blame", "3.012s ldconfig.service"),
             (r"^pgrep -u beonux$", (1, "")),
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),
             (r"cat /run/beonux-clock$", "100 350"),

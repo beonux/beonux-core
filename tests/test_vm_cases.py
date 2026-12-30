@@ -175,11 +175,14 @@ class TestSignIn(WithGuest):
         """Homes that can be carried away come after 0.0.1."""
         guest = mock.Mock(results=Path(tempfile.mkdtemp()))
         self.addCleanup(shutil.rmtree, guest.results)
-        guest.run.side_effect = ["free", "9000 /usr/lib/systemd/systemd-homed\n50 /usr/bin/sh", "== kernel"]
+        guest.run.side_effect = ["free", "9000 /usr/lib/systemd/systemd-homed\n50 /usr/bin/sh", "== kernel",
+                                 "125\n", "853\n", "756\n", "853\n"]
         with self.assertRaisesRegex(Failure, "Nobody uses these programs, and they run: systemd-homed"):
             vm_memory.report(guest)
         self.assertIn("systemd-homed", (guest.results / "memory").read_text(encoding="utf-8"), "the list is kept")
         self.assertEqual((guest.results / "memory-inside").read_text(encoding="utf-8"), "== kernel\n")
+        self.assertEqual([line.split()[0] + line.split()[-1] for line in (guest.results / "memory-reserve").read_text(encoding="utf-8").splitlines()],
+                         ["853125", "75610", "853125"], "measured with ours, that of the kernel, and ours again")
 
     def test_it_needs_a_graphics_card(self):
         """Without one the desktop would never be drawn."""

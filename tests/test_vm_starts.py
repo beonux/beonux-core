@@ -52,6 +52,7 @@ class StartTests(unittest.TestCase):
         self.assertEqual(named["MB of a terminal that waits unseen"], ["35.00"] * 6)
         self.assertEqual(named["Terminal, while one waits unseen, opened"], ["0.25"] * 6)
         self.assertEqual(guest.starts, 5)
+        self.assertEqual((guest.results / "first-start").read_text(encoding="utf-8"), "3.012s ldconfig.service\n")
         self.assertEqual(named["Launcher, again: from Return to the program"], ["0.10"] * 6)
         self.assertEqual(named["Launcher, first: from Return to the window"], ["0.35"] * 6)
         self.assertIn("Launcher, first", self.said.getvalue())
