@@ -6,7 +6,9 @@ GenericName[fr]=Éditeur de texte
 Comment=Edit text files
 Comment[fr]=Modifier des fichiers texte
 # GTK cannot start a terminal program by itself.
-Exec=beonux-terminal -e nvim %F
+# Its own name, so that the dock shows Neovim and not one more terminal.
+Exec=beonux-terminal --class org.beonux.Terminal.Editor -e nvim %F
+StartupWMClass=org.beonux.Terminal.Editor
 Icon=nvim
 Terminal=false
 Categories=Utility;TextEditor;

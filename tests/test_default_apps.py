@@ -240,7 +240,8 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;", defaults)
         self.assertIn("text/plain=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;", defaults)
         entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
-        self.assertIn("Exec=beonux-terminal -e nvim %F", entry)
+        for line in ("Exec=beonux-terminal --class org.beonux.Terminal.Editor -e nvim %F", "StartupWMClass=org.beonux.Terminal.Editor"):
+            self.assertIn(f"{line}\n", entry, "the dock knows its window by this")
         self.assertIn("Terminal=false", entry)
         notepad = (SHARE / "applications/org.beonux.Notepad.desktop").read_text(encoding="utf-8")
         self.assertIn("Exec=dms ipc call notepad editFile %f\n", notepad)
@@ -389,6 +390,11 @@ class DefaultAppsTests(unittest.TestCase):
         manual = (ROOT / "docs/USER-MANUAL.md").read_text(encoding="utf-8")
         names = set(re.findall(r'(?m)^    \w+\+.*hotkey-overlay-title="([^"]+?)(?: \d)?"', niri_config()))
         self.assertEqual([name for name in names if not re.search(rf"\| {re.escape(name)}(?:, by its number)? \|", manual)], [])
+
+    def test_no_letter_has_edges_in_colour(self):
+        """Neither on the desktop nor at the login screen: Qt would draw them red and blue."""
+        for file in ("mkosi.postinst", "mkosi.extra/usr/lib/systemd/user/dms.service.d/beonux.conf"):
+            self.assertIn("QSG_DISTANCEFIELD_ANTIALIASING=gray", (ROOT / file).read_text(encoding="utf-8"), file)
 
     def test_three_corners_of_the_screen_do_something(self):
         """All windows, the windows of this app, and the desktop."""

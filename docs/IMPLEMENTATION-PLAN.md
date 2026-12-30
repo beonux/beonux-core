@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 450: 272 Done, 110 Partial, 61 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 452: 272 Done, 113 Partial, 60 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1067,11 +1067,13 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F443 | High | Security and Supply Chain | An agent that was allowed to look saw what every open terminal showed. It could not click or type there, but it could read | `linux/src/draw.rs` of beonux-makiniri left out only the windows that a rule keeps private; repaired in `9600e47`, with tests on a virtual screen that fail without it | Verified | Done | P1.48 |
 | F444 | Low | Verification and Reliability | The image test measured the memory just after it had read the name of every system file, and the kernel kept those names: 66 MB that no person would see | the same test on images `20a3e58` and `f66c120`: 18 100 and 91 400 remembered files, 107 and 172 MB of kernel stores | Verified | Done | P1.47 |
 | F445 | High | Verification and Reliability | Once, the start partition was damaged after a good start: the first 512 bytes of its root folder held a piece of our start file. Thirteen more rounds stayed whole. The cause is not known | trial of the A9 session on image `20a3e58` with edk2-ovmf 202611-1, 2026-12-30; both copies of the partition are kept | Verified | Open | P0.7 |
-| F446 | Medium | Performance and Resources | The window manager takes 61 MB instead of 43. The shell shares fewer pages of the drawing library with it, so its part counts more; whether it needs more itself is not known yet | `memory-inside` of image `f66c120`; the next image notes what it holds alone | Read | Open | P1.47 |
+| F446 | Medium | Performance and Resources | The window manager took 61 MB in one image instead of 43. In the next one it takes 42.8 MB again, of which 23.5 MB are its own; the rest is its share of the drawing library, which depends on who else uses it. The limit of 50 MB stays | `memory-inside` of images `f66c120` and `fda8aec` | Verified | Partial | P1.47 |
 | F447 | Medium | Product, DX and Observability | Buttons, fields, choices and tabs look and work differently from app to app: corners of 5, 8, 13, 21, 22, 28 and 34 for similar things, three sizes of round buttons, several accent buttons on one page | the style sheets of our apps, read by the A9 session on 2026-12-30 | Read | Open | P1.53 |
 | F448 | Medium | Product, DX and Observability | Not every part of the interface was an SVG: two logos of other window managers and one symbol of a colour theme were pictures made of points. Pictures sent to the owner were made at 100 % and enlarged, and looked soft for that reason | the files of beonux-shell; repaired in `d3277bc`, whose build stops at a picture made of points. The other repositories have no such check yet | Verified | Partial | P1.49 |
 | F449 | High | Product, DX and Observability | Nothing on the screen showed how to move, hide or close a window. A person had to know that a pointer at rest on the top edge, or a key, shows it | beonux-makiniri before D258; the handle passes its tests on a virtual screen and waits for the next image | Verified | Partial | P1.41 |
 | F450 | Medium | Product, DX and Observability | Windows of the desktop itself, such as Welcome, still had buttons for closing and for their size, against D77 | pictures of image `fda8aec`; repaired in `d3277bc`, with a test. Three of them did not close with Escape either | Verified | Partial | P1.41 |
+| F451 | Medium | Product, DX and Observability | The letters of the desktop and of the login screen had red and blue edges on a screen below 200 %, and those of the apps did not. Qt does that by itself | picture `controls-light` of image `fda8aec`; the same in a window of its own, and gone with `QSG_DISTANCEFIELD_ANTIALIASING=gray`. Waits for the next image | Verified | Partial | P1.49 |
+| F452 | Low | Product, DX and Observability | Neovim stood in the dock as one more terminal, and a window with a name of its own as the letter B | picture `editor` of image `fda8aec`; its start entry names its window now. Waits for the next image | Verified | Partial | P1.49 |
 
 ## 7. The Plan
 
@@ -2718,7 +2720,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F450, P0.24, P1.35 to P1.54 and D58 to D259; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F452, P0.24, P1.35 to P1.54 and D58 to D259; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

@@ -220,7 +220,7 @@ class TestLoginScreen(unittest.TestCase):
     def test_greeter_is_given_a_compositor_it_accepts(self):
         """The greeter exits on any other name, `niri-session` included, and leaves no login screen."""
         with open(os.path.join(ROOT, "mkosi.postinst"), encoding="utf-8") as f:
-            self.assertIn('command = "dux-greeter --command niri"\n', f.read())
+            self.assertIn('command = "env QSG_DISTANCEFIELD_ANTIALIASING=gray dux-greeter --command niri"\n', f.read())
 
 
 class TestCodeName(unittest.TestCase):

@@ -75,7 +75,7 @@ overview {
 }
 
 window-rule {
-    match app-id="^org\\.beonux\\.Terminal$"
+    match app-id="^org\\.beonux\\.Terminal"
     opacity 0.88
     background-effect {
         blur true
