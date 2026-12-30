@@ -1,0 +1,31 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# The short commands, colours and keys that every new account finds in its terminal (D205). While the image is built,
+# scripts/write-new-account.sh writes them to /etc/skel: nothing runs or is fetched for them on a person's computer.
+pkgname=beonux-dotfiles
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="What the shells know in a new account: short commands, colours and keys"
+arch=('any')
+url="https://github.com/sebastienrousseau/dotfiles"
+license=('MIT OR Apache-2.0')
+depends=('bash' 'chezmoi')
+makedepends=('git')
+options=('!strip')
+_dotfiles=7087c3a9826204b08ec3f97d82fa0b57c56f7c4a
+source=("dotfiles::git+https://github.com/sebastienrousseau/dotfiles.git#commit=${_dotfiles}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/dotfiles" rev-parse HEAD)" = "$_dotfiles"
+}
+
+package() {
+    # What the short commands run, and "defaults", from which the image writes the files of a new account. The rest is
+    # for the people who work on them.
+    local home="$pkgdir/usr/share/beonux/dotfiles" part
+    install -d "$home"
+    for part in bin lib core plugins scripts share config registry schemas templates defaults; do
+        cp -r --no-preserve=ownership "$srcdir/dotfiles/$part" "$home/$part"
+    done
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir"/dotfiles/LICENSE-{MIT,APACHE}
+}

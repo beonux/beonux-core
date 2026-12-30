@@ -125,6 +125,9 @@ EOF
 echo 'shopt -q login_shell || . /etc/profile.d/90-beonux-rust-userland.sh' >>"${ROOT}/etc/bash.bashrc"
 sed -i -E '/^alias (ls|grep)=/d' "${ROOT}/etc/skel/.bashrc"
 
+# What a new account finds in its terminal.
+bash "${SRCDIR}/scripts/write-new-account.sh" "${ROOT}"
+
 # 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
 # packages, no test tools of hwloc and v4l-utils among the apps, and not the
 # web page of CUPS: System Settings has the printers. bottom answers to "top" in

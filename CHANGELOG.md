@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A new account has short commands, colours and keys in zsh, bash and fish, from the owner's dotfiles. Nothing personal is in them, and the build stops if it is.
+- Beonux installs on a disk that is sold as 32 GB. The computer stays awake while it is written, also with its lid closed, and a disk that the system still holds is not erased.
+- A settings file that a full disk or a power cut has shortened at the first sign-in is written again.
 - The first window that a person opens shows once, by itself, what can be done with it. Typing puts that away.
 - A version that a person started from the start menu can be kept, and the way back of the recovery holds. A test of the image tries each of the five ways to choose a version.
 - An alarm that rings goes on until it is stopped, and the next one is planned. Small dialogs, such as the one that rings, float in the middle of the screen.

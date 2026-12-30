@@ -37,6 +37,7 @@ from vm_screens import expect_editor, expect_screens
 from vm_second import expect_owner_keys, expect_two_signatures, offer_signed
 from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
+from vm_shells import expect_shells
 from vm_starts import five_starts
 from vm_store import store
 from vm_versions import expect_choices
@@ -235,6 +236,7 @@ def case_signin(machine, _release):
     expect_printing(machine)
     expect_owner_keys(machine)
     show_a_window(machine)
+    expect_shells(machine)
     expect_settings(machine)
     expect_editor(machine)
     expect_open_and_print(machine)

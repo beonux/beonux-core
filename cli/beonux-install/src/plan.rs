@@ -46,11 +46,14 @@ impl Call {
 
 /// Write the disk in a unit of the system. Nothing that happens to the window
 /// reaches it: a person can close it or sign out, and the terminal can fail.
+/// The computer stays awake for it, also with its lid closed.
 /// `asked` has the passphrase, so it is read and never an argument.
 #[must_use]
 pub fn write(asked: &Secret) -> Call {
     call(&format!(
-        "systemd-run --quiet --collect --pipe --wait --unit={UNIT} beonux-install --write"
+        "systemd-run --quiet --collect --pipe --wait --unit={UNIT} \
+         systemd-inhibit --what=sleep:handle-lid-switch --who=Beonux --why=Installing \
+         beonux-install --write"
     ))
     .reads(asked)
 }
@@ -98,6 +101,17 @@ pub fn divide(disk: &str) -> Call {
     call(&format!(
         "systemd-repart --dry-run=no --empty=force --seed=random --definitions={LAYOUT} {disk}"
     ))
+}
+
+/// Look at the parts of `disk` again. The kernel refuses it while anything
+/// holds one of them, also what `lsblk` tells of another disk only, such as
+/// files that lie on two disks. It writes nothing.
+#[must_use]
+pub fn look(disk: &str) -> [Call; 2] {
+    [
+        call(&format!("blockdev --rereadpt {disk}")),
+        call("udevadm settle"),
+    ]
 }
 
 /// Give the start partition a `fresh` number, for it was copied with that of
@@ -260,6 +274,18 @@ mod tests {
             at("cryptsetup close"),
         ];
         assert!(order.is_sorted(), "{order:?}");
+    }
+
+    #[test]
+    fn the_computer_stays_awake_while_it_writes() {
+        let line = write(&Secret::new("asked")).words.join(" ");
+        let (unit, work) = line.split_once(" systemd-inhibit ").expect("no sleep");
+        assert!(unit.starts_with("systemd-run "), "{line}");
+        assert!(
+            work.starts_with("--what=sleep:handle-lid-switch "),
+            "{line}"
+        );
+        assert!(work.ends_with(" beonux-install --write"), "{line}");
     }
 
     #[test]

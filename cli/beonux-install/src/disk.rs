@@ -3,7 +3,7 @@
 use beonux_decisions::may_erase;
 
 /// The least a disk must hold: two copies of the system and room for a person.
-pub const LEAST: u64 = 30 << 30;
+pub const LEAST: u64 = 30_000_000_000;
 
 /// The type that marks the partition a person writes to, on x86-64.
 pub const ROOT: &str = "4f68bce3-e8cd-4db1-96e7-fbcaf984b709";
@@ -114,9 +114,17 @@ pub fn choose<'a>(all: &'a [Disk], path: &str) -> Result<&'a Disk, String> {
         Some(d) if d.kind != "disk" => "is only a part of a disk",
         Some(d) if d.read_only => "cannot be written to",
         Some(d) if d.bytes < LEAST => "is smaller than 30 GB",
-        Some(_) => "is in use now",
+        Some(_) => IN_USE,
     };
-    Err(format!("{path} {why}. Nothing was changed."))
+    Err(refused(path, why))
+}
+
+/// Why a disk may not be erased, when something of it is in use.
+pub(crate) const IN_USE: &str = "is in use now";
+
+/// Say why the disk at `path` is left as it is.
+pub(crate) fn refused(path: &str, why: &str) -> String {
+    format!("{path} {why}. Nothing was changed.")
 }
 
 /// The partition that a person writes to, in what `sfdisk --dump` says of the
@@ -190,6 +198,22 @@ something else
                 choose(&all, path),
                 Err(format!("{path} {why}. Nothing was changed."))
             );
+        }
+    }
+
+    #[test]
+    fn a_disk_sold_as_32_gb_is_large_enough() {
+        // Makers count in thousands: some 32 GB disks hold a little less.
+        let told = |bytes: u64| {
+            format!("PATH=\"/dev/sda\" TYPE=\"disk\" SIZE=\"{bytes}\" RO=\"0\" MOUNTPOINTS=\"\"")
+        };
+        for (bytes, fits) in [
+            (32_000_000_000, true),
+            (31_268_536_320, true),
+            (30_000_000_000, true),
+            (29_999_999_999, false),
+        ] {
+            assert_eq!(usable(&parse(&told(bytes))).len() == 1, fits, "{bytes}");
         }
     }
 

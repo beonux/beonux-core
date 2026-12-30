@@ -4,5 +4,5 @@ if [ -x "${HOME}/.dotfiles/bin/dot" ]; then
 elif [ -x "${HOME}/.local/bin/dot" ]; then
     exec "${HOME}/.local/bin/dot" "$@"
 else
-    exec /usr/bin/dot "$@"
+    exec /usr/share/beonux/dotfiles/bin/dot "$@"
 fi

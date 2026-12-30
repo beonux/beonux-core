@@ -138,7 +138,7 @@ class Gtk3ThemeTests(unittest.TestCase):
     def test_no_file_of_a_person_forces_dark(self):
         """One line in their settings made the window for files dark in light mode."""
         login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
-        command = re.search(r"^    (grep -vE .+?)$", login.split('gtk-3.0/settings.ini" ] ||')[1], re.M)[1].rstrip(" \\")
+        command = re.search(r"^(grep -vE '.gtk-.+?)$", login, re.M)[1].rstrip(" \\")
         command = command.replace("/usr/share/beonux", str(SHARE / "beonux"))
         kept = subprocess.run(["sh", "-c", command], capture_output=True, text=True, check=True).stdout
         self.assertNotIn("dark-theme", kept)

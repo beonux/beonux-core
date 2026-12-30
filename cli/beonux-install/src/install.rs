@@ -151,6 +151,18 @@ fn keep<S: System>(sys: &mut S, key: &Secret) -> Result<(), String> {
     Err(UNCONFIRMED.into())
 }
 
+/// Make sure that the kernel lets go of the disk at `path`. Only a clear no
+/// counts: one that cannot be asked was looked at with [`disk::choose`].
+fn released<S: System>(sys: &mut S, path: &str) -> Result<(), String> {
+    let [look, settle] = plan::look(path);
+    let busy = |why: &String| why.contains("busy");
+    if sys.run(&look).is_err_and(|why| busy(&why)) {
+        return Err(disk::refused(path, disk::IN_USE));
+    }
+    drop(sys.run(&settle));
+    Ok(())
+}
+
 /// Copy the running system to the disk. Nothing writes to the start files of
 /// the key meanwhile. They can be written to again afterwards, if the key lets
 /// them: that is for its next start and does not matter to the disk.
@@ -295,6 +307,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
             "The disks have changed. Nothing was changed on them; please start again.".into(),
         );
     }
+    released(sys, &target.path)?;
     sys.say("Writing Beonux to the disk. This takes some minutes and cannot be stopped. Keep this window open: it shows the recovery key at the end.");
     let asked = [target.path.as_str(), &keys.name, pass.reveal()];
     let asked = Secret::new(&asked.join("\n"));

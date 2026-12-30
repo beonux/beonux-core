@@ -133,7 +133,7 @@ class DefaultAppsTests(unittest.TestCase):
         """Others were told in the words of sudo that they may not."""
         login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
         offer = login[login.index("    /dev/*)"):login.index("esac", login.index("    /dev/*)"))]
-        self.assertLess(offer.index("id -nG | grep -qw wheel"), offer.index("install -Dm0644"))
+        self.assertLess(offer.index('[[ " $(id -nG) " == *" wheel "* ]]'), offer.index("install -Dm0644"))
 
     def test_a_laptop_on_battery_rests(self):
         """The screen goes off after five minutes and the computer sleeps after fifteen. On the cable it does neither."""
@@ -335,7 +335,7 @@ class DefaultAppsTests(unittest.TestCase):
         zshrc = (ROOT / "mkosi.extra/etc/zsh/zshrc").read_text(encoding="utf-8")
         self.assertIn("[[ -o login ]] || source /etc/profile.d/90-beonux-rust-userland.sh", zshrc)
         self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
-        self.assertIn("${HOME}/.zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
+        self.assertIn("| seed .zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
 
     @unittest.skipUnless(shutil.which("zsh"), "zsh is not here")
     def test_a_console_shows_a_prompt_and_asks_nothing(self):

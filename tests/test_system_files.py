@@ -178,6 +178,16 @@ class FirstLoginTests(unittest.TestCase):
             self.sign_in(Path(folder))
             self.assertEqual([path.name for path in files if path.read_text(encoding="utf-8") != "mine\n"], [])
 
+    def test_a_file_that_was_cut_short_is_written_again(self):
+        """It lies beside its place, and never counts as there."""
+        with tempfile.TemporaryDirectory() as folder:
+            half = Path(folder) / "home/.config/starship.toml.new"
+            half.parent.mkdir(parents=True)
+            half.write_text("hal", encoding="utf-8")
+            home = self.sign_in(Path(folder))
+            self.assertEqual((home / ".config/starship.toml").read_bytes(), (EXTRA / "usr/share/beonux/theme/starship.toml").read_bytes())
+            self.assertEqual(list(home.rglob("*.new")), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,20 @@
 # `beonux-ctl dotfiles <repository>`.
 set -euo pipefail
 
+# Write a file that is not there yet. One that a full disk or a power cut has shortened must not count as there, so it
+# gets its name when it is whole.
+seed() {
+    local file="${HOME}/$1"
+    if [ -e "$file" ]; then
+        # Read to the end all the same, or the program that writes would fail.
+        cat >/dev/null
+        return
+    fi
+    mkdir -p "$(dirname "$file")"
+    cat > "$file.new"
+    mv -- "$file.new" "$file"
+}
+
 # The shell watches the folder of Flatpak's apps from its start. Without the folder it would miss the first app that
 # a person installs until the next sign-in.
 mkdir -p \
@@ -18,45 +32,33 @@ mkdir -p \
     "${HOME}/.config/gtk-4.0" \
     "${HOME}/.config/gtk-3.0"
 
-[ -f "${HOME}/.config/niri/config.kdl" ] || \
-    install -Dm0644 /usr/share/beonux/niri/config.kdl "${HOME}/.config/niri/config.kdl"
+seed .config/niri/config.kdl < /usr/share/beonux/niri/config.kdl
 
-[ -f "${HOME}/.config/dms/settings.json" ] || \
-    install -Dm0644 /usr/share/beonux/dms/settings.json "${HOME}/.config/dms/settings.json"
+seed .config/dms/settings.json < /usr/share/beonux/dms/settings.json
 
-[ -f "${HOME}/.local/state/dms/session.json" ] || \
-    install -Dm0644 /usr/share/beonux/dms/session.json "${HOME}/.local/state/dms/session.json"
+seed .local/state/dms/session.json < /usr/share/beonux/dms/session.json
 
-[ -f "${HOME}/.config/yazi/theme.toml" ] || \
-    install -Dm0644 /usr/share/beonux/yazi/theme.toml "${HOME}/.config/yazi/theme.toml"
+seed .config/yazi/theme.toml < /usr/share/beonux/yazi/theme.toml
 
-[ -f "${HOME}/.config/starship.toml" ] || \
-    install -Dm0644 /usr/share/beonux/theme/starship.toml "${HOME}/.config/starship.toml"
+seed .config/starship.toml < /usr/share/beonux/theme/starship.toml
 
-[ -f "${HOME}/.config/mise/config.toml" ] || \
-    install -Dm0644 /usr/share/beonux/mise/config.toml "${HOME}/.config/mise/config.toml"
+seed .config/mise/config.toml < /usr/share/beonux/mise/config.toml
 
-[ -f "${HOME}/.config/tealdeer/config.toml" ] || \
-    install -Dm0644 /usr/share/beonux/tealdeer/config.toml "${HOME}/.config/tealdeer/config.toml"
+seed .config/tealdeer/config.toml < /usr/share/beonux/tealdeer/config.toml
 
-[ -f "${HOME}/.config/fontconfig/conf.d/60-beonux.conf" ] || \
-    install -Dm0644 /etc/fonts/conf.d/60-beonux.conf "${HOME}/.config/fontconfig/conf.d/60-beonux.conf"
+seed .config/fontconfig/conf.d/60-beonux.conf < /etc/fonts/conf.d/60-beonux.conf
 
 # Without a file of their own, a person's first Terminal opens with a questionnaire of zsh.
-[ -e "${HOME}/.zshrc" ] || \
-    echo '# Your own settings for the terminal. Beonux has set up the rest in /etc/zsh/zshrc.' > "${HOME}/.zshrc"
+echo '# Your own settings for the terminal. Beonux has set up the rest in /etc/zsh/zshrc.' | seed .zshrc
 
 # One line that names our file, so that an update of the image reaches it.
-[ -f "${HOME}/.config/gtk-4.0/gtk.css" ] || \
-    echo '@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");' > "${HOME}/.config/gtk-4.0/gtk.css"
+echo '@import url("file:///usr/share/beonux/theme/gtk-4.0/gtk.css");' | seed .config/gtk-4.0/gtk.css
 
-[ -f "${HOME}/.config/gtk-4.0/settings.ini" ] || \
-    install -Dm0644 /usr/share/beonux/theme/gtk-4.0/settings.ini "${HOME}/.config/gtk-4.0/settings.ini"
+seed .config/gtk-4.0/settings.ini < /usr/share/beonux/theme/gtk-4.0/settings.ini
 
 # GTK 3 would stay dark in light mode with the line that asks for dark. The shell names the theme instead.
-[ -f "${HOME}/.config/gtk-3.0/settings.ini" ] || \
-    grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
-        > "${HOME}/.config/gtk-3.0/settings.ini"
+grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
+    | seed .config/gtk-3.0/settings.ini
 
 # On a USB key the launcher and the welcome window offer to install Beonux. An installed system is always encrypted,
 # and a key never is, so that tells them apart. Only an administrator may install.
@@ -64,7 +66,7 @@ installer="${HOME}/.local/share/applications/org.beonux.Install.desktop"
 case "$(findmnt --noheadings --output SOURCE / || true)" in
     /dev/mapper/*) rm -f "$installer" ;;
     /dev/*)
-        if id -nG | grep -qw wheel; then
+        if [[ " $(id -nG) " == *" wheel "* ]]; then
             install -Dm0644 /usr/share/beonux/install/org.beonux.Install.desktop "$installer"
         fi
         ;;

@@ -21,6 +21,8 @@ struct Fake {
     ran: Vec<Call>,
     /// The program that fails.
     fails: &'static str,
+    /// What it says of that.
+    why: &'static str,
     /// What `lsblk` says each time, the last one from then on.
     disks: VecDeque<&'static str>,
     efi: &'static str,
@@ -42,6 +44,7 @@ impl Fake {
             said: Vec::new(),
             ran: Vec::new(),
             fails: "nothing",
+            why: "",
             disks: [EMPTY].into(),
             table: TABLE,
             unread: "",
@@ -70,7 +73,7 @@ impl System for Fake {
         self.ran.push(call.clone());
         let line = call.words.join(" ");
         if line.starts_with(self.fails) {
-            return Err(format!("{} failed", call.words[0]));
+            return Err(format!("{} failed{}", call.words[0], self.why));
         }
         Ok(match call.words[0].as_str() {
             "lsblk" if self.disks[0] == "gone" => return Err("lsblk failed".into()),
@@ -232,6 +235,21 @@ fn nothing_is_written_unless_all_is_right() {
     let swap = |s: &mut Fake| s.disks = VecDeque::from([EMPTY, swapped]);
     assert!(refused(&swap, &good, disk).contains("have changed"));
     assert!(refused(&|s| s.disks = [EMPTY, ""].into(), &good, disk).contains("not a disk"));
+}
+
+#[test]
+fn a_disk_that_the_kernel_holds_is_not_erased() {
+    // Two disks can carry one set of files, and only the first is told as used.
+    let answers = ["two words", "two words", "ERASE", KEY];
+    let mut sys = Fake::new(&answers);
+    (sys.fails, sys.why) = ("blockdev --rereadpt /dev/sda", ": Device or resource busy");
+    let why = install(&mut sys, &want(Some("/dev/sda"))).unwrap_err();
+    assert_eq!(why, "/dev/sda is in use now. Nothing was changed.");
+    assert!(!sys.written());
+    // One that cannot be asked is no reason to stop.
+    let mut sys = Fake::new(&answers);
+    (sys.fails, sys.why) = ("blockdev --rereadpt /dev/sda", ": Invalid argument");
+    assert_eq!(install(&mut sys, &want(Some("/dev/sda"))), Ok(()));
 }
 
 #[test]
