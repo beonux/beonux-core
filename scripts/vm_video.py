@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from vm_machine import PATIENCE, Failure
-from vm_preview import OPEN, WINDOWS, rows
+from vm_preview import OPEN, SESSION, WINDOWS, rows
 
 APP = "org.beonux.Video"
 # Made by beonux-video for this test, CC0: three bands of colour from edge to edge, and a white square that crosses them.
@@ -38,6 +38,15 @@ def height(picture, colour):
     return found[-1] - found[0] + 1 if found else 0
 
 
+def hold(machine, app):
+    """The key for play and pause, on a keyboard or a headset, holds what this app plays."""
+    says = (f"{SESSION} busctl --user get-property org.mpris.MediaPlayer2.{app} /org/mpris/MediaPlayer2 "
+            "org.mpris.MediaPlayer2.Player PlaybackStatus | grep -q")
+    machine.wait_for(f"{app} to say that it plays", f"{says} Playing", 10)
+    machine.press("audioplay")
+    machine.wait_for(f"{app} to be held by the key", f"{says} Paused", 10)
+
+
 def show(machine, name):
     """Open one film. It fills its window, which has the shape of the film."""
     place = send(machine, Path(__file__).with_name(name))
@@ -54,6 +63,7 @@ def show(machine, name):
     low = {band: tall for band, colour in BANDS.items() if (tall := height(picture, colour)) < SIZE[1] - CORNERS}
     if low:
         raise Failure(f"{name} does not fill its window. Rows with each colour: {low}")
+    hold(machine, APP)
     machine.press("ctrl", "w")
     machine.wait_for("the end of Video Player", f"! {RUNNING}", 15)
     machine.run(f"rm {place}")
