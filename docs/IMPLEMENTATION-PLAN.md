@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 426: 259 Done, 103 Partial, 57 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 442: 270 Done, 106 Partial, 59 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -376,6 +376,25 @@ The critical findings of plan version 2 (default root password, default user, au
 | D233 | The exact package files of a release are kept beside our build, so that it can be built again | 2026-12-30 | P0.3 ([docs/adr/0034](adr/0034-packages-approved-by-name.md)) |
 | D234 | Release, website, handbook and press go online together, with real pictures. "All must be in sync as part as the same ecosystem" | 2026-12-30 | P1.49 ([docs/adr/0041](adr/0041-website-shows-the-real-desktop.md)) |
 | D235 | "All scores must be at 9/10 in all categories no exceptions. All must be 100% unit tested, LEAN tested, benchmark at 100%, all metrics, golden ratio algorithm must be validated everywhere" | 2026-12-30 | P1.42 ([docs/adr/0037](adr/0037-release-when-everything-is-ready.md)) |
+| D236 | A Mac with a T2 chip stays in 0.0.1. The guide says plainly that it needs "No Security" in Apple's own menu, and how to undo it | 2026-12-30 | P0.7 ([docs/adr/0051](adr/0051-sign-the-tested-image.md)) |
+| D237 | The Terms and the Privacy Policy are approved in English and French, and are in the image | 2026-12-30 | P1.46 ([docs/adr/0038](adr/0038-licences-and-legal-texts.md)) |
+| D238 | Beonux Terminal, our own, is the terminal of 0.0.1. "The release waits for it" | 2026-12-30 | P1.49 ([docs/adr/0049](adr/0049-terminal-of-our-own.md)) |
+| D239 | beonux-terminal is a public repository, may use the crate `rustix`, and its part for macOS may hold the unsafe code of a C interface | 2026-12-30 | P1.49 ([docs/adr/0049](adr/0049-terminal-of-our-own.md)) |
+| D240 | Every Rust crate begins with `#![forbid(unsafe_code)]` and `#![warn(missing_docs)]`. The exceptions are named one by one | 2026-12-30 | P1.42 ([docs/adr/0050](adr/0050-no-unsafe-code.md)) |
+| D241 | All Rust code has fuzz targets under ClusterFuzzLite, and tests that reach all of it | 2026-12-30 | P1.42 ([docs/adr/0050](adr/0050-no-unsafe-code.md)) |
+| D242 | The release is the image that GitHub built and tested. The owner signs its start files afterwards | 2026-12-30 | P0.7 ([docs/adr/0051](adr/0051-sign-the-tested-image.md)) |
+| D243 | The work reaches `main` as one signed commit for each repository, by pull request | 2026-12-30 | P0.15 ([docs/adr/0051](adr/0051-sign-the-tested-image.md)) |
+| D244 | A computer whose firmware cannot add our key is not supported in 0.0.1. Nobody is asked to turn Secure Boot off | 2026-12-30 | P0.7 ([docs/adr/0051](adr/0051-sign-the-tested-image.md)) |
+| D245 | The owner made the key for Secure Boot on 2026-12-30. Its secret half is only in their KeePassXC | 2026-12-30 | P0.7 ([docs/adr/0051](adr/0051-sign-the-tested-image.md)) |
+| D246 | The oldest Rust that our code promises is that of Debian Stable, 1.85 now. Apps with windows need 1.92, as GTK's Rust crate has a fault before that | 2026-12-30 | P1.23 ([docs/adr/0036](adr/0036-how-we-work.md)) |
+| D247 | All our Rust crates get ready for crates.io and come out together as parts of Beonux, except the installer and the updater. The owner publishes them | 2026-12-30 | P1.23 ([docs/adr/0035](adr/0035-one-repository-for-each-part.md)) |
+| D248 | makiniri for macOS is a direct download, not in the App Store | 2026-12-30 | P1.35 ([docs/adr/0035](adr/0035-one-repository-for-each-part.md)) |
+| D249 | Proofs that were copied from another repository and check nothing there leave it. Proofs about code that ships stay | 2026-12-30 | P1.18 ([docs/adr/0009](adr/0009-proved-decisions.md)) |
+| D250 | The website shows real windows of Beonux | 2026-12-30 | P1.49 ([docs/adr/0041](adr/0041-website-shows-the-real-desktop.md)) |
+| D251 | Approved by name: Shaderc, glslang and SPIRV-Tools for the graphics of the ARM image after 0.0.1, ruff in the checks of `.github`, govulncheck in those of the shell, and zstd from the public packages of Arch | 2026-12-30 | P1.23 ([docs/adr/0034](adr/0034-packages-approved-by-name.md)) |
+| D252 | Clock as drawn | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D253 | The time from a key to the picture is measured on the real screen of the GEEKOM on 2026-12-31, after 08:00 | 2026-12-30 | P1.21 ([docs/adr/0033](adr/0033-everything-is-tested.md)) |
+| D254 | Light and dark change with sunrise and sunset, and the wallpaper with them. The warmth of the screen is a slider down to deep red. Our own, without a new package | 2026-12-30 | P1.49 ([docs/adr/0016](adr/0016-design-from-one-guide.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -455,9 +474,9 @@ Adoption was not measured.
 | Category | Score | Primary Bottleneck | Key Unlock to 10 |
 | --- | --- | --- | --- |
 | Architecture and Features | 7/10 | a second installer; defaults copied into each home; Python and shell still ship | P1.17, P1.22, P1.27, P1.37 |
-| Performance and Resources | 6/10 | 777 MB at sign-in against an aim of 500; a window needs 0.15 to 0.55 s against 0.1; two of four profiles are never built | P1.10, P1.24, P1.26, P1.47 |
+| Performance and Resources | 6/10 | a window needs 0.15 to 0.55 s against 0.1; two of four profiles are never built | P1.10, P1.24, P1.26, P1.47 |
 | Security and Supply Chain | 6/10 | Secure Boot is not on; the signature on `/usr` is not enforced; Arch packages are not frozen; no release has gone through the new pipeline | P0.3, P0.7, P0.19, P0.23 |
-| Verification and Reliability | 7/10 | nothing proved on a real computer; no check is required on main | P0.11, P0.15, P1.18, P1.39 |
+| Verification and Reliability | 7/10 | nothing proved on a real computer | P0.11, P0.15, P1.18, P1.39 |
 | Product, DX and Observability | 7/10 | no release; nobody but us has used it for a day; clock, calculator and calendar are missing | P1.46, P1.49, P1.53 |
 
 #### Architecture and Features: 7 to 10
@@ -480,11 +499,13 @@ Adoption was not measured.
 
 **Blockers.**
 
-- 777 MB at sign-in; the shell alone takes 264 MB (P1.47).
+- A window needs 0.12 to 0.3 s on the GEEKOM A9 against an aim of 0.1 (P1.47). The memory meets its aim: 437 MB for programs and desktop, against 500.
 - F88: 462 MB of developer tools are still inside.
 - F72: znver4 and x86-64-v4 have no runner that builds them.
 
-**Plan blind spots.** Times come from a virtual computer without a graphics card.
+**Measured on a real screen.** GEEKOM A9, AMD graphics, 3840 by 2160, nine starts each, 2026-12-30, middle and range. System Settings 157 ms with the graphics card (98 to 446) and 123 without (110 to 154); Video Player 153 (110 to 166) and 74 (66 to 178); Audio Player 107 (105 to 287) and 95 (90 to 115). A film of 640 by 480 takes 8 % of one core with the card and 161 % without, so the card stays on for all three. That was under niri, not makiniri. How evenly they scroll was not measured.
+
+**Plan blind spots.** The time from a key to the picture under makiniri has never been measured (D253).
 
 **The 10/10 bar.** 1. Every published profile is built and booted in CI. 2. Size, boot, memory, process and socket budgets fail the build. 3. Every megabyte is attributed to a package. 4. Each tuning choice has a before and after measurement. **Gate:** the budget job (P1.10), required.
 
@@ -523,7 +544,7 @@ Adoption was not measured.
 **Blockers.**
 
 - No release, so nobody can use it yet.
-- Clock, calculator and calendar are missing (P1.53).
+- Clock has no window yet; Calculator and Calendar have not passed an image test (P1.53).
 - F44: the 68 rules of the design guide have not been counted again.
 
 **Plan blind spots.** Nobody but us has used Beonux for a day.
@@ -539,7 +560,7 @@ Adoption was not measured.
 | C3 | Build and Install UX | 7 | `make check`, `make test` and `make install` pass, with a man page; a test names every target | P1.25, P1.17 | `test_command_files.py` |
 | C4 | Releases and Pre-built Binaries | 6 | a workflow from a signed tag to a draft, provenance, and signing rehearsed in CI; no release yet | P0.2, P0.7 | signing tests in CI |
 | C5 | Packaging and Distribution | 4 | 16 local packages, each at a pinned commit; Arch packages are not frozen; the build is not reproducible | P0.3, P1.21 | none |
-| C6 | Quality Gates in CI | 8 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, and eight tests of each built image; none required on main | P0.11, P0.15 | none required |
+| C6 | Quality Gates in CI | 8 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, and eight tests of each built image; required on main since 2026-12-30 | P0.11, P0.15 | none required |
 | C7 | Supply Chain and Security | 7 | scanners on in every member; licences and hashes in the SBOM; provenance; badge entries at 94 to 99 %; 7 Scorecard alerts open, all of them on the empty `main` | P0.19, P1.8, P1.23 | Scorecard, not required |
 | C8 | Community and Governance | 8 | governance files, templates, CITATION.cff, KEYS.asc, `.compliance.yml`; no devcontainer | P1.25 | `test_canonical_files.py` |
 | | **Average** | **7.0** | | | |
@@ -1022,6 +1043,22 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F424 | Medium | Verification and Reliability | In Audio Player the first line of every list could not be pressed: a hidden notice lay over it. Preview and System Settings have no test that asks what lies on top of a control | A9 session, 2026-12-30; repaired in Audio Player with such a test | Verified | Partial | P1.42 |
 | F425 | Medium | Performance and Resources | An app that is removed on the page Apps leaves its shared parts behind: 1.3 GB in use before, 2.6 GB after both apps were gone | A9 session, image 0.0.1-dev.234, by touch | Verified | Open | P1.49 |
 | F426 | High | Verification and Reliability | In Video Player the end of a film was once never told: a test in the process that reads films did not end. By reading the code, a film could then stop with the message that it is broken | A9 session: `a_film_at_its_end_is_not_watched` on ARM at GitHub, 2026-12-30; the same test passed 900 times on the A9. The code is the same in `57c3388` and `a9cdc3a` | Verified | Open | P1.37 |
+| F427 | Critical | Security and Supply Chain | The rule for security keys on the lock screen came from Dux Shell with `nouserok`: a person without a stored key would have been let in once the switch was on. It was never on in Beonux | `quickshell/assets/pam/u2f`; repaired in beonux-shell `e955cf2`, held by `pam-stack.test.mjs` and `tests/test_sign_in_keys.py` | Read | Done | P1.54 |
+| F428 | High | Security and Supply Chain | An image that was installed with Secure Boot on did not start from its disk: the installer wrote an unsigned start menu there | image tests `install` and `secureboot`, green in CI run 52824704711 | Verified | Done | P0.7 |
+| F429 | High | Security and Supply Chain | Files of the system could be written by a group when the image was built on a computer with that habit. ssh refused to start in such an image | repaired in core `f5f3513` | Verified | Done | P0.3 |
+| F430 | Medium | Security and Supply Chain | A firmware takes any file as a certificate and says nothing, so a person who picks the wrong one is lost | A9 session, OVMF, 2026-12-30; the certificate now lies alone in its folder | Verified | Done | P0.7 |
+| F431 | High | Verification and Reliability | `beonux-install` did not build with Rust 1.85: it named a version of its settings that needs 1.89 | repaired in core `2dab786`; the job "Rust 1.85" holds it | Verified | Done | P1.23 |
+| F432 | Medium | Verification and Reliability | Rust code was formatted by a personal file of the owner on this Mac, which hid a line that GitHub refuses | core CI run 52824704696, repaired in `2dab786` | Verified | Done | P1.18 |
+| F433 | Medium | Verification and Reliability | The signing test was skipped where the real `sbsign` exists, so the program was never tried there | core `2dab786` | Verified | Done | P0.7 |
+| F434 | Medium | Product, DX and Observability | A window on another workspace, or behind one that fills the screen, was told to other programs as 0 by 0 | A9 session, dev.240; repaired in beonux-makiniri `4a02e71`, whose test fails without it | Verified | Partial | P1.35 |
+| F435 | Low | Product, DX and Observability | makiniri took the line `hide-when-typing` and did nothing with it. It names such a line now | beonux-makiniri `4a02e71` | Verified | Done | P1.35 |
+| F436 | Medium | Product, DX and Observability | The previews of the dock were empty, and stood above all windows: the dock knew the windows by another number than makiniri | A9 session; repaired in beonux-makiniri and beonux-shell on 2026-12-30 | Verified | Partial | P1.35 |
+| F437 | Medium | Product, DX and Observability | A tap on old text of a terminal opened the keyboard on the screen | A9 session; repaired in beonux-makiniri on 2026-12-30 | Verified | Partial | P1.42 |
+| F438 | Low | Product, DX and Observability | Our apps showed the foot of GNOME beside the name of the person | the owner, 2026-12-30: "Still seeing the gnome logo on top left?"; our symbol is drawn by the apps now | Verified | Done | P1.46 |
+| F439 | Medium | Verification and Reliability | A test of the passkeys in System Settings failed now and then: a program that another test started held the socket for a moment | one of eight runs on this Mac; repaired in beonux-settings `af3d06f`, twelve runs green | Verified | Done | P1.18 |
+| F440 | High | Architecture and Features | After Beonux was removed from a Mac, the space did not come back to macOS, and our program did not notice: `diskutil` said that all was well | beonux-mac `637ded8` on macOS with Intel at GitHub, 2026-12-30: 141.5 of 214.5 GB | Verified | Open | P1.51 |
+| F441 | Medium | Product, DX and Observability | With a security key plugged in, a typed password waits until the key stops blinking, as `pam_u2f` has no time limit. How long is not measured | source of pam-u2f; `mkosi.extra/etc/pam.d/greetd` | Read | Open | P1.54 |
+| F442 | Low | Product, DX and Observability | The night light followed the sun of London when the place was left to the time zone | `LiveSettings.qml` of beonux-shell; repaired in `5eab97a`, with a test that fails without it | Read | Done | P1.49 |
 
 ## 7. The Plan
 
@@ -1112,7 +1149,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.51 Beonux beside macOS | Added | Partial | a Mac app in place of the USB key (D180) | on the MacBook Air of the owner Beonux moves in, starts and moves out, and macOS is as before |
 | P1.52 Beonux on M1 and M2 | Added | Partial | a second image, for ARM (D184) | a MacBook Air with M1 starts Beonux beside macOS, with graphics, sound, Wi-Fi and sleep |
 | P1.53 Clock, Calculator and Calendar | Added | Partial | three apps of our own that work like those of macOS, each also in the top bar (D220, D225) | an alarm rings while the screen is locked, a calendar file opens and is saved, and all three open from the bar |
-| P1.54 Sign in with a key or a finger | Added | Next | a security key in place of the password; the fingerprint, hidden (D221, D222) | the owner's YubiKey signs in and unlocks, and the password works without it |
+| P1.54 Sign in with a key or a finger | Added | Partial | a security key in place of the password; the fingerprint, hidden (D221, D222) | the owner's YubiKey signs in and unlocks, and the password works without it |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -1305,7 +1342,7 @@ systemd-cryptenroll --recovery-key <partition>
 #### P0.7. Signing and Secure Boot
 
 - **Problem:** F20: pull request builds use throwaway keys, which is right for tests; releases are signed by hand.
-- **State:** Partial. The two keys for updates exist since 2026-12-30, and every image holds their public halves. The certificates for Secure Boot and dm-verity are still throwaway ones.
+- **State:** Partial. The owner made the three keys on 2026-12-30. Their secret halves are only in KeePassXC, and every image from core `e626e72` on holds the public ones. The image of CI run 52824704711 was signed afterwards with throwaway keys and started with Secure Boot on, once the certificate had been added by hand in a virtual computer (D242). Left: the same on a real computer, and with the owner's key.
 - **Change:** Keep the release key on hardware the owner holds. CI builds unsigned parts, the owner signs, CI verifies, uploads a private draft and publishes only after that. The installer offers Secure Boot enrolment.
 - **Files:** `scripts/build-release-image.sh`, `scripts/sign-release-bundle.sh`, `mkosi.conf`.
 - **Interface:** `KEYS.asc` and the Secure Boot certificate, both in the repository.
@@ -2247,7 +2284,7 @@ petitcarnets = "=0.0.12"
 - **For the person:** a text file opens in a window that anyone can use, and nothing on the screen promises what the computer cannot do.
 - **Problem:** F356, F357. Also F376, F414.
 - **Change:** before 0.0.1: a window for text files, the Notepad that is there already, and no page for fingerprint, hotspot and calendar events while the program behind it is missing. The general part of the dotfiles will be set up for everybody (D205); the dotfiles session prepares that profile, and it is in no image yet. After 0.0.1, in this order: recording the screen, switches for camera and microphone, a screen reader, input methods.
-- **State:** Partial. Ten tools in Rust are in the image, and `grep`, `cat` or `ls` typed in a terminal run the ones in Rust (D202, D206). System Settings has a page Apps with ten programs that install by one press (D203, D204); none has been installed that way yet (F414). A text file opens in a window of the Notepad, and a text that could not be saved says so; the test for it runs first on image 204. Nothing on the screen offers a fingerprint, a hotspot or events of a calendar. The clock, the calculator and the calendar are P1.53, the fingerprint is P1.54.
+- **State:** Partial. Ten tools in Rust are in the image, and `grep`, `cat` or `ls` typed in a terminal run the ones in Rust (D202, D206). System Settings has a page Apps with ten programs that install by one press (D203, D204); none has been installed that way yet (F414). A text file opens in a window of the Notepad, and a text that could not be saved says so; the test for it runs first on image 204. Nothing on the screen offers a fingerprint, a hotspot or events of a calendar. The clock, the calculator and the calendar are P1.53, the fingerprint is P1.54. Light and dark can follow the sun, and the night light goes from a little warmer to deep red (D254); an image test asks for the look where it is noon and where it is midnight. After 0.0.1: own times, and several presets.
 - **Files:** `mimeapps.list`, beonux-shell, beonux-settings.
 - **Interface:** none.
 - **Test first:** `scripts/vm_text.py` opens a text file as Files does, changes it and saves it.
@@ -2311,11 +2348,11 @@ petitcarnets = "=0.0.12"
 - **For the person:** you set an alarm, work something out or write down an appointment without installing anything or making an account.
 - **Problem:** D220: a first day needs all three, and the image has none.
 - **Change:** three apps in Rust with the "b" menu, with the functions that people know from macOS, in our own design and with our own icons (D225). Calculator: basic, scientific and programmer, units, and a list of earlier sums. Clock: world times, alarms, stopwatch, timers. Calendar: day, week, month and year, several calendars with colours, repeated events, `.ics` files; it sends nothing. Each has its place in the top bar too, as Dato does it: a click on the time shows the month, the events of the next seven days and the world times with a slider for another hour; a running timer counts down in the bar; a button opens a small calculator. Each of the three can be left out in System Settings. App and bar use the same Rust core, so both give the same answer. Currencies need the network and wait for a decision of their own. An alarm is a timer of the person's own systemd, so it rings while the app is closed. To be tried first: whether it wakes a sleeping computer. After a restart it stays silent until somebody signs in. Where it cannot ring, the app says so when the alarm is set. Each has a repository of its own, as the players do (D224). The owner named Clock, Calendar and Calculator of cosmic-ext-orbit as a start. They are GPL-3.0, use the toolkit of COSMIC with 683 to 828 packages each, and the alarms of that clock stop with its window. So we learn from what they do and copy no code. The A9 session builds Clock, as it knows the sound; this one Calculator and Calendar, and the bar.
-- **State:** Partial. The core of the calculator is written and tested on the owner's Mac: exact fractions, brackets, percentages, powers and roots. No app and no repository yet.
+- **State:** Partial. Calculator and Calendar have repositories, windows, French texts and packages, and are in the image recipe since 2026-12-30. The panel under the clock shows the days of Calendar and works out a sum. Clock has its core, with alarms through systemd; its window is being written. No image with the apps has passed its tests at the time of writing.
 - **Files:** three new repositories, beonux-common, beonux-shell, `packages/`.
 - **Interface:** three apps and three places in the bar.
 - **Test first:** `1/0`, `0.1+0.2` and a sum of 40 digits; an alarm across the change to summer time; a hostile `.ics`.
-- **States tested:** none yet.
+- **States tested:** a damaged calendar file is kept and a new one begins; the rest of the states is not listed yet.
 - **Done when:** an alarm rings on a locked screen after the app was closed, and a calendar from another program opens, is changed, is saved and opens there again.
 - **Gate:** the checks of each repository, a fuzz target for `.ics`, and the image test `screens`.
 - **Breaking:** none.
@@ -2327,11 +2364,11 @@ petitcarnets = "=0.0.12"
 - **For the person:** you touch your security key and the computer opens. Without the key, your password still does.
 - **Problem:** F416, D221, D222.
 - **Change:** `pam-u2f` as a way beside the password for the sign-in, the lock screen and the question for the password; System Settings adds and removes a key and tells what happens when it is lost. The first start of a computer still needs the passphrase of its disk. For the fingerprint `fprintd` is in the image, and the page shows only where a switch for tests is set.
-- **State:** Next. The six packages are in the image, with every driver that libfprint has; no screen and no rule for signing in is written yet.
-- **Files:** `mkosi.conf`, `mkosi.extra/usr/lib/pam.d`, beonux-settings, beonux-shell.
+- **State:** Partial. Written on 2026-12-30 in all four places: the rule for signing in, the sign-in screen, the lock screen, and a group on the page Passkeys that adds and removes a key. The public halves are in `/etc/beonux/security-keys`. No key has been used with it yet, and no image that holds it has passed its tests at the time of writing. The key does not open the store of saved passwords, and the page says so. `sudo` still asks for the password. Not solved: F441.
+- **Files:** `mkosi.extra/etc/pam.d/greetd`, `packages/dux-greeter/security-key.patch`, beonux-settings `src/core/src/keys.rs`, beonux-shell `assets/pam/u2f`.
 - **Interface:** a group in Settings, under Password.
 - **Test first:** `scripts/vm_password.py`: with a key made in software, signed in by a touch; without it, by the password; a stranger's key is refused.
-- **States tested:** none yet.
+- **States tested:** without a key; a file with a stranger's line, a broken line and too many keys (unit tests). Not tested: a real key, a key that is taken out while it blinks.
 - **Done when:** the owner's YubiKey signs in and unlocks on the GEEKOM A9 or the MacBook Air, and taking it away locks nobody out.
 - **Gate:** the image test `signin`.
 - **Breaking:** none.
@@ -2668,7 +2705,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F426, P0.24, P1.35 to P1.54 and D58 to D235; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F442, P0.24, P1.35 to P1.54 and D58 to D254; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
