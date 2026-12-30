@@ -14,16 +14,20 @@ from pathlib import Path
 APPS = {"terminal": ["kitty"], "settings": ["beonux-system-settings"], "preview": ["beonux-preview"],
         "files": ["nautilus", "--new-window"]}
 PARTS = ("connected", "asked", "first_buffer", "shown")
+HOUR = 3600 * 10**6
 
 
 def parts(log, start):
-    """Milliseconds from `start` (microseconds of the wall clock) to each step in a WAYLAND_DEBUG log."""
+    """Milliseconds from `start` (microseconds of the wall clock) to each step in a WAYLAND_DEBUG log.
+
+    libwayland writes the time of the day, [04:36:01.010000]. Only the time within the hour is read, so a time zone does no harm.
+    """
     found, surface, waiting, armed, buffer = {}, None, None, None, False
     for line in log.splitlines():
-        at = re.match(r"\S*?\[ *(\d+)\.(\d+)\]", line)
+        at = re.match(r"\S*?\[\d\d:(\d\d):(\d\d)\.(\d{6})\]", line)
         if not at:
             continue
-        now = ((int(at[1]) * 1000 + int(at[2]) - start) % 2**32) / 1000
+        now = (((int(at[1]) * 60 + int(at[2])) * 10**6 + int(at[3]) - start) % HOUR) / 1000
         found.setdefault("connected", now)
         if made := re.search(r"get_xdg_surface\(new id xdg_surface[#@]\d+, (wl_surface[#@]\d+)", line):
             surface = surface or made[1]
@@ -74,7 +78,7 @@ class Desk:
         """Start one app, and return the time of each part in ms, then end it."""
         have, log = self.windows(), Path("/run/split.log")
         with log.open("wb") as errors:
-            wall, start = time.clock_gettime_ns(time.CLOCK_REALTIME) // 1000 % 2**32, time.monotonic()
+            wall, start = time.clock_gettime_ns(time.CLOCK_REALTIME) // 1000, time.monotonic()
             app = subprocess.Popen(words, env=self.env | {"WAYLAND_DEBUG": "1"} | more, user=self.user.pw_uid,
                                    group=self.user.pw_gid, extra_groups=[], cwd=self.user.pw_dir,
                                    stdin=subprocess.DEVNULL, stdout=errors, stderr=errors, start_new_session=True)
