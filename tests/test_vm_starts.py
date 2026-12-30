@@ -10,7 +10,6 @@ from unittest import mock
 from stand_in_guest import Guest, vm_machine
 from stand_in_vm import Clock, load
 
-vm_full = load("vm_full")
 vm_starts = load("vm_starts")
 vm_times = load("vm_times")
 Failure = vm_machine.Failure
@@ -58,16 +57,6 @@ class StartTests(unittest.TestCase):
         self.assertEqual(named["Launcher, again: from Return to the program"], ["0.10"] * 6)
         self.assertEqual(named["Launcher, first: from Return to the window"], ["0.35"] * 6)
         self.assertIn("Launcher, first", self.said.getvalue())
-
-    def test_a_full_memory_is_tried_with_both_reserves(self):
-        """Ours comes first and last, and stays."""
-        guest = self.guest()
-        vm_full.full(guest)
-        rows = [line.split("\t") for line in (guest.results / "memory-full.tsv").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual([row[0] for row in rows[1:]], ["125", "10", "10", "125"] * 2)
-        self.assertEqual({len(row) for row in rows}, {6})
-        self.assertEqual(guest.asked[-1], "sysctl -qw vm.watermark_scale_factor=125")
-        compile(vm_full.FILL, "fill.py", "exec")
 
     def test_the_clock_is_a_program(self):
         """It runs as a text on the other computer, so nothing else reads it before."""

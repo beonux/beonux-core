@@ -25,21 +25,6 @@ INSIDE = ("for p in $(pgrep -f '^([^ ]*/)?dms( |$)'); do echo \"== $(tr '\\0' ' 
 UNUSED = ("systemd-homed", "systemd-nsresource", "gcr-ssh-agent", "xdg-desktop-portal-gnome")
 
 
-# How much more the kernel keeps free than it does by itself, by one setting of ours: what counts as used with each value.
-RESERVE = "vm.watermark_scale_factor"
-ITS_OWN = 10
-
-
-def reserve(machine):
-    """What counts as used with our reserve and with that of the kernel, in MB, one right after the other. Ours is put back."""
-    ours = machine.run(f"sysctl -n {RESERVE}").strip()
-    lines = []
-    for value in (ours, ITS_OWN, ours):
-        used = machine.run(f"sysctl -qw {RESERVE}={value} && free -m | awk '/^Mem:/{{print $3}}'").strip()
-        lines.append(f"{used} MB used with {RESERVE} = {value}")
-    return "\n".join(lines) + "\n"
-
-
 def by_program(said):
     """The total of each program, the largest first, as pairs of MB and a name, with the MB of each when it has several processes."""
     totals = {}
@@ -61,7 +46,6 @@ def report(machine):
     lines = [free] + [f"{size:8} MB  {name}" for size, name in programs]
     (machine.results / "memory").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (machine.results / "memory-inside").write_text(machine.run(INSIDE) + "\n", encoding="utf-8")
-    (machine.results / "memory-reserve").write_text(reserve(machine), encoding="utf-8")
     print("\n".join(lines[1:SHOWN]), flush=True)
     if unused := [name for _, name in programs if name.startswith(UNUSED)]:
         raise Failure(f"Nobody uses these programs, and they run: {', '.join(unused)}")
