@@ -3,7 +3,7 @@ import json
 import time
 
 from vm_machine import PATIENCE, Failure
-from vm_names import expect_private_weather, listen, write_names
+from vm_names import expect_private_weather, write_names
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
@@ -330,7 +330,6 @@ def expect_calm(machine):
 
 def expect_settings(machine):
     """Everything above, one after the other, and which names the system looks up while the desktop is used."""
-    listen(machine)
     expect_app(machine)
     expect_private_weather(machine)
     write_names(machine)

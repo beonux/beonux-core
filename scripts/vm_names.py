@@ -1,7 +1,7 @@
 """Which names the running image looks up: everything that Beonux could speak to on its own, seen from inside."""
 import json
 
-from vm_machine import Failure
+from vm_machine import NAMES, Failure
 
 DESKTOP = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host dms ipc call"
 WEATHER = "api.open-meteo.com"
@@ -9,7 +9,8 @@ WEATHER = "api.open-meteo.com"
 TELL_A_PLACE = ("nominatim.openstreetmap.org", "photon.komoot.io", "api.bigdatacloud.net", "geocoding-api.open-meteo.com",
                 "api.beacondb.net", "ipapi.co", "ip-api.com", "ipinfo.io")
 
-LISTEN = "/run/beonux-names-asked"
+# The clock is set with them at every start, by ntp.toml.
+TIME = {"time.cloudflare.com", "nts.netnod.se", "ptbtime1.ptb.de"}
 # Asked by the test itself. An empty list says something only when this name was heard.
 OWN = "listening.example.org"
 
@@ -21,17 +22,27 @@ def expect_closed_network(machine):
         raise Failure(f"Something listens on the network:\n{ports}")
 
 
+def heard(machine):
+    """Every name that was looked up since the start of the computer. The test asks for one of its own, to prove that somebody listened."""
+    machine.run(f"resolvectl query {OWN} || true", 60)
+    names = names_in(machine.run(f"sleep 1; cat {NAMES}"))
+    if OWN not in names:
+        raise Failure("Nobody heard which names the system looks up")
+    names.remove(OWN)
+    return names
+
+
+def write(machine, names, file):
+    """Keep them with the pictures of this test."""
+    (machine.results / file).write_text("".join(f"{name}\n" for name in names), encoding="utf-8")
+
+
 def expect_quiet_screen(machine):
-    """The sign-in screen asks no service for anything: nobody has switched anything on yet."""
-    names = names_in(machine.run("resolvectl show-cache --json=short"))
-    if asked := sorted(set(names) & {WEATHER, *TELL_A_PLACE}):
-        raise Failure(f"The sign-in screen asks before anyone signs in: {', '.join(asked)}")
-
-
-def listen(machine):
-    """Write down every name from now on. What was asked since the start is still in the memory of the resolver."""
-    machine.run(f"resolvectl show-cache --json=short > {LISTEN}.early")
-    machine.run(f"systemd-run --quiet --collect --unit=names-asked sh -c 'exec resolvectl monitor --json=short > {LISTEN}'")
+    """Until somebody signs in, the computer asks for the time and for nothing else: nobody has switched anything on yet."""
+    names = heard(machine)
+    write(machine, names, "names-before-sign-in")
+    if asked := sorted(set(names) - TIME):
+        raise Failure(f"Before anyone signs in, the computer asks for: {', '.join(asked)}")
 
 
 def names_in(told):
@@ -55,7 +66,7 @@ def expect_private_weather(machine):
     for setting in ("weatherEnabled", "useAutoLocation"):
         machine.run(f"{DESKTOP} settings set {setting} true | grep -q SUCCESS")
     machine.run(f"{DESKTOP} dash open weather")
-    machine.wait_for("the question for the weather", f"grep -q {WEATHER} {LISTEN}", 60)
+    machine.wait_for("the question for the weather", f"grep -q {WEATHER} {NAMES}", 60)
     machine.picture("weather")
     machine.run(f"{DESKTOP} dash close")
     machine.run(f"{DESKTOP} settings set useAutoLocation false | grep -q SUCCESS")
@@ -63,13 +74,8 @@ def expect_private_weather(machine):
 
 
 def write_names(machine):
-    """Stop listening, and keep the names with the pictures of this test."""
-    machine.run(f"resolvectl query {OWN} || true", 60)
-    machine.run("sleep 1; systemctl stop names-asked")
-    names = names_in(machine.run(f"cat {LISTEN}.early {LISTEN}"))
-    if OWN not in names:
-        raise Failure("Nobody heard which names the system looks up")
-    names.remove(OWN)
+    """Keep the names of the whole test, and refuse a service that says where this computer is."""
+    names = heard(machine)
+    write(machine, names, "names-asked")
     if asked := sorted(set(names) & set(TELL_A_PLACE)):
         raise Failure(f"The desktop asks where this computer is: {', '.join(asked)}")
-    (machine.results / "names-asked").write_text("".join(f"{name}\n" for name in names), encoding="utf-8")

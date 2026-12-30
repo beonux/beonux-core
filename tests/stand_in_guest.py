@@ -136,7 +136,7 @@ class Guest(vm_machine.Machine):
             (r"lock isLocked .*true$", lambda _: (0 if self.password else 1, "")),
             (r"lock isLocked .*false$", lambda _: (1 if self.password else 0, "")),
             (r"settings about Attributions", lambda _: setattr(self, "about", True)),
-            (r"^cat .*names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
+            (r"cat /run/beonux-names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"org.freedesktop.appearance color-scheme$", "v u 1"),
             (r"gio open|GDK_DEBUG=portals", lambda _: self.open_once("org.beonux.Preview")),

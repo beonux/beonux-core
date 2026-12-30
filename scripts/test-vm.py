@@ -170,7 +170,6 @@ def sign_in(machine):
     expect_closed_network(machine)
     expect_trial(machine, passes=True)
     machine.picture("greeter")
-    expect_quiet_screen(machine)
     refuse(machine, ["wronghorse"], "wrong")
     refuse(machine, ["beonux", "beonux", "beonux"], "same-again")
     # The same password again leaves the question open. A person who gives up starts over.
@@ -178,6 +177,7 @@ def sign_in(machine):
     machine.picture("greeter-again")
     refuse(machine, ["beonux"], "new-password")
     refuse(machine, ["abcdefg"], "too-short")
+    expect_quiet_screen(machine)
     refuse(machine, ["correcthorse", "correcthouse"], "slip")
     # After a slip the screen asks for the new password again, not for the old one.
     choose_password(machine)

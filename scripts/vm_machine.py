@@ -37,7 +37,20 @@ ExecStart=/usr/bin/bash -c 'exec /usr/bin/bash <>/dev/virtio-ports/{PORT} >&0 2>
 """
 # The login screen and the desktop write why they did or did not load here.
 INTERFACE_LOG = "/run/user/*/quickshell/by-id/*/*.log"
-SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service beonux-test-journal.service\n"
+SHELL_WANTED = "[Unit]\nWants=beonux-test-shell.service beonux-test-names.service beonux-test-journal.service\n"
+# Every name that is looked up, from the start of the computer on. What the resolver remembers is gone once the clock is set.
+NAMES = "/run/beonux-names-asked"
+NAMES_UNIT = f"""[Unit]
+ConditionPathExists=!/etc/initrd-release
+DefaultDependencies=no
+After=systemd-resolved.service
+StartLimitIntervalSec=0
+[Service]
+Restart=always
+RestartSec=200ms
+StandardError=null
+ExecStart=/bin/sh -c 'exec resolvectl monitor --json=short >>{NAMES}'
+"""
 # Without a serial line nobody would know why a start stopped half way, so the journal is written down outside, from
 # the start system on. It is sent again from its beginning whenever the port was not ready.
 JOURNAL_UNIT = f"""[Unit]
@@ -160,6 +173,7 @@ class Machine:
             *(word for which in range(self.screens if RENDER else 0)
               for word in ("-vnc", f"unix:{self.work / 'vnc'}{which or ''},display=gpu,head={which}")),
             *credential("systemd.extra-unit.beonux-test-shell.service", SHELL_UNIT),
+            *credential("systemd.extra-unit.beonux-test-names.service", NAMES_UNIT),
             *credential("systemd.unit-dropin.sysinit.target", SHELL_WANTED),
         ]
         with (self.results / "qemu.log").open("a") as errors:
