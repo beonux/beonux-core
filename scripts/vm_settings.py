@@ -2,6 +2,7 @@
 import json
 import time
 
+from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure
 from vm_names import expect_private_weather, write_names
 
@@ -333,5 +334,5 @@ def expect_settings(machine):
     expect_app(machine)
     expect_private_weather(machine)
     write_names(machine)
-    for check in (expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
+    for check in (expect_controls, expect_shortcuts, expect_people, expect_vpn, expect_names, expect_keyboard, expect_sharing, expect_calm):
         check(machine)
