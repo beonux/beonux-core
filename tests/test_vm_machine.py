@@ -217,7 +217,7 @@ class TestMachine(WithMachine):
         self.machine.disks, self.machine.usb = [self.folder / "more.raw"], True
         self.machine.start()
         command = " ".join(self.computers[0].command)
-        self.assertRegex(command, "if=none,id=key,format=raw,file=[^ ]*/disk.raw -device qemu-xhci -device usb-storage,")
+        self.assertRegex(command, "if=none,id=key,format=raw,file=[^ ]*/disk.raw -device qemu-xhci -device usb-storage,.*bootindex=0 ")
         self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
         self.machine.close()
 

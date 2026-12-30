@@ -127,7 +127,7 @@ class Machine:
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
-        self.usb = False  # whether the first disk is a USB key
+        self.usb = False  # whether the first disk is a USB key, which a person then chooses in the start menu
         self.screens = 1
         self.points = None  # the points of the first screen across and down, or what QEMU takes by itself
         self.guard = ()  # what a firmware with Secure Boot asks of QEMU
@@ -170,7 +170,7 @@ class Machine:
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
             *(["-drive", f"if=none,id=key,format=raw,file={self.disk}", "-device", "qemu-xhci",
-               "-device", "usb-storage,drive=key,removable=on"] if self.usb else []),
+               "-device", "usb-storage,drive=key,removable=on,bootindex=0"] if self.usb else []),
             *(word for disk in [*([] if self.usb else [self.disk]), *self.disks]
               for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
