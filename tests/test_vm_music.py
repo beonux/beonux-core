@@ -39,7 +39,7 @@ class MusicTests(unittest.TestCase):
         """A system on which the song is silent, or on which the app stays behind, is refused."""
         guest = self.computer()
         vm_music.expect_music(guest)
-        self.assertEqual((set(guest.shots), guest.keys[-1]), ({"music"}, ["ctrl", "w"]))
+        self.assertEqual((set(guest.shots), guest.keys[-2:]), ({"music"}, [["audioplay"], ["ctrl", "w"]]))
         for command in dict.fromkeys(guest.asked):
             with self.subTest(command=command[:90]), self.assertRaises(vm_machine.Failure):
                 vm_music.expect_music(self.computer({command: (1, "broken")}))
