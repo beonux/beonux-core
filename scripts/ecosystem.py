@@ -59,13 +59,15 @@ def faults(branch, text, get=fetch):
     """What is wrong with the list and with the READMEs, on this branch or on the default one."""
     listed = names(text)
     repositories = json.loads(get("https://api.github.com/orgs/beonux/repos?type=public&per_page=100"))
-    public = {found["name"]: found for found in repositories if not found["archived"]}
-    found = [f"{name} is public, and not in {SOURCE}" for name in sorted(public.keys() - set(listed))]
+    public = {found["name"]: found for found in repositories}
+    # Nobody can change an archived one any more: it may be missing from the list, and its README is as it is.
+    alive = {name: found for name, found in public.items() if not found["archived"]}
+    found = [f"{name} is public, and not in {SOURCE}" for name in sorted(alive.keys() - set(listed))]
     found += [f"{name} is in {SOURCE}, and not public" for name in listed if name not in public]
     for name in listed:
-        if name not in public or not public[name]["size"]:
+        if name not in alive or not alive[name]["size"]:
             continue
-        for ref in (branch, public[name]["default_branch"]):
+        for ref in (branch, alive[name]["default_branch"]):
             pages = (get(f"https://raw.githubusercontent.com/beonux/{name}/{ref}/{path}README.md") for path in ("", "profile/"))
             shown = [page for page in pages if page]
             if shown:
