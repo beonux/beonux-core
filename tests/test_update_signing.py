@@ -4,6 +4,7 @@ import hashlib
 import os
 import shutil
 import socket
+import ssl
 import subprocess
 import tempfile
 import unittest
@@ -175,9 +176,15 @@ class Signing(unittest.TestCase):
 class Trusted(unittest.TestCase):
     """The keys that every image trusts."""
 
+    def test_the_certificate_for_the_start_is_the_one_that_the_owner_made(self):
+        """Its fingerprint stands in our guide, so that a person can compare it with their firmware."""
+        text = (KEYS / "secure-boot.crt").read_text(encoding="ascii")
+        made = hashlib.sha256(ssl.PEM_cert_to_DER_cert(text)).hexdigest()
+        self.assertEqual(made, "fa7e8b6857141852cb26c331d932f56c624b294e1bccbb23221be9097f98f655")
+
     def test_no_private_key_is_in_the_image_source(self):
-        """Only the two public halves lie there."""
-        self.assertEqual(sorted(path.name for path in KEYS.iterdir()), ["beonux-release.pub", "update-key.pem"])
+        """Only the three public halves lie there."""
+        self.assertEqual(sorted(path.name for path in KEYS.iterdir()), ["beonux-release.pub", "secure-boot.crt", "update-key.pem"])
         for path in KEYS.iterdir():
             self.assertNotIn("PRIVATE", path.read_text(encoding="utf-8"))
 

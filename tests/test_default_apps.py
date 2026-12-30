@@ -56,8 +56,8 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn("gnome-keyring", packages())
         rules = ROOT / "mkosi.extra/etc/pam.d"
         login = (rules / "greetd").read_text(encoding="utf-8").splitlines()
-        # The login screen itself never has a password to replace.
-        base = [line for line in login if "keyring" not in line and not line.startswith(("password", "# An expired", "# How long", "# It only"))]
+        # The login screen itself never has a password to replace, nor a security key.
+        base = [line for line in login if "keyring" not in line and "pam_u2f" not in line and not line.startswith(("password", "#"))]
         self.assertEqual([line.split() for line in login if "keyring" in line],
                          [["auth", "optional", "pam_gnome_keyring.so"], ["password", "optional", "pam_gnome_keyring.so", "use_authtok"],
                           ["session", "optional", "pam_gnome_keyring.so", "auto_start"]])

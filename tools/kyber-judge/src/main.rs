@@ -6,6 +6,9 @@
 //! gives the random numbers, all values are hexadecimal, and the keys are
 //! thrown away: this program protects nothing.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use kyberlib::{KemCore, MlKem768, MlKem768Ciphertext, MlKem768EncapKey};
 use std::process::ExitCode;
 

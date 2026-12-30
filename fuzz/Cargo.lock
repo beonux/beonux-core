@@ -24,7 +24,7 @@ dependencies = [
 [[package]]
 name = "beonux-decisions"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-decisions?rev=581fb8a31997a3bbf32bbf30f724ad6f09d2bda0#581fb8a31997a3bbf32bbf30f724ad6f09d2bda0"
+source = "git+https://github.com/beonux/beonux-decisions?rev=3f4bff4318d878fd7b4e149bc9b6df30ef37df06#3f4bff4318d878fd7b4e149bc9b6df30ef37df06"
 
 [[package]]
 name = "beonux-install"
@@ -37,7 +37,7 @@ dependencies = [
 [[package]]
 name = "beonux-settings-core"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-settings?rev=2bb1a920fc06113b6ce6e5bf2657415102ed3b21#2bb1a920fc06113b6ce6e5bf2657415102ed3b21"
+source = "git+https://github.com/beonux/beonux-settings?rev=4a4be26bcb626e7a4f407ee38f8770afef1bbf8d#4a4be26bcb626e7a4f407ee38f8770afef1bbf8d"
 
 [[package]]
 name = "cc"

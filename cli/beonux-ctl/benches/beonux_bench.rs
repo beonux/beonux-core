@@ -1,5 +1,8 @@
 //! How long each answer of `beonux-ctl` takes, without the programs that it asks. Each one has a limit.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_ctl::cli::{Doctor, Options, State, Status};
 use beonux_ctl::i18n::{fill, Locale};
 use beonux_ctl::{

@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [0.0.1] - Unreleased
 
 - Terminal is our own app, Beonux Terminal, and kitty has left the image. It follows light and dark by itself, and Alacritty stays as the other one.
+- A security key signs its person in and unlocks the screen. It is off until somebody adds one on the page Passkeys in System Settings, and the password always works too.
+- The panel under the clock shows the days of Calendar with their events, and works out a sum. Both apps open from there.
 - An image built on a computer whose files a group may change no longer keeps that right. ssh refused to work in such an image.
 - Calculator and Calendar are in the image. A sum keeps its fractions and is not rounded on the way, and the days of a person stay in one file on this computer. Calendar files open in it.
 - The owner can sign the very image that GitHub built and tested, so that it starts with Secure Boot on. The certificate that a person adds to the computer lies on the USB key as `beonux-key/beonux.cer`, alone in its folder.

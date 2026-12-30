@@ -2,15 +2,17 @@
 name = "beonux-install"
 version = "0.0.1"
 edition = "2021"
+rust-version = "1.85"
+publish = false
 description = "Puts the running Beonux on a disk and encrypts it"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-core"
 
 [dependencies]
 # Our own, and proved: what may be erased.
-beonux-decisions = { git = "https://github.com/beonux/beonux-decisions", rev = "581fb8a31997a3bbf32bbf30f724ad6f09d2bda0" }
+beonux-decisions = { git = "https://github.com/beonux/beonux-decisions", rev = "3f4bff4318d878fd7b4e149bc9b6df30ef37df06" }
 # Our own: finds a text in the language of the person.
-beonux-settings-core = { git = "https://github.com/beonux/beonux-settings", rev = "2bb1a920fc06113b6ce6e5bf2657415102ed3b21" }
+beonux-settings-core = { git = "https://github.com/beonux/beonux-settings", rev = "4a4be26bcb626e7a4f407ee38f8770afef1bbf8d" }
 
 [profile.release]
 lto = "thin"

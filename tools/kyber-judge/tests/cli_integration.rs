@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The judge agrees with itself, notices a change, and refuses what it cannot read.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::process::Command;
 
 fn ask(words: &[&str]) -> Result<String, String> {

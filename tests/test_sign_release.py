@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWN = subprocess.run(["openssl", "list", "-signature-algorithms"], capture_output=True, text=True, check=False).stdout
@@ -139,9 +140,15 @@ class SignReleaseTests(unittest.TestCase):
     def test_a_computer_without_the_programs_signs_nothing(self):
         """The script names the first one that is missing, before it asks for a password."""
         (self.trial / "bin/sbsign").unlink()
-        if shutil.which("sbsign"):
-            self.skipTest("this computer has sbsign")
-        self.assertIn("sbsign is missing", self.sign().stderr)
+        # Every program of this computer but that one, so the test says the same where sbsign is installed.
+        others = self.trial / "others"
+        others.mkdir()
+        for folder in os.environ["PATH"].split(os.pathsep):
+            for program in Path(folder).glob("*"):
+                if program.name != "sbsign" and not (others / program.name).is_symlink():
+                    (others / program.name).symlink_to(program.absolute())
+        with mock.patch.dict(os.environ, PATH=str(others)):
+            self.assertIn("sbsign is missing", self.sign().stderr)
         self.assertEqual(self.signatures(), [])
 
     def test_the_key_for_secure_boot_is_made_once_and_encrypted(self):

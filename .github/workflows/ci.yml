@@ -44,6 +44,19 @@ jobs:
       - name: Native Rust feature benchmarks
         run: cargo bench --manifest-path cli/beonux-ctl/Cargo.toml --bench beonux_bench
 
+  oldest-rust:
+    name: Rust 1.85
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Rust of Debian Stable. kyber-judge waits for kyberlib, which needs 1.89.
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 test --locked --manifest-path cli/beonux-ctl/Cargo.toml
+      - run: cargo +1.85.1 test --locked --manifest-path cli/beonux-install/Cargo.toml
+
   repo-and-generator-tests:
     runs-on: ubuntu-latest
     steps:

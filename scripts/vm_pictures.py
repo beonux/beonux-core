@@ -18,6 +18,9 @@ from vm_video import hold
 SIZE, SCALE = (3456, 2160), 2
 # The shape of a display on a desk. The website sets one empty desktop into such a display.
 WIDE = (3840, 2160)
+# Where the pointer rests, in thousandths of the screen: at the lower edge, beside the dock and not in a corner, as the
+# corners do something. Only its tip is on the screen there. At a side its whole length was.
+REST = (250, 1000)
 # How the list, the photo and the folder share the screen, in hundredths. The rest is the gaps between them.
 SHARES = (26, 38, 32)
 HOME, PHOTOS = "/home/beonux", "/usr/share/beonux/wallpapers"
@@ -126,12 +129,12 @@ def set_size(machine, size):
 
 
 def clear(machine):
-    """An empty desktop: no window, no panel, and the pointer at the edge, where only its tip is left."""
+    """An empty desktop: no window, no panel, and the pointer out of the way."""
     machine.press("esc")
     machine.run(f"for id in $({MESSAGE} --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
                 f"do {MESSAGE} action close-window --id $id; done")
     wait_for_windows(machine, 0, "The empty desktop")
-    machine.click(1000, 500)
+    machine.click(*REST)
 
 
 def show(machine, *files):
@@ -238,6 +241,9 @@ def overview(machine, words):
 def wide(machine, _words):
     """The empty desktop on a display that is wider than the screen of a laptop."""
     set_size(machine, WIDE)
+    # The screen grew to the right, so the pointer goes to its place again.
+    time.sleep(PATIENCE)
+    machine.click(*REST)
 
 
 SCENES = (desktop, launcher, controls, settings, files, photo, plan, terminal, music, film, songs, cinema, trip, overview, wide)

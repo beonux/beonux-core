@@ -1,4 +1,9 @@
+//! Any os-release file is read without a fault.
+
 #![no_main]
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use libfuzzer_sys::fuzz_target;
 
 #[path = "../properties/os_release.rs"]
