@@ -4,7 +4,7 @@ Version 0.0.1 is a source preview. These checks distinguish settings visible in 
 
 | User question | Evidence in this branch | Test still required |
 | --- | --- | --- |
-| Can I try it in a minute? | The [live project](https://github.com/beonux/beonux-iso/tree/feat/v0.0.1) defines a desktop session. | Record three cold starts from menu selection to typing in the launcher. Report each time, median and USB model against the 60-second target. |
+| Can I try it in a minute? | The [USB guide](LIVE-ISO.md) starts the same image from a USB key. | Record three cold starts from menu selection to typing in the launcher. Report each time, median and USB model against the 60-second target. |
 | Will it leave my drive alone? | The installer requests confirmation before flashing. | Start with an isolated VM. Compare the digest of a disposable secondary disk before and after a live session. Confirm there are no automounts or swap writes. |
 | Can the base system change? | [EROFS data](../mkosi.repart/30-root.conf) and [verity metadata](../mkosi.repart/10-root-verity.conf) are paired for /usr. | Check the live mapping and authenticated root hash. Verify that a damaged test image is rejected. |
 | Are my files encrypted? | The installer makes a LUKS2 disk with a passphrase and a recovery key. | CI installs each image to a disk, then opens it with the passphrase and with the recovery key. Do the same on each named model. |
