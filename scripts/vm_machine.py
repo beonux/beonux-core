@@ -265,6 +265,8 @@ class Machine:
                 text += part
         except TimeoutError:
             raise Silence(f"No answer in {seconds * PATIENCE} seconds to: {command}") from None
+        except (BrokenPipeError, ConnectionResetError):
+            raise Failure(f"The system stopped during: {command}") from None
         return int(found[1]), text[:found.start()].decode(errors="replace").strip()
 
     def run(self, command, seconds=30):

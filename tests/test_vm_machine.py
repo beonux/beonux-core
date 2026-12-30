@@ -149,6 +149,15 @@ class TestMachine(WithMachine):
             self.machine.run("halt")
         self.assertNotIsInstance(end.exception, vm_machine.Silence)
 
+    def test_a_question_to_a_system_that_is_gone_is_a_failure(self):
+        """The line is cut before the question arrives, or while the answer is awaited."""
+        self.machine.start()
+        self.addCleanup(self.machine.shell.close)
+        for error in (BrokenPipeError, ConnectionResetError):
+            self.machine.shell = mock.Mock(**{"sendall.side_effect": error})
+            with self.subTest(error=error), self.assertRaisesRegex(Failure, "The system stopped during: true"):
+                self.machine.run("true")
+
     def test_waiting_ends_when_the_command_works(self):
         """It asks every second, and gives up when the time is over."""
         self.machine.start()

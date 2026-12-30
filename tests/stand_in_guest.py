@@ -207,7 +207,15 @@ class Guest(vm_machine.Machine):
         """The kernel gives a block only when it is the one that was built."""
         with self.disk.open("rb") as disk:
             disk.seek(SECTOR)
-            return "" if disk.read(len(GOOD)) == GOOD else (1, "Input/output error")
+            if disk.read(len(GOOD)) == GOOD:
+                return ""
+        self.write_journal("device-mapper: verity: 254:2: data block 20000 is corrupted")
+        return 1, "Input/output error"
+
+    def write_journal(self, line):
+        """What the system says, written down outside while there is no serial line."""
+        if not self.serial:
+            (self.results / f"journal-{self.starts}.log").write_text(f"[   12.345678] beonux kernel: {line}\n", encoding="utf-8")
 
     def open_once(self, app):
         """One window for each program."""

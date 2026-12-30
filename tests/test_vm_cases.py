@@ -361,13 +361,36 @@ class TestUpdates(WithGuest):
         self.fails("tamper", "A changed block was read as if nothing had happened", {"dd if=/dev/mapper/usr": ""})
 
     def test_a_changed_system_may_also_not_start(self):
-        """That is as good a refusal."""
-        guest = self.guest()
+        """That is as good a refusal, if the kernel named the changed block."""
+        self.stop_at_second_start(self.guest(), "device-mapper: verity: 254:2: data block 20000 is corrupted")
+        self.assertIn("The changed block was refused: the system did not start: no root shell", self.said.getvalue())
+
+    def test_another_fault_at_the_start_is_no_refusal(self):
+        """A full disk, a QEMU that ends or another bad block once passed as well."""
+        for name, line in (("silent", None), ("full", "No space left on device"), ("other", "verity: 254:2: data block 200001 is corrupted")):
+            with self.subTest(line=line), self.assertRaisesRegex(Failure, "refused no changed block, .*did not start: no root shell"):
+                self.stop_at_second_start(self.guest(name), line)
+
+    def test_a_read_that_fails_for_another_reason_is_no_refusal(self):
+        """The command itself can be missing."""
+        said = iter(["", (127, "dd: command not found")])
+        self.fails("tamper", "refused no changed block, .*dd: command not found", {"dd if=/dev/mapper/usr": lambda _: next(said)})
+
+    def stop_at_second_start(self, guest, line):
+        """Run the case on a computer that starts once. The second time it may say a line, and gives no shell."""
         guest.write_disk()
-        with mock.patch.object(guest, "start", side_effect=[None, Failure("no root shell")]):
-            guest.process = mock.Mock()
+        start = guest.start
+
+        def only_once():
+            """The first start works."""
+            start()
+            if guest.starts == 2:
+                if line:
+                    guest.write_journal(line)
+                raise Failure("no root shell")
+
+        with mock.patch.object(guest, "start", only_once):
             test_vm.case_tamper(guest, None)
-        self.assertIn("The changed system did not start: no root shell", self.said.getvalue())
 
 
 class TestProgram(WithGuest):

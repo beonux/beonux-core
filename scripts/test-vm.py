@@ -413,15 +413,27 @@ def case_tamper(machine, _release):
         sector = disk.read(512)
         disk.seek(offset)
         disk.write(bytes(byte ^ 0xFF for byte in sector))
+    # Without a serial line the journal is written down outside, also when the system never gives us a shell.
+    machine.serial = False
     try:
         machine.start()
         status, output = machine.try_run(read)
     except Failure as stopped:
-        print(f"The changed system did not start: {stopped}")
-        return
+        status, output = None, f"the system did not start: {stopped}"
     if status == 0:
         raise Failure("A changed block was read as if nothing had happened")
+    expect_named_block(machine, block, output)
     print(f"The changed block was refused: {output}")
+
+
+def expect_named_block(machine, block, output):
+    """The kernel itself named the changed block. A computer that fails for another reason proves nothing."""
+    journal = machine.results / f"journal-{machine.starts}.log"
+    for _ in range(10):
+        if journal.is_file() and re.search(rf"verity: .*data block {block} is corrupted", journal.read_text(encoding="utf-8", errors="replace")):
+            return
+        time.sleep(1)
+    raise Failure(f"The kernel refused no changed block, but this happened: {output}")
 
 
 def case_install(machine, _release):
