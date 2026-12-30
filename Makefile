@@ -12,6 +12,7 @@ help:
 	@echo "  make test-vm CASE=...   Test signin, update, rollback or tamper on IMAGE=disk.raw (NEXT=folder)"
 	@echo "  make build              Build mkosi image (PROFILE=$(PROFILE), VERSION=$(VERSION))"
 	@echo "  make build-dux-greeter  Build pinned-source dux-greeter into mkosi.localrepo/"
+	@echo "  make install            Install beonux-ctl alone, with its manual page (PREFIX=/usr/local)"
 	@echo "  make clean              Remove build outputs and caches"
 
 check:
