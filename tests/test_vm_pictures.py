@@ -134,6 +134,15 @@ class PicturesTests(unittest.TestCase):
         self.assertEqual(sizes, ["3456x2160", "3840x2160"] * 4)
         self.assertEqual((vm_pictures.SCENES[-1], vm_pictures.WIDE[1]), (vm_pictures.wide, 2160))
 
+    def test_the_pointer_rests_at_the_lower_edge_in_every_picture(self):
+        """Also on the wide screen, where the one place it had before is no edge."""
+        studio, words, order = self.studio(), vm_pictures.LANGUAGES["en"], mock.Mock()
+        with mock.patch.object(vm_pictures, "set_size", order.size), mock.patch.object(studio, "click", order.click):
+            vm_pictures.take(studio, vm_pictures.desktop, words, "desktop")
+            vm_pictures.take(studio, vm_pictures.wide, words, "wide")
+        rest = mock.call.click(250, 1000)
+        self.assertEqual(order.mock_calls, [rest, rest, mock.call.size(studio, vm_pictures.WIDE), rest])
+
     def test_the_photos_have_names_in_the_language_of_the_picture(self):
         """Also their folder, and every scene opens a photo that is there."""
         for language, folder in (("en", "Pictures"), ("fr", "Images")):
