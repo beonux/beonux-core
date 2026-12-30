@@ -361,6 +361,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D220 | A clock with alarms, a calculator and a calendar are in 0.0.1 and written by us. The calendar keeps its events on this computer only | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D221 | `fprintd` and `libfprint` are approved. Fingerprint is built and stays hidden until it has worked with a real reader; 0.0.1 does not wait for it | 2026-12-30 | P1.54 ([docs/adr/0047](adr/0047-sign-in-with-a-key-or-a-finger.md)) |
 | D222 | A security key can sign in and unlock: `pam-u2f` and `libfido2` are approved. Off at first, and the password always works | 2026-12-30 | P1.54 ([docs/adr/0047](adr/0047-sign-in-with-a-key-or-a-finger.md)) |
+| D223 | `libgusb` and `libcbor` are approved: the drivers for fingerprint readers and the library for security keys need them | 2026-12-30 | P1.54 ([docs/adr/0047](adr/0047-sign-in-with-a-key-or-a-finger.md)) |
+| D224 | Three public repositories for the small apps: beonux-clock, beonux-calculator and beonux-calendar. "these apps MUST be in Rust" | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -996,7 +998,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F413 | Low | Architecture and Features | Preview did not find its own reader of files when it was installed anywhere but in `/usr` | beonux-preview `1677cbf` | Verified | Done | P1.37 |
 | F414 | Medium | Verification and Reliability | No program of the page Apps has been installed by its button yet | beonux-settings `more.rs`; the A9 session tries GridCraft, Helix and Zellij on image `b0b6dd3` | Verified | Open | P1.49 |
 | F415 | Medium | Product, DX and Observability | Forms in a PDF cannot be filled in, since Papers left the image | D215 | Read | Open | P1.37 |
-| F416 | Medium | Verification and Reliability | Nobody who works on Beonux has a fingerprint reader, so that part cannot be proved | the owner's forms, 2026-12-30 | Read | Open | P1.54 |
+| F416 | Medium | Verification and Reliability | No fingerprint reader has been tried. The owner is getting a small USB one whose chip its shop does not name; libfprint 1.94.100 has a driver for one chip of such readers (3274:8012) and names three others as unsupported (2541:0236, 2541:9711, 2808:93a9) | the owner, 2026-12-30; the list of devices in Arch's package `libfprint` | Read | Open | P1.54 |
 | F417 | Low | Product, DX and Observability | `AGENTS.md` of twelve repositories still named 1 January 2027 as the date of 0.0.1, against D137 | repaired on the day branches | Verified | Done | P1.32 |
 
 ## 7. The Plan
@@ -2286,7 +2288,7 @@ petitcarnets = "=0.0.12"
 
 - **For the person:** you set an alarm, work something out or write down an appointment without installing anything or making an account.
 - **Problem:** D220: a first day needs all three, and the image has none.
-- **Change:** three apps in Rust with the "b" menu, one after the other: Calculator, then Clock (alarms, timer, stopwatch, world times), then Calendar (day, week, month; opens and saves `.ics`; sends nothing). An alarm is a timer of the person's own systemd, so it rings while the app is closed. Proposal: one repository for each, as for the players; creating them needs the owner's yes. The A9 session builds Clock, as it knows the sound; this one Calculator and Calendar.
+- **Change:** three apps in Rust with the "b" menu, one after the other: Calculator, then Clock (alarms, timer, stopwatch, world times), then Calendar (day, week, month; opens and saves `.ics`; sends nothing). An alarm is a timer of the person's own systemd, so it rings while the app is closed. To be tried first: whether it wakes a sleeping computer. After a restart it stays silent until somebody signs in. Where it cannot ring, the app says so when the alarm is set. Each has a repository of its own, as the players do (D224). The A9 session builds Clock, as it knows the sound; this one Calculator and Calendar.
 - **State:** Next. Nothing is written yet.
 - **Files:** three new repositories, beonux-common, `packages/`.
 - **Interface:** three apps; the calendar page of the bar shows its events.
@@ -2303,7 +2305,7 @@ petitcarnets = "=0.0.12"
 - **For the person:** you touch your security key and the computer opens. Without the key, your password still does.
 - **Problem:** F416, D221, D222.
 - **Change:** `pam-u2f` as a way beside the password for the sign-in, the lock screen and the question for the password; System Settings adds and removes a key and tells what happens when it is lost. The first start of a computer still needs the passphrase of its disk. For the fingerprint `fprintd` is in the image, and the page shows only where a switch for tests is set.
-- **State:** Next. Nothing is written yet.
+- **State:** Next. The six packages are in the image, with every driver that libfprint has; no screen and no rule for signing in is written yet.
 - **Files:** `mkosi.conf`, `mkosi.extra/usr/lib/pam.d`, beonux-settings, beonux-shell.
 - **Interface:** a group in Settings, under Password.
 - **Test first:** `scripts/vm_password.py`: with a key made in software, signed in by a touch; without it, by the password; a stranger's key is refused.
@@ -2644,7 +2646,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F417, P0.24, P1.35 to P1.54 and D58 to D222; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F417, P0.24, P1.35 to P1.54 and D58 to D224; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
