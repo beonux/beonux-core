@@ -13,8 +13,9 @@ from vm_machine import PATIENCE, Failure
 from vm_preview import OPEN, SESSION, wait_for_windows, write
 from vm_video import hold
 
-# Twice as many points as an app is told, as on the screen of a good laptop.
-SIZE, SCALE = (3840, 2400), 2
+# Twice as many points as an app is told, as on the screen of a good laptop. The pictures are read over VNC, and
+# QEMU cuts off what is below row 2160 (VNC_MAX_HEIGHT), so a higher screen would lose its dock.
+SIZE, SCALE = (3456, 2160), 2
 HOME, PHOTOS = "/home/beonux", "/usr/share/beonux/wallpapers"
 SAMPLES = f"{HOME}/.cache/samples"
 # Each photo of Beonux is the cover of one album. All names are made up.
@@ -26,23 +27,29 @@ ALBUMS = {
     "boat": ("Slow Water", "Two Oars", "The Dog Knows", "Nothing on the Line"),
     "jetty": ("Before the Rain", "Wooden Boards", "Far Hills", "First Drops"),
 }
-# Nobody sees the hour of the test, and no picture is older than the next one.
-MOMENT = "2027-01-01 10:09:00"
+# Nobody sees the day or the hour of the test, and no picture is older than the next one.
+MOMENT = "2027-01-12 10:09:00"
 CALL = f"{SESSION} dms ipc call"
 MESSAGE = f"{SESSION} niri msg"
 
 # One of the fonts that every reader of PDF files has, with the signs of French.
 FONT = "/Resources<</Font<</F<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>>>>>"
 
-Words = namedtuple("Words", "locale list_name list_text search plan_name plan")
+Words = namedtuple("Words", "locale folder photos list_name list_text search plan_name plan")
 LANGUAGES = {
-    "en": Words("en_GB.UTF-8", "Weekend-at-the-lake.txt",
+    "en": Words("en_GB.UTF-8", "Pictures",
+                {"balloon": "First-Light", "peak": "High-Ground", "peacock": "Blue-and-Green", "gold": "Late-Sun",
+                 "boat": "Slow-Water", "jetty": "Before-the-Rain"},
+                "Weekend-at-the-lake.txt",
                 "Weekend at the lake\n\nPack\n- Rain jacket\n- Walking boots\n- Torch\n- Camera\n\nBefore we go\n- Water the plants\n"
                 "- Charge the camera\n- Save the map\n", "settings", "Plan-for-the-lake.pdf",
                 (("A weekend at the lake", "Friday", "18:10  Train to the lake", "20:30  Supper by the water", "Saturday",
                   "07:00  Out in the boat", "13:00  Lunch on the jetty", "16:00  Walk to the hills"),
                  ("On the way home", "Sunday", "10:00  One last swim", "14:20  Train home"))),
-    "fr": Words("fr_FR.UTF-8", "Week-end-au-lac.txt",
+    "fr": Words("fr_FR.UTF-8", "Images",
+                {"balloon": "Premier-soleil", "peak": "Au-sommet", "peacock": "Le-paon", "gold": "Soleil-couchant",
+                 "boat": "Sur-le-lac", "jetty": "Avant-la-pluie"},
+                "Week-end-au-lac.txt",
                 "Week-end au lac\n\nÀ emporter\n- Veste de pluie\n- Chaussures de marche\n- Lampe\n- Appareil photo\n\nAvant de partir\n"
                 "- Arroser les plantes\n- Charger l’appareil photo\n- Enregistrer la carte\n", "paramètres", "Programme-du-lac.pdf",
                 (("Un week-end au lac", "Vendredi", "18:10  Train vers le lac", "20:30  Dîner au bord de l’eau", "Samedi",
@@ -56,10 +63,10 @@ def as_person(command):
     return f"{SESSION} bash -c {shlex.quote(command)}"
 
 
-def make_photos():
-    """The six photos under names that a person would give them."""
-    return " && ".join(["mkdir -p ~/Pictures", *(f"cp {PHOTOS}/{name}-light.jpg ~/Pictures/{title.replace(' ', '-')}.jpg"
-                                                for name, (title, *_) in ALBUMS.items())])
+def make_photos(words):
+    """The six photos under names that a person would give them in this language, in the folder that it has for them."""
+    return " && ".join([f"mkdir -p ~/{words.folder}",
+                        *(f"cp {PHOTOS}/{name}-light.jpg ~/{words.folder}/{title}.jpg" for name, title in words.photos.items())])
 
 
 def make_album(number, name, title, *songs):
@@ -99,18 +106,18 @@ def sheet(title, *lines):
 
 
 def make_samples(machine):
-    """Photos, songs and a film in the folders of the person."""
-    for command in (make_photos(), *(make_album(number, name, *words) for number, (name, words) in enumerate(ALBUMS.items(), 1)), make_film()):
+    """Songs and a film in the folders of the person."""
+    for command in (*(make_album(number, name, *words) for number, (name, words) in enumerate(ALBUMS.items(), 1)), make_film()):
         machine.run(as_person(command), 300)
 
 
 def clear(machine):
-    """An empty desktop: no window, no panel, and the pointer at the edge."""
+    """An empty desktop: no window, no panel, and the pointer at the edge, where only its tip is left."""
     machine.press("esc")
     machine.run(f"for id in $({MESSAGE} --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
                 f"do {MESSAGE} action close-window --id $id; done")
     wait_for_windows(machine, 0, "The empty desktop")
-    machine.click(999, 500)
+    machine.click(1000, 500)
 
 
 def show(machine, *files):
@@ -122,9 +129,10 @@ def show(machine, *files):
 
 
 def share_the_screen(machine, count):
-    """Give each window the same part of the screen, and begin at the first one."""
+    """Make each window narrower by its keys, from 62 to 32 hundredths of the screen, and begin at the first one."""
     for _ in range(count):
-        machine.run(f"{MESSAGE} action set-column-width {100 / count:.3f}%")
+        for _ in range(3):
+            machine.press("meta_l", "alt", "minus")
         machine.run(f"{MESSAGE} action focus-column-left")
 
 
@@ -148,14 +156,14 @@ def settings(machine, _words):
     wait_for_windows(machine, 1, "System Settings")
 
 
-def files(machine, _words):
+def files(machine, words):
     """Files with the photos."""
-    show(machine, "Pictures")
+    show(machine, words.folder)
 
 
-def photo(machine, _words):
+def photo(machine, words):
     """One photo in Preview."""
-    show(machine, "Pictures/Slow-Water.jpg")
+    show(machine, f"{words.folder}/{words.photos['boat']}.jpg")
 
 
 def plan(machine, words):
@@ -163,12 +171,12 @@ def plan(machine, words):
     show(machine, words.plan_name)
 
 
-def terminal(machine, _words):
+def terminal(machine, words):
     """The terminal, after one command that anybody can read."""
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
     wait_for_windows(machine, 1, "The terminal")
     time.sleep(3 * PATIENCE)
-    machine.type("ls Pictures")
+    machine.type(f"ls {words.folder}")
 
 
 def music(machine, _words):
@@ -185,7 +193,7 @@ def film(machine, _words):
 
 def trip(machine, words):
     """Three windows for one weekend: the list, a photo and the folder it came from."""
-    show(machine, words.list_name, "Pictures/Before-the-Rain.jpg", "Pictures")
+    show(machine, words.list_name, f"{words.folder}/{words.photos['jetty']}.jpg", words.folder)
     share_the_screen(machine, 3)
 
 
@@ -217,13 +225,14 @@ def take_all(machine, language):
     words = LANGUAGES[language]
     machine.run(f"timedatectl set-ntp false && date -s '{MOMENT}'")
     machine.run(f"{MESSAGE} output Virtual-1 scale {SCALE}")
+    machine.run(as_person(make_photos(words)))
     write(machine, words.list_name, words.list_text.encode())
     write(machine, words.plan_name, document([sheet(*page) for page in words.plan]))
     lost = []
     for look in ("dark", "light"):
         machine.run(f"{CALL} theme {look}")
         lost += [take(machine, scene, words, f"{scene.__name__}-{look}-{language}") for scene in SCENES]
-    machine.run(f"rm {HOME}/{words.list_name} {HOME}/{words.plan_name}")
+    machine.run(f"rm -r {HOME}/{words.list_name} {HOME}/{words.plan_name} {HOME}/{words.folder}")
     return [reason for reason in lost if reason]
 
 

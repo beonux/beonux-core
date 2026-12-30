@@ -1,5 +1,6 @@
 """The pictures for the website: every scene is taken in both looks and languages, and a missing one is named."""
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -79,11 +80,32 @@ class PicturesTests(unittest.TestCase):
                 self.assertEqual(vm_pictures.take(studio, vm_pictures.desktop, words, "one"), f"one: {reason}")
 
     def test_three_windows_share_the_screen(self):
-        """Each has a third, and the first one is in use at the end."""
+        """Each has about a third, by the keys that the image has for it, and the first one is in use at the end."""
         studio = self.studio()
-        vm_pictures.share_the_screen(studio, 3)
-        self.assertEqual([command.split("action ")[1] for command in studio.asked],
-                         ["set-column-width 33.333%", "focus-column-left"] * 3)
+        with mock.patch.object(studio, "press") as press:
+            vm_pictures.share_the_screen(studio, 3)
+        self.assertEqual(press.call_args_list, [mock.call("meta_l", "alt", "minus")] * 9)
+        self.assertEqual([command.split("action ")[1] for command in studio.asked], ["focus-column-left"] * 3)
+        settings = (ROOT / "mkosi.extra/usr/share/beonux/niri/config.kdl").read_text(encoding="utf-8")
+        self.assertRegex(settings, r'Mod\+Alt\+Minus [^\n]*set-column-width "-10%"')
+        first = float(re.search(r"default-column-width \{ proportion ([\d.]+)", settings)[1])
+        self.assertTrue(0.3 < first - 0.3 <= 1 / 3)
+
+    def test_the_whole_screen_fits_into_a_picture(self):
+        """QEMU gives no row below 2160 to a viewer, so the dock was missing on a screen of 2400."""
+        self.assertLessEqual(vm_pictures.SIZE[1], 2160)
+        self.assertEqual(vm_pictures.SIZE[0] * 10, vm_pictures.SIZE[1] * 16)
+
+    def test_the_photos_have_names_in_the_language_of_the_picture(self):
+        """Also their folder, and every scene opens a photo that is there."""
+        for language, folder in (("en", "Pictures"), ("fr", "Images")):
+            words = vm_pictures.LANGUAGES[language]
+            made = vm_pictures.make_photos(words)
+            with self.subTest(language=language):
+                self.assertEqual((words.folder, set(words.photos)), (folder, set(vm_pictures.ALBUMS)))
+                for name, title in words.photos.items():
+                    self.assertIn(f"{vm_pictures.PHOTOS}/{name}-light.jpg ~/{folder}/{title}.jpg", made)
+        self.assertFalse(set(vm_pictures.LANGUAGES["en"].photos.values()) & set(vm_pictures.LANGUAGES["fr"].photos.values()))
 
     def test_the_samples_come_only_from_the_image(self):
         """Every album has its own photo and three songs, and no command asks the network."""
@@ -93,13 +115,13 @@ class PicturesTests(unittest.TestCase):
         self.assertNotRegex(made, "https?:|curl|wget")
         for name, (title, *songs) in vm_pictures.ALBUMS.items():
             self.assertIn(f"{vm_pictures.PHOTOS}/{name}-light.jpg", made)
-            self.assertIn(title.replace(" ", "-"), made)
+            self.assertIn(title, made)
             self.assertEqual(len(songs), 3)
         self.assertEqual(made.count(".flac"), 18)
 
     def test_the_shell_can_read_every_line_that_makes_a_sample(self):
         """A quote too many would lose all songs."""
-        lines = [vm_pictures.make_photos(), vm_pictures.make_film(),
+        lines = [*map(vm_pictures.make_photos, vm_pictures.LANGUAGES.values()), vm_pictures.make_film(),
                  *(vm_pictures.make_album(number, name, *words) for number, (name, words) in enumerate(vm_pictures.ALBUMS.items(), 1))]
         for line in lines:
             with self.subTest(line=line[:60]):
