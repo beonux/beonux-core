@@ -10,7 +10,7 @@ depends=('gtk4')
 makedepends=('cargo' 'git' 'make')
 # The program is stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_calculator=c10f3a38fb1ccb98948478ac78223d167295d2b8
+_calculator=a6dbaa1613b83a7ee61e5870503828117cf928b6
 source=("calculator::git+https://github.com/beonux/beonux-calculator.git#commit=${_calculator}")
 sha256sums=('SKIP')
 

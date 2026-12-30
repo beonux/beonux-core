@@ -24,6 +24,11 @@ done
 for file in .gitconfig .ssh .netrc .npmrc .claude .codex; do
     test ! -e "$root/etc/skel/$file" || { echo "A new account would get $file" >&2; exit 1; }
 done
+# Nothing of this build either: a shell would run a file from that folder, and anybody could make it.
+if grep -rnF /usr/share/beonux/dotfiles/ "$root/etc/skel" >&2; then
+    echo "A new account would get a folder of this build" >&2
+    exit 1
+fi
 if grep -rnE '/Users/|[A-Za-z0-9._-]+@(gmail|icloud|outlook|users\.noreply)|PRIVATE KEY' "$root/etc/skel" >&2; then
     echo "A new account would get something personal" >&2
     exit 1

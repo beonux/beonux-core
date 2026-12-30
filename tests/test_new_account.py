@@ -57,9 +57,10 @@ class TestNewAccount(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertIn("no .config/zsh/.zshrc", done.stderr)
 
-    def test_an_image_with_something_personal_is_refused(self):
-        """A file, an address and a folder of a person each stop the build."""
-        for file, text in ((".gitconfig", "x"), (".ssh/config", "x"), (".profile", "mail=somebody@gmail.com"), (".profile", "cd /Users/somebody")):
+    def test_an_image_with_something_personal_or_of_the_build_is_refused(self):
+        """A file, an address and a folder of a person each stop it, and so does a folder of this build."""
+        for file, text in ((".gitconfig", "x"), (".ssh/config", "x"), (".profile", "mail=somebody@gmail.com"), (".profile", "cd /Users/somebody"),
+                           (".profile", "DOTFILES_DIR=/usr/share/beonux/dotfiles/defaults")):
             with self.subTest(file=file, text=text):
                 self.make(file, text)
                 done = self.write()
