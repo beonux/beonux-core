@@ -45,4 +45,12 @@ video/mp2t=org.beonux.Video.desktop;
 video/x-msvideo=org.beonux.Video.desktop;
 
 inode/directory=org.gnome.Nautilus.desktop;
-text/plain=org.neovim.nvim.desktop;
+
+text/plain=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+text/markdown=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+text/x-csrc=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+text/x-python=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+text/x-shellscript=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+application/json=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+application/toml=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;
+application/yaml=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;

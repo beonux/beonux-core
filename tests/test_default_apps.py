@@ -239,10 +239,14 @@ class DefaultAppsTests(unittest.TestCase):
         """GTK cannot start a terminal program itself, so Neovim's entry opens kitty."""
         defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
         self.assertIn("application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;", defaults)
-        self.assertIn("text/plain=org.neovim.nvim.desktop;", defaults)
+        self.assertIn("text/plain=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;", defaults)
         entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
         self.assertIn("Exec=kitty -e nvim %F", entry)
         self.assertIn("Terminal=false", entry)
+        notepad = (SHARE / "applications/org.beonux.Notepad.desktop").read_text(encoding="utf-8")
+        self.assertIn("Exec=dms ipc call notepad editFile %f\n", notepad)
+        for kind in re.search(r"^MimeType=(.+);$", notepad, re.MULTILINE)[1].split(";"):
+            self.assertIn(f"\n{kind}=org.beonux.Notepad.desktop;", defaults)
 
     def test_pictures_and_text_open_in_an_app_that_is_there(self):
         """The first one that is named is in the image, or is Chrome, which the welcome installs."""
@@ -250,7 +254,7 @@ class DefaultAppsTests(unittest.TestCase):
         first = dict(line.split(";")[0].split("=") for line in defaults.splitlines() if "=" in line)
         kinds = [kind for kind in first if kind.startswith("image/") or kind in ("text/plain", "text/html", "application/pdf")]
         self.assertGreater(len(kinds), 8)
-        there = {"org.beonux.Preview.desktop", "org.neovim.nvim.desktop", "com.google.Chrome.desktop"}
+        there = {"org.beonux.Preview.desktop", "org.beonux.Notepad.desktop", "com.google.Chrome.desktop"}
         self.assertEqual({kind: first[kind] for kind in kinds if first[kind] not in there}, {})
 
     @unittest.skipUnless(shutil.which("nvim"), "needs Neovim")

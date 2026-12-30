@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 - An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It may also ask to click and type; the person can let it look only, and terminals, System Settings and password windows stay closed to it. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
 - Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
+- A text file opens in a window of the Notepad, not in Neovim. Neovim is in "Open With".
 - The automatic place of the weather follows a time zone changed in System Settings, and nobody is asked for its name.
 - A text from the clipboard history keeps its bold and its links.
 - GNOME's windows for files and sharing are out of the image. Those of GTK and wlroots do the work.

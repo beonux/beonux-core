@@ -7,6 +7,7 @@ import time
 
 from vm_machine import PATIENCE, Failure
 from vm_preview import RUNNING, SESSION, count, expect_preview, page, wait_for_windows, write
+from vm_text import expect_text_file
 
 APP = "systemd-run --quiet --collect --user --machine=beonux@.host --setenv=GDK_DEBUG=portals beonux-preview /home/beonux/sheet.pdf"
 # Its windows speak only to the window manager of GNOME, and it takes 26 MB from the first question on.
@@ -36,6 +37,7 @@ def expect_portals(machine):
 
 
 def expect_open_and_print(machine):
-    """Preview does both with the rights of the person, and then without them."""
+    """Preview does both with the rights of the person, and then without them. A text file opens in the Notepad."""
     expect_preview(machine)
     expect_portals(machine)
+    expect_text_file(machine)
