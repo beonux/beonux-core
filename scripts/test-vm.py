@@ -35,6 +35,7 @@ from vm_second import expect_two_signatures
 from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
 from vm_starts import five_starts
+from vm_store import store
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -463,7 +464,7 @@ def log_of(machine):
         return f"No answer: {silent}\n"
 
 
-CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot}
+CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store}
 
 
 def main():
