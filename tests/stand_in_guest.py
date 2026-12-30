@@ -87,6 +87,8 @@ class Guest(vm_machine.Machine):
         return (
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
             (r"^ss -Htulnp", ""),
+            (r"^sysctl -n vm", "125"),
+            (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
             (r"^systemd-analyze blame", "3.012s ldconfig.service"),
             (r"^pgrep -u beonux$", (1, "")),
             (r"/smaps_rollup\|'", "61440 kB\n20480 kB"),

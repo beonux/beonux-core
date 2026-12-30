@@ -4,6 +4,7 @@ import re
 import statistics
 import time
 
+from vm_full import full
 from vm_machine import PATIENCE
 from vm_times import SESSION, drawn, restart, sign_in, until
 
@@ -145,3 +146,4 @@ def five_starts(machine, _release):
     said = table(starts)
     print(said)
     (machine.results / "starts.tsv").write_text(said + "\n", encoding="utf-8")
+    full(machine)
