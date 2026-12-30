@@ -1,6 +1,7 @@
 """Check a built GPT against the disk profile and the split update payloads."""
 import argparse
 import json
+import re
 from pathlib import Path
 from uuid import UUID
 
@@ -12,6 +13,12 @@ TYPES = {
     "arm64": ("b0e01050-ee5f-4390-949a-9101b17104e9", "6e11a4e7-fbca-4ded-b9e9-e1a512bb664e",
               "c23ce4ff-44bd-4b00-b2d4-b41b3419e02a", "b921b045-1df0-41c3-af44-4c6f280d3fae"),
 }
+
+
+def guid_bits(attributes):
+    """The numbers in `RequiredPartition GUID:60,63`. sfdisk writes the first bits as words, in front of the others."""
+    found = re.search(r"GUID:([\d,]+)", attributes)
+    return found[1].split(",") if found else []
 
 
 def check_layout(table, stem, version, suffix="raw.zst", processor="x86-64"):
@@ -34,7 +41,7 @@ def check_layout(table, stem, version, suffix="raw.zst", processor="x86-64"):
             raise ValueError(f"Expected one populated and one empty {kind} partition")
         if any(p["size"] * sector != size for p in slots):
             raise ValueError(f"Unexpected {kind} slot size")
-        if any("63" in p.get("attrs", "").removeprefix("GUID:").split(",") for p in slots):
+        if any("63" in guid_bits(p.get("attrs", "")) for p in slots):
             raise ValueError(f"A {kind} slot is hidden from systemd (NoAuto)")
         active = next(p for p in slots if p["name"] != "_empty")
         uuid = UUID(active["uuid"]).hex
