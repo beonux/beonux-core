@@ -203,7 +203,6 @@ class TestBeonuxGenerators(unittest.TestCase):
         self.assertIn("com.google.Chrome", first_login)
 
         self.assertNotIn("notificationButton", dms_settings["barConfigs"][0]["rightWidgets"])
-        self.assertTrue(os.path.isfile(os.path.join(ROOT, "scripts/capture-vm-screenshots.py")))
         # The shell comes from its own package; beonux-shell tests what is in it.
         self.assertFalse(os.path.exists(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell")))
 

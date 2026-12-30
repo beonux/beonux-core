@@ -1,7 +1,6 @@
 """One virtual computer that runs a built image: start it, look at its screen, type, click and run commands."""
 import base64
 import hashlib
-import importlib.util
 import json
 import os
 import platform
@@ -12,6 +11,8 @@ import socket
 import subprocess
 import time
 from pathlib import Path
+
+from vm_screen import Viewer
 
 PORT = "beonux.test"
 KVM = platform.machine() == "x86_64" and os.access("/dev/kvm", os.R_OK | os.W_OK)
@@ -88,15 +89,6 @@ def connect(path):
             link.close()
             time.sleep(0.1)
     raise Failure("QEMU did not start. See qemu.log.")
-
-
-def vnc_client():
-    """Load the VNC client of the screenshot tour, whose file name cannot be imported."""
-    path = Path(__file__).with_name("capture-vm-screenshots.py")
-    spec = importlib.util.spec_from_file_location("capture", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.VncClient
 
 
 def journal_to(path):
@@ -190,7 +182,7 @@ class Machine:
 
     def plug_in(self, which, size=(1280, 800)):
         """Connect one more screen of the graphics card. Only the first one is there from the start."""
-        viewer = vnc_client()(f"{self.work / 'vnc'}{which}")
+        viewer = Viewer(f"{self.work / 'vnc'}{which}")
         try:
             viewer.plug_in(*size)
         finally:
@@ -199,7 +191,7 @@ class Machine:
     def screenshot(self, name, which=0):
         """Save what the screen shows, or another one with accelerated pictures."""
         if RENDER:
-            viewer = vnc_client()(f"{self.work / 'vnc'}{which or ''}")
+            viewer = Viewer(f"{self.work / 'vnc'}{which or ''}")
             try:
                 viewer.screendump(str(self.results / f"{name}.png"))
             finally:

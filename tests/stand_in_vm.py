@@ -172,13 +172,13 @@ class Screen(Socket):
     """The screen over VNC. Each time a picture is asked for, the next of `messages` is sent; the last one stays."""
 
     def __init__(self, path, *messages, size=(4, 3), refused=0):
-        """Keep what the visitor does with the pointer."""
+        """Keep the pictures that were asked for and the sizes that were stated."""
         self.messages, self.size, self.refused = list(messages) or [whole(*size)], size, refused
-        self.pointer, self.asked, self.sizes = [], [], []
+        self.asked, self.sizes = [], []
         super().__init__(path, self.talk)
 
     def talk(self, line):
-        """The greeting without a password, then pictures and clicks until the visitor leaves."""
+        """The greeting without a password, then pictures until the visitor leaves."""
         read, write = line.rfile.read, line.wfile.write
         write(b"RFB 003.008\n")
         read(12)
@@ -189,9 +189,6 @@ class Screen(Socket):
         write(struct.pack(">HH16xI", *self.size, 4) + b"QEMU")
         read(12)
         while kind := read(1):
-            if kind == b"\x05":
-                self.pointer.append(struct.unpack(">BHH", read(5)))
-                continue
             if kind == b"\xfb":
                 self.sizes.append(struct.unpack(">xHHBxIHHHHI", read(23)))
                 continue
