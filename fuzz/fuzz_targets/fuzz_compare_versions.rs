@@ -1,4 +1,9 @@
+//! Any two versions have one order.
+
 #![no_main]
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use libfuzzer_sys::fuzz_target;
 
 #[path = "../properties/compare_versions.rs"]

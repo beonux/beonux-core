@@ -1,6 +1,7 @@
 //! `beonux-install`: put Beonux on a disk, encrypted.
 
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use beonux_install::install::{install, write};
 use beonux_install::options::{parse, USAGE};

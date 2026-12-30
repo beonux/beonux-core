@@ -1,5 +1,8 @@
 //! The program as a person starts it.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::process::{Command, Output, Stdio};
 
 fn start(args: &[&str]) -> Output {

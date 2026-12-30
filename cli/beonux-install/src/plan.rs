@@ -288,7 +288,10 @@ mod tests {
     fn the_signed_start_menu_stays_when_the_firmware_is_told_of_the_disk() {
         let steps = start("/dev/sda1", &system(), "");
         let menu = steps[steps.len() - 2].words.join(" ");
-        assert_eq!(menu, "cp --recursive /efi/EFI/BOOT /efi/EFI/systemd /run/beonux-install/start/EFI");
+        assert_eq!(
+            menu,
+            "cp --recursive /efi/EFI/BOOT /efi/EFI/systemd /run/beonux-install/start/EFI"
+        );
         let list = steps[steps.len() - 3].words.join(" ");
         assert!(
             list.starts_with("bootctl install --graceful --esp-path=/run/beonux-install/start ")

@@ -1,5 +1,8 @@
 //! The inputs that the fuzzers start from, and each one that ever found a fault, without a fuzzer.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::fs;
 use std::path::Path;
 

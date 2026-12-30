@@ -1,5 +1,8 @@
 //! The program itself, with stand-ins for the programs that it asks, and the answers of the shell script before it.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_ctl::cli::{execute, Doctor, Options, State, Status};
 use beonux_ctl::i18n::Locale;
 use beonux_ctl::probe::{Answer, Probe};
