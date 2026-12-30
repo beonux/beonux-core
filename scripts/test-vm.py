@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 import vm_times
+from vm_desktop import close_welcome, expect_closed_files, expect_hidden_system, expect_open_store, show_a_window, version
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
@@ -40,11 +41,6 @@ from vm_starts import five_starts
 from vm_store import store
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
-
-
-def version(machine):
-    """Return the version that is running."""
-    return machine.run(". /usr/lib/os-release; echo $IMAGE_VERSION")
 
 
 def leave_file(machine):
@@ -118,16 +114,6 @@ def slots(machine):
     return sorted(machine.run(f"lsblk -rno PARTTYPE,PARTLABEL | sed -n 's/^{SLOT['usr']} //p'").split())
 
 
-def expect_open_store(machine):
-    """The password typed at sign-in has opened the store for saved passwords, once and for this account only."""
-    login = "org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection"
-    machine.wait_for("the store for saved passwords",
-                     "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
-                     f"busctl --user get-property {login} Locked | grep -qx 'b false'", 20)
-    machine.run('test "$(pgrep -xc -f ".*gnome-keyring-daemon.*" -u beonux)" = 1')
-    machine.run('! pgrep -f gnome-keyring-daemon -u greeter')
-
-
 def expect_printing(machine):
     """An administrator can add a printer, nobody else can, and the network is listened to only while looking."""
     machine.run("runuser -u beonux -- lpadmin -p Check -E -v ipp://127.0.0.1:9/ipp/print </dev/null")
@@ -140,16 +126,6 @@ def expect_printing(machine):
     machine.run(f"{ask} stop beonux-find-printers.service && ! {rule} && ! systemctl is-failed beonux-find-printers.service")
     machine.run("! systemctl start avahi-daemon.service")
     expect_closed_network(machine)
-
-
-def expect_hidden_system(machine):
-    """Files must not offer the six system partitions, nor the /usr that is made of them, as disks to open."""
-    # lsblk names /dev/mapper/usr under each of its two partitions, so every path is taken once.
-    found = machine.run("for part in $(lsblk -rno PATH,PARTTYPENAME /dev/vda | grep /usr | cut -d' ' -f1 | sort -u); do "
-                        "echo $part=$(udevadm info --query=property --property=UDISKS_IGNORE --value $part); done").split()
-    shown = [part for part in found if not part.endswith("=1")]
-    if shown or len(found) != 7:
-        raise Failure(f"Files would show partitions of the system: {shown or found}")
 
 
 def refuse(machine, answers, name):
@@ -219,40 +195,6 @@ def keep_the_store(machine):
     sign_in_again(machine, "batterystaple")
 
 
-def close_welcome(machine, ask):
-    """Wait until the welcome is the only window, and close it."""
-    machine.wait_for("the welcome", f"test \"$({ask} niri msg --json windows | grep -oE '\"title\":\"[^\"]*\"')\" = "
-                     "'\"title\":\"Welcome\"'", 30)
-    machine.run(f"for id in $({ask} niri msg --json windows | grep -oE '\"id\":[0-9]+' | cut -d: -f2); "
-                f"do {ask} niri msg action close-window --id $id; done")
-    machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
-
-
-def show_a_window(machine):
-    """Open one window on the empty desktop and keep a picture and its size, for measure-desktop.py."""
-    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
-    # A new account starts with the welcome open, and with nothing else.
-    close_welcome(machine, ask)
-    # It was seen, so it does not come back. What's New waits for the next version, and a test build is none.
-    machine.wait_for("the note that it was seen", "cd /home/beonux/.config/dms && test -e .firstlaunch && "
-                     f"test -e .changelog-{version(machine).partition('-')[0]}", 20)
-    time.sleep(2 * PATIENCE)
-    machine.picture("empty")
-    # The place of the browser in the dock opens the welcome again, which has the button to install one.
-    machine.run(f"{ask} $(sed -n 's/^Exec=//p' /usr/share/applications/org.beonux.Browser.desktop)")
-    machine.wait_for("the welcome again", f"{ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 30)
-    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
-    machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
-    # The welcome lies above all windows, so it goes for the first app that is opened.
-    machine.wait_for("the end of the welcome", silent_on(f"{ask} niri msg --json windows", '"title":"Welcome"'), 20)
-    machine.picture("window")
-    windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
-    if len(windows) != 1:
-        raise Failure(f"One window was opened, but the window manager has {len(windows)}")
-    size = windows[0]["layout"]["window_size"]
-    (machine.results / "window-size").write_text(f"{size[0]} {size[1]}\n", encoding="utf-8")
-
-
 def case_signin(machine, _release):
     """The image has one account with a public password, which opens nothing until a person replaces it."""
     if not RENDER:
@@ -262,6 +204,7 @@ def case_signin(machine, _release):
     machine.picture("desktop")
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
+    expect_closed_files(machine)
     machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u greeter)", "(beonux-seed-config|podman).*Failed"))
     # Without containers Podman does nothing. At sign-out it could keep the session open.
     machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep -v 'unmet condition'", "podman"))

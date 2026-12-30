@@ -19,8 +19,8 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_agent, vm_controls, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
-    sys.modules[f"vm_{name}"] for name in ("agent", "controls", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
+vm_agent, vm_controls, vm_desktop, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times = (
+    sys.modules[f"vm_{name}"] for name in ("agent", "controls", "desktop", "documents", "failed", "lock", "portals", "preview", "screens", "settings", "text", "times"))
 Failure, vm_memory = vm_machine.Failure, load("vm_memory")
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
@@ -45,7 +45,7 @@ class WithGuest(unittest.TestCase):
         warnings.simplefilter("ignore", ResourceWarning)
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.clock = Clock()
-        for module in (test_vm, vm_agent, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times, vm_machine):
+        for module in (test_vm, vm_agent, vm_desktop, vm_documents, vm_failed, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
         self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
         self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))

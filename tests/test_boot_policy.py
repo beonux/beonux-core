@@ -1,5 +1,6 @@
 """Regression checks for update targeting and boot approval."""
 import configparser
+import os
 import re
 import subprocess
 import tempfile
@@ -62,6 +63,19 @@ class BootPolicyTests(unittest.TestCase):
         """The filesystem package ships an empty resolv.conf, which breaks curl and Go programs."""
         steps = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
         self.assertIn('ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"', steps)
+
+    def test_a_file_that_a_group_may_change_is_closed_by_the_build(self):
+        """The checkout of a person can have such files, and ssh refuses to work with them."""
+        steps = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        command = next(line for line in steps.splitlines() if line.startswith("find ") and "-perm /022" in line)
+        with tempfile.TemporaryDirectory() as folder:
+            files = [Path(folder) / name for name in ("etc/ssh.conf", "usr/tool")]
+            for file, rights in zip(files, (0o664, 0o777), strict=True):
+                file.parent.mkdir()
+                file.touch()
+                file.chmod(rights)
+            subprocess.run(["bash", "-euc", command], env={"ROOT": folder, "PATH": os.environ["PATH"]}, check=True)
+            self.assertEqual([file.stat().st_mode & 0o777 for file in files], [0o644, 0o755])
 
     def test_no_company_is_asked_for_names(self):
         """Without the empty line systemd would fall back to servers of its own choice."""
