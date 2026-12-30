@@ -477,6 +477,15 @@ def log_of(machine):
         return f"No answer: {silent}\n"
 
 
+def keep_traces(machine, results):
+    """Keep the journal and then a picture. A screen that cannot be read must not hide the failure itself."""
+    (results / "journal.log").write_text(log_of(machine), encoding="utf-8")
+    try:
+        machine.screenshot("failure")
+    except (Failure, OSError, RuntimeError) as blind:
+        print(f"No picture of the failure: {blind}")
+
+
 CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store}
 
 
@@ -500,8 +509,7 @@ def main():
             CASES[args.case](machine, release)
         except (Failure, subprocess.SubprocessError) as failure:
             if machine.process and machine.process.poll() is None:
-                machine.screenshot("failure")
-                (args.results / "journal.log").write_text(log_of(machine), encoding="utf-8")
+                keep_traces(machine, args.results)
             sys.exit(f"FAIL {args.case}: {failure}")
         finally:
             machine.close()

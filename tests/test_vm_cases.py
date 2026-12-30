@@ -471,6 +471,23 @@ class TestProgram(WithGuest):
             self.assertEqual(self.computer.shots, ["failure"])
             self.assertIsNone(self.computer.process)
 
+    def test_a_screen_that_cannot_be_read_hides_no_failure(self):
+        """The journal is kept, and the program ends with the failure of the case."""
+        results = self.folder / "results"
+        for error in (RuntimeError("VNC socket closed"), OSError("timed out"), Failure("QEMU closed its monitor")):
+            def case(machine, _release, error=error):
+                """Fail with a screen that gives no picture."""
+                machine.start()
+                machine.try_run = mock.Mock(return_value=(0, "greetd died"))
+                machine.screenshot = mock.Mock(side_effect=error)
+                raise Failure("no desktop")
+
+            with self.subTest(error=error):
+                self.assertEqual(self.run_main("signin", "disk.raw", results, case=case),
+                                 ("FAIL signin: no desktop", f"No picture of the failure: {error}\n"))
+                self.assertEqual((results / "journal.log").read_text(encoding="utf-8"), "greetd died")
+                (results / "journal.log").unlink()
+
     def test_a_computer_that_is_off_is_not_asked(self):
         """There is no screen and no journal then."""
         ended, _ = self.run_main("signin", "disk.raw", self.folder / "results", case=mock.Mock(side_effect=Failure("off")))
