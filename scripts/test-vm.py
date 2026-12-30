@@ -241,8 +241,8 @@ def show_a_window(machine):
     # The place of the browser in the dock opens the welcome again, which has the button to install one.
     machine.run(f"{ask} $(sed -n 's/^Exec=//p' /usr/share/applications/org.beonux.Browser.desktop)")
     machine.wait_for("the welcome again", f"{ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 30)
-    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
-    machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host beonux-terminal")
+    machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q org.beonux.Terminal", 30)
     # The welcome lies above all windows, so it goes for the first app that is opened.
     machine.wait_for("the end of the welcome", silent_on(f"{ask} niri msg --json windows", '"title":"Welcome"'), 20)
     machine.picture("window")

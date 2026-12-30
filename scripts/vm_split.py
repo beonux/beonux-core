@@ -11,7 +11,7 @@ SPLIT = r'''
 import glob, json, os, pwd, re, signal, socket, subprocess, time
 from pathlib import Path
 
-APPS = {"terminal": ["kitty"], "settings": ["beonux-system-settings"], "preview": ["beonux-preview"],
+APPS = {"terminal": ["beonux-terminal"], "settings": ["beonux-system-settings"], "preview": ["beonux-preview"],
         "files": ["nautilus", "--new-window"]}
 PARTS = ("connected", "asked", "first_buffer", "shown")
 HOUR = 3600 * 10**6

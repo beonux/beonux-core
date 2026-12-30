@@ -49,7 +49,8 @@ map("x", "<C-S-c>", '"+y')
 map("x", "<C-S-x>", '"+d')
 
 -- The terminal has uses of its own for some of these keys. It leaves them
--- to the editor while this is set; see kitty.conf.
+-- to the editor while this is set; see the README of
+-- beonux-terminal.
 local function tell(event, text)
   vim.api.nvim_create_autocmd(event, {
     callback = function()

@@ -99,7 +99,7 @@
       "borderThickness": 1,
       "launcherEnabled": true,
       "launcherLogoMode": "dank",
-      "order": ["pin:org.gnome.Nautilus", "dock_launcher", "pin:kitty", "pin:io.github.kolunmi.Bazaar", "pin:org.beonux.Settings"]
+      "order": ["pin:org.gnome.Nautilus", "dock_launcher", "pin:org.beonux.Terminal", "pin:io.github.kolunmi.Bazaar", "pin:org.beonux.Settings"]
     }
   ]
 }

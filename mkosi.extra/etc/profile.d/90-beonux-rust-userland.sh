@@ -4,7 +4,7 @@
 # Not here: sed, because the options of sd are others.
 export EDITOR="nvim"
 export VISUAL="nvim"
-export TERMINAL="kitty"
+export TERMINAL="beonux-terminal"
 
 # bat writes the text and leaves; it opens no page of its own.
 export BAT_PAGING=never

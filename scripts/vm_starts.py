@@ -18,11 +18,8 @@ APPS = {
     "Settings": ("beonux-system-settings", "org.beonux.Settings"),
     "Preview": ("beonux-preview", "org.beonux.Preview"),
     "Files": ("nautilus --new-window", "org.gnome.Nautilus"),
-    "Terminal": ("kitty", "kitty"),
+    "Terminal": ("beonux-terminal", "org.beonux.Terminal"),
 }
-WAITS = "Terminal, while one waits unseen"
-# A new window of the program that waits already.
-ANOTHER = ("kitty -1", "kitty")
 
 # From the moment at which the kernel hears Return to the start of the program, and to its window, in milliseconds.
 # Nothing of the test runs in between: this program sleeps until the key comes, and then until the window manager speaks.
@@ -75,7 +72,7 @@ def parts_of(said):
 
 def app_time(machine, name):
     """How long an app takes from its command to its window, measured inside the system, and close it again."""
-    command, window = ANOTHER if name == WAITS else APPS[name]
+    command, window = APPS[name]
     look = f"niri msg --json windows | grep -q {window}"
     script = (f"begin=$(date +%s%N); {command} >/dev/null 2>&1 & until {look}; do sleep 0.01; done; "
               f"echo $(( ($(date +%s%N) - begin) / 1000000 )); niri msg action close-window; while {look}; do sleep 0.05; done")
@@ -90,23 +87,12 @@ def launcher_time(machine, which):
     machine.wait_for("the clock", "test -e /run/beonux-clock-ready", 10)
     machine.press("meta_l", "spc")
     time.sleep(2 * PATIENCE)
-    machine.type("kitty")
+    machine.type("terminal")
     machine.wait_for("the window", "test -e /run/beonux-clock", 30)
     begun, shown = (int(number) / 1000 for number in machine.run("cat /run/beonux-clock").split())
     machine.run(f"{SESSION} niri msg action close-window")
     time.sleep(2 * PATIENCE)
     return {f"Launcher, {which}: from Return to the program": begun, f"Launcher, {which}: from Return to the window": shown}
-
-
-def waiting(machine):
-    """What a terminal costs that waits unseen, in MB, and how fast the next window opens from it."""
-    machine.run(f"{SESSION} systemd-run --user --quiet --unit=beonux-waiting-terminal kitty -1 --start-as=hidden")
-    time.sleep(5 * PATIENCE)
-    group = f"$({SESSION} systemctl --user show -P ControlGroup beonux-waiting-terminal)"
-    pids = f"cat /sys/fs/cgroup{group}/cgroup.procs"
-    memory = machine.run(f"for p in $({pids}); do sed -n 's/^Pss: *//p' /proc/$p/smaps_rollup; done")
-    cost = sum(int(line.split()[0]) for line in memory.splitlines()) / 1024
-    return {"MB of a terminal that waits unseen": cost, f"{WAITS}, opened": app_time(machine, WAITS), f"{WAITS}, opened again": app_time(machine, WAITS)}
 
 
 def one_start(machine, first):
@@ -122,7 +108,7 @@ def one_start(machine, first):
     for name in APPS:
         times[f"{name}, opened"] = app_time(machine, name)
         times[f"{name}, opened again"] = app_time(machine, name)
-    return times | waiting(machine)
+    return times
 
 
 def table(starts):

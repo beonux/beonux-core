@@ -1,5 +1,5 @@
 [Unit]
-Description=Seed default Beonux niri, dms, kitty, starship, fontconfig, and mise configuration on first login
+Description=Seed default Beonux niri, dms, starship, fontconfig, and mise configuration on first login
 Before=dms.service graphical-session.target
 # The login screen runs as a system account without a home folder.
 ConditionUser=!@system

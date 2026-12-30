@@ -23,8 +23,8 @@ def tell(machine, *words):
 def expect_editor(machine):
     """Undo undoes and Save saves in the editor that the launcher opens. Undo once stopped it for good."""
     machine.run(f"echo one | runuser -u beonux -- tee {NOTE}")
-    machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host kitty --class kitty-editor -e nvim {NOTE}")
-    machine.wait_for("the editor", f"{SESSION} niri msg --json windows | grep -q '\"kitty-editor\"'", 30)
+    machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host beonux-terminal --class org.beonux.Editor -e nvim {NOTE}")
+    machine.wait_for("the editor", f"{SESSION} niri msg --json windows | grep -q '\"org.beonux.Editor\"'", 30)
     time.sleep(2 * PATIENCE)
     for keys, text in ((("i", "x", "s"), "xone"), (("z", "s"), "one")):
         for key in keys:
@@ -37,7 +37,7 @@ def expect_editor(machine):
     machine.wait_for("the copied text", f"{SESSION} wl-paste --no-newline | grep -qx one", 10)
     machine.screenshot("editor")
     machine.run(f"pkill -x nvim && rm {NOTE}")
-    machine.wait_for("the end of the editor", silent_on(f"{SESSION} niri msg --json windows", '"kitty-editor"'), 10)
+    machine.wait_for("the end of the editor", silent_on(f"{SESSION} niri msg --json windows", '"org.beonux.Editor"'), 10)
 
 
 def places(machine):
@@ -149,8 +149,8 @@ def expect_screens(machine):
         raise Failure(f"The computer has two screens, and the window manager {sorted(found)}")
     for number, screen in enumerate((FIRST, FIRST, SECOND, SECOND), 1):
         tell(machine, "action focus-monitor", screen)
-        machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host kitty --class screen{number}")
-        machine.wait_for(f"window {number}", f"{SESSION} niri msg --json windows | grep -q '\"screen{number}\"'", 30)
+        machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host beonux-terminal --class org.beonux.Screen{number}")
+        machine.wait_for(f"window {number}", f"{SESSION} niri msg --json windows | grep -q '\"org.beonux.Screen{number}\"'", 30)
         time.sleep(PATIENCE)
     if [place[0] for _, place in sorted(places(machine).items())] != [FIRST, FIRST, SECOND, SECOND]:
         raise Failure(f"A window opens on the screen in use, but they are at {places(machine)}")

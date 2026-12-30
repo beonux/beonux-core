@@ -56,9 +56,7 @@ required_files=(
     "mkosi.extra/etc/nftables.conf"
     "mkosi.extra/etc/ntpd-rs/ntp.toml"
     "mkosi.extra/usr/share/beonux/niri/config.kdl"
-    "mkosi.extra/usr/share/beonux/kitty/kitty.conf"
     "mkosi.extra/usr/share/beonux/yazi/theme.toml"
-    "mkosi.extra/usr/share/beonux/theme/kitty-beonux.conf"
     "mkosi.extra/usr/share/beonux/theme/starship.toml"
     "mkosi.extra/usr/share/beonux/mise/config.toml"
     "packages/beonux-ctl/PKGBUILD"
@@ -78,7 +76,7 @@ grep -q "ntpd-rs" mkosi.conf
 grep -q "uutils-coreutils" mkosi.conf
 grep -q "mise" mkosi.conf.d/x86-64.conf
 grep -q "chezmoi" mkosi.conf
-grep -q "kitty" mkosi.conf
+grep -q "beonux-terminal" mkosi.conf
 grep -q "amd_pstate=active" mkosi.conf.d/x86-64.conf
 grep -q "apparmor=1" mkosi.conf
 grep -q "lockdown=integrity" mkosi.conf

@@ -5,8 +5,8 @@ x-scheme-handler/https=com.google.Chrome.desktop;google-chrome.desktop;
 x-scheme-handler/about=com.google.Chrome.desktop;google-chrome.desktop;
 application/xhtml+xml=com.google.Chrome.desktop;google-chrome.desktop;
 
-x-scheme-handler/terminal=kitty.desktop;
-application/x-terminal-emulator=kitty.desktop;
+x-scheme-handler/terminal=org.beonux.Terminal.desktop;
+application/x-terminal-emulator=org.beonux.Terminal.desktop;
 
 text/calendar=org.beonux.Calendar.desktop;
 application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;ai.storyteller.pdfcraft.nightly.desktop;pdfcraft.desktop;

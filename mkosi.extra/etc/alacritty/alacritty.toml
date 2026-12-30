@@ -1,5 +1,5 @@
 # Alacritty reads this until a person has a file of their own in ~/.config/alacritty/alacritty.toml.
-# The colours are those of Terminal, kept in /usr/share/beonux/theme/kitty-beonux.conf.
+# The colours of Beonux in the dark. Each can be read on its ground with 7 to 1.
 [window]
 # Without this the ring around a window covers the first letters.
 padding = { x = 13, y = 13 }

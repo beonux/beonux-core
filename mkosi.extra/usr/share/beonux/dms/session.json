@@ -11,7 +11,7 @@
     "dock": [
       "org.gnome.Nautilus",
       "org.beonux.Browser",
-      "kitty",
+      "org.beonux.Terminal",
       "io.github.kolunmi.Bazaar",
       "org.beonux.Settings"
     ]

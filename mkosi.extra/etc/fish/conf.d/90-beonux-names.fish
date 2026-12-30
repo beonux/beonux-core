@@ -2,7 +2,7 @@
 # originals. bash and zsh have the same in /etc/profile.d/90-beonux-rust-userland.sh.
 set -gx EDITOR nvim
 set -gx VISUAL nvim
-set -gx TERMINAL kitty
+set -gx TERMINAL beonux-terminal
 # bat writes the text and leaves; it opens no page of its own.
 set -gx BAT_PAGING never
 

@@ -188,7 +188,7 @@ def plan(machine, words):
 
 def terminal(machine, words):
     """The terminal, after one command that anybody can read."""
-    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host beonux-terminal")
     wait_for_windows(machine, 1, "The terminal")
     time.sleep(3 * PATIENCE)
     machine.type(f"ls {words.folder}")

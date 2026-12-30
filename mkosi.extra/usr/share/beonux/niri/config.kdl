@@ -1,5 +1,5 @@
 // Beonux default niri configuration
-// Paired with dux-shell (dms) and kitty terminal
+// Paired with dux-shell (dms) and beonux-terminal
 
 input {
     keyboard {
@@ -74,7 +74,7 @@ overview {
 }
 
 window-rule {
-    match app-id="^kitty$"
+    match app-id="^org\\.beonux\\.Terminal$"
     opacity 0.88
     background-effect {
         blur true
@@ -131,7 +131,7 @@ environment {
     MOZ_ENABLE_WAYLAND "1"
     QT_QPA_PLATFORM "wayland"
     SDL_VIDEODRIVER "wayland"
-    TERMINAL "kitty"
+    TERMINAL "beonux-terminal"
     EDITOR "nvim"
     VISUAL "nvim"
 }
@@ -150,7 +150,7 @@ gestures {
 binds {
     // Super alone is for apps, as Command is on a Mac. These few are the desktop's.
     Mod+Space repeat=false types-into=true hotkey-overlay-title="Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
-    Mod+Return repeat=false hotkey-overlay-title="Terminal" { spawn "kitty"; }
+    Mod+Return repeat=false hotkey-overlay-title="Terminal" { spawn "beonux-terminal"; }
     Mod+Tab repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
     Mod+Q repeat=false hotkey-overlay-title="Close the window" { close-window; }
     Mod+M repeat=false hotkey-overlay-title="Put the window into the dock" { minimize-window; }
@@ -219,7 +219,7 @@ binds {
     Mod+Alt+Ctrl+9 hotkey-overlay-title="Take the window to workspace 9" { move-column-to-workspace 9; }
 
     // The desktop's own places.
-    Mod+Alt+T repeat=false hotkey-overlay-title="Terminal" { spawn "kitty"; }
+    Mod+Alt+T repeat=false hotkey-overlay-title="Terminal" { spawn "beonux-terminal"; }
     Mod+Alt+E repeat=false hotkey-overlay-title="Files" { spawn "nautilus" "--new-window"; }
     Mod+Alt+V repeat=false hotkey-overlay-title="Clipboard" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
     Mod+Alt+I repeat=false hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "call" "notifications" "toggle"; }

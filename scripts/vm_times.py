@@ -55,11 +55,11 @@ def sign_in(machine, password):
 
 def open_app(machine):
     """Open the terminal from the launcher with the keyboard, and note the time from Return to its window."""
-    asked = f"{SESSION} niri msg --json windows | grep -q '\"kitty\"'"
+    asked = f"{SESSION} niri msg --json windows | grep -q '\"org.beonux.Terminal\"'"
     machine.run(f"! {asked}")
     machine.press("meta_l", "spc")
     time.sleep(2 * PATIENCE)
-    machine.type("kitty")
+    machine.type("terminal")
     begin = time.monotonic()
     until(machine, asked, 30)
     return note(machine, "from Return in the launcher to the window of an app", begin)

@@ -37,7 +37,7 @@ if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
     sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Icon=.*/Icon=beonux-updates/' \
         -e 's/^Name=.*/Name=Software Update\nName[fr]=Mise à jour logicielle/' \
         -e 's/^Comment=.*/Comment=Keep Beonux up to date\nComment[fr]=Garder Beonux à jour/' \
-        -e 's|^Exec=.*|Exec=kitty -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
+        -e 's|^Exec=.*|Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
 fi
 
 # 3b. The image ships no account and a locked root. The first account is made
@@ -70,7 +70,7 @@ systemctl --root="${ROOT}" enable \
     ananicy-cpp.service \
     systemd-repart.service
 
-for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/bin/beonux-{calculator,calendar} usr/bin/beonux-preview usr/libexec/beonux-preview-reader usr/bin/beonux-video usr/lib/beonux-video/beonux-video-decoder usr/bin/beonux-music usr/lib/beonux-music/beonux-music-decoder usr/lib/beonux-music/beonux-music-reader usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
+for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/bin/beonux-{calculator,calendar,terminal} usr/lib/beonux-terminal/beonux-terminal-start usr/bin/beonux-preview usr/libexec/beonux-preview-reader usr/bin/beonux-video usr/lib/beonux-video/beonux-video-decoder usr/bin/beonux-music usr/lib/beonux-music/beonux-music-decoder usr/lib/beonux-music/beonux-music-reader usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
     usr/lib/beonux-shell/{shell.qml,DCommon/Widgets/Symbols.js,PLUGINS/BeonuxAI/plugin.json} \
     usr/share/icons/{beonux,beonux-dark}/index.theme; do
     test -s "${ROOT}/$file" || { echo "Missing desktop component: $file" >&2; exit 1; }
@@ -139,10 +139,6 @@ done
 
 # 7c. Every app that the launcher shows is in our words and on our tile. Another
 # company's logo goes on the tile unchanged.
-if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
-    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Name=kitty$/Name=Terminal/' \
-        -e 's/^Comment=.*/Comment=Type commands\nComment[fr]=Saisir des commandes/' "${ROOT}/usr/share/applications/kitty.desktop"
-fi
 if [ -f "${ROOT}/usr/share/applications/Alacritty.desktop" ]; then
     sed -i -e 's/^Comment=.*/Comment=Another terminal, with fewer functions\nComment[fr]=Un autre terminal, avec moins de fonctions/' \
         "${ROOT}/usr/share/applications/Alacritty.desktop"

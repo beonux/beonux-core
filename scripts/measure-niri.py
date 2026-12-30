@@ -22,7 +22,7 @@ from pathlib import Path
 TRACE = Path("/sys/kernel/tracing")
 # The command that shows a finished picture: VIRTIO_GPU_CMD_RESOURCE_FLUSH.
 FLUSH = re.compile(r" (\d+\.\d+): virtio_gpu_cmd_queue: .*type=0x104 ")
-TEST_WINDOW = ("kitty", "--single-instance", "-o", "cursor_blink_interval=0", "-o", "confirm_os_window_close=0")
+TEST_WINDOW = ("beonux-terminal",)
 MEMORY = {"": "Rss", "_written": "Private_Dirty"}
 SETTLE, WATCH = 0.7, 0.9
 
