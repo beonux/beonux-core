@@ -12,10 +12,10 @@ ASK = ("for p in /proc/[0-9]*; do n=$(tr '\\0' ' ' < $p/cmdline 2>/dev/null); s=
        "[[ -z $n || -z $s ]] || echo ${s% kB} ${n%% *}; done 2>/dev/null; "
        "sed -nE 's/^(Shmem|Slab|KernelStack|PageTables|Zswap|Percpu): *([0-9]+) kB/\\2 kernel:\\1/p' /proc/meminfo")
 SHOWN = 25
-# What fills the desktop and the kernel's part: for each process of the shell its command and the kinds of its memory, then
+# What fills the desktop and the kernel's part: for the window manager and each process of the shell its command and the kinds of its memory, then
 # the kernel's largest stores, the files that live in memory, and how many pages the kernel keeps free (one is 4 KiB).
-INSIDE = ("for p in $(pgrep -f '^([^ ]*/)?dms( |$)'); do echo \"== $(tr '\\0' ' ' < /proc/$p/cmdline)\"; "
-          "grep -E '^(Pss|Pss_Anon|Pss_File|Pss_Shmem|Private_Dirty):' /proc/$p/smaps_rollup; "
+INSIDE = ("for p in $(pgrep -f '^([^ ]*/)?(dms|makiniri)( |$)'); do echo \"== $(tr '\\0' ' ' < /proc/$p/cmdline)\"; "
+          "grep -E '^(Rss|Private_Clean|Pss|Pss_Anon|Pss_File|Pss_Shmem|Private_Dirty):' /proc/$p/smaps_rollup; "
           "awk '/^[0-9a-f]+-[0-9a-f]+ /{n=$6; if (n == \"\") n=\"[anon]\"} /^Pss:/{s[n]+=$2} END{for (n in s) print s[n], n}' /proc/$p/smaps "
           "| sort -rn | sed -n 1,20p; done; echo '== kernel'; slabtop -o -s c | sed -n 1,20p; "
           "grep -E '^(SReclaimable|SUnreclaim|Shmem|KReclaimable|MemFree|MemAvailable):' /proc/meminfo; "

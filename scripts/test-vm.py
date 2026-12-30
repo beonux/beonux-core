@@ -204,7 +204,6 @@ def case_signin(machine, _release):
     machine.picture("desktop")
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
-    expect_closed_files(machine)
     machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u greeter)", "(beonux-seed-config|podman).*Failed"))
     # Without containers Podman does nothing. At sign-out it could keep the session open.
     machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep -v 'unmet condition'", "podman"))
@@ -212,6 +211,8 @@ def case_signin(machine, _release):
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
     report_memory(machine)
+    # It reads the name of every file, and the kernel remembers them: 66 MB. So it comes after the measurement.
+    expect_closed_files(machine)
     # Whoever is signed in may look for updates. Ask from the account's own services, where the shell runs: a plain
     # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
     answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "

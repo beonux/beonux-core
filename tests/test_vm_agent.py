@@ -38,7 +38,7 @@ class Computer(Guest):
     def last_word(self, command):
         """Whether this is what the agent heard. The silence after a stop ends once it was noticed."""
         heard = command.endswith(f" {self.heard}")
-        if heard and self.heard == "refused":
+        if heard and self.heard in ("refused", "terminal_typed"):
             self.hear("asking")
         return 0 if heard else (1, "")
 
@@ -48,7 +48,8 @@ class Computer(Guest):
 
     def press(self, *keys, **_):
         """The answers of the person."""
-        words = AFTER | ({("ret",): "off_limits_typed"} if "agent-gone" in self.shots else {})
+        later = "wrote" if "agent-question-terminal" in self.shots else "terminal_typed"
+        words = AFTER | ({("ret",): later} if "agent-gone" in self.shots else {})
         self.hear(words.get(keys, self.heard))
 
 
@@ -68,13 +69,13 @@ class TestAgent(WithGuest):
         """With a picture of each step, and what the agent saw."""
         computer = self.computer()
         vm_agent.expect_agent(computer)
-        self.assertLessEqual({"agent-question", "agent-sees", "agent-waits", "agent-gone", "agent-question-use", "agent-typed"}, set(computer.shots))
+        self.assertLessEqual({"agent-question", "agent-sees", "agent-waits", "agent-gone", "agent-question-use", "agent-typed", "agent-question-terminal", "agent-terminal"}, set(computer.shots))
         self.assertEqual((computer.results / "agent-saw.png").read_bytes(), b"a picture")
 
     def test_each_fault_of_an_agent_is_told(self):
         """With the step that did not come."""
         for word, told in (("off", "may not ask"), ("asking", "waits for an answer"), ("sees", "sees the desktop"),
-                           ("paused", "waits after a key"), ("stopped", "end of the agent"), ("refused", "silence after a stop"), ("off_limits_typed", "not in a terminal")):
+                           ("paused", "waits after a key"), ("stopped", "end of the agent"), ("refused", "silence after a stop"), ("terminal_typed", "not in a terminal"), ("wrote", "terminal it was allowed")):
             with self.subTest(word), self.assertRaisesRegex(Failure, told):
                 vm_agent.expect_agent(self.computer(deaf=word))
 

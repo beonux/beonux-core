@@ -10,7 +10,7 @@ depends=('polkit' 'systemd')
 makedepends=('cargo' 'git')
 # The program is stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_passkey=89fa5ac4fb3cb61e6a7f88cb724980b6dc1b9f6d
+_passkey=77e50e4a830afc0e43fe718cbe7356a75a1c32ae
 source=("passkey::git+https://github.com/beonux/beonux-passkey.git#commit=${_passkey}")
 sha256sums=('SKIP')
 

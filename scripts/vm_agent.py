@@ -9,7 +9,9 @@ from vm_times import SESSION
 
 ALLOWED = "/home/beonux/.config/niri/beonux/agents.kdl"
 HEARD, SEEN = "/home/beonux/agent-heard", "/home/beonux/agent-saw.png"
-FILES = "org.gnome.Nautilus"
+FILES, TERMINAL = "org.gnome.Nautilus", "org.beonux.Terminal.Screen1"
+# The file that the agent makes with a command.
+NOTE = "agent-was-here"
 # How an agent talks to the window manager.
 TALK = """
 import json, os, shutil, socket, time
@@ -37,7 +39,8 @@ with open("{HEARD}", "w", buffering=1) as heard:
         print(word(said, "sees"), file=heard)
         time.sleep(0.5)
 """
-# It asks to click and type too, until it may, tries a terminal, and writes a word in Files. Then it waits, so that a picture shows it.
+# It asks to click and type too, until it may, tries a terminal, and writes a word in Files. Then it asks for that terminal, writes a
+# command there, and waits, so that a picture shows it.
 HAND = TALK + f"""
 with open("{HEARD}", "w", buffering=1) as heard:
     while "Ok" not in (said := ask({{"Ask": {{"name": "Test Agent", "use": True}}}})):
@@ -47,10 +50,17 @@ with open("{HEARD}", "w", buffering=1) as heard:
         print(word(said, ""), file=heard)
         time.sleep(0.5)
     ids = {{window["app_id"]: window["id"] for window in said["Ok"]["Windows"]}}
-    closed = word(ask({{"Focus": {{"window": ids["screen1"]}}}}), "open")
+    terminal = {{"window": ids["{TERMINAL}"]}}
+    closed = word(ask({{"Focus": terminal}}), "open")
     ask({{"Focus": {{"window": ids["{FILES}"]}}}})
     typed = word(ask({{"Type": {{"text": "Doc"}}}}), "typed")
     print(closed + "_" + typed, file=heard)
+    time.sleep(5)
+    while "Ok" not in (said := ask({{"Terminal": terminal}})):
+        print(word(said, ""), file=heard)
+        time.sleep(0.5)
+    ask({{"Focus": terminal}})
+    print(word(ask({{"Type": {{"text": "touch {NOTE}\\n"}}}}), "wrote"), file=heard)
     time.sleep(60)
 """
 
@@ -91,7 +101,7 @@ def start_agent(machine, text=AGENT):
 
 
 def expect_hand(machine):
-    """One that may click and type too writes in Files, and a terminal stays closed to it."""
+    """One that may click and type too writes in Files. A terminal stays closed to it until the person allows that window."""
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host nautilus --new-window")
     machine.wait_for("the window of Files", f"{WINDOWS} | grep -q {FILES}", 30)
     start_agent(machine, HAND)
@@ -104,9 +114,18 @@ def expect_hand(machine):
     machine.press("tab")
     time.sleep(PATIENCE)
     machine.press("ret")
-    expect_heard(machine, "off_limits_typed", "an agent that writes in Files, and not in a terminal")
-    time.sleep(2 * PATIENCE)
+    expect_heard(machine, "terminal_typed", "an agent that writes in Files, and not in a terminal")
     machine.screenshot("agent-typed")
+    expect_heard(machine, "asking", "the agent that asks for a terminal")
+    time.sleep(2 * PATIENCE)
+    machine.picture("agent-question-terminal")
+    machine.run(f"test ! -e /home/beonux/{NOTE}")
+    machine.press("tab")
+    time.sleep(PATIENCE)
+    machine.press("ret")
+    expect_heard(machine, "wrote", "an agent that writes in the terminal it was allowed")
+    machine.wait_for("the file that its command makes", f"rm /home/beonux/{NOTE}", 15)
+    machine.screenshot("agent-terminal")
     machine.run(f"{SESSION} systemctl --user stop test-agent")
     machine.press("ctrl", "w")
 
