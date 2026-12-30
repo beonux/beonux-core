@@ -1,0 +1,4 @@
+=value
+ KEY=1
+A-B=2
+ID==

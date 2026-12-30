@@ -36,6 +36,17 @@ class TestSecurityFuzzAndLean(unittest.TestCase):
         for wf in ("cflite-pr.yml", "cflite-batch.yml"):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, ".github/workflows", wf)))
 
+    def test_every_fuzz_target_is_replayed(self):
+        """Its property is one that cargo test holds against the kept inputs too, and no target stands beside the list."""
+        replays = "".join(path.read_text(encoding="utf-8") for path in Path(ROOT).glob("cli/*/tests/replay.rs"))
+        targets = sorted(path.stem for path in Path(ROOT, "fuzz/fuzz_targets").glob("*.rs"))
+        self.assertEqual(targets, sorted(EXPECTED_FUZZ_TARGETS))
+        for target in targets:
+            name = target.removeprefix("fuzz_")
+            with self.subTest(target=target):
+                self.assertIn(f'replay("{name}", {name}::holds)', replays)
+                self.assertIn(f'"../properties/{name}.rs"', Path(ROOT, "fuzz/fuzz_targets", f"{target}.rs").read_text(encoding="utf-8"))
+
     def test_every_lean_proof_is_finished(self):
         """Verify Lean 4 project structure, >= 20 proven theorems, zero sorry/axiom, and CI."""
         with open(os.path.join(ROOT, "proofs/lean-toolchain"), encoding="utf-8") as f:

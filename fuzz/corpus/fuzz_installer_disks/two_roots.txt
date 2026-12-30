@@ -1,0 +1,2 @@
+/dev/sda1 : start=1, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=1
+/dev/sda2 : start=2, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2

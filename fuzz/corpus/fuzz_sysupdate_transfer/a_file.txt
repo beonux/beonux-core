@@ -1,0 +1,7 @@
+[Source]
+Type=url-file
+MatchPattern=beonux_@v.efi
+[Target]
+Type=regular-file
+Path=/EFI/Linux
+InstancesMax=2

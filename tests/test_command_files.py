@@ -23,7 +23,7 @@ Options:
   --fast               Do not wait
 """
 TARGETS = ("help", "check", "test", "coverage", "rustdoc", "bench", "docs", "build", "build-dux-greeter", "test-vm", "clean", "lean",
-           "telemetry", "sbom", "release-image", "release-bundle", "install", "uninstall")
+           "telemetry", "sbom", "release-image", "release-bundle", "install", "uninstall", "fuzz-replay")
 
 
 class CommandFileTests(unittest.TestCase):
