@@ -98,6 +98,14 @@ class VideoTests(unittest.TestCase):
             self.assertIn(f"\n    {part}\n", parts)
         self.assertRegex((ROOT / "packages/beonux-video/PKGBUILD").read_text(encoding="utf-8"), r"(?m)^_video=[0-9a-f]{40}$")
 
+    def test_films_as_letters_stay_out(self):
+        """Two parts of gst-plugins-good draw a film as letters. Their libraries need pcre, which nobody maintains since 2021."""
+        recipe = (ROOT / "packages/beonux-video/PKGBUILD").read_text(encoding="utf-8")
+        self.assertIn("\nprovides=('aalib' 'libcaca')\n", recipe)
+        mkosi = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
+        for plugin in ("libgstaasink.so", "libgstcacasink.so"):
+            self.assertIn(f"\n    /usr/lib/gstreamer-1.0/{plugin}\n", mkosi)
+
 
 if __name__ == "__main__":
     unittest.main()

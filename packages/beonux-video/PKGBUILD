@@ -7,6 +7,9 @@ arch=('x86_64')
 url="https://github.com/beonux/beonux-video"
 license=('MIT OR Apache-2.0')
 depends=('gst-libav' 'gst-plugin-dav1d' 'gst-plugin-va' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'gtk4')
+# gst-plugins-good asks for these two only to draw a film as letters in a terminal. They bring slang, and that brings the old
+# pcre, which nobody maintains since 2021. With this line pacman leaves all of them out; mkosi.conf removes the two plugins.
+provides=('aalib' 'libcaca')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
