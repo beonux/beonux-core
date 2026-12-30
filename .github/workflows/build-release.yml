@@ -109,7 +109,7 @@ jobs:
           manifests=(*.manifest)
           [[ ${#manifests[@]} -eq 1 ]]
           stem="${manifests[0]%.manifest}"
-          python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json"
+          python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json" ../mkosi.cache ../mkosi.localrepo
           rm packages.json
           test -s "$stem.raw.zst"
           test -s "$stem.efi"
@@ -119,6 +119,7 @@ jobs:
           sfdisk --json "$disk" > "$stem.gpt.json"
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py "$stem.efi"
+          python3 ../scripts/check-budgets.py image .
           sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
           sha256sum -c SHA256SUMS
           {
@@ -285,7 +286,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for name in seen test-signin; do
+          for name in seen test-signin test-starts; do
             gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$RUNNER_TEMP/$name"
           done
           mkdir "$RUNNER_TEMP/usr"
@@ -297,6 +298,11 @@ jobs:
           python3 scripts/image-facts.py "$RUNNER_TEMP/usr" facts.lean "run $GITHUB_RUN_NUMBER, $GITHUB_SHA" --screen "$RUNNER_TEMP/screen" \
             --pages "$RUNNER_TEMP/test-signin/settings-pages" --window "$RUNNER_TEMP/test-signin/settings-size"
           cat facts.lean
+
+      - name: Hold memory and times to their limits
+        run: |
+          python3 scripts/check-budgets.py desktop "$RUNNER_TEMP/test-signin"
+          python3 scripts/check-budgets.py starts "$RUNNER_TEMP/test-starts"
 
       - name: Install Lean
         uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0

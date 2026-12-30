@@ -26,7 +26,7 @@ sudo "$mkosi" --profile="$profile" --image-version="$version" --output-directory
 stem="${id}_${version}"
 sudo chown -R "$(id -u):$(id -g)" "$out"
 cp "$root/mkosi.extra/usr/share/beonux/keys/update-key.pem" "$out/"
-python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/packages.json" "$out/$stem.cdx.json"
+python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/packages.json" "$out/$stem.cdx.json" "$root/mkosi.cache" "$root/mkosi.localrepo"
 rm "$out/packages.json"
 disk="$stage/disk.raw"
 zstd -q -d --sparse "$out/$stem.raw.zst" -o "$disk"
