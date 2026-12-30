@@ -75,7 +75,7 @@ Before anyone signs in, the computer asks for the time and nothing else. With th
 
 ## Updates, and the way back
 
-The disk has two sets of partitions for `/usr`, its hash and its signature. An update writes the set that is not in use and then adds a boot file ([`sysupdate.d`](../mkosi.extra/usr/lib/sysupdate.d/)). It starts only when a person asks for it, and needs two signatures: OpenPGP and ML-DSA-65.
+The disk has two sets of partitions for `/usr`, its hash and its signature. An update writes the set that is not in use and then adds a boot file ([`sysupdate.d`](../mkosi.extra/usr/lib/sysupdate.d/)). It starts only when a person asks for it, and needs two signatures: OpenPGP and ML-DSA-87.
 
 A new version is on trial. The [health service](../mkosi.extra/usr/lib/systemd/system/beonux-health.service) approves it when the sign-in screen has run for ten seconds and no service has failed. After three starts that fail, the computer starts the version before, names the one that failed and does not offer it again.
 

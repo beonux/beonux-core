@@ -7,7 +7,7 @@ import base64
 
 from vm_machine import Failure
 
-TRUST = ("cd /run && umask 077 && openssl genpkey -algorithm ML-DSA-65 -out second-{0} 2>/dev/null && mkdir -p /etc/beonux && "
+TRUST = ("cd /run && umask 077 && openssl genpkey -algorithm ML-DSA-87 -out second-{0} 2>/dev/null && mkdir -p /etc/beonux && "
          "openssl pkey -in second-{0} -pubout -out /etc/beonux/update-key.pem")
 SIGN = ("cd /run && echo {1} | base64 -d > second-list && openssl pkeyutl -sign -inkey second-{0} -rawin -in second-list "
         "-pkeyopt context-string:beonux-update -out second-signature && base64 -w0 second-signature")

@@ -308,6 +308,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D169 | The screen stays awake while a film runs, and the cup in the bar shows it | 2026-12-29 | P1.37 |
 | D170 | The window of a film takes the shape of the film | 2026-12-29 | P1.37 |
 | D171 | Sebastien Rousseau is named as responsible in the Privacy Policy, with beonux.com/contact; the launch schedule leaves the website | 2026-12-29 | P1.46 |
+| D172 | Agents that see, click and type are in 0.0.1, off until a person switches them on | 2026-12-30 | P1.48 |
+| D173 | The two keys for updates get the strongest settings: ML-DSA-87 beside Ed25519, one password of at least 20 characters. The owner: "I want to make sure that key is pQC ideally or extremly secure" | 2026-12-30 | P0.7, P1.44 |
+| D174 | A check of our own for tests that were lost, skipped or silenced, instead of Skylos: a public repository `sebastienrousseau/nulskip`, without other packages | 2026-12-30 | P1.18 |
 
 ## 3. Snapshot
 
@@ -2462,7 +2465,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F383, P0.24, P1.35 to P1.50 and D58 to D171; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F383, P0.24, P1.35 to P1.50 and D58 to D174; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

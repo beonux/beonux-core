@@ -13,8 +13,8 @@ case "$profile" in x86-64-v3) id=beonux-v3 ;; znver4) id=beonux-znver4 ;; *) ech
 : "${BEONUX_RELEASE_FINGERPRINT:?set the approved OpenPGP primary fingerprint}"
 : "${BEONUX_UPDATE_PUBLIC_KEY:?set the path of the public key for the second signature}"
 kind=$(openssl pkey -pubin -in "$BEONUX_UPDATE_PUBLIC_KEY" -noout -text)
-[[ "$kind" == "ML-DSA-65 Public-Key:"* ]] ||
-    { echo "The key for the second signature is not a public ML-DSA-65 key." >&2; exit 1; }
+[[ "$kind" == "ML-DSA-87 Public-Key:"* ]] ||
+    { echo "The key for the second signature is not a public ML-DSA-87 key." >&2; exit 1; }
 fingerprint=${BEONUX_RELEASE_FINGERPRINT^^}
 [[ "$fingerprint" =~ ^([0-9A-F]{40}|[0-9A-F]{64})$ ]]
 mkdir -p "$out"
