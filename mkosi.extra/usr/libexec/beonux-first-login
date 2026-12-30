@@ -48,6 +48,9 @@ done
 [ -f "${HOME}/.config/mise/config.toml" ] || \
     install -Dm0644 /usr/share/beonux/mise/config.toml "${HOME}/.config/mise/config.toml"
 
+[ -f "${HOME}/.config/tealdeer/config.toml" ] || \
+    install -Dm0644 /usr/share/beonux/tealdeer/config.toml "${HOME}/.config/tealdeer/config.toml"
+
 [ -f "${HOME}/.config/fontconfig/conf.d/60-beonux.conf" ] || \
     install -Dm0644 /etc/fonts/conf.d/60-beonux.conf "${HOME}/.config/fontconfig/conf.d/60-beonux.conf"
 
@@ -85,10 +88,11 @@ if { [ "${BEONUX_INSTALL_DEFAULT_FLATPAKS:-0}" = "1" ] || [ -f "${HOME}/.config/
     && command -v flatpak >/dev/null 2>&1 \
     && curl -sf --max-time 3 https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1; then
     (
-        flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+        # The image has Flathub for everybody. A second one of the person's own would leave every later install without
+        # an answer to which of the two is meant.
         for app_id in com.google.Chrome; do
             if ! flatpak info "$app_id" >/dev/null 2>&1; then
-                flatpak install --user -y --noninteractive flathub "$app_id" || true
+                flatpak install --system -y --noninteractive flathub "$app_id" || true
             fi
         done
     ) >/dev/null 2>&1 &

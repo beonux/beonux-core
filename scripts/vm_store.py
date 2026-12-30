@@ -50,7 +50,7 @@ def store(machine, _release):
     if "flathub" not in shops:
         raise Failure("The store has no shop: Flathub is not set up")
     begin = time.monotonic()
-    machine.run(f"{SESSION} flatpak install --noninteractive -y flathub {APP}", 900)
+    machine.run(f"{SESSION} flatpak install --system --noninteractive -y flathub {APP}", 900)
     note(machine, f"to install {APP} with everything it needs", begin)
     keep(machine, "store-apps", f"{SESSION} flatpak list --columns=application,version,size")
     open_entry(machine, f"{MENU}/{APP}.desktop", APP)

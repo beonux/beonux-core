@@ -62,6 +62,8 @@ command -q nvim; and alias vim nvim; and alias vi nvim
 command -q yazi; and alias fm yazi
 command -q lazygit; and alias lg lazygit
 command -q tldr; and alias help tldr
+# The image has no manuals. A person who adds them gets them.
+command -q tldr; and not command -q man; and alias man tldr
 
 command -q mise; and mise activate fish | source
 command -q atuin; and atuin init fish | source

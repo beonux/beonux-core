@@ -57,6 +57,8 @@ case "$-" in
         command -v yazi >/dev/null 2>&1 && alias fm='yazi'
         command -v lazygit >/dev/null 2>&1 && alias lg='lazygit'
         command -v tldr >/dev/null 2>&1 && alias help='tldr'
+        # The image has no manuals. A person who adds them gets them.
+        command -v tldr >/dev/null 2>&1 && ! command -v man >/dev/null 2>&1 && alias man='tldr'
 
         if [ -n "${BASH_VERSION:-}" ]; then
             command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"

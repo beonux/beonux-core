@@ -120,6 +120,11 @@ IMAGE_VERSION="${IMAGE_VERSION:-0.0.1}"
 LOGO=distributor-logo-symbolic
 EOF
 
+# A terminal starts a bash that reads neither /etc/profile nor its folder, and Arch's file for a new person would
+# take "ls" and "grep" back to the old programs.
+echo 'shopt -q login_shell || . /etc/profile.d/90-beonux-rust-userland.sh' >>"${ROOT}/etc/bash.bashrc"
+sed -i -E '/^alias (ls|grep)=/d' "${ROOT}/etc/skel/.bashrc"
+
 # 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
 # packages, no test tools of hwloc and v4l-utils among the apps, and not the
 # web page of CUPS: System Settings has the printers. bottom answers to "top" in

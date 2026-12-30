@@ -3,6 +3,7 @@
 command with options runs the program that it names.
 """
 
+import os
 import pathlib
 import shutil
 import subprocess
@@ -68,6 +69,7 @@ class TerminalCommandTests(unittest.TestCase):
             "top -b -n 1": "top -b -n 1",
             "htop": "btm",
             "help tar": "tldr tar",
+            "man tar": "tldr tar",
             "sed s/a/b/ notes": "sed s/a/b/ notes",
         }
         for shell in HERE:
@@ -95,6 +97,33 @@ class TerminalCommandTests(unittest.TestCase):
         for shell in HERE:
             with self.subTest(shell=shell):
                 self.assertEqual(self.answers(shell, ["ls", "cat notes", "grep word"]), ["ls", "cat notes", "rg word"])
+
+    def test_the_manuals_of_a_person_come_first(self):
+        """The image has none, so "man" shows examples until somebody adds the program."""
+        tool = self.folder / "man"
+        tool.write_text('#!/bin/sh\necho sed manual "$@"\n', encoding="utf-8")
+        tool.chmod(0o755)
+        for shell in HERE:
+            with self.subTest(shell=shell):
+                self.assertEqual(self.answers(shell, ["man tar"]), ["sed manual tar"])
+
+    def test_bash_in_a_window_has_the_names(self):
+        """Image b0b6dd3 had them only at sign-in: a window reads /etc/bash.bashrc and then the file of the person."""
+        steps = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        line = next(line for line in steps.splitlines() if "shopt -q login_shell" in line)
+        for place in ("etc/skel", "etc/profile.d"):
+            (self.folder / place).mkdir(parents=True)
+        (self.folder / "etc/skel/.bashrc").write_text("alias ls='ls --color=auto'\nalias grep='grep --color=auto'\nmine=1\n", encoding="utf-8")
+        shutil.copy(PROFILE, self.folder / "etc/profile.d")
+        clean = next(line for line in steps.splitlines() if "etc/skel/.bashrc" in line)
+        subprocess.run(["bash", "-euc", f"{line}\n{clean}"], env={**os.environ, "ROOT": str(self.folder)}, check=True)
+        person = (self.folder / "etc/skel/.bashrc").read_text(encoding="utf-8")
+        self.assertEqual(person, "mine=1\n")
+        first = (self.folder / "etc/bash.bashrc").read_text(encoding="utf-8").replace(" /etc/", f" {self.folder}/etc/")
+        lines = [f'PATH="{self.folder}"', *first.splitlines(), *person.splitlines(), "ls", "grep word", "exit"]
+        done = subprocess.run([shutil.which("bash"), "--norc", "--noprofile", "-i"], input="\n".join(lines) + "\n",
+                              capture_output=True, text=True, timeout=20, check=False)
+        self.assertEqual(plain(done.stdout), ["eza", "rg word"])
 
     def test_the_editor_is_one_that_is_there(self):
         """git and others start it by this name."""
