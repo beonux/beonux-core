@@ -61,8 +61,7 @@ class TestFonts(unittest.TestCase):
         self.assertNotRegex(patch.decode(), r"(?m)^\+.*(FontLoader|Nerd Font|Material Symbols)")
 
     def test_no_symbol_font_is_left(self):
-        """kitty's own symbol font is removed, and no terminal tool asks for its characters."""
-        self.assertIn("    /usr/lib/kitty/fonts/SymbolsNerdFontMono-Regular.ttf\n", (ROOT / "mkosi.conf").read_text(encoding="utf-8"))
+        """No app brings one of its own, and no terminal tool asks for its characters."""
         extra = ROOT / "mkosi.extra"
         fonts = {path.name for ending in ("ttf", "otf", "woff2") for path in extra.rglob(f"*.{ending}")}
         self.assertEqual({name for name in fonts if not name.lower().startswith("beonux")}, set())

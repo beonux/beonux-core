@@ -49,8 +49,6 @@ class StartTests(unittest.TestCase):
         self.assertEqual(named["systemd: loader"], ["0.51"] * 6)
         self.assertEqual(named["Preview, opened again"], ["0.25"] * 6)
         self.assertEqual(named["from the restart to the sign-in screen"][0], "")
-        self.assertEqual(named["MB of a terminal that waits unseen"], ["35.00"] * 6)
-        self.assertEqual(named["Terminal, while one waits unseen, opened"], ["0.25"] * 6)
         self.assertEqual(guest.starts, 5)
         for file in ("first-start", "last-start"):
             self.assertEqual((guest.results / file).read_text(encoding="utf-8"), "3.012s ldconfig.service\n")

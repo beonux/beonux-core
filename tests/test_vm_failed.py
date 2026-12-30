@@ -72,8 +72,8 @@ class FailedTests(unittest.TestCase):
     def test_a_program_that_crashed_is_named(self):
         """The list has its name in it."""
         vm_failed.expect_no_crash(self.guest())
-        with self.assertRaisesRegex(Failure, "SIGSEGV present /usr/bin/kitty"):
-            vm_failed.expect_no_crash(self.guest(coredumpctl=(1, "SIGSEGV present /usr/bin/kitty")))
+        with self.assertRaisesRegex(Failure, "SIGSEGV present /usr/bin/beonux-terminal"):
+            vm_failed.expect_no_crash(self.guest(coredumpctl=(1, "SIGSEGV present /usr/bin/beonux-terminal")))
 
     def test_a_list_that_misses_a_crash_proves_nothing(self):
         """The list was empty, and nobody knew whether a crash would be in it."""

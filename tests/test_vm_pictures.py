@@ -23,7 +23,7 @@ class Studio(Guest):
 
     def model(self):
         """A new window each time, and all are gone when they are closed."""
-        return ((r"gio open", lambda _: self.open_another()), (r"settings openWith| kitty$", lambda _: self.open_another()), *super().model())
+        return ((r"gio open", lambda _: self.open_another()), (r"settings openWith| beonux-terminal$", lambda _: self.open_another()), *super().model())
 
     def open_another(self):
         """One more window."""

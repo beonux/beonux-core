@@ -2,7 +2,6 @@
 import re
 import subprocess
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 
@@ -28,17 +27,6 @@ class CoreToolsTests(unittest.TestCase):
         """uutils has these too, but util-linux, procps and inetutils bring them in Arch."""
         words = set(re.search(r"_names=\((.*?)\n\)", RECIPE.read_text(encoding="utf-8"), re.DOTALL)[1].split())
         self.assertFalse(words & {"arch", "coreutils", "hostname", "kill", "more", "uptime"})
-
-    def test_both_terminals_have_the_same_colours(self):
-        """Alacritty reads its own kind of file, so the colours stand there twice."""
-        with (ROOT / "mkosi.extra/etc/alacritty/alacritty.toml").open("rb") as file:
-            theirs = tomllib.load(file)
-        lines = (ROOT / "mkosi.extra/usr/share/beonux/theme/kitty-beonux.conf").read_text(encoding="utf-8").splitlines()
-        ours = dict(line.split() for line in lines if line and not line.startswith("#"))
-        colors = theirs["colors"]
-        self.assertEqual([*colors["normal"].values(), *colors["bright"].values()], [ours[f"color{n}"] for n in range(16)])
-        self.assertEqual(colors["primary"], {name: ours[name] for name in ("foreground", "background")})
-        self.assertGreaterEqual(theirs["window"]["padding"]["x"], 13)
 
     def test_the_image_has_the_named_tools_and_not_the_refused_ones(self):
         """Ten by name. The large ones come with one click, and three were refused."""

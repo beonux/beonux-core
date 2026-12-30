@@ -5,11 +5,9 @@
 import configparser
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -201,13 +199,13 @@ class DefaultAppsTests(unittest.TestCase):
         """An app that is not installed shows as a letter."""
         session = json.loads((SHARE / "beonux/dms/session.json").read_text(encoding="utf-8"))
         pins = session["dockPins"]["dock"]
-        self.assertEqual(pins, ["org.gnome.Nautilus", "org.beonux.Browser", "kitty", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
+        self.assertEqual(pins, ["org.gnome.Nautilus", "org.beonux.Browser", "org.beonux.Terminal", "io.github.kolunmi.Bazaar", "org.beonux.Settings"])
 
     def test_dock_keeps_a_place_for_a_browser(self):
         """The order is the owner's: files, the launcher, the browser. Without a browser, the place opens the welcome."""
         settings = json.loads((SHARE / "beonux/dms/settings.json").read_text(encoding="utf-8"))
         order = settings["dockConfigs"][0]["order"]
-        self.assertEqual(order[:3], ["pin:org.gnome.Nautilus", "dock_launcher", "pin:kitty"])
+        self.assertEqual(order[:3], ["pin:org.gnome.Nautilus", "dock_launcher", "pin:org.beonux.Terminal"])
         entry = (SHARE / "applications/org.beonux.Browser.desktop").read_text(encoding="utf-8")
         self.assertIn("\nExec=dms ipc call welcome open\n", entry)
         self.assertIn("\nNoDisplay=true\n", entry)
@@ -237,12 +235,12 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertFalse({"brave-bin", "chromium", "firefox"} & packages())
 
     def test_documents_and_text_open_in_an_installed_app(self):
-        """GTK cannot start a terminal program itself, so Neovim's entry opens kitty."""
+        """GTK cannot start a terminal program itself, so Neovim's entry opens ours."""
         defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")
         self.assertIn("application/pdf=org.beonux.Preview.desktop;org.gnome.Papers.desktop;", defaults)
         self.assertIn("text/plain=org.beonux.Notepad.desktop;org.neovim.nvim.desktop;", defaults)
         entry = (SHARE / "applications/org.neovim.nvim.desktop").read_text(encoding="utf-8")
-        self.assertIn("Exec=kitty -e nvim %F", entry)
+        self.assertIn("Exec=beonux-terminal -e nvim %F", entry)
         self.assertIn("Terminal=false", entry)
         notepad = (SHARE / "applications/org.beonux.Notepad.desktop").read_text(encoding="utf-8")
         self.assertIn("Exec=dms ipc call notepad editFile %f\n", notepad)
@@ -332,22 +330,6 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
         self.assertIn("${HOME}/.zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
 
-    def test_terminal_follows_light_and_dark(self):
-        """Terminal stayed dark in light mode: nothing used the light colours."""
-        login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
-        block = login[login.index("for theme in"):login.index("\ndone", login.index("for theme in")) + 5]
-        with tempfile.TemporaryDirectory() as home:
-            folder = Path(home) / ".config/kitty"
-            folder.mkdir(parents=True)
-            (folder / "dark-theme.auto.conf").write_text("mine\n", encoding="utf-8")
-            for _ in range(2):
-                subprocess.run(["bash", "-euc", block], env={"HOME": home, "PATH": os.environ["PATH"]}, check=True)
-            self.assertEqual((folder / "dark-theme.auto.conf").read_text(encoding="utf-8"), "mine\n")
-            for name, theme in (("light", "kitty-beonux-light"), ("no-preference", "kitty-beonux-light")):
-                target = os.readlink(folder / f"{name}-theme.auto.conf")
-                self.assertEqual(target, f"/usr/share/beonux/theme/{theme}.conf")
-                self.assertTrue((ROOT / "mkosi.extra" / target[1:]).is_file())
-
     def test_software_update_opens_one_window(self):
         """Its entry named a terminal and asked for another one, so two opened."""
         postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
@@ -356,7 +338,7 @@ class DefaultAppsTests(unittest.TestCase):
         entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
         done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
         self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update", "Name[fr]=Mise à jour logicielle",
-                                                    "Exec=kitty -e /usr/local/bin/beonux-update", "Terminal=false"])
+                                                    "Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update", "Terminal=false"])
 
     def test_headings_of_a_table_can_be_read(self):
         """GTK gives them 40 per cent of the colour of text, 2.3 to 1 in light mode."""

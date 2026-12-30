@@ -287,8 +287,8 @@ def expect_keyboard(machine):
     machine.run(f"! {HELPER} keyboard german && {HELPER} keyboard ru && grep -qx XKBLAYOUT=us,ru /etc/vconsole.conf")
     machine.run(f"{HELPER} keyboard de && grep -qx XKBLAYOUT=de /etc/vconsole.conf")
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host "
-                "beonux-terminal --class org.beonux.Typed -e sh -c 'read -r keys; echo \"$keys\" > ~/typed'")
-    machine.wait_for("the window for the keys", f"{SESSION} niri msg --json windows | grep -q '\"org.beonux.Typed\"'", 30)
+                "beonux-terminal --class org.beonux.Terminal.Typed -e sh -c 'read -r keys; echo \"$keys\" > ~/typed'")
+    machine.wait_for("the window for the keys", f"{SESSION} niri msg --json windows | grep -q '\"org.beonux.Terminal.Typed\"'", 30)
     time.sleep(2 * PATIENCE)
     for key in ("y", "z", "ret"):
         machine.press(key)

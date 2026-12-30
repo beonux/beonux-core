@@ -48,7 +48,7 @@ class TestEditorKeys(unittest.TestCase):
                 f"'paste': {{'+': ['cat', '{self.kept}'], '*': ['cat', '{self.kept}']}}}}")
         ours, theirs = pty.openpty()
         fcntl.ioctl(theirs, termios.TIOCSWINSZ, struct.pack("4H", 24, 80, 0, 0))
-        env = {**os.environ, "TERM": "xterm-kitty", "LUA_LINES": f"{self.home}/lines", "LUA_FILE": str(KEYS)}
+        env = {**os.environ, "TERM": "xterm-256color", "LUA_LINES": f"{self.home}/lines", "LUA_FILE": str(KEYS)}
         self.editor = subprocess.Popen(["nvim", "--clean", "-n", "--cmd", clip, "--cmd", f"luafile {RECORDER}", *more,
                                         "--cmd", f"set rtp^={KEYS.parents[1]}", *([str(self.file)] if name else [])],
                                        stdin=theirs, stdout=theirs, stderr=theirs, env=env, cwd=self.home, start_new_session=True)
@@ -161,14 +161,6 @@ class TestEditorKeys(unittest.TestCase):
         self.assertIn(b"\x1b]1337;SetUserVar=beonux_editor=MQ==\x07", self.shown)
         self.text()
         self.wait_for(True, lambda: b"\x1b]1337;SetUserVar=beonux_editor\x07" in self.shown)
-
-    def test_the_terminal_does_nothing_with_the_editors_keys(self):
-        """In a shell Super and S would paste, and Super and Z would scroll."""
-        rules = (ROOT / "mkosi.extra/usr/share/beonux/kitty/kitty.conf").read_text(encoding="utf-8")
-        for key in "afsxz":
-            nothing, editor = f"\nmap kitty_mod+{key} discard_event\n", f"\nmap --when-focus-on var:beonux_editor kitty_mod+{key}\n"
-            self.assertIn(nothing, rules)
-            self.assertGreater(rules.find(editor), rules.find(nothing))
 
     @classmethod
     def tearDownClass(cls):

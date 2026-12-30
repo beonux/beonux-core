@@ -90,7 +90,7 @@ class Guest(vm_machine.Machine):
             (r"^ss -Htulnp", ""),
             (r"^sysctl -n vm", "125"),
             (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
-            (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/kitty") if self.crashes else ""),
+            (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/beonux-terminal") if self.crashes else ""),
             (r"kill -s SEGV", lambda _: self.crashes.append("4242") or "4242"),
             (r"^coredumpctl .* list (\d+)$", lambda command: (int(command.split()[-1] not in self.crashes), "")),
             (r"^systemd-analyze blame", "3.012s ldconfig.service"),
@@ -149,7 +149,7 @@ class Guest(vm_machine.Machine):
             (r"org.freedesktop.appearance color-scheme$", "v u 1"),
             (r"gio open|GDK_DEBUG=portals", self.open_preview),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),
-            (r"@.host kitty$", lambda _: self.open_once("kitty")),
+            (r"@.host beonux-terminal$", lambda _: self.open_once("org.beonux.Terminal")),
             (r"close-window --id (\d+)$", self.close_window),
             (r"niri msg --json windows$", lambda _: json.dumps(self.windows)),
         )

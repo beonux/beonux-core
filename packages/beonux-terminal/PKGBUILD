@@ -1,0 +1,28 @@
+# Maintainer: Beonux
+pkgname=beonux-terminal
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Terminal, the app in which a person types commands"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-terminal"
+license=('MIT OR Apache-2.0')
+depends=('gtk4')
+makedepends=('cargo' 'git' 'make')
+# The program is stripped by Cargo, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_terminal=3bb1a30000000000000000000000000000000000
+source=("terminal::git+https://github.com/beonux/beonux-terminal.git#commit=${_terminal}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/terminal" rev-parse HEAD)" = "$_terminal"
+}
+
+build() {
+    make -C "$srcdir/terminal"
+}
+
+package() {
+    make -C "$srcdir/terminal" install DESTDIR="$pkgdir"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/terminal" "$pkgdir/usr/share/licenses/$pkgname"
+}

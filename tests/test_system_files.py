@@ -143,7 +143,6 @@ class LookTests(unittest.TestCase):
         self.assertEqual({settings["fontFamily"], tokens["ui_sans"]}, {"Beonux Sans"})
         self.assertEqual({settings["monoFontFamily"], tokens["mono"]}, {"Beonux Sans Mono"})
         self.assertIn("gtk-font-name=Beonux Sans ", read("usr/share/beonux/theme/gtk-4.0/settings.ini"))
-        self.assertRegex(read("usr/share/beonux/kitty/kitty.conf"), r"(?m)^font_family +Beonux Sans Mono$")
         self.assertRegex(read("etc/fonts/conf.d/60-beonux.conf"),
                          r"<family>monospace</family>\s*<prefer>\s*<family>Beonux Sans Mono</family>")
 
@@ -168,7 +167,7 @@ class FirstLoginTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             home = self.sign_in(Path(folder))
             for name in ("Applications", ".config/niri/config.kdl", ".config/dms/settings.json", ".local/state/dms/session.json",
-                         ".config/kitty/kitty.conf", ".config/yazi/theme.toml", ".config/starship.toml", ".config/mise/config.toml",
+                         ".config/yazi/theme.toml", ".config/starship.toml", ".config/mise/config.toml",
                          ".config/tealdeer/config.toml",
                          ".config/fontconfig/conf.d/60-beonux.conf", ".config/gtk-4.0/gtk.css", ".config/gtk-4.0/settings.ini",
                          ".config/gtk-3.0/settings.ini", ".zshrc"):

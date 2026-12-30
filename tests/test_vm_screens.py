@@ -35,7 +35,7 @@ class Desk(Guest):
             (r"output Virtual-2 position set -5000 0$", lambda _: setattr(self, "left", TWO)),
             (r"--json workspaces$", lambda _: json.dumps([{"id": n, "output": name.strip()} for n, name in enumerate(self.rows)])),
             (r"action focus-monitor (\S+)$", self.go_to),
-            (r"--class screen(\d)$", self.add),
+            (r"--class org.beonux.Terminal.Screen(\d)$", self.add),
             (r"action focus-window --id (\d+)$", lambda command: setattr(self, "used", int(command.rsplit(" ", 1)[1]))),
             (r"output Virtual-2 (on|off)$", self.switch),
             (r"--json windows$", lambda _: json.dumps(self.told())),

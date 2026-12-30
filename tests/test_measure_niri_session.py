@@ -117,7 +117,7 @@ class TestSession(unittest.TestCase):
         """With that person's rights and folders, on their screen."""
         self.assertEqual(self.session().open_window(), 50.0)
         ((command, given),) = self.desktop.starts
-        self.assertEqual(command[0], "kitty")
+        self.assertEqual(command[0], "beonux-terminal")
         self.assertEqual((given["user"], given["group"], given["cwd"]), (1000, 1001, "/home/ada"))
         self.assertEqual(given["env"]["WAYLAND_DISPLAY"], "wayland-1")
         self.assertEqual(given["env"]["DBUS_SESSION_BUS_ADDRESS"], f"unix:path={self.desktop.run}/bus")

@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -147,17 +148,18 @@ class Gtk3ThemeTests(unittest.TestCase):
 class TerminalTests(unittest.TestCase):
     """What programs write in the terminal, in both looks."""
 
-    def test_every_colour_of_the_terminal_can_be_read(self):
-        """With 7 to 1 on its ground. Colour 0 is the ground's own tone, and nobody writes with it."""
-        for name in ("kitty-beonux.conf", "kitty-beonux-light.conf"):
-            lines = (ROOT / "mkosi.extra/usr/share/beonux/theme" / name).read_text(encoding="utf-8").splitlines()
-            colours = dict(line.split() for line in lines if line and not line.startswith("#"))
-            pairs = [(f"color{number}", "background") for number in range(1, 16)]
-            pairs += [("foreground", "background"), ("url_color", "background"), ("cursor", "background"), ("cursor_text_color", "cursor")]
-            pairs += [(f"{part}_foreground", f"{part}_background") for part in ("selection", "active_tab", "inactive_tab")]
-            for text, ground in pairs:
-                with self.subTest(theme=name, text=text):
-                    self.assertGreaterEqual(contrast(colours[text], colours[ground]), 7)
+    def test_every_colour_of_the_other_terminal_can_be_read(self):
+        """With 7 to 1 on its ground. Black is the ground's own tone, and nobody writes with it."""
+        with (ROOT / "mkosi.extra/etc/alacritty/alacritty.toml").open("rb") as file:
+            theirs = tomllib.load(file)
+        colors = theirs["colors"]
+        ground = colors["primary"]["background"]
+        for part in ("primary", "normal", "bright"):
+            for name, colour in colors[part].items():
+                if (part, name) not in {("primary", "background"), ("normal", "black")}:
+                    with self.subTest(part=part, name=name):
+                        self.assertGreaterEqual(contrast(colour, ground), 7)
+        self.assertGreaterEqual(theirs["window"]["padding"]["x"], 13)
 
     def test_the_prompt_takes_the_colours_of_the_terminal(self):
         """Fixed ones of the dark look could not be read on the light ground."""

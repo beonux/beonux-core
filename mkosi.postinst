@@ -163,3 +163,7 @@ sed -e '/^-/d' -e '/^$/d' -e '/^=/d' "${ROOT:?}/usr/share/beonux/keys/beonux-rel
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.
 ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOT}/etc/resolv.conf"
+
+# 9. Files and folders of mkosi.extra come with the rights of the checkout, and on some computers a group may write there. ssh refuses
+# such settings, and nobody but root changes the system.
+find "${ROOT:?}/etc" "${ROOT:?}/usr" -type f,d -perm /022 -exec chmod go-w {} +

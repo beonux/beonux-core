@@ -71,7 +71,7 @@ class SignImageTests(unittest.TestCase):
         self.assertEqual({name: data for name, data in self.tools.files.items() if name.startswith("::/EFI")},
                          {"::/EFI/BOOT/BOOTX64.EFI": b"menu signed", "::/EFI/systemd/systemd-bootx64.efi": b"menu signed",
                           SYSTEM: b"system signed"})
-        self.assertEqual(self.tools.files["::/beonux.cer"], b"certificate")
+        self.assertEqual(self.tools.files["::/beonux-key/beonux.cer"], b"certificate")
         self.assertEqual((self.folder / START).read_bytes(), b"system signed")
         self.assertEqual((self.folder / PART).read_bytes(), b"usr")
         self.assertEqual(self.names(), sorted(["SHA256SUMS", IMAGE, START, PART, "beonux.cer"]))
