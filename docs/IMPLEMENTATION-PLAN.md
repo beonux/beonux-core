@@ -1001,6 +1001,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F415 | Medium | Product, DX and Observability | Forms in a PDF cannot be filled in, since Papers left the image | D215 | Read | Open | P1.37 |
 | F416 | Medium | Verification and Reliability | No fingerprint reader has been tried. The owner is getting a small USB one whose chip its shop does not name; libfprint 1.94.100 has a driver for one chip of such readers (3274:8012) and names three others as unsupported (2541:0236, 2541:9711, 2808:93a9) | the owner, 2026-12-30; the list of devices in Arch's package `libfprint` | Read | Open | P1.54 |
 | F417 | Low | Product, DX and Observability | `AGENTS.md` of twelve repositories still named 1 January 2027 as the date of 0.0.1, against D137 | repaired on the day branches | Verified | Done | P1.32 |
+| F418 | Medium | Security and Supply Chain | The first terminal that a person opened asked the servers of GitHub, Node, Rust, Zig and mise for the newest versions of a dozen tools, two of them the owner's own | `names-asked` of image `b0b6dd3`; the list in `mise/config.toml` is gone, and the image test refuses such questions | Verified | Partial | P1.24 |
 
 ## 7. The Plan
 
@@ -2647,7 +2648,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F417, P0.24, P1.35 to P1.54 and D58 to D225; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F418, P0.24, P1.35 to P1.54 and D58 to D225; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

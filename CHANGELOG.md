@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A new terminal asks no server for tools for developers. You add them yourself, with `mise use`.
 - The parts for signing in with a security key or a fingerprint are in the image. Nothing asks for either yet.
 - `make check` tries the 62 kept inputs of the fuzzers again, in under three seconds and without a fuzzer. There were 9 of them.
 - Every decision of the plan leads to a page that gives its reason and its price.
