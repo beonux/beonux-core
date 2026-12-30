@@ -30,7 +30,8 @@ class DailyTests(unittest.TestCase):
     def computer(self, broken=None):
         """A computer on which these commands answer something else."""
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(mock.patch.multiple(vm_machine, time=Clock(), PATIENCE=1))
+        for module in (vm_daily, vm_machine):
+            self.enterContext(mock.patch.multiple(module, time=Clock(), PATIENCE=1))
         guest = Computer(None, folder, folder)
         guest.broken = broken or {}
         return guest
@@ -39,11 +40,11 @@ class DailyTests(unittest.TestCase):
         """Both apps are used by keyboard alone."""
         guest = self.computer()
         vm_daily.expect_daily_apps(guest)
-        self.assertLessEqual({"calculator", "calendar-new", "calendar"}, set(guest.shots))
+        self.assertLessEqual({"calculator", "calendar-new", "calendar", "clock-panel"}, set(guest.shots))
 
     def test_each_answer_of_both_apps_must_be_right(self):
         """A wrong sum, a lost event, a file that others can read, and an app that stays are refused."""
-        for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar"):
+        for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar", "dash open"):
             with self.subTest(command), self.assertRaises(vm_machine.Failure):
                 vm_daily.expect_daily_apps(self.computer({command: (1, "broken")}))
 
@@ -54,6 +55,13 @@ class DailyTests(unittest.TestCase):
         guest.answers.insert(0, (re.compile(r"calendar list [^|]*$"), two))
         with self.assertRaisesRegex(vm_machine.Failure, "One lunch"):
             vm_daily.expect_calendar(guest)
+
+    def test_the_panel_under_the_clock_has_no_card_upon_another(self):
+        """Calendar and Calculator are both in it, in six columns and five rows."""
+        cards = json.loads((ROOT / "mkosi.extra/usr/share/beonux/dms/settings.json").read_text(encoding="utf-8"))["dashCards"]
+        places = [(card["col"] + x, card["row"] + y) for card in cards for x in range(card["w"]) for y in range(card["h"])]
+        self.assertEqual(sorted(places), [(x, y) for x in range(6) for y in range(5)])
+        self.assertLessEqual({"calendar", "calculator", "clock"}, {card["id"] for card in cards})
 
     def test_the_image_brings_both_apps_from_a_known_commit(self):
         """The list of packages and the recipes agree."""

@@ -1,7 +1,8 @@
 """Test Calculator and Calendar on the running image, by keyboard as a person uses them."""
 import json
+import time
 
-from vm_machine import Failure
+from vm_machine import PATIENCE, Failure
 from vm_preview import SESSION, WINDOWS
 
 START = "systemd-run --quiet --collect --user --machine=beonux@.host"
@@ -46,6 +47,11 @@ def expect_calendar(machine):
         raise Failure(f"One lunch should be there: {said}")
     machine.run("test $(stat --format=%a /home/beonux/.local/share/beonux-calendar/calendar.ics) = 600")
     leave(machine, "beonux-calendar")
+    # The panel under the clock has that day with its event, and a line for a sum.
+    machine.run(f"{SESSION} dms ipc call dash open overview | grep -q SUCCESS")
+    time.sleep(3 * PATIENCE)
+    machine.picture("clock-panel")
+    machine.run(f"{SESSION} dms ipc call dash close | grep -q SUCCESS")
     machine.run("rm -r /home/beonux/.local/share/beonux-calendar")
 
 
