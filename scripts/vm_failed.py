@@ -1,4 +1,4 @@
-"""Test what a person hears of a fault: a version that did not start well, and a desktop that keeps stopping."""
+"""Test what a person hears of a fault: a version that did not start well, and a desktop that keeps stopping. And that no program crashed."""
 import time
 
 from vm_machine import PATIENCE, Failure
@@ -26,6 +26,11 @@ def expect_failed_version(machine, version):
     said = machine.run("beonux-upgrade check")
     if f"Version {version} did not pass" not in said or "not offered again" not in said:
         raise Failure(f"The version that failed is offered again: {said}")
+
+
+def expect_no_crash(machine):
+    """Nobody may notice when a program crashes and is started again, so ask the list that systemd keeps."""
+    machine.run("command -v coredumpctl >/dev/null && ! coredumpctl --no-pager --no-legend list 2>/dev/null")
 
 
 def expect_stopped_desktop(machine):

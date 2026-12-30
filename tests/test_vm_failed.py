@@ -65,6 +65,12 @@ class FailedTests(unittest.TestCase):
             with self.subTest(words=words), self.assertRaisesRegex(Failure, words):
                 vm_failed.expect_stopped_desktop(self.guest(**broken))
 
+    def test_a_program_that_crashed_is_named(self):
+        """The list has its name in it."""
+        vm_failed.expect_no_crash(self.guest())
+        with self.assertRaisesRegex(Failure, "SIGSEGV present /usr/bin/kitty"):
+            vm_failed.expect_no_crash(self.guest(coredumpctl=(1, "SIGSEGV present /usr/bin/kitty")))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import vm_times
 from vm_drivers import expect_drivers
-from vm_failed import expect_failed_version, expect_stopped_desktop
+from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
@@ -295,6 +295,7 @@ def case_signin(machine, _release):
     expect_lock(machine, "batterystaple")
     vm_times.open_app(machine)
     expect_stopped_desktop(machine)
+    expect_no_crash(machine)
 
 
 def case_screens(machine, _release):
@@ -310,6 +311,7 @@ def case_screens(machine, _release):
     choose_password(machine)
     close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
     expect_screens(machine)
+    expect_no_crash(machine)
 
 
 def case_update(machine, release):
