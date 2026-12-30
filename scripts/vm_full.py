@@ -45,11 +45,11 @@ HEAD = ("setting", "99 of 100 wakes late by at most, ms", "the latest, ms", "tim
 
 
 def full(machine):
-    """A table with two rounds of each setting, in an order that favours none. Ours is put back."""
+    """A table with four rounds of each setting, in an order that favours none. Ours is put back."""
     ours = machine.run(f"sysctl -n {RESERVE}").strip()
     code = base64.b64encode(FILL.replace("SECONDS", str(SECONDS)).encode()).decode()
     rows = [HEAD]
-    for value in (ours, ITS_OWN, ITS_OWN, ours):
+    for value in (ours, ITS_OWN, ITS_OWN, ours) * 2:
         said = machine.run(f"sysctl -qw {RESERVE}={value} && python3 -c \"$(echo {code} | base64 -d)\"", 120)
         rows.append((str(value), *said.split()))
     machine.run(f"sysctl -qw {RESERVE}={ours}")

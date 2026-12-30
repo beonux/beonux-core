@@ -44,6 +44,13 @@ class MusicTests(unittest.TestCase):
             with self.subTest(command=command[:90]), self.assertRaises(vm_machine.Failure):
                 vm_music.expect_music(self.computer({command: (1, "broken")}))
 
+    def test_a_song_is_held_before_its_picture_is_taken(self):
+        """A picture waits for a still screen. While a song plays, its clock moves, so the song would end first."""
+        guest = self.computer()
+        with mock.patch.object(vm_music, "hold", side_effect=vm_machine.Failure("not held")), self.assertRaises(vm_machine.Failure):
+            vm_music.expect_music(guest)
+        self.assertEqual(guest.shots, [])
+
     def test_the_song_is_half_a_minute_of_sound(self):
         """The line that makes it on the computer makes it here too."""
         song = Path(self.enterContext(tempfile.TemporaryDirectory()), "song.wav")

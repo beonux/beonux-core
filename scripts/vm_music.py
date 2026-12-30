@@ -19,8 +19,9 @@ def expect_music(machine):
     machine.run(f"{OPEN} {SONG}")
     machine.wait_for("Audio Player", f"{WINDOWS} | grep -q {APP}", 30)
     machine.wait_for("the sound of Audio Player", PLAYS, 15)
-    machine.picture("music")
+    # A song that plays moves its clock, so a still picture needs a song that is held.
     hold(machine, APP)
+    machine.picture("music")
     machine.press("ctrl", "w")
     machine.wait_for("the end of Audio Player", f"! {RUNNING}", 15)
     machine.run(f"rm {SONG}")

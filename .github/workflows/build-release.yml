@@ -161,7 +161,7 @@ jobs:
           fsck.erofs --extract="$RUNNER_TEMP/usr" --no-preserve "$RUNNER_TEMP/usr.raw"
           mkdir -p build
           tar -C "$RUNNER_TEMP/usr" --zstd -cf build/seen.tar.zst \
-            share/icons/beonux share/icons/beonux-dark share/applications share/beonux/theme share/beonux/attributions.tsv lib/beonux-shell
+            share/icons/beonux share/icons/beonux-dark share/applications share/beonux/theme share/beonux/attributions.tsv share/licenses lib/beonux-shell
           rm -rf "${RUNNER_TEMP:?}/usr" "$RUNNER_TEMP/usr.raw"
 
       - name: Upload what a person would see

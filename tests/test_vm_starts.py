@@ -64,7 +64,7 @@ class StartTests(unittest.TestCase):
         guest = self.guest()
         vm_full.full(guest)
         rows = [line.split("\t") for line in (guest.results / "memory-full.tsv").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual([row[0] for row in rows[1:]], ["125", "10", "10", "125"])
+        self.assertEqual([row[0] for row in rows[1:]], ["125", "10", "10", "125"] * 2)
         self.assertEqual({len(row) for row in rows}, {6})
         self.assertEqual(guest.asked[-1], "sysctl -qw vm.watermark_scale_factor=125")
         compile(vm_full.FILL, "fill.py", "exec")
