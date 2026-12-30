@@ -53,7 +53,7 @@ The night of 29 to 30 December brought Video Player and Audio Player, the page A
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; no public key for releases exists yet | the owner makes it with `scripts/make-update-key.sh` (D143) |
-| Findings | 394: 251 Done, 90 Partial, 47 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 395: 251 Done, 90 Partial, 48 Open, 5 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 444 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -316,6 +316,10 @@ The critical findings of plan version 2 (default root password, default user, au
 | D177 | The button for support leads to GitHub Sponsors | 2026-12-30 | P1.46 |
 | D178 | Agents ask every time. There is no "always allow" | 2026-12-30 | P1.48 |
 | D179 | The two keys for updates were made on 2026-12-30 and lie in the owner's KeePassXC database, not on a USB stick. This replaces D143. The fingerprint of the OpenPGP one is `E6A8C8FDEBD4A081C22C58F96BA711AF81E156AE`. The owner: "I would rather to save the keys in my KeePassXC" | 2026-12-30 | P0.7 |
+| D180 | An app for macOS puts Beonux beside it, without a USB key: a real start and not a window, and macOS stays. The owner, by form: "Real start beside macOS", "It stays, side by side", "A Mac app with a window" | 2026-12-30 | P1.51 |
+| D181 | The app is in 0.0.1 only once it is proved on the MacBook Air of the owner | 2026-12-30 | P1.51 |
+| D182 | It has a repository of its own, `beonux-mac`, public | 2026-12-30 | P1.51 |
+| D183 | Whatever a person meets needs no manual. Every new screen, step and text is reviewed in three answers: what is in the way, what to cut, the detail that makes it. The owner asked for it in the standards | 2026-12-30 | section 19 of the standards 0.0.32, which waits for the signature |
 
 ## 3. Snapshot
 
@@ -910,6 +914,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F392 | Medium | Verification and Reliability | Some checks did not run on night branches, so work was called green before every check had run | the workflows of 13 repositories list `night/*` since 2026-12-30 | Verified | Done | P1.18 |
 | F393 | Medium | Product, DX and Observability | Audio Player lacks the ten looks of the music that the owner built for Reamp. The owner: "vizualization make sure to use all the ones I build for reamp" | relayed by the A9 session, 2026-12-30 | Claimed | Open | P1.37 |
 | F394 | Medium | Product, DX and Observability | Audio Player cannot wear a skin. The owner: "MUST implement skinning the same way I did for reamp so this audio player can look like reamp as well". Classic `.wsz` files are files of strangers and need limits and fuzzing; no skin of somebody else is shipped without a licence | relayed by the A9 session, 2026-12-30 | Claimed | Open | P1.37 |
+| F395 | High | Product, DX and Observability | A person with an Intel Mac needs a USB key, a program that writes it, a script in Terminal for Wi-Fi and the Option key before Beonux starts once | `docs/MAC.md`, `docs/LIVE-ISO.md` | Read | Open | P1.51 |
 
 ## 7. The Plan
 
@@ -997,6 +1002,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.48 Agents that ask first | Added | Partial | agents see the screen, then click and type, through the window manager (D164) | an agent does a task on the desktop, and a person can refuse, pause and stop it at every moment |
 | P1.49 What a first day still lacks | Added | Open | the gaps that the comparison with Cutefish showed | each row of the list is there, or the page that promises it is gone |
 | P1.50 Dux Shell, both ways | Added | Partial | their fixes here, ours there (D160) | each open issue and pull request of Dux Shell has an answer in our list, and each fix of ours that helps them has been offered |
+| P1.51 Beonux beside macOS | Added | Partial | a Mac app in place of the USB key (D180) | on the MacBook Air of the owner Beonux moves in, starts and moves out, and macOS is as before |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -2149,6 +2155,22 @@ petitcarnets = "=0.0.12"
 - **Rollback:** each fix is its own commit.
 - **Effort:** L · **Depends on:** P1.13 · **Owner:** Sebastien Rousseau
 
+#### P1.51. Beonux Beside macOS
+
+- **For the person:** you open an app on your Mac and press one button. Your Mac starts Beonux, and macOS and everything in it is still there.
+- **Problem:** F395.
+- **Change:** `beonux-mac`: it finds the space, makes the partitions with `diskutil`, fetches Beonux and checks its signatures, copies the Wi-Fi files, prepares the person for the one screen of Apple, and sets the next start. It removes Beonux again. The installer in the image learns to use free space beside macOS.
+- **State:** Partial. Moving in and out works on a disk that is only a file, also when it is stopped behind each step. The screens are drawn in two languages and two themes. Nothing is fetched yet, nothing starts yet, and no real Mac was tried.
+- **Files:** the repository beonux-mac; `cli/beonux-install`, `scripts/mac-wifi.sh`.
+- **Interface:** an app; no command.
+- **Test first:** `PlaceTests`: moved in and out, the letter of the person is still on the disk.
+- **States tested:** fresh, again, interrupted, refused for want of space or power. Not tested: a real disk, FileVault, offline, unattended, a Mac with a second Linux.
+- **Done when:** the MacBook Air (D150) does it three times in a row, and macOS updates itself afterwards.
+- **Gate:** `make check` of beonux-mac on a Mac with an Intel processor.
+- **Breaking:** none.
+- **Rollback:** the app removes what it made.
+- **Effort:** L · **Depends on:** P0.7, P1.38, P1.39 · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -2304,7 +2326,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.51 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.2 | P0 | P0.1, P0.12, P0.23, P1.15 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
 | 0.0.4 | P0 | P0.2 | No | Security and Supply Chain; C4 | 2027-03 |
@@ -2477,7 +2499,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F394, P0.24, P1.35 to P1.50 and D58 to D179; both scorecards scored again; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F395, P0.24, P1.35 to P1.51 and D58 to D183; both scorecards scored again; 26 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
