@@ -1,0 +1,55 @@
+--- a/quickshell/Modules/Greetd/GreeterContent.qml
++++ b/quickshell/Modules/Greetd/GreeterContent.qml
+@@ -118,10 +118,12 @@
+     readonly property bool greeterPamStackHasFprint: greeterPamStackHasModule("pam_fprintd")
+     // Falls back to PAM-only detection until the fprintd D-Bus probe completes.
+     readonly property bool greeterPamHasFprint: greeterPamStackHasFprint && (!fprintdProbeComplete || fprintdHasDevice)
+-    readonly property bool greeterPamHasU2f: greeterPamStackHasModule("pam_u2f")
++    property string securityKeysText: ""
++    // Only a person who added a key is asked for one.
++    readonly property bool greeterPamHasU2f: greeterPamStackHasModule("pam_u2f") && GreeterState.username !== "" && securityKeysText.split("\n").some(line => line.startsWith(GreeterState.username + ":") && line.length > GreeterState.username.length + 1)
+     readonly property bool greeterPamHasFaceAuth: greeterPamStackHasModule("pam_howdy") || greeterPamStackHasModule("pam_sentinel") || greeterPamStackHasModule("pam_face") || greeterPamStackHasModule("pam_gaze")
+     readonly property bool greeterPamHasHowdy: greeterPamHasFaceAuth
+-    readonly property bool greeterExternalAuthAvailable: (greeterPamHasFprint && SettingsData.greeterEnableFprint) || (greeterPamHasU2f && SettingsData.greeterEnableU2f) || greeterPamHasFaceAuth
++    readonly property bool greeterExternalAuthAvailable: (greeterPamHasFprint && SettingsData.greeterEnableFprint) || greeterPamHasU2f || greeterPamHasFaceAuth
+     readonly property bool greeterPamHasExternalAuth: greeterPamHasFprint || greeterPamHasU2f || greeterPamHasFaceAuth
+     readonly property bool externalAuthInProgress: GreeterState.awaitingExternalAuth || (Greetd.state !== GreetdState.Inactive && GreeterState.passwordSubmitRequested && greeterPamHasExternalAuth && !GreeterState.pendingPasswordResponse)
+     readonly property string externalAuthStatusMessage: {
+@@ -133,7 +135,7 @@
+             return I18n.tr("Awaiting fingerprint authentication");
+         if (greeterPamHasFaceAuth)
+             return I18n.tr("Awaiting face authentication");
+-        return I18n.tr("Awaiting security key authentication");
++        return I18n.tr("Touch your security key, or type your password");
+     }
+     readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage
+     // Nobody who only stands in front of the computer may choose that it opens without a password.
+@@ -507,6 +509,15 @@
+     }
+ 
+     FileView {
++        path: "/etc/beonux/security-keys"
++        printErrors: false
++        onLoaded: {
++            root.securityKeysText = text();
++            root.maybeAutoStartExternalAuth();
++        }
++    }
++
++    FileView {
+         id: faillockConfigWatcher
+         path: "/etc/security/faillock.conf"
+         printErrors: false
+--- a/quickshell/translations/poexports/fr.json
++++ b/quickshell/translations/poexports/fr.json
+@@ -83,8 +83,8 @@
+   "Awaiting fingerprint or security key authentication": {
+     "Awaiting fingerprint or security key authentication": "En attente de l’authentification par empreinte digitale ou clé de sécurité"
+   },
+-  "Awaiting security key authentication": {
+-    "Awaiting security key authentication": "En attente de l’authentification par clé de sécurité"
++  "Touch your security key, or type your password": {
++    "Touch your security key, or type your password": "Touchez votre clé de sécurité ou tapez votre mot de passe"
+   },
+   "Back to user list": {
+     "Back to user list": "Retour à la liste des utilisateurs"

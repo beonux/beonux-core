@@ -40,6 +40,7 @@
     { "id": "calculator", "w": 3, "h": 1, "col": 3, "row": 4 }
   ],
   "lockBeforeSuspend": true,
+  "enableU2f": true,
   "batteryMonitorTimeout": 300,
   "batteryLockTimeout": 300,
   "batterySuspendTimeout": 900,

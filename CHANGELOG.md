@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A security key signs its person in and unlocks the screen. It is off until somebody adds one on the page Passkeys in System Settings, and the password always works too.
 - The panel under the clock shows the days of Calendar with their events, and works out a sum. Both apps open from there.
 - An image built on a computer whose files a group may change no longer keeps that right. ssh refused to work in such an image.
 - Calculator and Calendar are in the image. A sum keeps its fractions and is not rounded on the way, and the days of a person stay in one file on this computer. Calendar files open in it.
