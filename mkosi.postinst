@@ -122,10 +122,11 @@ EOF
 
 # 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
 # packages, no test tools of hwloc and v4l-utils among the apps, and not the
-# web page of CUPS: System Settings has the printers.
+# web page of CUPS: System Settings has the printers. bottom answers to "top" in
+# the terminal.
 chroot "${ROOT}" /usr/bin/glib-compile-schemas --strict /usr/share/glib-2.0/schemas
 rm -f "${ROOT}/etc/xdg/autostart/arch-update-tray.desktop"
-for app in cups lstopo qv4l2 qvidcap; do
+for app in bottom cups lstopo qv4l2 qvidcap; do
     if [ -f "${ROOT}/usr/share/applications/$app.desktop" ]; then
         sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${ROOT}/usr/share/applications/$app.desktop"
     fi
@@ -136,6 +137,10 @@ done
 if [ -f "${ROOT}/usr/share/applications/kitty.desktop" ]; then
     sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Name=kitty$/Name=Terminal/' \
         -e 's/^Comment=.*/Comment=Type commands\nComment[fr]=Saisir des commandes/' "${ROOT}/usr/share/applications/kitty.desktop"
+fi
+if [ -f "${ROOT}/usr/share/applications/Alacritty.desktop" ]; then
+    sed -i -e 's/^Comment=.*/Comment=Another terminal, with fewer functions\nComment[fr]=Un autre terminal, avec moins de fonctions/' \
+        "${ROOT}/usr/share/applications/Alacritty.desktop"
 fi
 if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
     sed -i -e '/^\(Comment\|GenericName\)\[/d' \
