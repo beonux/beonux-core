@@ -132,6 +132,12 @@ def table(starts):
     return "\n".join(lines)
 
 
+def slowest(machine, file):
+    """Which parts of this start took the longest, and the chain in which each one waited for the next."""
+    said = machine.run("systemd-analyze blame --no-pager | grep -v '[.]device$' | sed -n 1,25p; systemd-analyze critical-chain --no-pager")
+    (machine.results / file).write_text(said + "\n", encoding="utf-8")
+
+
 def five_starts(machine, _release):
     """Five starts, each with a sign-in and four apps. The table is kept as starts.tsv."""
     machine.start()
@@ -139,10 +145,10 @@ def five_starts(machine, _release):
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
     # Some work is done only after an installation or an update. It shows here and in no later start.
     machine.wait_for("the end of the first start", "systemctl is-system-running | grep -qE 'running|degraded'", 60)
-    slowest = machine.run("systemd-analyze blame --no-pager | grep -v '[.]device$' | sed -n 1,25p")
-    (machine.results / "first-start").write_text(slowest + "\n", encoding="utf-8")
+    slowest(machine, "first-start")
     machine.run(f"echo beonux:{PASSWORD} | chpasswd")
     starts = [one_start(machine, number == 0) for number in range(STARTS)]
+    slowest(machine, "last-start")
     said = table(starts)
     print(said)
     (machine.results / "starts.tsv").write_text(said + "\n", encoding="utf-8")
