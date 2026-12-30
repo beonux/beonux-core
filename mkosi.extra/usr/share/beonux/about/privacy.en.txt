@@ -1,0 +1,30 @@
+Privacy Policy
+Beonux 0.0.1
+
+Your files stay on your computer.
+Beonux needs no account.
+
+What goes online.
+To do its work, the system contacts a few services. Like any website you visit, each one sees your internet address.
+
+- Clock: Cloudflare, PTB in Germany and Netnod in Sweden. Before you sign in, Beonux asks only for the time.
+- Website names: your router looks up their addresses. With Private lookups on, Cloudflare does it, encrypted.
+- Updates: GitHub, soon after the start and then once a day. Nothing is installed until you say so.
+- Weather: off until you turn it on. Then it comes from Open-Meteo, for the city of your time zone or the place you choose. When you search for a place, Open-Meteo or OpenStreetMap looks it up. When you type coordinates without a name, OpenStreetMap is asked for one. If it doesn't answer, Photon is asked, then BigDataCloud.
+- Music: the names of your songs stay on your computer, unless you turn on lyrics or moving covers. Moving covers come from Apple Music and iTunes. Lyrics come from the services listed on the Media Player page of System Settings. For a YouTube video, the cover comes from YouTube.
+- Apps: Bazaar gets them from Flathub, and also contacts usebazaar.org. Each app makes its own connections.
+
+The assistant is off until you turn it on.
+Turning it on downloads its model from Hugging Face, 1.12 GB. After that it works without the internet. Your questions and its answers stay on your computer. The launcher remembers your last 50 searches, and questions to the assistant are among them. You can switch this off in System Settings, on the Launcher page. That also erases what it remembered.
+
+These companies have their own privacy policies.
+We don't control what they keep.
+
+What reaches us.
+What you send us yourself, such as an email or a report. We keep your message only as long as we need it. Ask us, and we show you what we have or delete it. Reports on GitHub are public, and copies can remain.
+
+Who is responsible.
+Sebastien Rousseau, who makes Beonux.
+
+Questions about your data?
+Write to us at beonux.com/contact.

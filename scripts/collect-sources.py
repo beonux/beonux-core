@@ -3,26 +3,48 @@
 
 `collect-sources.py PACKAGES OUT` reads the folder in which pacman describes the packages of the image,
 var/lib/pacman/local. For each of them it takes the recipe of that very version from the packaging
-repositories of Arch Linux, or from CachyOS, and looks for each file that the recipe names. OUT/sources.tsv
-lists all of them. With --keep the files are downloaded to OUT too, and compared with the sums in the recipe.
+repositories of Arch Linux, or from CachyOS and its history, and looks for each file that the recipe names.
+OUT/sources.tsv lists all of them. With --keep the files are downloaded to OUT too, and compared with the sums
+in the recipe. A file that left its place is looked for where ELSEWHERE says.
 
-Nothing from a recipe is run: only its .SRCINFO is read, a plain list. Nothing is published.
+Nothing from a recipe is run: its .SRCINFO is read, a plain list, or the plain lines of its PKGBUILD. Nothing
+is published.
 """
 import argparse
 import hashlib
+import itertools
 import re
+import shlex
 import subprocess
 import sys
+import tarfile
+import tempfile
 import threading
 import time
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ARCH = "https://gitlab.archlinux.org/archlinux/packaging/packages/"
 CACHYOS = "https://github.com/CachyOS/CachyOS-PKGBUILDS"
+CACHYOS_KERNEL = "https://github.com/CachyOS/linux-cachyos"
+# Where a source is when its own address no longer answers. A sum in the recipe, a commit or a tag says that it is
+# the same: volume_key has one sum at Fedora and in the recipe of Arch, and a commit has its number from its content.
+ELSEWHERE = {
+    "git+https://git.gnu.org.ua/gdbm.git": "git+https://git.savannah.gnu.org/git/gdbm.git",
+    "git+https://git.0pointer.net/clone/libasyncns.git": "git+https://github.com/Cor0n4V1rus/libasyncns.git",
+    "git+https://git.0pointer.net/clone/libcanberra.git": "git+https://github.com/sailfishos-mirror/libcanberra.git",
+    "hg+https://hg.mozilla.org/projects/nss": "git+https://github.com/nss-dev/nss.git",
+    "svn+http://svn.code.sf.net/": "svn+https://svn.code.sf.net/",
+    "https://releases.pagure.org/volume_key/volume_key-0.3.12.tar.xz":
+        "https://src.fedoraproject.org/repo/pkgs/volume_key/volume_key-0.3.12.tar.xz/sha512/"
+        "d056154c9b9d23e4eb661946dd59ed97e116903a3afcff9d9e29258408082f33dcbb69958724143f6bf191a3da488a03b6c02af287790990ed6459e29d66553c"
+        "/volume_key-0.3.12.tar.xz",
+}
+# So many changes of a recipe are looked at for a version.
+CHANGES = 40
 OURS = Path(__file__).resolve().parents[1] / "packages"
 SUMS = {"b2sums": "blake2b", "sha512sums": "sha512", "sha384sums": "sha384", "sha256sums": "sha256", "sha224sums": "sha224",
         "sha1sums": "sha1", "md5sums": "md5"}
@@ -81,11 +103,19 @@ def tag(version):
     return re.sub(r"-(\d+)\.\d+$", r"-\1", version).replace(":", "-")
 
 
+def run(*command):
+    """Run a program without a question. Returns what went wrong, or nothing, and what it said."""
+    try:
+        ended = subprocess.run(command, check=False, capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
+    except FileNotFoundError:
+        return f"{command[0]} is not on this computer", ""
+    wrong = ended.stderr.decode(errors="replace") or f"{command[0]} failed" if ended.returncode else ""
+    return wrong, ended.stdout.decode(errors="replace")
+
+
 def git(*words):
-    """Run git without a question, and return what went wrong: nothing when it worked."""
-    command = ["git", "-c", "credential.helper=", "-c", "core.askPass=true", *words]
-    ended = subprocess.run(command, check=False, capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
-    return ended.stderr.decode(errors="replace") or "git failed" if ended.returncode else ""
+    """Run git, and return what went wrong: nothing when it worked."""
+    return run("git", "-c", "credential.helper=", "-c", "core.askPass=true", *words)[0]
 
 
 def clone_recipe(package, folder):
@@ -106,12 +136,80 @@ def recipe(package, recipes, cachyos):
     folder = recipes / package.base
     if (folder / ".SRCINFO").is_file():
         return folder
-    if not clone_recipe(package, folder) and (folder / ".SRCINFO").is_file():
+    if not clone_recipe(package, folder) and has_list(folder, tag(package.version)):
         return folder
     for listing in cachyos.get(package.base, ()):
         if version_in(listing.read_text(encoding="utf-8")) == package.version:
             return listing.parent
-    return None
+    return next((folder for listing in cachyos.get(package.base, ()) if from_history(listing.parent, package, folder)), None)
+
+
+def from_history(theirs, package, folder):
+    """Take the recipe out of the history of CachyOS, which keeps every version it had."""
+    _, commits = run("git", "-C", str(theirs), "log", f"-{CHANGES}", "--format=%H", "--", ".")
+    for commit in commits.split():
+        _, recipe = run("git", "-C", str(theirs), "show", f"{commit}:./PKGBUILD")
+        if version_in(list_of(recipe)) != package.version:
+            continue
+        with tempfile.TemporaryDirectory() as aside:
+            packed = Path(aside) / "recipe.tar"
+            wrong = git("-C", str(theirs), "archive", f"--output={packed}", commit, ".")
+            if not wrong:
+                with tarfile.open(packed) as files:
+                    files.extractall(folder, filter="data")
+        return not wrong and has_list(folder, package.version)
+    return False
+
+
+def has_list(folder, version):
+    """Whether a recipe has a list that fits its version. A missing or an old one is made from its PKGBUILD."""
+    listing, recipe = folder / ".SRCINFO", folder / "PKGBUILD"
+    if listing.is_file() and version_in(listing.read_text(encoding="utf-8")).replace(":", "-") == version.replace(":", "-"):
+        return True
+    made = list_of(recipe.read_text(encoding="utf-8")) if recipe.is_file() else ""
+    if version_in(made).replace(":", "-") != version.replace(":", "-"):
+        return listing.is_file()
+    listing.write_text(made, encoding="utf-8")
+    return True
+
+
+def list_of(recipe):
+    """What a .SRCINFO would say, from the plain lines of a PKGBUILD. Nothing is run: a value that has to be reckoned
+    leaves the whole list empty, so that no half list passes for a whole one."""
+    values, lines = {}, []
+
+    def filled(text):
+        """The text with each name replaced by its value."""
+        text = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda name: values.get(name[1] or name[2], name[0]), text)
+        if "$" in text or "`" in text:
+            raise ValueError(text)
+        return text
+
+    for name, many, one in re.findall(r"(?ms)^(\w+)=(?:\((.*?)\)[ \t]*(?:#[^\n]*)?$|([^(\n][^\n]*)$)", recipe):
+        is_list = re.match(rf"source|{'|'.join(SUMS)}", name)
+        try:
+            if one:
+                values[name] = filled(" ".join(words_of(one)))
+            words = [filled(word) for part in words_of(many) for word in spread(part)] if is_list else []
+        except ValueError:
+            if is_list or name in ("pkgver", "pkgrel", "epoch"):
+                return ""
+            continue
+        lines += [f"{name} = {word}" for word in words]
+    head = [f"{name} = {values[name]}" for name in ("pkgver", "pkgrel", "epoch") if name in values]
+    return "\n".join([*head, *lines, ""])
+
+
+def words_of(text):
+    """The words of a line as a shell reads them. A note begins with a sign at the start of a word, not inside an address."""
+    return shlex.split(re.sub(r"(?m)(^|\s)#.*$", r"\1", text))
+
+
+def spread(word):
+    """`a{,.sig}` stands for `a` and `a.sig`."""
+    parts = re.split(r"(?<!\$)\{([^{}]*,[^{}]*)\}", word)
+    choices = [part.split(",") if place % 2 else [part] for place, part in enumerate(parts)]
+    return ["".join(choice) for choice in itertools.product(*choices)]
 
 
 def lines_of(listing):
@@ -177,6 +275,8 @@ def state(source, folder, way, to):
         return (there.stat().st_size, "with the recipe") if there.is_file() else (0, "missing: not with its recipe")
     if scheme.startswith("git"):
         return repository(source, way, to)
+    if scheme.startswith("svn"):
+        return subversion(source, way, to)
     try:
         return way(source, to), "found"
     except (OSError, ValueError) as wrong:
@@ -196,6 +296,32 @@ def repository(source, way, to):
     return (0, "missing: no answer") if git("ls-remote", "--quiet", "--", address, "HEAD") else (0, "found, a repository")
 
 
+def subversion(source, way, to):
+    """A folder in a Subversion repository, in the revision that the recipe names."""
+    address, _, point = source.address.removeprefix("svn+").partition("#revision=")
+    there = to / source.name
+    if way is not take:
+        wrong, _ = run("svn", "info", "--non-interactive", f"{address}@{point or 'HEAD'}")
+        return (0, f"missing: {wrong.strip().splitlines()[0]}") if wrong else (0, "found, a repository")
+    wrong = "" if there.is_dir() else run("svn", "export", "--quiet", "--non-interactive", f"{address}@{point or 'HEAD'}", str(there))[0]
+    if wrong:
+        return 0, f"missing: {wrong.strip().splitlines()[0]}"
+    return sum(file.stat().st_size for file in there.rglob("*") if file.is_file()), "found"
+
+
+def here_or_elsewhere(source, folder, way, to):
+    """One file, at its own address or where ELSEWHERE says: its size, what became of it, and the address."""
+    size, said = state(source, folder, way, to)
+    old = next((old for old in ELSEWHERE if source.address.startswith(old)), None)
+    if said.startswith("missing") and old:
+        other = replace(source, address=source.address.replace(old, ELSEWHERE[old], 1))
+        size, second = state(other, folder, way, to)
+        if not second.startswith("missing"):
+            return size, f"{second}, elsewhere", other.address
+        said = f"{said}; elsewhere {second}"
+    return size, said, source.address
+
+
 def collect(package, out, cachyos, way):
     """The lines of one package."""
     row = [package.base, package.version, "yes" if package.asks else "no"]
@@ -209,8 +335,8 @@ def collect(package, out, cachyos, way):
         to.mkdir(parents=True, exist_ok=True)
     lines = []
     for source in sources_in((folder / ".SRCINFO").read_text(encoding="utf-8")):
-        size, said = state(source, folder, way, to)
-        lines.append([*row, source.name, str(size), said, source.address])
+        size, said, address = here_or_elsewhere(source, folder, way, to)
+        lines.append([*row, source.name, str(size), said, address])
     return lines or [[*row, "-", "0", "with the recipe", ""]]
 
 
@@ -225,6 +351,18 @@ def report(lines):
     return [*said, *(f"  {number:4} {reason}" for reason, number in reasons.most_common())]
 
 
+def recipes_of_cachyos(out):
+    """Every list of files of CachyOS by the name of its recipe. The history comes along, without its files."""
+    found = {}
+    for name, address in (("cachyos", CACHYOS), ("cachyos-kernel", CACHYOS_KERNEL)):
+        theirs = out / name
+        if not theirs.is_dir() and git("clone", "--quiet", "--filter=blob:none", "--", address, str(theirs)):
+            sys.exit("The recipes of CachyOS cannot be fetched.")
+        for listing in theirs.rglob(".SRCINFO"):
+            found.setdefault(dict(lines_of(listing.read_text(encoding="utf-8"))).get("pkgbase"), []).append(listing)
+    return found
+
+
 def main(words):
     """Read the command line, ask eight at a time, and write the list."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -233,11 +371,7 @@ def main(words):
     parser.add_argument("--keep", action="store_true", help="download the files too")
     asked = parser.parse_args(words)
     (asked.out / "recipes").mkdir(parents=True, exist_ok=True)
-    theirs, cachyos = asked.out / "cachyos", {}
-    if not theirs.is_dir() and git("clone", "--quiet", "--depth=1", "--", CACHYOS, str(theirs)):
-        sys.exit("The recipes of CachyOS cannot be fetched.")
-    for listing in theirs.rglob(".SRCINFO"):
-        cachyos.setdefault(dict(lines_of(listing.read_text(encoding="utf-8"))).get("pkgbase"), []).append(listing)
+    cachyos = recipes_of_cachyos(asked.out)
     with ThreadPoolExecutor(8) as many:
         way = take if asked.keep else look
         found = many.map(lambda package: collect(package, asked.out, cachyos, way), installed(asked.packages))

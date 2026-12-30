@@ -12,6 +12,7 @@ from stand_in_vm import Clock, load
 
 test_vm = load("test-vm")
 vm_install = sys.modules["vm_install"]
+vm_repair = sys.modules["vm_repair"]
 Failure = vm_machine.Failure
 # Asks what our installer asks, in its words. Its first argument is what it does wrong.
 INSTALLER = r"""
@@ -35,6 +36,33 @@ key = "abcdefgh-" * 7 + "abcdefgh"
 print(f"\n  {key}\n")
 assert ask("Type it to show that you have it:") == key
 print("Take the USB key out and start the computer again.")
+sys.exit(3 if fault == "fails" else 0)
+"""
+
+# A repair shell in the words of beonux-recovery. It answers as a disk would, or has one fault.
+SHELL = r"""
+import sys, termios
+fault = sys.argv[1]
+quiet = termios.tcgetattr(0)
+quiet[3] &= ~termios.ECHO
+termios.tcsetattr(0, termios.TCSANOW, quiet)
+print("This disk is locked. Type your passphrase or your recovery key.")
+print("Enter passphrase for /dev/vda5:", end=" ", flush=True)
+secret = input()
+if fault == "stops":
+    sys.exit("No key available with this passphrase.")
+if fault == "tells":
+    print(secret)
+print("Entering the repair shell; type exit to leave it.", flush=True)
+assert "only-on-the-key" in input()
+if fault == "elsewhere":
+    sys.exit(1)
+print("disk-42 keep", flush=True)
+assert "mended" in input()
+if fault == "open":
+    sys.exit(1)
+print("whole-42", flush=True)
+assert input() == "exit"
 sys.exit(3 if fault == "fails" else 0)
 """
 
@@ -98,12 +126,12 @@ class TestInstallation(unittest.TestCase):
             test_vm.case_install(guest, None)
 
     def test_the_disk_opens_with_both_secrets_and_not_with_another(self):
-        """Three starts: the installer, then once with each secret, without a serial line."""
+        """The installer, once with each secret, the USB key for the repair, and the mended disk, without a serial line."""
         guest = self.guest()
         test_vm.case_install(guest, None)
-        self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (3, 3, False, []))
+        self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (5, 3, False, []))
         self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", 40 * 1024**3))
-        for name in ("passphrase-1", "passphrase-4", "recovery-1"):
+        for name in ("passphrase-1", "passphrase-4", "recovery-1", "mended-1"):
             self.assertIn(name, guest.shots)
         self.assertFalse(guest.usb)
 
@@ -170,6 +198,28 @@ class TestPerson(unittest.TestCase):
     def test_a_person_can_close_the_window(self):
         """That is while the disk is written, before there is a key."""
         self.assertEqual(self.answer("none", "closes"), (0, "", ""))
+
+    def mend(self, fault, secret="lazy blue river"):
+        """Open a small repair shell that behaves like ours, or has one fault."""
+        with tempfile.TemporaryDirectory() as folder:
+            shell, person = Path(folder, "shell.py"), Path(folder, "person.py")
+            shell.write_text(SHELL, encoding="utf-8")
+            person.write_text(vm_repair.REPAIR, encoding="utf-8")
+            done = subprocess.run([sys.executable, person, secret, sys.executable, shell, fault],
+                                  stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30, check=False)
+        return done.returncode, done.stderr
+
+    def test_a_person_mends_a_locked_disk(self):
+        """The right secret, a file read, a file left, and a system that stays as it is."""
+        self.assertEqual(self.mend("none"), (0, ""))
+
+    def test_each_fault_of_a_repair_is_told(self):
+        """No shell, the wrong disk, a system that can be changed, a secret on the screen, and an exit status."""
+        self.assertRegex(self.mend("stops")[1], "ended before: to leave it")
+        self.assertRegex(self.mend("elsewhere")[1], "ended before: disk-42 keep")
+        self.assertRegex(self.mend("open")[1], "ended before: whole-42")
+        self.assertIn("The secret was shown.", self.mend("tells")[1])
+        self.assertEqual(self.mend("fails")[0], 3)
 
     def test_each_fault_of_an_install_is_told(self):
         """An early end, a passphrase on the screen, and an exit status."""

@@ -1,0 +1,26 @@
+Conditions d’utilisation
+Beonux 0.0.1
+
+Beonux est gratuit.
+Vous pouvez l’utiliser, le copier, le modifier et le partager. Il ne faut aucun compte, et rien à accepter avant de commencer.
+
+Chaque partie garde sa licence.
+Beonux réunit de nombreux programmes, faits par de nombreuses personnes. La page Attributions les cite, avec le texte complet de chaque licence. Si cette page et une licence se contredisent, la licence l’emporte.
+
+Ce que nous avons fait.
+La plupart de notre code est sous licence MIT ou Apache-2.0, à votre choix. Ce que nous avons bâti sur des programmes GPL reste sous GPL. Les fonds d’écran sont sous CC0 1.0. Vous pouvez partager les icônes de Beonux sans les modifier, avec Beonux.
+
+Le nom et le logo.
+Vous pouvez partager Beonux sous son nom, sans le modifier. Vous pouvez aussi dire qu’un produit fonctionne avec lui. Si vous partagez une version modifiée, donnez-lui son propre nom. Retirez-en notre nom, notre logo et nos icônes. Merci de ne pas laisser croire que nous l’avons faite ou approuvée.
+
+Aucune garantie.
+Nous testons Beonux, mais nous ne pouvons pas promettre qu’il est sans défaut ou adapté à chaque usage. Il est fourni tel quel, dans la limite permise par la loi de votre pays. Les droits que la loi vous donne restent les vôtres.
+
+C’est une première version.
+Elle n’a pas encore de durée de suivi. Nous ne pouvons pas promettre quand un défaut sera corrigé. Gardez une copie de vos fichiers. N’en faites pas votre seul ordinateur.
+
+Les applis des autres.
+Les applis que vous installez viennent de leurs auteurs, avec leurs propres conditions.
+
+Une question ?
+Écrivez-nous sur beonux.com/fr/contact.

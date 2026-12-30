@@ -129,6 +129,7 @@ class Machine:
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         self.usb = False  # whether the first disk is a USB key
         self.screens = 1
+        self.points = None  # the points of the first screen across and down, or what QEMU takes by itself
         self.guard = ()  # what a firmware with Secure Boot asks of QEMU
         subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(image), str(self.disk)], check=True)
         os.truncate(self.disk, image.stat().st_size + 4 * 1024**3)
@@ -153,6 +154,11 @@ class Machine:
         # The answers to earlier questions come first, and end here.
         self.run("true")
 
+    def graphics(self):
+        """The graphics card for QEMU, with the size of the screen when one is wanted."""
+        card = f"virtio-vga-gl,id=gpu,max_outputs={self.screens}" if RENDER else "virtio-vga"
+        return card + (",xres={},yres={}".format(*self.points) if self.points else "")
+
     def power_on(self):
         """Switch the computer on."""
         self.starts += 1
@@ -169,7 +175,7 @@ class Machine:
               for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
-            "-vga", "none", "-device", f"virtio-vga-gl,id=gpu,max_outputs={self.screens}" if RENDER else "virtio-vga", "-no-reboot",
+            "-vga", "none", "-device", self.graphics(), "-no-reboot",
             "-serial", f"file:{log}" if self.serial else "none",
             "-device", "virtio-serial",
             "-chardev", f"socket,id=shell,path={sockets['shell']},server=on,wait=off",

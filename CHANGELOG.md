@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The repair shell of the USB key opens an installed Beonux. It asked for parts of the disk that do not exist, and ended.
+  A test now locks a disk, opens it from the key with both secrets, leaves a file and starts from the disk again.
+- System Settings, About shows the Terms and the Privacy Policy, in English and French.
+- The desktop is built without six known faults of Go.
+- Take the public build of zstd, so that its whole source goes with a release.
+- Each build of the image takes the pictures for the website: ten scenes with real apps, dark and light, in English and French.
 - The modern tools answer to `ls`, `grep` and the others in every bash too. `man` and `help` show examples for a command. Alacritty has the colours and the font of Terminal, and no longer hides the first letters.
 - A new terminal asks no server for tools for developers. You add them yourself, with `mise use`.
 - The parts for signing in with a security key or a fingerprint are in the image. Nothing asks for either yet.
@@ -33,7 +39,7 @@ All notable changes to this project will be documented in this file.
 - While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
 - The window of Video Player takes the shape of the film, without black bars.
 - Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
-- `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it.
+- `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it. It also looks in the history of CachyOS, and for files that left their place, where they are now.
 - Two services for homes that can be carried away no longer run: nothing used them.
 - `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and its updates check both signatures. The shell script is gone.
 - On a touch screen, buttons that an app made taller keep their height.

@@ -104,6 +104,6 @@ package() {
     cd "${srcdir}/${pkgname}"
     install -Dm0755 "core/bin/dms-greeter" "${pkgdir}/usr/bin/dms-greeter"
     ln -sf dms-greeter "${pkgdir}/usr/bin/dux-greeter"
-    install -Dm0644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" 2>/dev/null || true
+    install -Dm0644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     python3 "$startdir/../../scripts/licences.py" go "$srcdir/dux-greeter/core/cmd/dms-greeter" "$pkgdir/usr/share/licenses/$pkgname"
 }

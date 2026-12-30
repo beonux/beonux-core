@@ -1,0 +1,26 @@
+Terms and Conditions
+Beonux 0.0.1
+
+Beonux is free.
+You can use it, copy it, change it and share it. You don't need an account, and there is nothing to accept before you start.
+
+Each part keeps its own licence.
+Beonux is made of many programs by many people. Attributions lists them, with the full text of each licence. If this page and a licence disagree, the licence counts.
+
+What we made.
+Most of the code we wrote is under MIT or Apache-2.0, as you prefer. Parts that we built on GPL programs stay under the GPL. The wallpapers are under CC0 1.0. You may share the Beonux icons unchanged, as part of Beonux.
+
+The name and the logo.
+You may share Beonux unchanged under its name, and say that something works with it. If you share a changed version, give it a name of its own. Remove our name, logo and icons from it. Please don't suggest that we made or approve it.
+
+No guarantee.
+We test Beonux, but we can't promise that it is free of faults or right for every use. It comes as it is, as far as the law where you live allows. Rights that the law gives you stay yours.
+
+This is a first release.
+It has no support period yet, and we can't promise when a fault is fixed. Keep a copy of your files. Don't rely on Beonux as your only computer.
+
+Apps from others.
+Apps you install come from their makers, with their own terms.
+
+Questions?
+Write to us at beonux.com/contact.

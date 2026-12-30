@@ -162,6 +162,20 @@ def hold(root, folder):
             shutil.copyfile(text, link)
 
 
+def common_names(name, licences, has_own, common):
+    """The licences whose common text a package needs. Stops when one of them has none, or the package has no text at all."""
+    names = [part for licence in licences for part in names_in(licence) if part not in NOT_TAKEN]
+    wanted = [OLD.get(part, part) for part in names]
+    if any(part.startswith("LGPL-3.0") for part in wanted):
+        wanted.append("GPL-3.0-only")  # The LGPL adds to the GPL, and does not repeat it.
+    if has_own:
+        wanted = [part for part in wanted if SAME_EVERYWHERE.match(part)]
+    lost = [part for part in wanted if part not in common]
+    if lost or not (has_own or wanted):
+        raise Missing(f"{name}: no text for {', '.join(lost) or 'its licence, and no licence'}")
+    return wanted
+
+
 def texts_of(root, name, licences):
     """The texts of a package: its own ones, and the common ones of its licences.
 
@@ -178,15 +192,7 @@ def texts_of(root, name, licences):
     texts = [path for path in sorted(own.rglob("*")) if path.is_file() and path.suffix not in (".patch", ".tsv")
              and "texts" not in path.relative_to(own).parts]
     common = {path.stem: path for path in (root / LICENCES / "spdx").rglob("*.txt")}
-    names = [part for licence in licences for part in names_in(licence) if part not in NOT_TAKEN]
-    wanted = [OLD.get(name, name) for name in names]
-    if any(part.startswith("LGPL-3.0") for part in wanted):
-        wanted.append("GPL-3.0-only")  # The LGPL adds to the GPL, and does not repeat it.
-    if texts:
-        wanted = [part for part in wanted if SAME_EVERYWHERE.match(part)]
-    lost = [part for part in wanted if part not in common]
-    if lost or not (texts or wanted):
-        raise Missing(f"{name}: no text for {', '.join(lost) or 'its licence, and no licence'}")
+    wanted = common_names(name, licences, bool(texts), common)
     return texts + [common[part] for part in dict.fromkeys(wanted)]
 
 

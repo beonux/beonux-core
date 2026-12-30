@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -74,6 +75,8 @@ class CollectTests(unittest.TestCase):
                 (to / folder).mkdir(parents=True)
                 said = f"pkgbase = fast\n\tpkgver = {version}\n\tpkgrel = 1\n" if version else ""
                 (to / folder / ".SRCINFO").write_text(said, encoding="utf-8")
+        elif words[-2] == collect.CACHYOS_KERNEL:
+            to.mkdir(parents=True)
         elif "--bare" in words:
             to.mkdir(parents=True)
             (to / "pack").write_bytes(b"12345")
@@ -156,6 +159,123 @@ class CollectTests(unittest.TestCase):
         """As pkgctl writes them."""
         for base, name in (("gtk+", "gtkplus"), ("libsigc++", "libsigcplusplus"), ("a+b", "a-b"), ("tree", "unix-tree"), ("x@y__z", "x-y-z")):
             self.assertEqual(collect.project(base), name)
+
+
+PLAIN = """# Maintainer: somebody
+pkgname=old
+pkgver=1.0  # the last one
+_commit='abc'
+pkgrel={rel}
+_now=$(date)
+depends=(
+  sh
+)
+source=(https://old.example/old-${{pkgver}}.tar.gz{{,.sig}}
+        # a note
+        more::git+https://old.example/more.git#commit=$_commit)
+sha256sums=('11'
+            'SKIP' 'SKIP')
+
+build() {{
+    ./configure
+}}
+"""
+
+
+class HistoryTests(unittest.TestCase):
+    """Recipes that are not where one looks first, and files that left their place."""
+
+    def setUp(self):
+        """A repository like that of CachyOS: the version 1.0-2 stands only in its history, with a list for 1.0-1."""
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.theirs = self.root / "theirs"
+        self.recipe = self.theirs / "tools/old"
+        self.recipe.mkdir(parents=True)
+        self.run_git("init", "--quiet")
+        for rel in (1, 2, 3):
+            (self.recipe / "PKGBUILD").write_text(PLAIN.format(rel=rel), encoding="utf-8")
+            (self.recipe / "fix.patch").write_text(f"patch {rel}", encoding="utf-8")
+            if rel != 2:
+                (self.recipe / ".SRCINFO").write_text(f"pkgbase = old\n\tpkgver = 1.0\n\tpkgrel = {rel}\n", encoding="utf-8")
+            self.run_git("add", ".")
+            self.run_git("-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", str(rel))
+        self.enterContext(mock.patch.object(collect, "clone_recipe", lambda *_: "fatal: not there"))
+
+    def run_git(self, *words):
+        """Git in that repository."""
+        subprocess.run(["git", "-C", str(self.theirs), *words], check=True, capture_output=True)
+
+    def ask_for(self, version):
+        """The recipe of this version, or nothing."""
+        (self.root / "recipes").mkdir(exist_ok=True)
+        return collect.recipe(collect.Package("old", version, True), self.root / "recipes", {"old": [self.recipe / ".SRCINFO"]})
+
+    def test_a_recipe_comes_out_of_the_history(self):
+        """With its patch of that day, and with a list made from the recipe where the one beside it is older."""
+        folder = self.ask_for("1.0-2")
+        self.assertEqual((folder / "fix.patch").read_text(encoding="utf-8"), "patch 2")
+        names = [(source.name, source.address, source.sum) for source in collect.sources_in((folder / ".SRCINFO").read_text(encoding="utf-8"))]
+        self.assertEqual(names, [
+            ("old-1.0.tar.gz", "https://old.example/old-1.0.tar.gz", "11"), ("old-1.0.tar.gz.sig", "https://old.example/old-1.0.tar.gz.sig", ""),
+            ("more", "git+https://old.example/more.git#commit=abc", "")])
+
+    def test_a_version_that_never_was_is_not_found(self):
+        """The nearest one is another one."""
+        self.assertIsNone(self.ask_for("1.0-9"))
+
+    def test_a_recipe_of_arch_without_a_list_is_read(self):
+        """As lzo has it. A list that is there and fits stays as it is."""
+        folder = self.root / "lzo"
+        folder.mkdir()
+        self.assertFalse(collect.has_list(folder, "1.0-2"))
+        (folder / "PKGBUILD").write_text(PLAIN.format(rel=2), encoding="utf-8")
+        self.assertTrue(collect.has_list(folder, "1.0-2"))
+        made = (folder / ".SRCINFO").read_text(encoding="utf-8")
+        self.assertTrue(collect.has_list(folder, "1.0-2"))
+        self.assertEqual((folder / ".SRCINFO").read_text(encoding="utf-8"), made)
+
+    def test_a_value_that_must_be_reckoned_makes_no_list(self):
+        """Half a list would look like a whole one, and a recipe is never run."""
+        for line in ("pkgver=$(date)", "source=(https://a.example/$(uname).gz)", "source=(${_all[@]})", "source=('open)"):
+            with self.subTest(line):
+                self.assertEqual(collect.list_of(f"pkgver=1\npkgrel=1\n{line}\n"), "")
+
+    def test_a_file_that_moved_is_found_elsewhere(self):
+        """The list names the address that answered. When none does, it says so of both."""
+        moved = {"https://old.example/": "https://new.example/"}
+        answers = {"https://new.example/a.gz": (5, "found")}
+        source = collect.Source("a.gz", "https://old.example/a.gz")
+        with mock.patch.object(collect, "ELSEWHERE", moved), \
+                mock.patch.object(collect, "state", lambda source, *_: answers.get(source.address, (0, "missing: 404"))):
+            self.assertEqual(collect.here_or_elsewhere(source, None, None, None), (5, "found, elsewhere", "https://new.example/a.gz"))
+            answers.clear()
+            self.assertEqual(collect.here_or_elsewhere(source, None, None, None), (0, "missing: 404; elsewhere missing: 404", source.address))
+
+    def test_a_folder_of_subversion_is_asked_for_in_its_revision(self):
+        """It is taken once. A computer without the program says so."""
+        source, asked = collect.Source("guide", "svn+https://a.example/guide#revision=7"), []
+
+        def run(*command):
+            """Note the command, and make what an export would."""
+            asked.append(command)
+            if command[1] == "export":
+                Path(command[-1]).mkdir()
+                (Path(command[-1]) / "page").write_text("12345", encoding="utf-8")
+            return "", ""
+
+        with mock.patch.object(collect, "run", run):
+            self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "found, a repository"))
+            self.assertEqual(collect.state(source, None, collect.take, self.root), (5, "found"))
+            self.assertEqual(collect.state(source, None, collect.take, self.root), (5, "found"))
+        self.assertEqual([command[1] for command in asked], ["info", "export"])
+        self.assertTrue(all("https://a.example/guide@7" in command for command in asked))
+        with mock.patch.object(collect, "run", lambda *_: ("svn is not on this computer", "")):
+            for way in (collect.look, collect.take):
+                self.assertEqual(collect.state(replace(source, name="other"), None, way, self.root), (0, "missing: svn is not on this computer"))
+
+    def test_a_program_that_is_not_there_is_named(self):
+        """The run goes on without it."""
+        self.assertEqual(collect.run("beonux-no-such-program"), ("beonux-no-such-program is not on this computer", ""))
 
 
 class GitTests(unittest.TestCase):

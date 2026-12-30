@@ -65,7 +65,7 @@ class Guest(vm_machine.Machine):
         self.image, self.work, self.results = image, work, results
         self.starts, self.asked, self.keys, self.clicks, self.shots, self.broken = 0, [], [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
-        self.screens = 1
+        self.screens, self.points = 1, None
         self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site, self.second = {"0.0.1"}, b"", None, b""
@@ -296,7 +296,7 @@ class Guest(vm_machine.Machine):
     def start(self, seconds=180, answer=None):
         """Start the version whose turn it is: the new one while it has tries left or was approved."""
         self.starts += 1
-        self.process, self.asks = Process(), bool(self.secrets)
+        self.process, self.asks = Process(), bool(self.secrets) and not self.usb
         if answer:
             answer()
         if self.asks:

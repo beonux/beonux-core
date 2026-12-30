@@ -28,8 +28,10 @@ from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent
 from vm_memory import report as report_memory
 from vm_names import expect_closed_network, expect_quiet_screen
 from vm_password import expect_fair_count
+from vm_pictures import SIZE, expect_pictures
 from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
+from vm_repair import repair
 from vm_screens import expect_editor, expect_screens
 from vm_second import expect_owner_keys, expect_two_signatures, offer_signed
 from vm_secure_boot import secure_boot
@@ -300,11 +302,10 @@ def case_signin(machine, _release):
     expect_no_crash(machine)
 
 
-def case_screens(machine, _release):
-    """A second screen beside the first one: the keys go across, and windows find their place again."""
+def first_desktop(machine):
+    """Start, choose a password and close the welcome."""
     if not RENDER:
         raise Failure("This needs a render node: sudo modprobe vgem, and access to /dev/dri/renderD*")
-    machine.screens = 2
     machine.start()
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
     machine.picture("greeter")
@@ -312,8 +313,21 @@ def case_screens(machine, _release):
     time.sleep(4 * PATIENCE)
     choose_password(machine)
     close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
+
+
+def case_screens(machine, _release):
+    """A second screen beside the first one: the keys go across, and windows find their place again."""
+    machine.screens = 2
+    first_desktop(machine)
     expect_screens(machine)
     expect_no_crash(machine)
+
+
+def case_pictures(machine, _release):
+    """The pictures for the website, on a screen with many points. No other job waits for them."""
+    machine.points = SIZE
+    first_desktop(machine)
+    expect_pictures(machine, "correcthorse")
 
 
 def case_update(machine, release):
@@ -467,6 +481,9 @@ def case_install(machine, _release):
     expect_encrypted(machine)
     machine.start(answer=lambda: open_with("recovery", key))
     machine.run("grep -qx keep /home/beonux/file")
+    repair(machine, key)
+    machine.start(answer=lambda: open_with("mended", PASS))
+    machine.run("test $(grep -cx mended /home/beonux/mended) = 2")
 
 
 def log_of(machine):

@@ -287,6 +287,13 @@ class TestMachineWithGraphics(WithMachine):
         self.machine.screenshot("beside", 1)
         self.assertTrue((self.results / "beside.png").exists())
 
+    def test_a_screen_has_the_size_that_was_asked_for(self):
+        """Without a wish the command line stays as it was."""
+        plain = self.machine.graphics()
+        self.machine.points = (3840, 2400)
+        self.assertEqual(self.machine.graphics(), f"{plain},xres=3840,yres=2400")
+        self.assertEqual(plain, "virtio-vga-gl,id=gpu,max_outputs=1")
+
     def test_a_second_screen_is_plugged_in_by_a_viewer_with_a_size(self):
         """QEMU shows a screen as empty until somebody says how large it is."""
         screen = Screen(self.folder / "vnc1")

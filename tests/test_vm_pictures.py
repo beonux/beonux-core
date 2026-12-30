@@ -1,0 +1,128 @@
+"""The pictures for the website: every scene is taken in both looks and languages, and a missing one is named."""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from stand_in_guest import Guest, vm_machine
+from stand_in_vm import SCRIPTS, Clock, load
+
+test_vm = load("test-vm")
+vm_pictures, vm_preview, vm_times, vm_video = (sys.modules[f"vm_{name}"] for name in ("pictures", "preview", "times", "video"))
+Failure = vm_machine.Failure
+ROOT = Path(SCRIPTS).parent
+NAMES = {f"{scene.__name__}-{look}-{language}" for scene in vm_pictures.SCENES for look in ("dark", "light") for language in ("en", "fr")}
+
+
+class Studio(Guest):
+    """A computer on which each file and each page opens a window."""
+
+    def model(self):
+        """A new window each time, and all are gone when they are closed."""
+        return ((r"gio open", lambda _: self.open_another()), (r"settings openWith| kitty$", lambda _: self.open_another()), *super().model())
+
+    def open_another(self):
+        """One more window."""
+        self.windows.append(self.window(len(self.windows) + 2, f"app-{len(self.windows)}"))
+        self.draw()
+
+
+class PicturesTests(unittest.TestCase):
+    """The scenes on a made-up computer."""
+
+    def setUp(self):
+        """A clock that does not wait, and a host with a graphics card."""
+        self.clock = Clock()
+        for module in (vm_machine, vm_pictures, vm_preview, vm_times, vm_video, test_vm):
+            self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
+        self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
+
+    def studio(self, broken=None):
+        """A computer on which these commands fail."""
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        found = Studio(None, folder, folder)
+        found.broken = broken or {}
+        return found
+
+    def taken(self, studio):
+        """The pictures of scenes that were kept."""
+        return {path.stem for path in studio.results.glob("*.png")} & NAMES
+
+    def test_every_scene_is_kept_in_both_looks_and_languages(self):
+        """The case signs in on the large screen, and nothing is missing."""
+        studio = self.studio()
+        test_vm.case_pictures(studio, None)
+        self.assertEqual((studio.points, self.taken(studio)), (vm_pictures.SIZE, NAMES))
+        self.assertEqual((studio.results / "missing").read_text(encoding="utf-8"), "")
+        languages = [command.split("=")[1].split()[0] for command in studio.asked if "/etc/locale.conf" in command]
+        self.assertEqual(languages, ["en_GB.UTF-8", "fr_FR.UTF-8"])
+
+    def test_a_scene_that_does_not_come_up_is_named_and_the_others_go_on(self):
+        """Also a picture of what was on the screen by then is not kept."""
+        studio = self.studio({"control-center open": (1, "broken")})
+        lost = {name for name in NAMES if name.startswith("controls-")}
+        with self.assertRaisesRegex(Failure, "4 of 48 pictures are missing"):
+            vm_pictures.expect_pictures(studio, "correcthorse")
+        self.assertEqual(self.taken(studio), NAMES - lost)
+        told = (studio.results / "missing").read_text(encoding="utf-8").splitlines()
+        self.assertEqual({line.partition(":")[0] for line in told}, lost)
+
+    def test_a_screen_that_cannot_be_read_loses_only_its_scene(self):
+        """The viewer raises errors of its own."""
+        studio = self.studio()
+        for reason in (RuntimeError("VNC socket closed"), OSError("gone"), Failure("Nothing was drawn")):
+            with self.subTest(reason=reason), mock.patch.object(studio, "picture", side_effect=reason):
+                words = vm_pictures.LANGUAGES["en"]
+                self.assertEqual(vm_pictures.take(studio, vm_pictures.desktop, words, "one"), f"one: {reason}")
+
+    def test_three_windows_share_the_screen(self):
+        """Each has a third, and the first one is in use at the end."""
+        studio = self.studio()
+        vm_pictures.share_the_screen(studio, 3)
+        self.assertEqual([command.split("action ")[1] for command in studio.asked],
+                         ["set-column-width 33.333%", "focus-column-left"] * 3)
+
+    def test_the_samples_come_only_from_the_image(self):
+        """Every album has its own photo and three songs, and no command asks the network."""
+        studio = self.studio()
+        vm_pictures.make_samples(studio)
+        made = " ".join(studio.asked)
+        self.assertNotRegex(made, "https?:|curl|wget")
+        for name, (title, *songs) in vm_pictures.ALBUMS.items():
+            self.assertIn(f"{vm_pictures.PHOTOS}/{name}-light.jpg", made)
+            self.assertIn(title.replace(" ", "-"), made)
+            self.assertEqual(len(songs), 3)
+        self.assertEqual(made.count(".flac"), 18)
+
+    def test_the_shell_can_read_every_line_that_makes_a_sample(self):
+        """A quote too many would lose all songs."""
+        lines = [vm_pictures.make_photos(), vm_pictures.make_film(),
+                 *(vm_pictures.make_album(number, name, *words) for number, (name, words) in enumerate(vm_pictures.ALBUMS.items(), 1))]
+        for line in lines:
+            with self.subTest(line=line[:60]):
+                subprocess.run(["bash", "-n", "-c", line], check=True)
+
+    def test_the_plan_is_a_file_with_its_words_in_both_languages(self):
+        """Signs beyond ASCII stand as numbers, and each page has a title and its hours."""
+        for language, title, sign in (("en", b"(A weekend at the lake)", b"Supper"), ("fr", b"(Un week-end au lac)", b"D\\356ner")):
+            made = vm_pictures.document([vm_pictures.sheet(*page) for page in vm_pictures.LANGUAGES[language].plan])
+            with self.subTest(language=language):
+                self.assertIn(title, made)
+                self.assertIn(sign, made)
+                self.assertIn(b"/Count 2", made)
+                self.assertTrue(made.isascii())
+
+    def test_no_job_waits_for_the_pictures(self):
+        """The gate for a person needs the build and the promises, and the pictures cannot make a run red."""
+        plan = (ROOT / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
+        job = plan.partition("\n  pictures:\n")[2].partition("\n  ready-for-a-person:")[0]
+        self.assertIn("continue-on-error: true", job)
+        self.assertIn("\n    needs: [build-images, test-images]\n", plan)
+        self.assertNotRegex(plan, r"needs:.*pictures")
+
+
+if __name__ == "__main__":
+    unittest.main()

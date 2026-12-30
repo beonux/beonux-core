@@ -26,6 +26,9 @@ python3 scripts/check_plan.py docs/IMPLEMENTATION-PLAN.md
 echo "[check] Validating PKGBUILD syntax..."
 for recipe in packages/*/PKGBUILD; do bash -n "$recipe"; done
 
+echo "[check] Looking for the licence texts of our packages..."
+python3 scripts/check-licence-texts.py recipes
+
 echo "[check] Verifying required mkosi & repart files..."
 required_files=(
     "mkosi.conf"

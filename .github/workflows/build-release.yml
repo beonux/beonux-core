@@ -87,6 +87,13 @@ jobs:
               mkosi.sandbox/usr/share/pacman/keyrings/cachyos-trusted
           done
 
+      # Here a gap costs three minutes, and at the end of the build it costs the build.
+      - name: Every package has its licence text
+        if: matrix.profile == 'x86-64-v3' && matrix.build == 'candidate'
+        run: |
+          bash scripts/fetch-package-lists.sh x86-64-v3 "$RUNNER_TEMP/packages"
+          python3 scripts/check-licence-texts.py packages "$RUNNER_TEMP/packages/lists"
+
       - name: Build Beonux image (${{ matrix.profile }})
         env:
           RELEASE: ${{ inputs.version }}
@@ -224,7 +231,7 @@ jobs:
       fail-fast: false
       matrix:
         case: [signin, screens, starts, update, rollback, tamper, install, trial, secureboot, store]
-    steps:
+    steps: &start-the-image
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -237,7 +244,7 @@ jobs:
           sudo chmod o+rw /dev/kvm
 
       - name: Make a graphics device for QEMU to draw with
-        if: contains(fromJSON('["signin", "screens", "starts", "store"]'), matrix.case)
+        if: contains(fromJSON('["signin", "screens", "starts", "store", "pictures"]'), matrix.case)
         run: |
           sudo modprobe vgem
           sudo udevadm settle
@@ -286,6 +293,21 @@ jobs:
           path: build/test-vm/
           if-no-files-found: ignore
           retention-days: 14
+
+  # Pictures of real apps for the website, the handbook and the press room. Nothing waits for them: a scene that
+  # does not come up is named in the log and in the file "missing".
+  pictures:
+    needs: build-images
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read # to fetch the image that this run built
+    strategy:
+      matrix:
+        case: [pictures]
+    steps: *start-the-image
 
   # The owner's rule: nobody is asked to try an image until every rule in
   # proofs/BeonuxGate/Rules.lean holds for it.
