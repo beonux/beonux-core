@@ -29,6 +29,10 @@ for recipe in packages/*/PKGBUILD; do bash -n "$recipe"; done
 echo "[check] Verifying required mkosi & repart files..."
 required_files=(
     "mkosi.conf"
+    "mkosi.conf.d/x86-64.conf"
+    "mkosi.conf.d/arm64.conf"
+    "mkosi.profiles/arm64/mkosi.conf"
+    "mkosi.profiles/arm64/sandbox/etc/pacman.conf"
     "mkosi.profiles/znver4/mkosi.conf"
     "mkosi.profiles/znver4/sandbox/etc/pacman.conf"
     "mkosi.profiles/x86-64-v3/mkosi.conf"
@@ -69,10 +73,10 @@ echo "[check] Verifying security, mise & Rust-first invariants..."
 grep -q "sudo-rs" mkosi.conf
 grep -q "ntpd-rs" mkosi.conf
 grep -q "uutils-coreutils" mkosi.conf
-grep -q "mise" mkosi.conf
+grep -q "mise" mkosi.conf.d/x86-64.conf
 grep -q "chezmoi" mkosi.conf
 grep -q "kitty" mkosi.conf
-grep -q "amd_pstate=active" mkosi.conf
+grep -q "amd_pstate=active" mkosi.conf.d/x86-64.conf
 grep -q "apparmor=1" mkosi.conf
 grep -q "lockdown=integrity" mkosi.conf
 grep -q "Verity=data" mkosi.repart/30-root.conf

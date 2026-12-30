@@ -4,15 +4,19 @@ import json
 from pathlib import Path
 from uuid import UUID
 
-USR = "8484680c-9521-48c6-9c11-b0720656f69e"
-HASH = "77ff5f63-e7b6-4633-acf4-1565b864c0e6"
-SIG = "e7bb33fb-06cf-4e81-8273-e543b413e2e2"
 ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
-ROOT = "4f68bce3-e8cd-4db1-96e7-fbcaf984b709"
+# The types of /usr, its hashes, their signature, and the root, as systemd names them for each processor.
+TYPES = {
+    "x86-64": ("8484680c-9521-48c6-9c11-b0720656f69e", "77ff5f63-e7b6-4633-acf4-1565b864c0e6",
+               "e7bb33fb-06cf-4e81-8273-e543b413e2e2", "4f68bce3-e8cd-4db1-96e7-fbcaf984b709"),
+    "arm64": ("b0e01050-ee5f-4390-949a-9101b17104e9", "6e11a4e7-fbca-4ded-b9e9-e1a512bb664e",
+              "c23ce4ff-44bd-4b00-b2d4-b41b3419e02a", "b921b045-1df0-41c3-af44-4c6f280d3fae"),
+}
 
 
-def check_layout(table, stem, version, suffix="raw.zst"):
+def check_layout(table, stem, version, suffix="raw.zst", processor="x86-64"):
     """Run `check_layout`."""
+    usr, hashes, signature, root = TYPES[processor]
     if table["label"] != "gpt":
         raise ValueError("Expected a GPT disk")
     sector = table["sectorsize"]
@@ -21,11 +25,11 @@ def check_layout(table, stem, version, suffix="raw.zst"):
     for part in parts:
         by_type.setdefault(part["type"].lower(), []).append(part)
     for kind, guid, label, size in (
-        ("usr", USR, "usr", 4 * 1024**3),
-        ("usr-verity", HASH, "hash", 40 * 1024**2),
-        ("usr-verity-sig", SIG, "sig", 16 * 1024),
+        ("usr", usr, "usr", 4 * 1024**3),
+        ("usr-verity", hashes, "hash", 40 * 1024**2),
+        ("usr-verity-sig", signature, "sig", 16 * 1024),
     ):
-        slots = by_type[guid]
+        slots = by_type.get(guid, [])
         if sorted(p["name"] for p in slots) != ["_empty", f"{label}_{version}"]:
             raise ValueError(f"Expected one populated and one empty {kind} partition")
         if any(p["size"] * sector != size for p in slots):
@@ -39,7 +43,7 @@ def check_layout(table, stem, version, suffix="raw.zst"):
             raise ValueError(f"Missing update payload {payload.name}")
     if len(by_type[ESP]) != 1 or by_type[ESP][0]["size"] * sector != 1024**3:
         raise ValueError("Expected a 1 GiB EFI system partition")
-    if len(by_type[ROOT]) != 1:
+    if len(by_type.get(root, [])) != 1:
         raise ValueError("Expected one writable root partition")
 
 
@@ -47,7 +51,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("layout", type=Path)
+    parser.add_argument("--processor", choices=TYPES, default="x86-64")
     args = parser.parse_args()
     config = json.loads(args.manifest.read_text())["config"]
     table = json.loads(args.layout.read_text())["partitiontable"]
-    check_layout(table, args.manifest.with_suffix(""), config["version"])
+    check_layout(table, args.manifest.with_suffix(""), config["version"], processor=args.processor)

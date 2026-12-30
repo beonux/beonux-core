@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A second image is built, for Macs with an M1 or M2 chip. It has not started on a real Mac yet.
+- The play key starts a song again that has played to its end.
 - A film keeps its size when it is carried to a smaller screen and back.
 - Audio Player makes, sorts, saves and opens playlists.
 - Every image trusts the two keys that sign the updates of Beonux, and the test of the image proves it.

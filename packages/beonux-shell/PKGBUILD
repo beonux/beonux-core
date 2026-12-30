@@ -3,13 +3,13 @@ pkgname=beonux-shell
 pkgver=0.0.1
 pkgrel=1
 pkgdesc="Beonux desktop shell, session service and icon themes"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-shell"
 # The library go-udev inside is GPL-3.0-only, so the finished program is too.
 license=('MIT' 'Apache-2.0 OR MIT' 'GPL-3.0-only' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=a938a7a1a835f606845ecccefabe50ef0ea8083a
+_shell=ef38f9ce9094dc07cac89956543de09bb8f0ca44
 _icons=16f54aa72d2fbf7829d484c942eb51080c35b803
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")

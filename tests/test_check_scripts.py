@@ -2,6 +2,7 @@
 
 import ast
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -177,6 +178,15 @@ class TestImageLayout(Checks):
     def test_the_right_table_passes(self):
         """Nothing is said."""
         self.assertEqual(self.check(), (0, ""))
+
+    def test_a_table_for_arm_passes_only_as_one_for_arm(self):
+        """systemd finds the partitions by types that differ between the processors."""
+        types = runpy.run_path(str(SCRIPTS / "check-image-layout.py"))["TYPES"]
+        other = dict(zip(types["x86-64"], types["arm64"], strict=True))
+        for part in self.parts:
+            part["type"] = other.get(part["type"], part["type"])
+        self.assertEqual(self.check()[0], 1)
+        self.assertEqual(self.run_check("check-image-layout.py", "beonux_0.0.1.manifest", "layout.json", "--processor", "arm64"), (0, ""))
 
     def test_each_wrong_table_is_refused(self):
         """One change at a time. The third part is the filled slot of /usr, the fourth is the empty one."""

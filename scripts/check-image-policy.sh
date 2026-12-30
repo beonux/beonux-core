@@ -18,10 +18,10 @@ fail() {
 }
 
 # Every file that ends up in, or shapes, the image.
-image_sources=(mkosi.conf mkosi.postinst mkosi.profiles mkosi.extra scripts/build-local.sh)
+image_sources=(mkosi.conf mkosi.conf.d mkosi.postinst mkosi.profiles mkosi.extra scripts/build-local.sh)
 
 echo "[check] Verifying no default credentials or autologin (P0.13)..."
-if grep -rnE '^[[:space:]]*RootPassword=' mkosi.conf mkosi.profiles; then
+if grep -rnE '^[[:space:]]*RootPassword=' mkosi.conf mkosi.conf.d mkosi.profiles; then
     fail "an image sets a root password"
 fi
 if grep -nE 'openssl passwd|>> *"?\$\{?ROOT\}?/etc/(passwd|shadow|group)' mkosi.postinst; then

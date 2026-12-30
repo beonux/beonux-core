@@ -18,8 +18,9 @@ SHARE = ROOT / "mkosi.extra/usr/share"
 
 
 def packages():
-    """The package names in mkosi.conf."""
-    lines = (ROOT / "mkosi.conf").read_text(encoding="utf-8").splitlines()
+    """The package names in mkosi.conf, and those for Intel and AMD."""
+    parts = (ROOT / "mkosi.conf", ROOT / "mkosi.conf.d/x86-64.conf")
+    lines = "\n".join(part.read_text(encoding="utf-8") for part in parts).splitlines()
     return {line.strip() for line in lines if line.startswith("    ")}
 
 
