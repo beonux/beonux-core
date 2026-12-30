@@ -1,6 +1,6 @@
 # Licence texts that their packages leave out
 
-Everything in Beonux comes with its licence, and System Settings shows them without a network. Some projects name a licence and forget its text in the package. These are the texts, each copied from the project itself on 29 December 2026, and those of the libraries in `mise` on 30 December, at the commit that the library was made from:
+Everything in Beonux comes with its licence, and System Settings shows them without a network. Some projects name a licence and forget its text in the package. These are the texts, each copied from the project itself on 29 December 2026, and those of the libraries in `mise` on 30 December 2026, at the commit that the library was made from:
 
 | File | From |
 | :--- | :--- |
@@ -90,6 +90,8 @@ Everything in Beonux comes with its licence, and System Settings shows them with
 | `libraries/uuid-simd.txt` | `Nugine/simd`, `LICENSE` at d74c030d |
 | `libraries/vsimd.txt` | `Nugine/simd`, `LICENSE` at d74c030d |
 | `libraries/yaml-edit.txt` | the project has none; a note and the words of the licence it names |
+| `packages/alacritty.txt` | `alacritty/alacritty`, `LICENSE-MIT` at 94e7c887, copied on 30 December 2026 |
+| `packages/beonux-coreutils.txt` | our own `LICENSE-MIT`: the package holds only links |
 | `packages/cpptrace.txt` | `jeremy-rifkin/cpptrace`, `LICENSE` |
 | `packages/e2fsprogs.txt` | `tytso/e2fsprogs`, `NOTICE` |
 | `packages/fish.txt` | `fish-shell/fish-shell`, `doc_src/license.rst` |
