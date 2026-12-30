@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A usual command in the terminal, such as `grep`, `du` or `diff`, leads to the modern tool only on a screen. A pipe and a
+  file get the original, and so does a search with a sign that the two read differently. `find` shows hidden files again.
 - The repair shell of the USB key opens an installed Beonux. It asked for parts of the disk that do not exist, and ended.
   A test now locks a disk, opens it from the key with both secrets, leaves a file and starts from the disk again.
 - System Settings, About shows the Terms and the Privacy Policy, in English and French.

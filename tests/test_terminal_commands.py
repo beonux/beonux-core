@@ -5,6 +5,9 @@ command with options runs the program that it names.
 
 import os
 import pathlib
+import pty
+import re
+import select
 import shutil
 import subprocess
 import tempfile
@@ -15,13 +18,34 @@ PROFILE = ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh"
 FISH = ROOT / "mkosi.extra/etc/fish/conf.d/90-beonux-names.fish"
 GIT = ROOT / "mkosi.extra/etc/gitconfig"
 TOOLS = "eza ls bat cat rg grep fd find dust du duf df procs ps btm top gping ping doggo dig difft diff tldr sd sed".split()
-SHELLS = {"bash": (PROFILE, ["--norc", "--noprofile"]), "zsh": (PROFILE, ["-f"]), "fish": (FISH, ["--no-config"])}
+SHELLS = {"bash": (PROFILE, ["--norc", "--noprofile", "--noediting"]), "zsh": (PROFILE, ["-f", "+Z", "+o", "promptsp"]), "fish": (FISH, ["--no-config"])}
 HERE = [shell for shell in SHELLS if shutil.which(shell)]
 
 
 def plain(said):
-    """These lines, without the word that fish adds by itself."""
-    return said.replace(" --color=auto", "").splitlines()
+    """These lines, without the words that fish adds by itself and without the first prompt."""
+    return re.sub(r"\A\S+[$%#] ", "", said).replace(" --color=auto", "").replace("ls -F\n", "ls\n").splitlines()
+
+
+def on_a_screen(command, script):
+    """What a program writes when a person looks at it: its output is a terminal of its own, as in a window."""
+    lines, typing = os.pipe()
+    os.write(typing, script.encode())
+    os.close(typing)
+    shell, screen = pty.fork()
+    if not shell:
+        os.dup2(lines, 0)
+        os.execv(command[0], command)
+    os.close(lines)
+    said = []
+    try:
+        while select.select([screen], [], [], 20)[0] and (part := os.read(screen, 4096)):
+            said.append(part)
+    except OSError:  # Linux ends a terminal that nobody holds any more with this.
+        pass
+    os.close(screen)
+    os.waitpid(shell, 0)
+    return b"".join(said).decode().replace("\r\n", "\n")
 
 
 class TerminalCommandTests(unittest.TestCase):
@@ -40,11 +64,10 @@ class TerminalCommandTests(unittest.TestCase):
     def answers(self, shell, lines):
         """What an interactive shell runs for these lines."""
         names, options = SHELLS[shell]
-        path = f'set -gx PATH "{self.folder}"' if shell == "fish" else f'PATH="{self.folder}"'
+        path = f'set -gx PATH "{self.folder}"' if shell == "fish" else f'PS1=; PATH="{self.folder}"'
         script = "\n".join([path, f'. "{names}"', *lines, "exit"]) + "\n"
-        command = [shutil.which(shell), *options, "-i"]
-        done = subprocess.run(command, input=script, capture_output=True, text=True, timeout=20, check=False)
-        return [line for line in plain(done.stdout) if line.split(" ")[0].split("%")[-1] in TOOLS]
+        said = on_a_screen([shutil.which(shell), *options, "-i"], script)
+        return [line for line in plain(said) if line.split(" ")[0] in TOOLS]
 
     def test_options_run_the_program_that_was_named(self):
         """In both shells; "ps aux" has no dash, and "find ." means a folder."""
@@ -56,14 +79,19 @@ class TerminalCommandTests(unittest.TestCase):
             "ls -lt": "ls -lt",
             "ps": "procs",
             "ps aux": "ps aux",
-            "find": "fd",
+            "find": "fd --hidden --no-ignore",
             "find . -name x": "find . -name x",
             "find .": "find .",
             "grep word notes": "rg word notes",
             "grep -rn word .": "grep -rn word .",
+            "grep 'two words' notes": "rg two words notes",
+            "grep 'apple\\|pear' notes": "grep apple\\|pear notes",
+            "grep 'f(x' notes": "grep f(x notes",
+            "grep a.b notes": "grep a.b notes",
             "df -h": "df -h",
             "dig +short example.org": "dig +short example.org",
             "diff -u a b": "diff -u a b",
+            "diff a b": "difft --exit-code a b",
             "ping -c 1 example.org": "ping -c 1 example.org",
             "top": "btm",
             "top -b -n 1": "top -b -n 1",
@@ -75,6 +103,14 @@ class TerminalCommandTests(unittest.TestCase):
         for shell in HERE:
             with self.subTest(shell=shell):
                 self.assertEqual(self.answers(shell, lines), list(lines.values()))
+
+    def test_a_pipe_gets_the_originals(self):
+        """A table for eyes is of no use to the next program. du, df and ps wrote one into a pipe."""
+        words = ["ls", "cat notes", "grep word notes", "find", "du", "df", "ps", "diff a b"]
+        for shell in HERE:
+            with self.subTest(shell=shell):
+                self.assertEqual(self.answers(shell, [f"{line} | while read -l said; echo $said; end" if shell == "fish" else
+                                                      f"{line} | while read -r said; do echo $said; done" for line in words]), words)
 
     def test_a_script_keeps_the_originals(self):
         """One that a person starts at the prompt, and one that another program starts."""
@@ -120,10 +156,9 @@ class TerminalCommandTests(unittest.TestCase):
         person = (self.folder / "etc/skel/.bashrc").read_text(encoding="utf-8")
         self.assertEqual(person, "mine=1\n")
         first = (self.folder / "etc/bash.bashrc").read_text(encoding="utf-8").replace(" /etc/", f" {self.folder}/etc/")
-        lines = [f'PATH="{self.folder}"', *first.splitlines(), *person.splitlines(), "ls", "grep word", "exit"]
-        done = subprocess.run([shutil.which("bash"), "--norc", "--noprofile", "-i"], input="\n".join(lines) + "\n",
-                              capture_output=True, text=True, timeout=20, check=False)
-        self.assertEqual(plain(done.stdout), ["eza", "rg word"])
+        lines = [f'PS1=; PATH="{self.folder}"', *first.splitlines(), *person.splitlines(), "ls", "grep word", "exit"]
+        said = on_a_screen([shutil.which("bash"), *SHELLS["bash"][1], "-i"], "\n".join(lines) + "\n")
+        self.assertEqual(plain(said), ["eza", "rg word", "exit"])
 
     def test_the_editor_is_one_that_is_there(self):
         """git and others start it by this name."""

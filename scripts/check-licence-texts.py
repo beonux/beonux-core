@@ -78,12 +78,12 @@ def stores(lists):
 
 
 def asked():
-    """The packages that mkosi.conf and its parts for one kind of processor or one use name."""
+    """The packages that mkosi.conf and its parts for one kind of processor or one use name. `core/zstd` is zstd of that store."""
     names = set()
     parts = [ROOT / "mkosi.conf", ROOT / "mkosi.conf.d/x86-64.conf", ROOT / "mkosi.profiles/x86-64-v3/mkosi.conf"]
     for part in [part for part in parts if part.is_file()]:
         for block in re.findall(r"(?m)^Packages=\n((?:[ \t]+.*\n|\n)*)", part.read_text(encoding="utf-8")):
-            names.update(line.strip() for line in block.splitlines() if line.strip() and not line.strip().startswith("#"))
+            names.update(line.strip().split("/")[-1] for line in block.splitlines() if line.strip() and not line.strip().startswith("#"))
     return names
 
 

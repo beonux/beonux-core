@@ -9,12 +9,23 @@ export TERMINAL="kitty"
 # bat writes the text and leaves; it opens no page of its own.
 export BAT_PAGING=never
 
-# Modern tools do not know the options of the ones they stand in for. So a
-# command as people know it, such as "ps aux" or "cat -v", runs the program
-# that it names; a plain one runs the modern tool.
+# Modern tools do not know the options of the ones they stand in for, and what they write
+# is made for eyes. So a modern tool answers a plain command on a screen. The program that
+# was named runs for an option, such as "ps aux" or "cat -v", and for a pipe or a file.
+# The two read a sign such as | or ( in a search differently: there grep itself answers.
 _beonux_run() {
     _beonux_new=$1 _beonux_old=$2
     shift 2
+    if [ ! -t 1 ]; then
+        command "$_beonux_old" "$@"
+        return
+    fi
+    case "$_beonux_old ${1-}" in
+        "grep "*[!A-Za-z0-9\ _-]*)
+            command grep "$@"
+            return
+            ;;
+    esac
     for _beonux_word in "$@"; do
         case "$_beonux_old $_beonux_word" in
             "$_beonux_old -"* | "$_beonux_old +"* | "ps "* | "find "*)
@@ -23,7 +34,13 @@ _beonux_run() {
                 ;;
         esac
     done
-    command "$_beonux_new" "$@"
+    case "$_beonux_new" in
+        # find shows every file, also a hidden one and one that git ignores.
+        fd) command fd --hidden --no-ignore ;;
+        # diff says by its status whether two files differ.
+        difft) command difft --exit-code "$@" ;;
+        *) command "$_beonux_new" "$@" ;;
+    esac
 }
 
 # The modern tool, and the command that it stands in for.
@@ -49,7 +66,6 @@ case "$-" in
         _beonux_prefer gping ping
         _beonux_prefer doggo dig
         _beonux_prefer difft diff
-        _beonux_prefer lazydocker ld
         command -v eza >/dev/null 2>&1 && alias ll='eza -la' la='eza -a' lt='eza --tree'
         command -v xh >/dev/null 2>&1 && alias http='xh'
         command -v trash-put >/dev/null 2>&1 && alias rm='trash-put'

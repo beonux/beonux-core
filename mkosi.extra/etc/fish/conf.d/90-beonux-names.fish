@@ -8,16 +8,28 @@ set -gx BAT_PAGING never
 
 status is-interactive; or return 0
 
-# Modern tools do not know the options of the ones they stand in for. So a command as people
-# know it, such as "ps aux" or "cat -v", runs the program that it names.
+# Modern tools do not know the options of the ones they stand in for, and what they write
+# is made for eyes. So a modern tool answers a plain command on a screen. The program that
+# was named runs for an option, such as "ps aux" or "cat -v", and for a pipe or a file.
+# The two read a sign such as | or ( in a search differently: there grep itself answers.
 function _beonux_run
     set -l new $argv[1]
     set -l old $argv[2]
     set -l words $argv[3..]
-    if string match -qr -- '^[-+]' $words
+    if not isatty stdout
+        command $old $words
+    else if test $old = grep; and string match -qr -- '[^A-Za-z0-9 _-]' "$words[1]"
+        command $old $words
+    else if string match -qr -- '^[-+]' $words
         command $old $words
     else if contains $old ps find; and set -q words[1]
         command $old $words
+    else if test $new = fd
+        # find shows every file, also a hidden one and one that git ignores.
+        command fd --hidden --no-ignore
+    else if test $new = difft
+        # diff says by its status whether two files differ.
+        command difft --exit-code $words
     else
         command $new $words
     end

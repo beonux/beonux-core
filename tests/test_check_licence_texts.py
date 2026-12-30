@@ -118,6 +118,11 @@ class LicenceTexts(unittest.TestCase):
         self.listed("z-last", "twice")
         self.assertEqual(self.lists("twice")[0], 0)
 
+    def test_a_package_of_a_named_store_is_found(self):
+        """Run 52801853216 stopped at `core/zstd`, which is the zstd of that store."""
+        self.listed("core", "zstd", ["usr/share/licenses/zstd/LICENSE"])
+        self.assertEqual(self.lists("core/zstd")[0], 0)
+
     def test_an_unknown_name_is_told_and_our_own_is_not(self):
         """A name in mkosi.conf that no store has is a mistake, unless the package is ours."""
         self.recipe("ours", "'MIT'", "true")
