@@ -233,7 +233,7 @@ class DefaultAppsTests(unittest.TestCase):
 
     def test_the_apps_the_owner_asked_for_are_there(self):
         """An app store, disks, documents and two editors. Chrome comes from the store, so no second browser."""
-        self.assertLessEqual({"flatpak", "bazaar", "gnome-disk-utility", "papers", "neovim", "nano"}, packages())
+        self.assertLessEqual({"flatpak", "bazaar", "gnome-disk-utility", "neovim", "nano"}, packages())
         self.assertFalse({"brave-bin", "chromium", "firefox"} & packages())
 
     def test_documents_and_text_open_in_an_installed_app(self):

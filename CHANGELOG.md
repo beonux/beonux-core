@@ -58,7 +58,7 @@ All notable changes to this project will be documented in this file.
 - 0.0.1 has no date any more: it comes out when everything in the plan is ready.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).
-- Preview is new: it opens pictures, also the photos of phones (HEIC), and PDF files, says what they are, and prints them. Papers stays for forms.
+- Preview is new: it opens pictures, also the photos of phones (HEIC), and PDF files, says what they are, and prints them. It cannot fill in forms yet. Papers can, and is one click away in the store.
 - Six new wallpapers come with the system: Balloon, Peak, Peacock, Golden light, Boat and Jetty, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.
 - Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
 - Tests read every settings file of the image, and hold the firewall, the kernel's protection and the choice of keys for SSH. They used to check copies in another repository.
