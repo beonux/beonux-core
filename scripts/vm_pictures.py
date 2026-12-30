@@ -46,7 +46,7 @@ LANGUAGES = {
                  "boat": "Slow-Water", "jetty": "Before-the-Rain"},
                 "Weekend-at-the-lake.txt",
                 "Weekend at the lake\n\nPack\n- Rain jacket\n- Walking boots\n- Torch\n- Camera\n\nBefore we go\n- Water the plants\n"
-                "- Charge the camera\n- Save the map\n", "settings", "Plan-for-the-lake.pdf",
+                "- Charge the camera\n- Save the map\n", "system settings", "Plan-for-the-lake.pdf",
                 (("A weekend at the lake", "Friday", "18:10  Train to the lake", "20:30  Supper by the water", "Saturday",
                   "07:00  Out in the boat", "13:00  Lunch on the jetty", "16:00  Walk to the hills"),
                  ("On the way home", "Sunday", "10:00  One last swim", "14:20  Train home"))),
@@ -55,7 +55,7 @@ LANGUAGES = {
                  "boat": "Sur-le-lac", "jetty": "Avant-la-pluie"},
                 "Week-end-au-lac.txt",
                 "Week-end au lac\n\nÀ emporter\n- Veste de pluie\n- Chaussures de marche\n- Lampe\n- Appareil photo\n\nAvant de partir\n"
-                "- Arroser les plantes\n- Charger l’appareil photo\n- Enregistrer la carte\n", "paramètres", "Programme-du-lac.pdf",
+                "- Arroser les plantes\n- Charger l’appareil photo\n- Enregistrer la carte\n", "paramètres système", "Programme-du-lac.pdf",
                 (("Un week-end au lac", "Vendredi", "18:10  Train vers le lac", "20:30  Dîner au bord de l’eau", "Samedi",
                   "07:00  Sortie en barque", "13:00  Déjeuner sur le ponton", "16:00  Marche vers les collines"),
                  ("Le retour", "Dimanche", "10:00  Dernière baignade", "14:20  Train du retour"))),
@@ -156,8 +156,8 @@ def desktop(_machine, _words):
 
 
 def launcher(machine, words):
-    """The launcher finds an app by its name."""
-    machine.run(f"{CALL} spotlight openQuery {words.search}")
+    """The launcher finds an app by its name. The whole name, as a part of it finds single settings too."""
+    machine.run(f"{CALL} spotlight openQuery {shlex.quote(words.search)}")
 
 
 def controls(machine, _words):
@@ -177,8 +177,8 @@ def files(machine, words):
 
 
 def photo(machine, words):
-    """One photo in Preview."""
-    show(machine, f"{words.folder}/{words.photos['boat']}.jpg")
+    """One photo in Preview, and not the one that the film shows."""
+    show(machine, f"{words.folder}/{words.photos['peacock']}.jpg")
 
 
 def plan(machine, words):

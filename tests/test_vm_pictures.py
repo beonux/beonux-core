@@ -90,6 +90,18 @@ class PicturesTests(unittest.TestCase):
         self.assertEqual(orders, [wide[0], "focus-column-left", wide[1], "focus-column-left", wide[2]])
         self.assertTrue(min(vm_pictures.SHARES) >= 25 and sum(vm_pictures.SHARES) <= 97)
 
+    def test_the_search_is_one_phrase_and_the_photo_is_not_the_film(self):
+        """The whole name finds only the app, and two pictures side by side on the website show two subjects."""
+        studio = self.studio()
+        words = vm_pictures.LANGUAGES["fr"]
+        with mock.patch.object(vm_pictures, "hold"):
+            for scene in (vm_pictures.launcher, vm_pictures.photo, vm_pictures.film):
+                vm_pictures.clear(studio)
+                scene(studio, words)
+        self.assertTrue(any("openQuery 'paramètres système'" in command for command in studio.asked))
+        self.assertTrue(any("Le-paon.jpg" in command for command in studio.asked))
+        self.assertFalse(any("Sur-le-lac.jpg" in command for command in studio.asked))
+
     def test_the_bar_never_shows_the_hour_of_the_test(self):
         """The bar reads the clock when it starts and then each minute, so the clock is set before the sign-in."""
         studio = self.studio()
