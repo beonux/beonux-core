@@ -2,6 +2,7 @@
 
 import ast
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -178,6 +179,15 @@ class TestImageLayout(Checks):
         """Nothing is said."""
         self.assertEqual(self.check(), (0, ""))
 
+    def test_a_table_for_arm_passes_only_as_one_for_arm(self):
+        """systemd finds the partitions by types that differ between the processors."""
+        types = runpy.run_path(str(SCRIPTS / "check-image-layout.py"))["TYPES"]
+        other = dict(zip(types["x86-64"], types["arm64"], strict=True))
+        for part in self.parts:
+            part["type"] = other.get(part["type"].lower(), part["type"])
+        self.assertEqual(self.check()[0], 1)
+        self.assertEqual(self.run_check("check-image-layout.py", "beonux_0.0.1.manifest", "layout.json", "--processor", "arm64"), (0, ""))
+
     def test_each_wrong_table_is_refused(self):
         """One change at a time. The third part is the filled slot of /usr, the fourth is the empty one."""
         for change, reason in (
@@ -185,6 +195,7 @@ class TestImageLayout(Checks):
             (lambda: self.parts[3].update(name="usr_0.0.0"), "Expected one populated and one empty usr partition"),
             (lambda: self.parts[2].update(size=8), "Unexpected usr slot size"),
             (lambda: self.parts[3].update(attrs="GUID:60,63"), "A usr slot is hidden from systemd (NoAuto)"),
+            (lambda: self.parts[3].update(attrs="LegacyBIOSBootable GUID:63"), "A usr slot is hidden from systemd (NoAuto)"),
             (lambda: self.parts[0].update(size=8), "Expected a 1 GiB EFI system partition"),
             (lambda: self.parts.append(self.parts[1]), "Expected one writable root partition"),
         ):

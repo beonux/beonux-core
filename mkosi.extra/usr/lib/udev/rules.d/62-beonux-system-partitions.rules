@@ -1,8 +1,11 @@
 # The partitions of the system are not disks for people to open, so Files and Disks leave them out.
-# These are the x86-64 types for /usr, its hashes and their signature, and the running /usr itself.
+# These are the types for /usr, its hashes and their signature, for x86-64 and then arm64, and the running /usr itself.
 SUBSYSTEM!="block", GOTO="beonux_system_partitions_end"
 ENV{ID_PART_ENTRY_TYPE}=="8484680c-9521-48c6-9c11-b0720656f69e", ENV{UDISKS_IGNORE}="1"
 ENV{ID_PART_ENTRY_TYPE}=="77ff5f63-e7b6-4633-acf4-1565b864c0e6", ENV{UDISKS_IGNORE}="1"
 ENV{ID_PART_ENTRY_TYPE}=="e7bb33fb-06cf-4e81-8273-e543b413e2e2", ENV{UDISKS_IGNORE}="1"
+ENV{ID_PART_ENTRY_TYPE}=="b0e01050-ee5f-4390-949a-9101b17104e9", ENV{UDISKS_IGNORE}="1"
+ENV{ID_PART_ENTRY_TYPE}=="6e11a4e7-fbca-4ded-b9e9-e1a512bb664e", ENV{UDISKS_IGNORE}="1"
+ENV{ID_PART_ENTRY_TYPE}=="c23ce4ff-44bd-4b00-b2d4-b41b3419e02a", ENV{UDISKS_IGNORE}="1"
 ENV{DM_NAME}=="usr", ENV{UDISKS_IGNORE}="1"
 LABEL="beonux_system_partitions_end"

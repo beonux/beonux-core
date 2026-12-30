@@ -1,0 +1,2 @@
+PATH="/dev/sda" PKNAME="" TYPE="disk" SIZE="1000000000000" RO="0" MOUNTPOINTS="" MODEL="x\" RO=\"0"
+PATH="/dev/sdb; reboot" PKNAME="" TYPE="disk" SIZE="1000000000000" RO="0" MOUNTPOINTS="" MODEL="\x1b[2J"

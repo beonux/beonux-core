@@ -67,6 +67,14 @@ class Names(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(vm_names.Failure, "where this computer is: ipinfo.io"):
             vm_names.write_names(Machine(folder, ASKED + place + OWN))
 
+    def test_a_new_terminal_asks_for_no_tool(self):
+        """Image b0b6dd3 asked the servers of Node, Rust and Zig, because our own list wanted the newest of each."""
+        tool = '{"question":[{"class":1,"type":1,"name":"nodejs.org"}]}\n'
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(vm_names.Failure, "nobody asked for: nodejs.org"):
+            vm_names.write_names(Machine(folder, ASKED + tool + OWN))
+        wanted = tomllib.loads((ROOT / "mkosi.extra/usr/share/beonux/mise/config.toml").read_text(encoding="utf-8"))
+        self.assertNotIn("tools", wanted)
+
     def test_the_time_servers_are_those_of_the_image(self):
         """The one exception is read from the file that the image has."""
         text = (ROOT / "mkosi.extra/etc/ntpd-rs/ntp.toml").read_text(encoding="utf-8")

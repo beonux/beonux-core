@@ -1,0 +1,44 @@
+# Maintainer: Sebastien Rousseau <sebastien@beonux.org>
+# The server that runs the model of Beonux AI on a Mac with an M chip. A PC takes this package from CachyOS;
+# Arch Linux ARM has none. Only the server is built, without what Beonux does not use: no web page, no
+# network encryption (it listens on a socket of one person), and it cannot start other programs.
+# It computes on the processor. Using the graphics chip needs Shaderc, glslang and SPIRV-Tools as well.
+pkgname=llama-cpp
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Runs a language model on this computer"
+arch=('aarch64')
+url="https://github.com/ggml-org/llama.cpp"
+license=('MIT')
+depends=('glibc' 'libgcc' 'libstdc++')
+makedepends=('git' 'cmake')
+options=('!lto')
+_llama=7b923e60af99239b876f33c192b736623ab573cf
+source=("llama::git+${url}.git#commit=${_llama}")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/llama"
+    test "$(git rev-parse HEAD)" = "$_llama"
+    # What the M1 can do; every later chip can do it too.
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=OFF \
+        -DLLAMA_BUILD_IS_DEV=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_APP=OFF \
+        -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_SUBPROCESS=OFF \
+        -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.4-a+fp16+dotprod -DGGML_OPENMP=OFF
+    cmake --build build --target llama-server --parallel "$(nproc)"
+}
+
+check() {
+    cd "$srcdir/llama"
+    local help
+    help=$(./build/bin/llama-server --help)
+    # beonux-ai.service starts it with these.
+    grep -q -- '--sleep-idle-seconds' <<< "$help"
+    grep -q 'UNIX socket' <<< "$help"
+}
+
+package() {
+    install -Dm755 "$srcdir/llama/build/bin/llama-server" -t "$pkgdir/usr/bin/"
+    install -Dm644 "$srcdir/llama/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+    install -Dm644 "$srcdir/llama/licenses/"* -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

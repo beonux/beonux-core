@@ -1,7 +1,7 @@
 # Product Experience Specification: Try, Install Offline, Update with a Visible Way Back
 
-Beonux unites an immutable `/usr` core (`beonux-core`), a self-contained live
-USB (`beonux-iso`), atomic A/B updates (`beonux-upgrade`), offline recovery
+Beonux unites an immutable `/usr` core (`beonux-core`), a USB key that
+starts the same image, atomic A/B updates (`beonux-upgrade`), offline recovery
 (`beonux-recovery`), and the Wayland desktop (`beonux-shell`) around one
 promise a first-time user can verify directly.
 

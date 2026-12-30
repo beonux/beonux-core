@@ -3,14 +3,14 @@ pkgname=beonux-music
 pkgver=0.0.1
 pkgrel=1
 pkgdesc="Audio Player, the app that plays the music on this computer"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-music"
 license=('MIT OR Apache-2.0')
 depends=('gst-libav' 'gst-plugin-dav1d' 'gst-plugin-va' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'gtk4')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_music=d92d9b5b56856c8c2273a849cf48ec13b1156891
+_music=8a9b37f50cbaea9373e8da30d2ccd954970de971
 source=("music::git+https://github.com/beonux/beonux-music.git#commit=${_music}")
 sha256sums=('SKIP')
 

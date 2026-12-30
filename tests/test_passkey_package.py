@@ -31,6 +31,13 @@ class PrivateTests(unittest.TestCase):
         self.assertIn('block-out-from "screen-capture"', mine)
         self.assertIn("open-floating true", mine)
 
+    def test_both_players_choose_their_own_size(self):
+        """In a column the small Audio Player was a wall of dots without its buttons."""
+        rules = re.findall(r"^window-rule \{\n(.*?)^\}", RULES, re.MULTILINE | re.DOTALL)
+        floating = "".join(rule for rule in rules if "open-floating true" in rule)
+        for app in ("Video", "Music"):
+            self.assertIn(rf'match app-id="^org\\.beonux\\.{app}$"', floating)
+
     def test_the_sign_of_a_shortcut_is_on_no_picture(self):
         """Super+Shift+3 shows a sign and takes a picture."""
         rules = re.findall(r"^layer-rule \{\n(.*?)^\}", RULES, re.MULTILINE | re.DOTALL)

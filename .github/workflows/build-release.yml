@@ -4,8 +4,16 @@ on:
   push:
     # Work that waits for its signature is built like a pull request.
     branches: [main, "night/*"]
+    # The image for ARM has a workflow of its own.
+    paths-ignore: ["mkosi.profiles/arm64/**", mkosi.conf.d/arm64.conf, .github/workflows/build-arm.yml]
   pull_request:
   workflow_dispatch:
+  # release.yml builds the released image with the same steps and the same tests.
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -30,11 +38,13 @@ jobs:
   build-images:
     name: build-images (${{ matrix.profile }}${{ matrix.build == 'next' && ', next version' || '' }})
     needs: check
+    env:
+      PACKED: ${{ inputs.version && matrix.build != 'next' && 'image' || 'quick' }}
     runs-on: ${{ matrix.profile == 'x86-64-v3' && 'ubuntu-latest' || fromJSON('["self-hosted", "linux", "x64", "avx512"]') }}
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON((github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
+        profile: ${{ fromJSON((inputs.version || github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
         build: [candidate]
         # A second, newer version, so the tests below have something to update to.
         include:
@@ -78,14 +88,25 @@ jobs:
           done
 
       - name: Build Beonux image (${{ matrix.profile }})
+        env:
+          RELEASE: ${{ inputs.version }}
         run: |
           MKOSI="$RUNNER_TEMP/mkosi-venv/bin/mkosi"
           if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
           # CI uses disposable trust material and produces development builds only.
-          VERSION="0.0.1-dev.$((GITHUB_RUN_NUMBER + ${{ matrix.build == 'next' && 1 || 0 }}))"
-          compression=(--compress-level=3)
+          # A release has its own number, and the one to update to stands above it.
+          if [[ -z $RELEASE ]]; then
+            VERSION="0.0.1-dev.$((GITHUB_RUN_NUMBER + ${{ matrix.build == 'next' && 1 || 0 }}))"
+          elif [[ ${{ matrix.build }} == next ]]; then
+            VERSION="${RELEASE%.*}.$((${RELEASE##*.} + 1))-dev.1"
+          else
+            VERSION=$RELEASE
+          fi
+          # mkosi.conf packs what people download as tightly as it can. A test build has no time for that.
+          compression=()
+          [[ $PACKED == image ]] || compression=(--compress-level=3)
           bash scripts/build-image-packages.sh
           "$MKOSI" genkey
           /usr/lib/systemd/systemd-measure sign --bank=sha256 --linux=/usr/bin/true \
@@ -107,7 +128,7 @@ jobs:
           manifests=(*.manifest)
           [[ ${#manifests[@]} -eq 1 ]]
           stem="${manifests[0]%.manifest}"
-          python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json"
+          python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json" ../mkosi.cache ../mkosi.localrepo
           rm packages.json
           test -s "$stem.raw.zst"
           test -s "$stem.efi"
@@ -117,6 +138,7 @@ jobs:
           sfdisk --json "$disk" > "$stem.gpt.json"
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py "$stem.efi"
+          python3 ../scripts/check-budgets.py "$PACKED" .
           sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
           sha256sum -c SHA256SUMS
           {
@@ -193,9 +215,8 @@ jobs:
     needs: build-images
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    # The five starts are a table to read. Secure Boot is a trial until 0.0.1 is signed. The store needs Flathub,
-    # which is not ours. They stop nothing.
-    continue-on-error: ${{ contains(fromJSON('["starts", "secureboot", "store"]'), matrix.case) }}
+    # The five starts are a table to read. The store needs Flathub, which is not ours. They stop nothing.
+    continue-on-error: ${{ contains(fromJSON('["starts", "store"]'), matrix.case) }}
     permissions:
       contents: read
       actions: read # to fetch the images that this run built
@@ -284,7 +305,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for name in seen test-signin; do
+          for name in seen test-signin test-starts; do
             gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$RUNNER_TEMP/$name"
           done
           mkdir "$RUNNER_TEMP/usr"
@@ -296,6 +317,11 @@ jobs:
           python3 scripts/image-facts.py "$RUNNER_TEMP/usr" facts.lean "run $GITHUB_RUN_NUMBER, $GITHUB_SHA" --screen "$RUNNER_TEMP/screen" \
             --pages "$RUNNER_TEMP/test-signin/settings-pages" --window "$RUNNER_TEMP/test-signin/settings-size"
           cat facts.lean
+
+      - name: Hold memory and times to their limits
+        run: |
+          python3 scripts/check-budgets.py desktop "$RUNNER_TEMP/test-signin"
+          python3 scripts/check-budgets.py starts "$RUNNER_TEMP/test-starts"
 
       - name: Install Lean
         uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0

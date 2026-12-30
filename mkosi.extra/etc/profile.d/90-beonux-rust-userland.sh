@@ -1,6 +1,9 @@
-# Beonux Rust-first interactive shell environment & modern CLI aliases
-export EDITOR="hx"
-export VISUAL="hx"
+# The usual names lead to the modern tools, for a person at a prompt. A script keeps the
+# originals: this file gives names only to an interactive shell, and a script starts another.
+# bash and zsh read it. fish has the same in /etc/fish/conf.d/90-beonux-names.fish.
+# Not here: sed, because the options of sd are others.
+export EDITOR="nvim"
+export VISUAL="nvim"
 export TERMINAL="kitty"
 
 # bat writes the text and leaves; it opens no page of its own.
@@ -41,7 +44,7 @@ case "$-" in
         _beonux_prefer dust du
         _beonux_prefer duf df
         _beonux_prefer procs ps
-        _beonux_prefer btop top
+        _beonux_prefer btm top
         _beonux_prefer btm htop
         _beonux_prefer gping ping
         _beonux_prefer doggo dig
@@ -54,17 +57,19 @@ case "$-" in
         command -v yazi >/dev/null 2>&1 && alias fm='yazi'
         command -v lazygit >/dev/null 2>&1 && alias lg='lazygit'
         command -v tldr >/dev/null 2>&1 && alias help='tldr'
+        # The image has no manuals. A person who adds them gets them.
+        command -v tldr >/dev/null 2>&1 && ! command -v man >/dev/null 2>&1 && alias man='tldr'
 
         if [ -n "${BASH_VERSION:-}" ]; then
             command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
-            command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
             command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
             command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
+            command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init --cmd cd bash)"
         elif [ -n "${ZSH_VERSION:-}" ]; then
             command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
-            command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
             command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
             command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+            command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init --cmd cd zsh)"
         fi
         ;;
 esac

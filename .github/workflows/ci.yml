@@ -72,6 +72,20 @@ jobs:
           path: build/manual/index.html
           if-no-files-found: error
 
+  # The other jobs have an OpenSSL without ML-DSA, and skip these tests.
+  signing:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The keys and both signatures of a release, with no test left out
+        working-directory: tests
+        run: |
+          python3 -m unittest -v test_update_signing test_sign_release 2>&1 | tee ../signing.log
+          ! grep -E "skipped[ =]" ../signing.log
+
   french:
     name: French
     runs-on: ubuntu-24.04

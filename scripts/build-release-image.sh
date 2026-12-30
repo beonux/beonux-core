@@ -10,22 +10,10 @@ case "$profile" in x86-64-v3) id=beonux-v3 ;; znver4) id=beonux-znver4 ;; *) ech
 [[ $(uname -sm) == "Linux x86_64" ]] || { echo "Use a compatible x86-64 Linux builder." >&2; exit 1; }
 : "${BEONUX_BOOT_KEY:?set the boot signing key path}" "${BEONUX_BOOT_CERT:?set the boot certificate path}"
 : "${BEONUX_VERITY_KEY:?set the verity key path}" "${BEONUX_VERITY_CERT:?set the verity certificate path}"
-: "${BEONUX_RELEASE_FINGERPRINT:?set the approved OpenPGP primary fingerprint}"
-: "${BEONUX_UPDATE_PUBLIC_KEY:?set the path of the public key for the second signature}"
-kind=$(openssl pkey -pubin -in "$BEONUX_UPDATE_PUBLIC_KEY" -noout -text)
-[[ "$kind" == "ML-DSA-65 Public-Key:"* ]] ||
-    { echo "The key for the second signature is not a public ML-DSA-65 key." >&2; exit 1; }
-fingerprint=${BEONUX_RELEASE_FINGERPRINT^^}
-[[ "$fingerprint" =~ ^([0-9A-F]{40}|[0-9A-F]{64})$ ]]
 mkdir -p "$out"
 [[ -z $(ls -A "$out") ]] || { echo "Use an empty output directory for each build." >&2; exit 1; }
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-mkdir -p "$stage/etc/systemd" "$stage/usr/share/beonux/keys"
-gpg --batch --export "$fingerprint" > "$stage/etc/systemd/import-pubring.gpg"
-test -s "$stage/etc/systemd/import-pubring.gpg"
-gpg --batch --armor --export "$fingerprint" > "$stage/usr/share/beonux/keys/beonux-release.pub"
-install -m 644 "$BEONUX_UPDATE_PUBLIC_KEY" "$stage/usr/share/beonux/keys/update-key.pem"
 
 mkosi=$(command -v mkosi)
 cd "$root"
@@ -33,12 +21,12 @@ bash scripts/build-image-packages.sh
 sudo "$mkosi" --profile="$profile" --image-version="$version" --output-directory="$out" \
     --secure-boot=yes --secure-boot-auto-enroll=no --secure-boot-key="$BEONUX_BOOT_KEY" \
     --secure-boot-certificate="$BEONUX_BOOT_CERT" --verity-key="$BEONUX_VERITY_KEY" \
-    --verity-certificate="$BEONUX_VERITY_CERT" --extra-tree="$stage" build
+    --verity-certificate="$BEONUX_VERITY_CERT" build
 
 stem="${id}_${version}"
 sudo chown -R "$(id -u):$(id -g)" "$out"
-cp "$stage/usr/share/beonux/keys/update-key.pem" "$out/"
-python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/packages.json" "$out/$stem.cdx.json"
+cp "$root/mkosi.extra/usr/share/beonux/keys/update-key.pem" "$out/"
+python3 scripts/image-sbom.py "$out/$stem.manifest" "$out/packages.json" "$out/$stem.cdx.json" "$root/mkosi.cache" "$root/mkosi.localrepo"
 rm "$out/packages.json"
 disk="$stage/disk.raw"
 zstd -q -d --sparse "$out/$stem.raw.zst" -o "$disk"

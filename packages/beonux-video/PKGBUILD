@@ -3,7 +3,7 @@ pkgname=beonux-video
 pkgver=0.0.1
 pkgrel=1
 pkgdesc="Video Player, the app that shows films"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-video"
 license=('MIT OR Apache-2.0')
 depends=('gst-libav' 'gst-plugin-dav1d' 'gst-plugin-va' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'gtk4')
@@ -13,7 +13,7 @@ provides=('aalib' 'libcaca')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_video=8cd77796710825f443d06dc923a0f17f5cd21853
+_video=a9cdc3aa9e62fed8beea305df93a0ab2602675c5
 source=("video::git+https://github.com/beonux/beonux-video.git#commit=${_video}")
 sha256sums=('SKIP')
 

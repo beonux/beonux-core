@@ -3,14 +3,14 @@ pkgname=beonux-system-settings
 pkgver=0.0.1
 pkgrel=1
 pkgdesc="System Settings, the app that changes how Beonux looks and works"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-settings"
 license=('MIT')
 depends=('beonux-shell' 'gtk4' 'niri' 'polkit' 'shadow' 'systemd')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_settings=f4b4e80d36caa55375fd03c87389eed113bb0376
+_settings=2857da8262763544b1842410447e7e059557c2d5
 source=("settings::git+https://github.com/beonux/beonux-settings.git#commit=${_settings}")
 sha256sums=('SKIP')
 

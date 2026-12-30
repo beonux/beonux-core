@@ -1,4 +1,4 @@
-"""Which names the running image looks up: everything that Beonux could speak to on its own, seen from inside."""
+"""Which names the running image asks its resolver for, seen from inside. An address that is used without a name is not heard."""
 import json
 
 from vm_machine import NAMES, Failure
@@ -11,6 +11,8 @@ TELL_A_PLACE = ("nominatim.openstreetmap.org", "photon.komoot.io", "api.bigdatac
 
 # The clock is set with them at every start, by ntp.toml.
 TIME = {"time.cloudflare.com", "nts.netnod.se", "ptbtime1.ptb.de"}
+# Somebody who opens a terminal has not asked for a tool yet.
+TOOLS = {"mise-versions.jdx.dev", "nodejs.org", "static.rust-lang.org", "ziglang.org", "go.dev", "pypi.org", "crates.io"}
 # Asked by the test itself. An empty list says something only when this name was heard.
 OWN = "listening.example.org"
 
@@ -76,8 +78,10 @@ def expect_private_weather(machine):
 
 
 def write_names(machine):
-    """Keep the names of the whole test, and refuse a service that says where this computer is."""
+    """Keep the names of the whole test, and refuse a service that says where this computer is, or that has tools for developers."""
     names = heard(machine)
     write(machine, names, "names-asked")
     if asked := sorted(set(names) & set(TELL_A_PLACE)):
         raise Failure(f"The desktop asks where this computer is: {', '.join(asked)}")
+    if asked := sorted(set(names) & TOOLS):
+        raise Failure(f"Opening a terminal looks for tools that nobody asked for: {', '.join(asked)}")

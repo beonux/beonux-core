@@ -1,7 +1,9 @@
 """A release is signed twice, and a mistake with the keys stops before anything is made."""
 
+import hashlib
 import os
 import shutil
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -9,28 +11,43 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWN = subprocess.run(["openssl", "list", "-signature-algorithms"], capture_output=True, text=True, check=False).stdout
-VERSION, PASSWORD = "0.0.1", "a password for the test"
+VERSION, PASSWORD = "0.0.1", "a long password for the test"
+MADE = ["release-key.asc", "release-key.private.asc", "update-key.pem", "update-key.private.pem"]
+KEYS = ROOT / "mkosi.extra/usr/share/beonux/keys"
+OWNER = "E6A8C8FDEBD4A081C22C58F96BA711AF81E156AE"
 PURPOSE = ("-pkeyopt", "context-string:beonux-update")
 
 
-@unittest.skipUnless("ML-DSA-65" in KNOWN, "this OpenSSL is older than 3.5")
+@unittest.skipUnless("ML-DSA-87" in KNOWN, "this OpenSSL is older than 3.5")
 class Signing(unittest.TestCase):
     """Two small builds, a throwaway OpenPGP key and a throwaway second key."""
 
-    def setUp(self):
-        """Make the keys and what the two builds leave behind."""
+    @classmethod
+    def setUpClass(cls):
+        """One set of keys for all tests: a key that is slow to guess is also slow to make."""
         # A short path: the socket of the OpenPGP agent does not fit into a long one.
-        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp")))
-        (self.folder / "password").write_text(PASSWORD + "\n", encoding="utf-8")
-        home = self.folder / "gpg"
+        cls.keys = Path(cls.enterClassContext(tempfile.TemporaryDirectory(dir="/tmp")))
+        home = cls.keys / "gpg"
         home.mkdir(mode=0o700)
-        self.env = {**os.environ, "GNUPGHOME": str(home), "BEONUX_UPDATE_PASSWORD_FILE": str(self.folder / "password"),
-                    "BEONUX_UPDATE_KEY": str(self.folder / "stick/update-key.private.pem")}
-        self.addCleanup(subprocess.run, ["gpgconf", "--kill", "gpg-agent"], env=self.env, check=False)
-        self.work("gpg", "--batch", "--quiet", "--passphrase", "", "--quick-gen-key", "test", "ed25519", "sign")
-        keys = self.work("gpg", "--batch", "--list-keys", "--with-colons").stdout
-        self.env["BEONUX_RELEASE_FINGERPRINT"] = next(line for line in keys.splitlines() if line.startswith("fpr")).split(":")[9]
-        self.make_key("stick")
+        env = {**os.environ, "GNUPGHOME": str(home)}
+        cls.addClassCleanup(subprocess.run, ["gpgconf", "--kill", "gpg-agent"], env=env, check=False)
+        gpg = ("gpg", "--batch", "--quiet")
+        subprocess.run([*gpg, "--passphrase", "", "--quick-gen-key", "test", "ed25519", "sign"], env=env, check=True)
+        listed = subprocess.check_output([*gpg, "--list-keys", "--with-colons"], env=env, text=True)
+        cls.fingerprint = next(line for line in listed.splitlines() if line.startswith("fpr")).split(":")[9]
+        (cls.keys / "password").write_text(PASSWORD + "\n", encoding="utf-8")
+        (cls.keys / "stick").mkdir()
+        subprocess.run(["bash", ROOT / "scripts/make-update-key.sh", cls.keys / "stick"], stdin=subprocess.DEVNULL, check=True,
+                       capture_output=True, env={**env, "BEONUX_UPDATE_PASSWORD_FILE": str(cls.keys / "password")})
+
+    def setUp(self):
+        """A copy of the keys, and what the two builds leave behind."""
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp")))
+        shutil.copytree(self.keys / "stick", self.folder / "stick")
+        shutil.copy(self.keys / "password", self.folder)
+        self.env = {**os.environ, "GNUPGHOME": str(self.keys / "gpg"), "BEONUX_UPDATE_PASSWORD_FILE": str(self.folder / "password"),
+                    "BEONUX_UPDATE_KEY": str(self.folder / "stick/update-key.private.pem"),
+                    "BEONUX_RELEASE_FINGERPRINT": self.fingerprint}
         for build, name in (("v3", "beonux-v3"), ("zen", "beonux-znver4")):
             self.build(self.folder / build, f"{name}_{VERSION}")
 
@@ -100,7 +117,7 @@ class Signing(unittest.TestCase):
         private = self.folder / "stick/update-key.private.pem"
         self.assertEqual(private.stat().st_mode & 0o777, 0o600)
         self.assertTrue(private.read_text(encoding="utf-8").startswith("-----BEGIN ENCRYPTED PRIVATE KEY-----"))
-        self.assertEqual(sorted(path.name for path in private.parent.iterdir()), ["update-key.pem", "update-key.private.pem"])
+        self.assertEqual(sorted(path.name for path in private.parent.iterdir()), MADE)
         before = private.read_bytes()
         done = self.script("make-update-key.sh", private.parent)
         self.assertNotEqual(done.returncode, 0)
@@ -108,17 +125,79 @@ class Signing(unittest.TestCase):
         self.assertEqual(private.read_bytes(), before)
         self.assertIn("There is no folder", self.script("make-update-key.sh", self.folder / "none").stderr)
 
-    def test_a_build_takes_only_a_public_key_of_this_kind(self):
+    def test_a_password_that_is_short_or_typed_wrong_makes_no_key(self):
+        """A person types it twice. Return alone asks for a password that the script makes."""
+        folder = self.folder / "typed"
+        folder.mkdir()
+        env = {name: value for name, value in self.env.items() if name != "BEONUX_UPDATE_PASSWORD_FILE"}
+        for typed, words in (("short\nshort\n", "fewer than 20"), (PASSWORD + "\nanother\n", "are different"),
+                             ("\nnot the one shown\n", "are different")):
+            done = subprocess.run(["bash", ROOT / "scripts/make-update-key.sh", folder], env=env, input=typed,
+                                  capture_output=True, text=True, check=False)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn(words, done.stderr)
+            self.assertEqual(list(folder.iterdir()), [])
+        self.assertRegex(done.stdout, r"then type it: ([A-Z2-7]{4}-){5}[A-Z2-7]{4}\n")
+
+    def test_a_key_is_made_when_a_program_starts_the_script(self):
+        """OpenSSL stops when its standard input is a socket, so the script gives it an empty one."""
+        folder = self.folder / "socket"
+        folder.mkdir()
+        ours, theirs = socket.socketpair()
+        with ours, theirs:
+            done = subprocess.run(["bash", ROOT / "scripts/make-update-key.sh", folder], env=self.env, stdin=theirs,
+                                  capture_output=True, text=True, check=False, start_new_session=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(sorted(path.name for path in folder.iterdir()), MADE)
+
+    def test_a_list_is_signed_when_a_program_starts_the_script(self):
+        """Such a program may give it a socket as standard input, and OpenSSL took that for a broken console."""
+        folder = self.folder / "list"
+        folder.mkdir()
+        (folder / "SHA256SUMS").write_text("0  file\n", encoding="utf-8")
+        ours, theirs = socket.socketpair()
+        with ours, theirs:
+            done = subprocess.run(["bash", ROOT / "scripts/sign-list.sh", folder, self.folder / "stick/update-key.pem"], env=self.env,
+                                  stdin=theirs, capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_password_file_without_an_end_of_line_is_read(self):
+        """The script stopped without a word."""
+        (self.folder / "password").write_text(PASSWORD, encoding="utf-8")
+        self.make_key("other")
+
+    def test_an_image_holds_the_public_half_of_a_key_of_this_kind(self):
         """The private one, or another kind, never gets into an image."""
-        text = (ROOT / "scripts/build-release-image.sh").read_text(encoding="utf-8")
-        start = text.index("kind=$(openssl")
-        step = "set -euo pipefail\n" + text[start:text.index("fingerprint=", start)] + "echo taken"
-        self.work("openssl", "genpkey", "-algorithm", "ED25519", "-out", str(self.folder / "ed"))
-        self.work("openssl", "pkey", "-in", str(self.folder / "ed"), "-pubout", "-out", str(self.folder / "ed.pem"))
-        for name, taken in (("stick/update-key.pem", True), ("stick/update-key.private.pem", False), ("ed.pem", False)):
-            done = subprocess.run(["bash", "-c", step], capture_output=True, text=True, check=False,
-                                  env={**self.env, "BEONUX_UPDATE_PUBLIC_KEY": str(self.folder / name)})
-            self.assertEqual("taken" in done.stdout, taken, name)
+        text = self.work("openssl", "pkey", "-pubin", "-in", str(KEYS / "update-key.pem"), "-noout", "-text").stdout
+        self.assertTrue(text.startswith("ML-DSA-87 Public-Key:"), text[:40])
+
+
+class Trusted(unittest.TestCase):
+    """The keys that every image trusts."""
+
+    def test_no_private_key_is_in_the_image_source(self):
+        """Only the two public halves lie there."""
+        self.assertEqual(sorted(path.name for path in KEYS.iterdir()), ["beonux-release.pub", "update-key.pem"])
+        for path in KEYS.iterdir():
+            self.assertNotIn("PRIVATE", path.read_text(encoding="utf-8"))
+
+    def test_the_build_gives_systemd_the_key_of_the_owner(self):
+        """The step of the build runs here as it is, and the key has the fingerprint that the owner read."""
+        text = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        start = text.index("sed -e", text.index("# 7f."))
+        step = "set -euo pipefail\n" + text[start:text.index("\n\n", start)]
+        with tempfile.TemporaryDirectory(dir="/tmp") as folder:
+            root = Path(folder)
+            shutil.copytree(KEYS, root / "usr/share/beonux/keys")
+            (root / "etc/systemd").mkdir(parents=True)
+            subprocess.run(["bash", "-c", step], check=True, env={**os.environ, "ROOT": folder})
+            key = (root / "etc/systemd/import-pubring.gpg").read_bytes()
+        # OpenPGP version 4: the fingerprint is the SHA-1 of the first packet, behind 0x99 and its length.
+        self.assertEqual(key[0], 0x98)
+        body = key[2:2 + key[1]]
+        found = hashlib.sha1(b"\x99" + len(body).to_bytes(2, "big") + body, usedforsecurity=False).hexdigest().upper()
+        self.assertEqual(found, OWNER)
+        self.assertIn(OWNER, (ROOT / "docs/RELEASE-CHECKS.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

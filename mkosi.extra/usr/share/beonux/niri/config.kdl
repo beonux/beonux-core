@@ -96,9 +96,11 @@ window-rule {
     block-out-from "screen-capture"
 }
 
-// The window of a film has the shape of the film, without black bars. It asks for its size itself.
+// The window of a film has the shape of the film, without black bars, and the small Audio Player is a square.
+// Both ask for their size themselves.
 window-rule {
     match app-id="^org\\.beonux\\.Video$"
+    match app-id="^org\\.beonux\\.Music$"
     open-floating true
 }
 

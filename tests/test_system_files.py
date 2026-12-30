@@ -169,6 +169,7 @@ class FirstLoginTests(unittest.TestCase):
             home = self.sign_in(Path(folder))
             for name in ("Applications", ".config/niri/config.kdl", ".config/dms/settings.json", ".local/state/dms/session.json",
                          ".config/kitty/kitty.conf", ".config/yazi/theme.toml", ".config/starship.toml", ".config/mise/config.toml",
+                         ".config/tealdeer/config.toml",
                          ".config/fontconfig/conf.d/60-beonux.conf", ".config/gtk-4.0/gtk.css", ".config/gtk-4.0/settings.ini",
                          ".config/gtk-3.0/settings.ini", ".zshrc"):
                 self.assertTrue((home / name).exists(), name)

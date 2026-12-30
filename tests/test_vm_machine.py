@@ -56,6 +56,25 @@ class TestHost(unittest.TestCase):
         self.assertEqual((head, base64.b64decode(text)), ("type=11,value=io.systemd.credential.binary:", b"two\nlines"))
 
 
+class TestSilence(unittest.TestCase):
+    """What is not said counts only when something was said."""
+
+    def test_a_command_that_fails_or_says_nothing_proves_no_absence(self):
+        """The shell itself decides. A pattern may have quotes."""
+        for command, holds in (("echo all is well", True), ("printf 'one\\ntwo \"title\":\"Welcome\"\\n'", False),
+                               ("no-such-command-here", False), ("true", False), ("echo well; false", False)):
+            with self.subTest(command=command):
+                asked = vm_machine.silent_on(command, '"title":"Welcome"|dora')
+                self.assertEqual(subprocess.run(["bash", "-c", asked], capture_output=True, check=False).returncode == 0, holds)
+
+    def test_no_check_negates_a_whole_pipe(self):
+        """`! a | grep b` also holds when `a` fails, so nobody may write it again."""
+        for path in sorted(vm_machine.Path(vm_machine.__file__).parent.glob("*vm*.py")):
+            with self.subTest(path=path.name):
+                found = re.findall(r"""["'& ]! [^&;|`\n]*[|][^|\n]*grep.*""", path.read_text(encoding="utf-8"))
+                self.assertEqual(found, [])
+
+
 class WithMachine(unittest.TestCase):
     """A computer with a small disk. Its root shell does what `guest` says."""
 
@@ -148,6 +167,15 @@ class TestMachine(WithMachine):
         with self.assertRaisesRegex(Failure, "The system stopped during: halt") as end:
             self.machine.run("halt")
         self.assertNotIsInstance(end.exception, vm_machine.Silence)
+
+    def test_a_question_to_a_system_that_is_gone_is_a_failure(self):
+        """The line is cut before the question arrives, or while the answer is awaited."""
+        self.machine.start()
+        self.addCleanup(self.machine.shell.close)
+        for error in (BrokenPipeError, ConnectionResetError):
+            self.machine.shell = mock.Mock(**{"sendall.side_effect": error})
+            with self.subTest(error=error), self.assertRaisesRegex(Failure, "The system stopped during: true"):
+                self.machine.run("true")
 
     def test_waiting_ends_when_the_command_works(self):
         """It asks every second, and gives up when the time is over."""

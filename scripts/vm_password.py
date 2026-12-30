@@ -17,18 +17,21 @@ def asked(times):
     return f"for t in $(seq 100); do [ {count} -ge {times} ] && break; sleep 0.2; done"
 
 
-CLOSED = f"for i in 1 2 3 4 5; do rm -f {SEEN}; ({asked(1)}) | {ASK}; done; true"
-MISTAKE = f"rm -f {SEEN}; ({asked(1)}; echo wrong; {asked(2)}) | {ASK}; true"
+# One line for each question that was really there. What sudo says when it gives up has the word, and no colon after it.
+HEARD = f"grep -qE 'assword[^:]*:' {SEEN} && echo A question was heard"
+CLOSED = f"for i in 1 2 3 4 5; do rm -f {SEEN}; ({asked(1)}) | {ASK}; {HEARD}; done; true"
+MISTAKE = f"rm -f {SEEN}; ({asked(1)}; echo wrong; {asked(2)}) | {ASK}; {HEARD}; true"
 ENTRIES = "faillock --user beonux | grep -cE '^[0-9]{4}-'; true"
 
 
 def expect_fair_count(machine):
     """Close five questions, then give one wrong password. Leave the count as it was at the start."""
     machine.run("faillock --user beonux --reset")
-    for what, command, right in ("five closed questions", CLOSED, 0), ("one wrong password", MISTAKE, 1):
+    for what, command, questions, right in ("five closed questions", CLOSED, 5, 0), ("one wrong password", MISTAKE, 1, 1):
         said = machine.run(command, 60)
-        if "assword" not in said:
-            raise Failure(f"Nobody asked for a password: {said}")
+        heard = said.count("A question was heard")
+        if heard != questions:
+            raise Failure(f"The password was asked for {heard} times instead of {questions}: {said}")
         counted = int(machine.run(ENTRIES))
         if counted != right:
             raise Failure(f"After {what}, {counted} wrong passwords are counted instead of {right}")

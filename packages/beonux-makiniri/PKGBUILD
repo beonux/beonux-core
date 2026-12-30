@@ -3,7 +3,7 @@ pkgname=beonux-makiniri
 pkgver=0.0.1
 pkgrel=1
 pkgdesc="The window manager of Beonux"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-makiniri"
 license=('GPL-3.0-or-later')
 depends=('dbus' 'libinput' 'libxkbcommon' 'mesa' 'seatd' 'systemd' 'wayland')
@@ -13,7 +13,7 @@ provides=('niri')
 conflicts=('niri')
 # The program is stripped by Cargo's own profile, and its optimiser joins the crates.
 options=('!debug' '!lto')
-_makiniri=8d12168e98d8a217396db0f4c939f9e666f4a209
+_makiniri=140074c0723597151505386e843c6b50657c30bb
 source=("makiniri::git+https://github.com/beonux/beonux-makiniri.git#commit=${_makiniri}")
 sha256sums=('SKIP')
 

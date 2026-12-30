@@ -54,7 +54,7 @@ class TestList(unittest.TestCase):
 class TestOnline(unittest.TestCase):
     """What GitHub has, compared with the list."""
 
-    def faults(self, repositories, pages):
+    def faults(self, repositories, pages, text=LIST):
         """With these repositories, and these READMEs by branch and name."""
         def get(address):
             """The page at this address, or nothing."""
@@ -63,13 +63,19 @@ class TestOnline(unittest.TestCase):
                                    for name, size in repositories.items()])
             name, _, rest = address.removeprefix("https://raw.githubusercontent.com/beonux/").partition("/")
             return pages.get((name, rest), "")
-        return ecosystem.faults("night", LIST, get)
+        return ecosystem.faults("night", text, get)
 
     def test_nothing_is_wrong(self):
         """One shows it on the branch, the other in its profile on main. An archived one needs no line."""
         pages = {("one", "night/README.md"): page(LIST), ("one", "main/README.md"): "old", ("two", "main/profile/README.md"): page(LIST)}
         self.assertEqual(self.faults({"one": 1, "two": 1, "past": 1}, pages), [])
         self.assertEqual(self.faults({"one": 1, "two": 0}, pages), [], "an empty one has no README yet")
+
+    def test_an_archived_repository_may_stay_in_the_list(self):
+        """Nobody can change its README any more, so the old list in it is no fault."""
+        past = LIST.replace("two", "past")
+        pages = {("one", "night/README.md"): page(past), ("past", "main/README.md"): page(OLD)}
+        self.assertEqual(self.faults({"one": 1, "past": 1}, pages, past), [])
 
     def test_each_fault_is_told(self):
         """A new repository, one that is gone, and a README with another list."""

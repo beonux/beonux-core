@@ -1,0 +1,2 @@
+PATH="/dev/sda" PKNAME="" TYPE="disk" SIZE="1000000000000" RO="0" MOUNTPOINTS="" MODEL="A"
+PATH="/dev/sda2" PKNAME="/dev/sda" TYPE="part" SIZE="100000000000" RO="0" MOUNTPOINTS="/mnt/other" MODEL=""

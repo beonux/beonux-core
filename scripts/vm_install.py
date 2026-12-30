@@ -8,7 +8,7 @@ import os
 import re
 import time
 
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
 
 PASS, WRONG = "lazy blue river", "another word"
 # The person has a German keyboard, and QEMU presses the keys of a US one: y and z change places, and so on.
@@ -87,7 +87,7 @@ def install(machine):
     if not re.fullmatch(r"[a-z-]{40,}", key):
         raise Failure(f"The installer gave no recovery key:\n{key}")
     machine.run("test ! -e /run/beonux-install")
-    machine.run(f"! journalctl -b -q --no-pager -o cat | grep -F -e '{PASS}' -e '{key}'")
+    machine.run(silent_on("journalctl -b -q --no-pager -o cat", f"{PASS}|{key}"))
     of_key = machine.run(OWN)
     machine.power_off()
     machine.disk, machine.disks, machine.usb, machine.serial = target, [], False, False

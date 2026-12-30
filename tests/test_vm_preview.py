@@ -89,14 +89,15 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(vm_preview.missing((self.folder / "page.png").read_bytes()), [])
 
     def test_files_know_which_app_opens_them(self):
-        """A person who opens a photo or a PDF gets Preview. Papers stays, as it fills in forms."""
+        """A person who opens a photo or a PDF gets Preview, and no second app for PDF files is in the image."""
         root = Path(__file__).resolve().parent.parent
         opens = (root / "mkosi.extra/usr/share/applications/mimeapps.list").read_text(encoding="utf-8")
         for kind in ("application/pdf", "image/avif", "image/heic", "image/heif", "image/jpeg", "image/png", "image/tiff"):
             self.assertRegex(opens, rf"(?m)^{kind}=org\.beonux\.Preview\.desktop;")
         parts = (root / "mkosi.conf").read_text(encoding="utf-8")
-        for part in ("beonux-preview", "papers", "libheif", "poppler-glib"):
+        for part in ("beonux-preview", "libheif", "poppler-glib"):
             self.assertIn(f"\n    {part}\n", parts)
+        self.assertNotIn("\n    papers\n", parts)
         self.assertRegex((root / "packages/beonux-preview/PKGBUILD").read_text(encoding="utf-8"), r"(?m)^_preview=[0-9a-f]{40}$")
 
 

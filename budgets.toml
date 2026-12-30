@@ -1,0 +1,23 @@
+# The most that an image may take. scripts/check-budgets.py stops the build above it.
+# Lower a limit after each cut. To raise one, say in the commit what the person gets for it.
+
+[image]
+download_mb = 1750      # what a person downloads
+start_file_mib = 190    # the kernel and all it needs before the disk opens
+packages = 690
+
+[quick]                 # the same for a test build, which is packed quickly and a quarter less tightly
+download_mb = 1900
+start_file_mib = 190
+packages = 690
+
+[desktop]               # 20 seconds after signing in, 4 processors, 4 GB
+memory_mb = 800         # "used" of free -m, with about 280 MB that the kernel keeps free for itself
+shell_mb = 280          # the desktop itself
+window_manager_mb = 50
+programs = 65           # processes, without those of the kernel
+
+[starts]                # the middle one of five, in seconds
+system = 7.5            # kernel, first system and services
+sign_in = 3.5           # from the password to the desktop
+launcher = 0.5          # from Return to the window

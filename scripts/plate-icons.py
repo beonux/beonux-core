@@ -39,10 +39,12 @@ def visible_icons(applications: Path) -> list[str]:
 
 def logo(share: Path, name: str) -> Path:
     """The app's own icon, which must be a drawing."""
-    drawn = share / "icons/hicolor/scalable/apps" / f"{name}.svg"
-    if not name or not drawn.is_file():
+    # Alacritty keeps its drawing in the older folder.
+    places = [share / folder / f"{name}.svg" for folder in ("icons/hicolor/scalable/apps", "pixmaps")]
+    drawn = [place for place in places if name and place.is_file()]
+    if not drawn:
         raise SystemExit(f"plate-icons: no drawn logo found for the icon {name!r}. Name a drawing of ours in OURS.")
-    return drawn
+    return drawn[0]
 
 
 def fit(x: float, y: float, width: float, height: float) -> str:

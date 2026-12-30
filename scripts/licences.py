@@ -74,7 +74,7 @@ def texts_beside(folder, library):
     texts = [text for path in here for text in ([path] if path.is_file() else path.iterdir()) if text.is_file()]
     name = library.rsplit("/", 1)[-1]
     kept = (OURS / "libraries").glob("*.txt")
-    return texts or [path for path in kept if name == path.stem or name.startswith(path.stem + "-")]
+    return texts or [path for path in kept if name == path.stem or name.startswith((path.stem + "-", path.stem + "_"))]
 
 
 def said_by(texts):
@@ -107,10 +107,11 @@ def crates(metadata):
 
 def rust(folder, out):
     """The list of the Rust libraries in the programs of a folder, with those of the language itself."""
-    version = subprocess.run(["rustc", "--version"], cwd=folder, check=True, capture_output=True, text=True).stdout
+    about = subprocess.run(["rustc", "-vV"], cwd=folder, check=True, capture_output=True, text=True).stdout
+    version, computer = (re.search(rf"(?m)^{name}: (\S+)$", about)[1] for name in ("release", "host"))
     own = keep([OURS / "libraries/the-rust-language.txt"], out / "texts")
-    yield row("Rust", version.split()[1], "MIT OR Apache-2.0", "https://www.rust-lang.org", "", own)
-    command = ["cargo", "metadata", "--format-version=1", "--locked", "--filter-platform=x86_64-unknown-linux-gnu"]
+    yield row("Rust", version, "MIT OR Apache-2.0", "https://www.rust-lang.org", "", own)
+    command = ["cargo", "metadata", "--format-version=1", "--locked", f"--filter-platform={computer}"]
     metadata = json.loads(subprocess.run(command, cwd=folder, check=True, capture_output=True).stdout)
     for package in crates(metadata):
         texts = texts_beside(Path(package["manifest_path"]).parent, package["name"])

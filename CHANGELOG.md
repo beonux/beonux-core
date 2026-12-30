@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The modern tools answer to `ls`, `grep` and the others in every bash too. `man` and `help` show examples for a command. Alacritty has the colours and the font of Terminal, and no longer hides the first letters.
+- A new terminal asks no server for tools for developers. You add them yourself, with `mise use`.
+- The parts for signing in with a security key or a fingerprint are in the image. Nothing asks for either yet.
+- `make check` tries the 62 kept inputs of the fuzzers again, in under three seconds and without a fuzzer. There were 9 of them.
+- Every decision of the plan leads to a page that gives its reason and its price.
+- A second image is built, for Macs with an M1 or M2 chip. It has not started on a real Mac yet.
+- The play key starts a song again that has played to its end.
+- A film keeps its size when it is carried to a smaller screen and back.
+- Audio Player makes, sorts, saves and opens playlists.
+- Every image trusts the two keys that sign the updates of Beonux, and the test of the image proves it.
+- An image that does not start with Secure Boot is a failed image.
+- Every text of the desktop that came new from Dux Shell is there in French.
+- The window of a film fits the screen it opens on, also with two screens of different size. Subtitles and sound tracks have a button.
+- The keys for updates are stronger: ML-DSA-87 beside Ed25519, made by one script, with a password that is slow to guess.
 - An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It may also ask to click and type; the person can let it look only, and terminals, System Settings and password windows stay closed to it. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
 - Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
 - A text file opens in a window of the Notepad, not in Neovim. Neovim is in "Open With".
@@ -48,7 +62,7 @@ All notable changes to this project will be documented in this file.
 - 0.0.1 has no date any more: it comes out when everything in the plan is ready.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).
-- Preview is new: it opens pictures, also the photos of phones (HEIC), and PDF files, says what they are, and prints them. Papers stays for forms.
+- Preview is new: it opens pictures, also the photos of phones (HEIC), and PDF files, says what they are, and prints them. It cannot fill in forms yet. Papers can, and is one click away in the store.
 - Six new wallpapers come with the system: Balloon, Peak, Peacock, Golden light, Boat and Jetty, each for dark and light. The Wallpaper page of System Settings shows them. Dusk and Porcelain stay the standard pair.
 - Return in an empty password field sends nothing. It counted as a wrong password, and five of them locked the account for ten minutes.
 - Tests read every settings file of the image, and hold the firewall, the kernel's protection and the choice of keys for SSH. They used to check copies in another repository.

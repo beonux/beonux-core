@@ -3,13 +3,16 @@ import json
 import time
 
 from vm_controls import expect_controls
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
 from vm_names import expect_private_weather, write_names
+from vm_preview import changed
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
 HELPER = "/usr/libexec/beonux-settings-helper"
 SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
+# Less than this part of the screen is a cursor that blinks, and nothing that a person was shown.
+SEEN = 0.001
 # The bell of an alert, in thousandths of the screen.
 BELL = (916, 97)
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
@@ -94,9 +97,10 @@ def expect_desktop(machine):
     time.sleep(PATIENCE)
     machine.screenshot(names[3])
     before, sign, desktop, after = ((machine.results / f"{name}.png").read_bytes() for name in names)
-    if desktop in (before, after):
+    aside = changed(before, desktop)
+    if aside < SEEN or changed(before, after) > aside / 2:
         raise Failure("Super, Alt and D did not show the desktop, or Escape did not bring the windows back")
-    if sign == desktop:
+    if changed(sign, desktop) < SEEN:
         raise Failure("The shortcut that was used was not shown")
 
 
@@ -112,7 +116,7 @@ def expect_pill(machine):
         machine.screenshot(name)
     for name in ("pill-before", "pill", "pill-after"):
         shots[name] = (machine.results / f"{name}.png").read_bytes()
-    if shots["pill"] in (shots["pill-before"], shots["pill-after"]):
+    if min(changed(shots["pill"], shots[name]) for name in ("pill-before", "pill-after")) < SEEN:
         raise Failure("Super was held and nothing was offered for the window")
 
 
@@ -229,7 +233,8 @@ def expect_shortcuts(machine):
 def expect_people(machine):
     """An administrator can add and remove people. A new person must choose a password of their own."""
     machine.run(f"printf welcome1 | {HELPER} people add dora 'Dora Test' person", 60)
-    machine.run("passwd -S dora | grep -q 1970-01-01 && ! id -nG dora | grep -qw wheel && test -d /home/dora")
+    machine.run("passwd -S dora | grep -q 1970-01-01 && test -d /home/dora")
+    machine.run(silent_on("id -nG dora", "wheel"))
     # Everybody can join a Wi-Fi network, and only an administrator is offered the installer.
     machine.run("runuser -u dora -- busctl call net.connman.iwd / org.freedesktop.DBus.ObjectManager GetManagedObjects")
     machine.run("runuser -u dora -- env HOME=/home/dora USER=dora /usr/libexec/beonux-first-login")
@@ -238,7 +243,7 @@ def expect_people(machine):
     machine.run("id -nG nadia | grep -qw wheel")
     machine.run(f"! printf welcome1 | {HELPER} people add ../x Bad person")
     machine.run(f"{HELPER} people remove dora erase && {HELPER} people remove nadia erase", 60)
-    machine.run("! getent passwd dora nadia && ! test -e /home/dora && ! test -e /home/nadia")
+    machine.run("! getent passwd dora && ! getent passwd nadia && ! test -e /home/dora && ! test -e /home/nadia")
     # Nobody may do this without the password of an administrator.
     machine.run("pkaction --verbose --action-id org.beonux.settings.people | grep -q 'implicit active: *auth_admin_keep'")
     machine.run(f"! runuser -u nobody -- pkexec --disable-internal-agent {HELPER} people add eve Eve administrator")
@@ -250,10 +255,10 @@ def expect_vpn(machine):
     machine.run(f"{HELPER} vpn add 'Test office' >/dev/null <<'EOF'\n{VPN}EOF")
     machine.run(f"{HELPER} vpn-switch vpn-testoffice up")
     machine.wait_for("the VPN", "ip route get 1.1.1.1 | grep -q 'dev vpn-testoffice'", 15)
-    machine.run("! ip route get 1.1.1.1 mark 36591 | grep -q vpn-testoffice")
+    machine.run(silent_on("ip route get 1.1.1.1 mark 36591", "vpn-testoffice"))
     machine.run(f"{HELPER} vpn-switch vpn-testoffice down && {HELPER} vpn remove vpn-testoffice")
     machine.wait_for("the end of the VPN", "! test -e /sys/class/net/vpn-testoffice", 5 * PATIENCE)
-    machine.run("! ls /etc/systemd/network | grep beonux-vpn")
+    machine.run("left=$(find /etc/systemd/network -name '*beonux-vpn*') && test -z \"$left\"")
 
 
 def expect_names(machine):
@@ -261,8 +266,9 @@ def expect_names(machine):
 
     The privacy text says that no service asks the internet where the computer is.
     """
-    machine.run("! pacman -Q geoclue 2>/dev/null && ! busctl list --activatable | grep -i geoclue")
-    shipped = "! resolvectl status | grep -E '1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback'"
+    machine.run("! pacman -Q geoclue 2>/dev/null")
+    machine.run(silent_on("busctl list --activatable", "[Gg]eo[Cc]lue"))
+    shipped = silent_on("resolvectl status", "1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback")
     machine.run(shipped)
     machine.run(f"{HELPER} names private")
     machine.run("resolvectl dns | grep '^Global:' | grep -q '1.1.1.1#cloudflare-dns.com'")

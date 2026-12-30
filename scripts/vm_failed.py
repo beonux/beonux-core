@@ -1,13 +1,14 @@
 """Test what a person hears of a fault: a version that did not start well, and a desktop that keeps stopping. And that no program crashed."""
 import time
 
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
 
 NOTE = "/var/lib/beonux/failed-version"
 SYSUPDATE = "/usr/lib/systemd/systemd-sysupdate check-new"
 SERVICE = "systemctl --user --machine=beonux@.host"
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 WINDOW = f"{SESSION} niri msg --json windows | grep -q org.beonux.DesktopStopped"
+NO_WINDOW = silent_on(f"{SESSION} niri msg --json windows", "org.beonux.DesktopStopped")
 # systemd gives up after five starts in two minutes.
 STOPS = 7
 
@@ -30,7 +31,12 @@ def expect_failed_version(machine, version):
 
 def expect_no_crash(machine):
     """Nobody may notice when a program crashes and is started again, so ask the list that systemd keeps."""
-    machine.run("command -v coredumpctl >/dev/null && ! coredumpctl --no-pager --no-legend list 2>/dev/null")
+    # With a crash the answer holds the list, and what each program said last: its name alone does not tell the cause.
+    said = "for pid in $(coredumpctl --no-legend -F COREDUMP_PID); do journalctl -b --no-pager -o cat _PID=$pid | tail -20; done"
+    machine.run(f"command -v coredumpctl >/dev/null && {{ ! coredumpctl --no-pager --no-legend list 2>/dev/null || {{ {said}; false; }}; }}")
+    # An empty list says something only when a crash would be in it. So one program crashes on purpose, after the others were looked for.
+    crashed = machine.run("exec 2>/dev/null; sleep 60 >/dev/null & kill -s SEGV $!; echo $!")
+    machine.wait_for("a crash in the list", f"coredumpctl --no-pager --no-legend list {crashed}", 20)
 
 
 def expect_stopped_desktop(machine):
@@ -39,7 +45,7 @@ def expect_stopped_desktop(machine):
         if machine.run(f"{SERVICE} show -p ActiveState --value dms.service") == "failed":
             break
         # As long as systemd starts it again, nobody says that it has given up.
-        machine.run(f"! {WINDOW}")
+        machine.run(NO_WINDOW)
         # Between two starts there is nothing to stop.
         machine.try_run(f"{SERVICE} kill --signal=KILL dms.service")
         time.sleep(4 * PATIENCE)
@@ -50,4 +56,4 @@ def expect_stopped_desktop(machine):
     machine.picture("desktop-stopped", least=15_000)
     machine.press("ret")
     machine.wait_for("the desktop", f"{SERVICE} is-active -q dms.service", 30)
-    machine.wait_for("the end of the window", f"! {WINDOW}", 10)
+    machine.wait_for("the end of the window", NO_WINDOW, 10)

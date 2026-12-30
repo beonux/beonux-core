@@ -1,0 +1,6 @@
+# For everyone on this computer. Your own ~/.gitconfig wins. Git gives a pager only to a terminal, so scripts read
+# plain words. delta writes the text and leaves, as bat does: a program for pages is not in Beonux.
+[core]
+	pager = delta --paging=never
+[interactive]
+	diffFilter = delta --color-only

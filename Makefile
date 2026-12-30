@@ -1,17 +1,19 @@
 PROFILE ?= x86-64-v3
 VERSION ?= 0.0.1
 
-.PHONY: help check test coverage rustdoc bench docs build build-dux-greeter test-vm clean
+.PHONY: help check fuzz-replay test coverage rustdoc bench docs build build-dux-greeter test-vm clean
 
 help:
 	@echo "Beonux Engineering & Build Targets:"
 	@echo "  make check              Validate shell scripts, PKGBUILD, and security invariants"
+	@echo "  make fuzz-replay        Try the kept inputs of the fuzzers again (part of make check)"
 	@echo "  make test               Run full Rust + Python unit & regression test suites"
 	@echo "  make bench              Run performance & generator latency benchmarks"
 	@echo "  make test-vm            Boot Beonux in QEMU + OVMF + swtpm (PROFILE=$(PROFILE))"
 	@echo "  make test-vm CASE=...   Test signin, update, rollback or tamper on IMAGE=disk.raw (NEXT=folder)"
 	@echo "  make build              Build mkosi image (PROFILE=$(PROFILE), VERSION=$(VERSION))"
 	@echo "  make build-dux-greeter  Build pinned-source dux-greeter into mkosi.localrepo/"
+	@echo "  make install            Install beonux-ctl alone, with its manual page (PREFIX=/usr/local)"
 	@echo "  make clean              Remove build outputs and caches"
 
 check:
@@ -21,6 +23,11 @@ check:
 	@python3 scripts/check_names.py
 	@python3 scripts/ecosystem.py check
 	@bash scripts/check.sh
+	@$(MAKE) -s fuzz-replay
+
+# The inputs that the fuzzers start from, and each one that ever found a fault. It needs no fuzzer.
+fuzz-replay:
+	@for crate in beonux-ctl beonux-install; do cargo test -q --manifest-path "cli/$$crate/Cargo.toml" --test replay || exit 1; done
 
 rustdoc:
 	@RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path cli/beonux-ctl/Cargo.toml --no-deps
