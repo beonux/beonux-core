@@ -3,7 +3,7 @@ import json
 import time
 
 from vm_controls import expect_controls
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
 from vm_names import expect_private_weather, write_names
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
@@ -229,7 +229,8 @@ def expect_shortcuts(machine):
 def expect_people(machine):
     """An administrator can add and remove people. A new person must choose a password of their own."""
     machine.run(f"printf welcome1 | {HELPER} people add dora 'Dora Test' person", 60)
-    machine.run("passwd -S dora | grep -q 1970-01-01 && ! id -nG dora | grep -qw wheel && test -d /home/dora")
+    machine.run("passwd -S dora | grep -q 1970-01-01 && test -d /home/dora")
+    machine.run(silent_on("id -nG dora", "wheel"))
     # Everybody can join a Wi-Fi network, and only an administrator is offered the installer.
     machine.run("runuser -u dora -- busctl call net.connman.iwd / org.freedesktop.DBus.ObjectManager GetManagedObjects")
     machine.run("runuser -u dora -- env HOME=/home/dora USER=dora /usr/libexec/beonux-first-login")
@@ -250,10 +251,10 @@ def expect_vpn(machine):
     machine.run(f"{HELPER} vpn add 'Test office' >/dev/null <<'EOF'\n{VPN}EOF")
     machine.run(f"{HELPER} vpn-switch vpn-testoffice up")
     machine.wait_for("the VPN", "ip route get 1.1.1.1 | grep -q 'dev vpn-testoffice'", 15)
-    machine.run("! ip route get 1.1.1.1 mark 36591 | grep -q vpn-testoffice")
+    machine.run(silent_on("ip route get 1.1.1.1 mark 36591", "vpn-testoffice"))
     machine.run(f"{HELPER} vpn-switch vpn-testoffice down && {HELPER} vpn remove vpn-testoffice")
     machine.wait_for("the end of the VPN", "! test -e /sys/class/net/vpn-testoffice", 5 * PATIENCE)
-    machine.run("! ls /etc/systemd/network | grep beonux-vpn")
+    machine.run("left=$(find /etc/systemd/network -name '*beonux-vpn*') && test -z \"$left\"")
 
 
 def expect_names(machine):
@@ -261,8 +262,9 @@ def expect_names(machine):
 
     The privacy text says that no service asks the internet where the computer is.
     """
-    machine.run("! pacman -Q geoclue 2>/dev/null && ! busctl list --activatable | grep -i geoclue")
-    shipped = "! resolvectl status | grep -E '1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback'"
+    machine.run("! pacman -Q geoclue 2>/dev/null")
+    machine.run(silent_on("busctl list --activatable", "[Gg]eo[Cc]lue"))
+    shipped = silent_on("resolvectl status", "1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback")
     machine.run(shipped)
     machine.run(f"{HELPER} names private")
     machine.run("resolvectl dns | grep '^Global:' | grep -q '1.1.1.1#cloudflare-dns.com'")

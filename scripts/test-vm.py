@@ -24,7 +24,7 @@ from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_lock import expect_lock
-from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
+from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
 from vm_memory import report as report_memory
 from vm_names import expect_closed_network, expect_quiet_screen
 from vm_password import expect_fair_count
@@ -242,7 +242,7 @@ def show_a_window(machine):
     machine.run("systemd-run --quiet --collect --user --machine=beonux@.host kitty")
     machine.wait_for("the window", f"{ask} niri msg --json windows | grep -q kitty", 30)
     # The welcome lies above all windows, so it goes for the first app that is opened.
-    machine.wait_for("the end of the welcome", f"! {ask} niri msg --json windows | grep -q '\"title\":\"Welcome\"'", 20)
+    machine.wait_for("the end of the welcome", silent_on(f"{ask} niri msg --json windows", '"title":"Welcome"'), 20)
     machine.picture("window")
     windows = json.loads(machine.run(f"{ask} niri msg --json windows"))
     if len(windows) != 1:
@@ -260,9 +260,9 @@ def case_signin(machine, _release):
     machine.picture("desktop")
     # curl and Go programs read this file themselves.
     machine.run("grep -qx 'nameserver 127.0.0.53' /etc/resolv.conf")
-    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u greeter) | grep -E '(beonux-seed-config|podman).*Failed'")
+    machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u greeter)", "(beonux-seed-config|podman).*Failed"))
     # Without containers Podman does nothing. At sign-out it could keep the session open.
-    machine.run("! journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep podman | grep -v 'unmet condition'")
+    machine.run(silent_on("journalctl -b -q --no-pager -o cat _UID=$(id -u beonux) | grep -v 'unmet condition'", "podman"))
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
@@ -275,7 +275,7 @@ def case_signin(machine, _release):
     if re.search("denied|authentication", answer, re.IGNORECASE):
         raise Failure(f"Looking for updates needs a password: {answer}")
     # Nothing installs a new version by itself.
-    machine.run("! systemctl list-timers --all --no-legend | grep sysupdate")
+    machine.run(silent_on("systemctl list-timers --all --no-legend", "sysupdate"))
     # The shell sees the first app that a person installs.
     machine.run("cd /home/beonux/.local/share/flatpak/exports/share/applications && cd /var/lib/flatpak/exports/share/applications")
     # This disk is as the image was written, like a USB key: the installer is among the apps.

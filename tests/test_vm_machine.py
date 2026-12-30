@@ -56,6 +56,25 @@ class TestHost(unittest.TestCase):
         self.assertEqual((head, base64.b64decode(text)), ("type=11,value=io.systemd.credential.binary:", b"two\nlines"))
 
 
+class TestSilence(unittest.TestCase):
+    """What is not said counts only when something was said."""
+
+    def test_a_command_that_fails_or_says_nothing_proves_no_absence(self):
+        """The shell itself decides. A pattern may have quotes."""
+        for command, holds in (("echo all is well", True), ("printf 'one\\ntwo \"title\":\"Welcome\"\\n'", False),
+                               ("no-such-command-here", False), ("true", False), ("echo well; false", False)):
+            with self.subTest(command=command):
+                asked = vm_machine.silent_on(command, '"title":"Welcome"|dora')
+                self.assertEqual(subprocess.run(["bash", "-c", asked], capture_output=True, check=False).returncode == 0, holds)
+
+    def test_no_check_negates_a_whole_pipe(self):
+        """`! a | grep b` also holds when `a` fails, so nobody may write it again."""
+        for path in sorted(vm_machine.Path(vm_machine.__file__).parent.glob("*vm*.py")):
+            with self.subTest(path=path.name):
+                found = re.findall(r"""["'& ]! [^&;|`\n]*[|][^|\n]*grep.*""", path.read_text(encoding="utf-8"))
+                self.assertEqual(found, [])
+
+
 class WithMachine(unittest.TestCase):
     """A computer with a small disk. Its root shell does what `guest` says."""
 

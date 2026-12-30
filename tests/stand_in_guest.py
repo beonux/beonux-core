@@ -104,7 +104,7 @@ class Guest(vm_machine.Machine):
             (r"^beonux-upgrade check$", lambda _: f"Version {self.failed} did not pass its trial. It is not offered again."),
             (r"show -p ActiveState --value dms", lambda _: "failed" if self.stops > 4 else "active"),
             (r"kill --signal=KILL dms", lambda _: self.stop_desktop()),
-            (r"^! .*DesktopStopped", lambda _: self.is_told(False)),
+            (r"! grep .*DesktopStopped", lambda _: self.is_told(False)),
             (r"DesktopStopped$", lambda _: self.is_told(True)),
             (r"^systemd-analyze time$", STARTED),
             (r"date \+%s%N", "250"),

@@ -119,7 +119,7 @@ class TestInstallation(unittest.TestCase):
         self.fails("gave no recovery key:\nnone", self.guest(**{"python3 /run/person.py": "none"}))
         self.fails("is-active beonux-writing", self.guest(**{"systemctl is-active beonux-writing": (3, "inactive")}))
         self.fails("test ! -e /run/beonux-install", self.guest(**{"test ! -e /run/beonux-install": (1, "")}))
-        self.fails("journalctl", self.guest(**{"! journalctl": (1, vm_install.PASS)}))
+        self.fails("journalctl", self.guest(**{"journalctl -b": (1, vm_install.PASS)}))
 
     def test_a_disk_with_the_secrets_of_the_key_is_seen(self):
         """Every computer made from one key would have the same ones."""

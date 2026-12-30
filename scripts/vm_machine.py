@@ -73,6 +73,14 @@ class Silence(Failure):
     """The system did not answer in time."""
 
 
+def silent_on(command, pattern):
+    """A condition for the shell: this command works, says something, and no line of it has the pattern.
+
+    `! command | grep pattern` holds as well when the command fails, or does not exist.
+    """
+    return f"said=$({command}) && test -n \"$said\" && ! grep -E -e {shlex.quote(pattern)} <<< \"$said\""
+
+
 def firmware():
     """Find a paired OVMF firmware image and writable variables template."""
     for prefix, code, variables in (

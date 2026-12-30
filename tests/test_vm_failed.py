@@ -63,7 +63,7 @@ class FailedTests(unittest.TestCase):
                 ("the window that says so", silent, {}),
                 ("vain for the desktop", {}, {"is-active -q dms": (3, "")}),
                 ("the end of the window", deaf, {}),
-                ("status 1 from: ! systemd-run", {"gives_up": 1}, {})):
+                ("status 1 from: said=", {"gives_up": 1}, {})):
             guest = self.guest(**broken)
             vars(guest).update(traits)
             with self.subTest(words=words), self.assertRaisesRegex(Failure, words):

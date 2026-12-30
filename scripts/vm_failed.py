@@ -1,13 +1,14 @@
 """Test what a person hears of a fault: a version that did not start well, and a desktop that keeps stopping. And that no program crashed."""
 import time
 
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
 
 NOTE = "/var/lib/beonux/failed-version"
 SYSUPDATE = "/usr/lib/systemd/systemd-sysupdate check-new"
 SERVICE = "systemctl --user --machine=beonux@.host"
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 WINDOW = f"{SESSION} niri msg --json windows | grep -q org.beonux.DesktopStopped"
+NO_WINDOW = silent_on(f"{SESSION} niri msg --json windows", "org.beonux.DesktopStopped")
 # systemd gives up after five starts in two minutes.
 STOPS = 7
 
@@ -39,7 +40,7 @@ def expect_stopped_desktop(machine):
         if machine.run(f"{SERVICE} show -p ActiveState --value dms.service") == "failed":
             break
         # As long as systemd starts it again, nobody says that it has given up.
-        machine.run(f"! {WINDOW}")
+        machine.run(NO_WINDOW)
         # Between two starts there is nothing to stop.
         machine.try_run(f"{SERVICE} kill --signal=KILL dms.service")
         time.sleep(4 * PATIENCE)
@@ -50,4 +51,4 @@ def expect_stopped_desktop(machine):
     machine.picture("desktop-stopped", least=15_000)
     machine.press("ret")
     machine.wait_for("the desktop", f"{SERVICE} is-active -q dms.service", 30)
-    machine.wait_for("the end of the window", f"! {WINDOW}", 10)
+    machine.wait_for("the end of the window", NO_WINDOW, 10)
