@@ -184,7 +184,7 @@ class TestImageLayout(Checks):
         types = runpy.run_path(str(SCRIPTS / "check-image-layout.py"))["TYPES"]
         other = dict(zip(types["x86-64"], types["arm64"], strict=True))
         for part in self.parts:
-            part["type"] = other.get(part["type"], part["type"])
+            part["type"] = other.get(part["type"].lower(), part["type"])
         self.assertEqual(self.check()[0], 1)
         self.assertEqual(self.run_check("check-image-layout.py", "beonux_0.0.1.manifest", "layout.json", "--processor", "arm64"), (0, ""))
 
