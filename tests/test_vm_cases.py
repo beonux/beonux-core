@@ -154,7 +154,7 @@ class TestSignIn(WithGuest):
         guest = self.run_case("signin")
         typed = "".join("\n" if keys == ["ret"] else keys[-1] for keys in guest.keys if keys[-1] not in ("tab", "esc", "meta_l"))
         self.assertEqual(typed.split(), ["wronghorse", *["beonux"] * 4, "abcdefg", "correcthorse", "correcthouse", "correcthorse",
-                                         "correcthorse", "dteaspcspcyz", "ixszsaciwpwendwendwendwwendwwrong", "beonux",
+                                         "correcthorse", "dteaspcspcspcyz", "ixszsaciwpwendwendwendwwendwwrong", "beonux",
                                          "wopwtsqcorrecthorse", "batterystaple",
                                          "wrongpassword", "batterystaple", "spckitty"])
         shots = list(dict.fromkeys(guest.shots))
