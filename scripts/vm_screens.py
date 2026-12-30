@@ -4,6 +4,7 @@ import time
 
 from vm_agent import expect_agent
 from vm_machine import PATIENCE, Failure
+from vm_music import expect_music
 from vm_preview import rows
 from vm_times import SESSION
 from vm_video import expect_video
@@ -166,3 +167,4 @@ def expect_screens(machine):
     tell(machine, "action focus-monitor", FIRST)
     expect_agent(machine)
     expect_video(machine)
+    expect_music(machine)
