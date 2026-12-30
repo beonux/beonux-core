@@ -116,6 +116,19 @@ class ProtectionTests(unittest.TestCase):
 class LookTests(unittest.TestCase):
     """What a new account starts with."""
 
+    def test_a_failure_is_told_once_and_not_at_each_start(self):
+        """systemd calls OnFailure= at every automatic start too, unless RestartMode= is direct."""
+        told = [path for path in EXTRA.glob("usr/lib/systemd/**/*.*") if path.is_file() and "\nOnFailure=" in path.read_text(encoding="utf-8")]
+        self.assertTrue(told)
+        for path in told:
+            self.assertIn("RestartMode=direct", lines(path), path)
+        window = lines(EXTRA / "usr/lib/systemd/user/beonux-desktop-stopped.service")
+        self.assertTrue([line for line in window if line.startswith("ExecCondition=") and "start-limit-hit" in line])
+
+    def test_the_print_window_names_each_printer_once(self):
+        """GTK also offers the command lpr, which leads to the same printers and says nothing to a person."""
+        self.assertIn("gtk-print-backends=cups,file", lines(SHARE / "theme/gtk-4.0/settings.ini"))
+
     def test_only_the_shell_blurs_its_panels(self):
         """A rule of the window manager would blur whole surfaces and cover the edges of windows."""
         rules = re.findall(r"^layer-rule \{\n(.*?)^\}", niri(), re.DOTALL | re.MULTILINE)

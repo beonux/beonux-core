@@ -243,10 +243,12 @@ class Guest(vm_machine.Machine):
         self.blessed.discard(self.next)
         self.tries = 0
 
+    gives_up = 5
+
     def stop_desktop(self):
-        """After the fifth time a window says so."""
+        """After so many times a window says so."""
         self.stops += 1
-        if self.stops == 5:
+        if self.stops == self.gives_up:
             self.open_once("org.beonux.DesktopStopped")
 
     def is_told(self, wanted):

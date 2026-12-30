@@ -38,6 +38,8 @@ def expect_stopped_desktop(machine):
     for _ in range(STOPS):
         if machine.run(f"{SERVICE} show -p ActiveState --value dms.service") == "failed":
             break
+        # As long as systemd starts it again, nobody says that it has given up.
+        machine.run(f"! {WINDOW}")
         # Between two starts there is nothing to stop.
         machine.try_run(f"{SERVICE} kill --signal=KILL dms.service")
         time.sleep(4 * PATIENCE)

@@ -24,6 +24,8 @@ All notable changes to this project will be documented in this file.
 - `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and its updates check both signatures. The shell script is gone.
 - On a touch screen, buttons that an app made taller keep their height.
 - A new version that did not start well is remembered: Beonux says which one it was, does not offer it again, and offers the one after it.
+- The print window lists printers and "Print to File". "Print to LPR", a second way to the same printers, is gone.
+- The window "The desktop stopped" opens only when Beonux has given up. One stop, or a slow end, opened it over a desktop that worked.
 - When the desktop stops five times in two minutes, a window says so and offers to start it again, to go back to the version before or to restart the computer. It was started again for ever.
 - The sign-in test of the image opens the list of everyone whose work is in Beonux, and proves that it heard which names the system looks up. An empty list could have meant that nobody listened.
 - Nobody on the internet is asked where the computer is. The weather and the evening colours take the city of the time zone.

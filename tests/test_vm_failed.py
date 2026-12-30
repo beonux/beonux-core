@@ -56,14 +56,18 @@ class FailedTests(unittest.TestCase):
         self.assertEqual([window["app_id"] for window in guest.windows], ["welcome"])
 
     def test_a_desktop_that_flickers_or_stays_silent_is_seen(self):
-        """No end of starts, no window, no desktop after the button, or a window that stays."""
-        for words, broken in (
-                ("without end", {"show -p ActiveState": "active"}),
-                ("the window that says so", {"DesktopStopped": (1, "")}),
-                ("vain for the desktop", {"is-active -q dms": (3, "")}),
-                ("the end of the window", {"! systemd-run": (1, "")})):
+        """No end of starts, no window, no desktop after the button, a window that stays, or one after a single stop."""
+        silent, deaf = {"gives_up": 0}, {"press": lambda *_: None}
+        for words, traits, broken in (
+                ("without end", silent, {"show -p ActiveState": "active"}),
+                ("the window that says so", silent, {}),
+                ("vain for the desktop", {}, {"is-active -q dms": (3, "")}),
+                ("the end of the window", deaf, {}),
+                ("status 1 from: ! systemd-run", {"gives_up": 1}, {})):
+            guest = self.guest(**broken)
+            vars(guest).update(traits)
             with self.subTest(words=words), self.assertRaisesRegex(Failure, words):
-                vm_failed.expect_stopped_desktop(self.guest(**broken))
+                vm_failed.expect_stopped_desktop(guest)
 
     def test_a_program_that_crashed_is_named(self):
         """The list has its name in it."""
