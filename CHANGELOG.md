@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 - An agent, a program that works for a person, can ask to see the desktop. It is off until `agents "ask"` is in `~/.config/niri/beonux/agents.kdl`. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. It may also ask to click and type; the person can let it look only, and terminals, System Settings and password windows stay closed to it. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
 - Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
+- The automatic place of the weather follows a time zone changed in System Settings, and nobody is asked for its name.
+- A text from the clipboard history keeps its bold and its links.
+- GNOME's windows for files and sharing are out of the image. Those of GTK and wlroots do the work.
+- The sign-in screen asks nobody for anything. It fetched the weather of London before anyone had signed in.
+- The sign-in test of the image locks the screen, tries a wrong password, which must not open it, and then the right one.
 - Video Player is there, and films open in it from Files. Its window has the shape of the film.
 - One click on the bell of a new message keeps its app quiet for an hour.
 - A build without a profile makes the `x86-64-v3` image, the one that is tested. It was the one for Zen 4.

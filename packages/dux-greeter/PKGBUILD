@@ -47,7 +47,13 @@ prepare() {
     patch -p1 -i "${srcdir}/people.patch"
     # An empty field sends nothing, and the list of people works by keyboard.
     patch -p1 -i "${srcdir}/keys.patch"
-    # The weather starts in London, as on the desktop.
+    # The weather is off until a person switches it on, as on the desktop: nothing is asked for before anyone signs in.
+    local all=dux-qml-common/DCommon/Common/settings/SharedSettingsSpec.js content=quickshell/Modules/Greetd/GreeterContent.qml
+    test "$(grep -A1 '^    weatherEnabled: {$' "$all" | tail -n 1)" = '        def: true'
+    sed -i '/^    weatherEnabled: {$/,/^    }/s/def: true/def: false/' "$all"
+    grep -q '^        if (weatherInitialized)$' "$content"
+    sed -i '/function initWeatherService/,/return;/s/^        if (weatherInitialized)$/        if (weatherInitialized || !SettingsData.weatherEnabled)/' "$content"
+    # It starts in London, as on the desktop.
     local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
     grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
     sed -i -e 's/def: "New York, NY"/def: "London"/' -e 's/def: "40.7128,-74.0060"/def: "51.5074,-0.1278"/' "$spec"

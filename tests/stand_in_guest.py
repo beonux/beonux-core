@@ -74,6 +74,7 @@ class Guest(vm_machine.Machine):
         self.overview, self.held_until, self.look, self.files = False, 0, 0, False
         self.failed, self.gone, self.stops = "", False, 0
         self.aside, self.sign_until, self.wallpaper, self.about = False, 0, "", False
+        self.password, self.entry = None, ""
         self.answers = [(re.compile(pattern, re.DOTALL), answer) for pattern, answer in self.model()]
 
     @staticmethod
@@ -132,6 +133,8 @@ class Guest(vm_machine.Machine):
             (r"theme (light|dark)|output Virtual-1", lambda _: self.draw()),
             (r"cat .*notification_history", lambda _: json.dumps({"notifications": self.alerts})),
             (r"dms blur check", "supported"),
+            (r"lock isLocked .*true$", lambda _: (0 if self.password else 1, "")),
+            (r"lock isLocked .*false$", lambda _: (1 if self.password else 0, "")),
             (r"settings about Attributions", lambda _: setattr(self, "about", True)),
             (r"^cat .*names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
@@ -172,6 +175,24 @@ class Guest(vm_machine.Machine):
             self.wrong, self.typed = self.wrong + self.asks, ""
         else:
             self.typed += LETTERS.get(keys[0], keys[0])
+
+    def take_secret(self, keys):
+        """The start screen or the locked screen hears the keys, or Super and Escape lock the screen."""
+        if self.asks:
+            self.take_keys(keys)
+        elif self.password:
+            self.take_password(keys)
+        elif keys == ["meta_l", "esc"]:
+            self.password = "batterystaple"
+
+    def take_password(self, keys):
+        """The locked screen opens for the one password."""
+        if keys != ["ret"]:
+            self.entry += keys[0]
+            return
+        if self.entry == self.password:
+            self.password = None
+        self.entry = ""
 
     def write_disk(self):
         """A disk that is empty but for the one block that is read."""
@@ -266,8 +287,7 @@ class Guest(vm_machine.Machine):
         """Take the keys, which show the overview, or what can be done while Super is held."""
         keys = [key["data"] for key in arguments["keys"]]
         self.keys.append(keys)
-        if self.asks:
-            self.take_keys(keys)
+        self.take_secret(keys)
         if keys == ["ret"] and self.about:
             self.about = False
             self.draw()

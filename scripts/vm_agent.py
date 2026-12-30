@@ -75,7 +75,8 @@ def expect_bridge(machine):
     said = [{"id": 1, "method": "initialize", "params": hello}, {"method": "notifications/initialized"},
             {"id": 2, "method": "tools/call", "params": {"name": "list_windows", "arguments": {}}}]
     words = "\n".join(json.dumps({"jsonrpc": "2.0"} | one) for one in said) + "\n"
-    answer = machine.run(f"echo {base64.b64encode(words.encode()).decode()} | base64 -d | {SESSION} beonux-agent", 60)
+    # An agent that closes its end has left, and its open calls are dropped. So the end stays open for a while.
+    answer = machine.run(f"{{ echo {base64.b64encode(words.encode()).decode()} | base64 -d; sleep 5; }} | {SESSION} beonux-agent", 60)
     if '"beonux-agent"' not in answer or "Privacy & security" not in answer:
         raise Failure(f"beonux-agent does not say where agents are let in: {answer}")
 

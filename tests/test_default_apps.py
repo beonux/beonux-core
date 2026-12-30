@@ -39,6 +39,11 @@ class DefaultAppsTests(unittest.TestCase):
                       (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8"))
         self.assertIn('spawn "nautilus" "--new-window"', niri_config())
 
+    def test_no_program_waits_for_the_desktop_of_gnome(self):
+        """GNOME's windows for files and sharing speak only to GNOME. Those of GTK and wlroots are used."""
+        named = {name for name in packages() if name.startswith("xdg-desktop-portal")}
+        self.assertEqual(named, {"xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr"})
+
     def test_windows_follow_light_and_dark(self) -> None:
         """The shell writes the shadow of the mode; its file comes after the fixed dark one."""
         config = niri_config()

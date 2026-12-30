@@ -14,6 +14,20 @@ LISTEN = "/run/beonux-names-asked"
 OWN = "listening.example.org"
 
 
+def expect_closed_network(machine):
+    """Only systemd-resolved, which answers this computer's own programs, may listen."""
+    ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")
+    if ports:
+        raise Failure(f"Something listens on the network:\n{ports}")
+
+
+def expect_quiet_screen(machine):
+    """The sign-in screen asks no service for anything: nobody has switched anything on yet."""
+    names = names_in(machine.run("resolvectl show-cache --json=short"))
+    if asked := sorted(set(names) & {WEATHER, *TELL_A_PLACE}):
+        raise Failure(f"The sign-in screen asks before anyone signs in: {', '.join(asked)}")
+
+
 def listen(machine):
     """Write down every name from now on. What was asked since the start is still in the memory of the resolver."""
     machine.run(f"resolvectl show-cache --json=short > {LISTEN}.early")

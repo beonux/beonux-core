@@ -23,8 +23,10 @@ import vm_times
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
+from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine
 from vm_memory import report as report_memory
+from vm_names import expect_closed_network, expect_quiet_screen
 from vm_password import expect_fair_count
 from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
@@ -123,13 +125,6 @@ def expect_open_store(machine):
     machine.run('! pgrep -f gnome-keyring-daemon -u greeter')
 
 
-def expect_closed_network(machine):
-    """Only systemd-resolved, which answers this computer's own programs, may listen."""
-    ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")
-    if ports:
-        raise Failure(f"Something listens on the network:\n{ports}")
-
-
 def expect_printing(machine):
     """An administrator can add a printer, nobody else can, and the network is listened to only while looking."""
     machine.run("runuser -u beonux -- lpadmin -p Check -E -v ipp://127.0.0.1:9/ipp/print </dev/null")
@@ -175,6 +170,7 @@ def sign_in(machine):
     expect_closed_network(machine)
     expect_trial(machine, passes=True)
     machine.picture("greeter")
+    expect_quiet_screen(machine)
     refuse(machine, ["wronghorse"], "wrong")
     refuse(machine, ["beonux", "beonux", "beonux"], "same-again")
     # The same password again leaves the question open. A person who gives up starts over.
@@ -296,6 +292,7 @@ def case_signin(machine, _release):
     expect_closed_network(machine)
     keep_the_store(machine)
     time.sleep(2 * PATIENCE)
+    expect_lock(machine, "batterystaple")
     vm_times.open_app(machine)
     expect_stopped_desktop(machine)
 

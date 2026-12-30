@@ -29,7 +29,7 @@ class Machine:
     def run(self, command, _seconds=30):
         """Remember the command. Reading the files gives the answer."""
         self.asked.append(command)
-        return self.told if command.startswith("cat ") else ""
+        return self.told if command.startswith("cat ") or command.endswith("--json=short") else ""
 
 
 class Names(unittest.TestCase):
@@ -46,6 +46,13 @@ class Names(unittest.TestCase):
         self.assertIn("resolvectl monitor", machine.asked[1])
         self.assertIn("resolvectl query listening.example.org", machine.asked[2])
         self.assertIn("systemctl stop names-asked", machine.asked[3])
+
+    def test_a_sign_in_screen_that_asks_for_the_weather_is_told(self):
+        """Image 201 showed the weather of London there, although the weather is off."""
+        with tempfile.TemporaryDirectory() as folder:
+            vm_names.expect_quiet_screen(Machine(folder, KEPT))
+            with self.assertRaisesRegex(vm_names.Failure, "before anyone signs in: api.open-meteo.com"):
+                vm_names.expect_quiet_screen(Machine(folder, KEPT.replace("time.cloudflare.com", vm_names.WEATHER)))
 
     def test_a_list_that_nobody_wrote_is_no_proof(self):
         """The test asks for a name of its own. Without it nobody listened, and the list says nothing."""
