@@ -1,0 +1,24 @@
+# Our apps look and work like one
+
+- Status: Accepted
+- Date: 2026-12-30
+- Plan: D199, D200, D201, D214, D215, D220
+
+## Context
+
+The players were drawn with skins first. The owner: "Ideally the top left corner would be the "b" logo where users can click/tap to see the player menu."
+
+## Decision
+
+Every app of ours has its menu under the "b" in the top left corner. The two players share one frame. The Audio Player has five colours of our own in place of skins. A clock, a calculator and a calendar are written by us in the same way and belong to 0.0.1. Preview is the only app for PDFs.
+
+## Consequences
+
+- Files is an app of GNOME and keeps its own menu in 0.0.1.
+- Forms in a PDF cannot be filled in until Preview can do it.
+- The calendar keeps its events on the computer and does not follow an account.
+- No skin of somebody else is shipped.
+
+## Evidence
+
+[beonux-common](https://github.com/beonux/beonux-common) holds the menu; `mkosi.conf` has no Papers. The three small apps are not written yet.

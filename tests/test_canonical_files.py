@@ -24,6 +24,13 @@ class CanonicalFilesTests(unittest.TestCase):
         self.assertIn("\nrepository-code: https://github.com/beonux/beonux-core\n", text)
         self.assertNotIn("date-released", text, "nothing has been released")
 
+    def test_the_heading_of_a_version_holds_its_date_and_nothing_else(self):
+        """A script once wrote an entry into the heading, and nobody saw it."""
+        heads = re.findall(r"(?m)^## .+$", read("CHANGELOG.md"))
+        self.assertTrue(heads)
+        for head in heads:
+            self.assertRegex(head, r"^## \[\d+\.\d+\.\d+\] - (Unreleased|\d{4}-\d\d-\d\d)$")
+
     def test_the_published_key_is_the_one_in_the_image(self):
         """People check a download with this file, and the updater with the other one."""
         self.assertEqual(read("KEYS.asc"), read("mkosi.extra/usr/share/beonux/keys/beonux-release.pub"))

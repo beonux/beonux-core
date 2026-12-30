@@ -2,9 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.0.1] - `make check` tries the 62 kept inputs of the fuzzers again, in under three seconds and without a fuzzer. There were 9 of them.
-- Unreleased
+## [0.0.1] - Unreleased
 
+- `make check` tries the 62 kept inputs of the fuzzers again, in under three seconds and without a fuzzer. There were 9 of them.
+- Every decision of the plan leads to a page that gives its reason and its price.
 - A second image is built, for Macs with an M1 or M2 chip. It has not started on a real Mac yet.
 - The play key starts a song again that has played to its end.
 - A film keeps its size when it is carried to a smaller screen and back.

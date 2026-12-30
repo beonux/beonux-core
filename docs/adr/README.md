@@ -48,5 +48,8 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Beonux keeps passkeys itself](0042-passkeys-kept-by-beonux.md) | Accepted | 2026-12-29 |
 | [An app for macOS puts Beonux beside it](0043-app-for-macos.md) | Accepted, not built yet | 2026-12-30 |
 | [Fixes go both ways between Dux Shell and Beonux](0044-fixes-go-both-ways.md) | Accepted | 2026-12-29 |
+| [Everyday tools come with Beonux, large programs with one click](0045-everyday-tools-and-one-click.md) | Accepted | 2026-12-30 |
+| [Our apps look and work like one](0046-our-apps-look-like-one.md) | Accepted | 2026-12-30 |
+| [A security key can sign a person in](0047-sign-in-with-a-key-or-a-finger.md) | Accepted, not built yet | 2026-12-30 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.
