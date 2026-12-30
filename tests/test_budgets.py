@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import json
+import runpy
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -99,6 +100,11 @@ class BudgetTests(unittest.TestCase):
     def test_the_budget_check_explains_itself_when_called_wrongly(self):
         """No folder, or a word that it does not know."""
         self.assertEqual(self.check("desk")[1], budgets.__doc__)
+
+    def test_the_budget_check_runs_as_a_program(self):
+        """This is how the build starts it."""
+        with patch("sys.argv", ["check-budgets.py"]), self.assertRaisesRegex(SystemExit, "usage"):
+            runpy.run_path(str(ROOT / "scripts/check-budgets.py"), run_name="__main__")
 
     def test_the_build_runs_all_three_budget_checks(self):
         """A check that no workflow calls stops nothing."""

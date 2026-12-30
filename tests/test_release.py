@@ -1,6 +1,7 @@
 """A release begins only from a good tag, and its notes have the parts that the standards name."""
 import importlib.util
 import io
+import runpy
 import subprocess
 import tempfile
 import unittest
@@ -96,6 +97,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_the_release_command_explains_itself_when_called_wrongly(self):
         """A wrong word does nothing."""
+        with patch("sys.argv", ["release.py"]), self.assertRaisesRegex(SystemExit, "usage: release.py"):
+            runpy.run_path(str(ROOT / "scripts/release.py"), run_name="__main__")
         self.assertEqual(self.run_it("publish")[1], release.__doc__)
 
 
