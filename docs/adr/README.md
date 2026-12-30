@@ -15,5 +15,38 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Decisions that can destroy something are proved](0009-proved-decisions.md) | Accepted | 2026-12-26 |
 | [Each new dependency is approved by name](0010-few-named-dependencies.md) | Accepted | 2026-12-29 |
 | [Macs with M1 and M2 get an image of their own](0011-macs-with-apple-chips.md) | Accepted, not built yet | 2026-12-30 |
+| [The window manager stands on Smithay and stays small](0012-window-manager-on-smithay.md) | Accepted | 2026-12-28 |
+| [Mesa stays the one of Arch for the launch](0013-mesa-without-llvm.md) | Open | 2026-12-27 |
+| [The border of a window says how its work stands](0014-window-border-and-pill.md) | Accepted | 2026-12-28 |
+| [Super is for apps, Super and Alt is for the desktop](0015-keys-corners-and-touch.md) | Accepted | 2026-12-28 |
+| [One guide rules every picture and every size](0016-design-from-one-guide.md) | Accepted | 2026-12-28 |
+| [Beonux has a font family of its own](0017-fonts-of-our-own.md) | Accepted | 2026-12-29 |
+| [Wallpapers come from photographs that are free](0018-wallpapers-from-free-photographs.md) | Accepted | 2026-12-29 |
+| [System Settings is a program of its own](0019-system-settings-is-a-program.md) | Accepted | 2026-12-29 |
+| [The assistant works on the computer and is off at first](0020-offline-assistant-off-at-first.md) | Accepted | 2026-12-30 |
+| [Search looks at the files when it is asked](0021-search-without-an-index.md) | Open | 2026-12-26 |
+| [Nobody looks at the screen without a yes](0022-nothing-looks-without-a-yes.md) | Accepted | 2026-12-29 |
+| [An agent asks each time, and the person can always stop it](0023-agents-ask-every-time.md) | Accepted | 2026-12-30 |
+| [Beonux makes its own apps for pictures, films and music](0024-own-apps-for-pictures-films-music.md) | Accepted | 2026-12-30 |
+| [People add apps from Flathub, and the browser is Chrome](0025-apps-from-flathub.md) | Accepted | 2026-12-28 |
+| [The first start asks little, and asks for a new password](0026-first-start.md) | Accepted | 2026-12-29 |
+| [An update starts only when the person starts it](0027-updates-when-the-person-wants.md) | Accepted | 2026-12-28 |
+| [PCs with Intel or AMD first, and only what was tried is promised](0028-computers-beonux-is-for.md) | Accepted | 2026-12-30 |
+| [The USB key starts the image that is installed](0029-usb-key-starts-the-same-image.md) | Accepted | 2026-12-29 |
+| [The network learns as little as possible](0030-network-says-little.md) | Accepted | 2026-12-28 |
+| [The desktop has a limit for memory, and a laptop rests](0031-goals-for-memory-and-power.md) | Accepted | 2026-12-29 |
+| [The scheduler of the kernel is chosen by a measurement](0032-kernel-scheduler.md) | Open | 2026-12-18 |
+| [Everything is tested, and what decides is proved](0033-everything-is-tested.md) | Accepted | 2026-12-30 |
+| [Which packages and tools were approved](0034-packages-approved-by-name.md) | Accepted | 2026-12-30 |
+| [Each part has a repository of its own](0035-one-repository-for-each-part.md) | Accepted | 2026-12-30 |
+| [The owner decides and signs, agents prepare](0036-how-we-work.md) | Accepted | 2026-12-30 |
+| [The first release comes when everything is ready](0037-release-when-everything-is-ready.md) | Accepted | 2026-12-29 |
+| [The software is open source, the name and the icons are protected](0038-licences-and-legal-texts.md) | Accepted | 2026-12-30 |
+| [One calm voice, in English and French](0039-words-and-languages.md) | Accepted | 2026-12-29 |
+| [Beonux is free, and sponsorship comes first](0040-money.md) | Accepted | 2026-12-30 |
+| [The website shows the desktop as it is](0041-website-shows-the-real-desktop.md) | Accepted | 2026-12-28 |
+| [Beonux keeps passkeys itself](0042-passkeys-kept-by-beonux.md) | Accepted | 2026-12-29 |
+| [An app for macOS puts Beonux beside it](0043-app-for-macos.md) | Accepted, not built yet | 2026-12-30 |
+| [Fixes go both ways between Dux Shell and Beonux](0044-fixes-go-both-ways.md) | Accepted | 2026-12-29 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.
