@@ -2,8 +2,8 @@
 from vm_machine import Failure
 
 CALL = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host dms ipc call"
-# Ethernet, Bluetooth, Do not disturb, Dark mode: the tiles in the order in which they stand.
-STEPS = 4
+# Ethernet, Do not disturb, Dark mode. The test computer has no Bluetooth, so Tab leaves out that tile.
+STEPS = 3
 # The answers of the last two of them.
 STATE = f"{CALL} theme getMode; {CALL} notifications getDoNotDisturb"
 

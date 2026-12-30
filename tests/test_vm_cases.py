@@ -250,7 +250,7 @@ class TestSignIn(WithGuest):
         """The answer of the desktop was kept in a file, and nobody compared it."""
         guest = self.guest("tile")
         vm_controls.expect_controls(guest)
-        self.assertEqual((guest.results / "controls-keys").read_text(encoding="utf-8"), "After 4 times Tab and one Space: dark false became light false\n")
+        self.assertEqual((guest.results / "controls-keys").read_text(encoding="utf-8"), "After 3 times Tab and one Space: dark false became light false\n")
         for name, said in (("still", "dark\nfalse"), ("silent", "")):
             with self.subTest(name=name), self.assertRaisesRegex(Failure, "Space changed nothing in the control centre"):
                 vm_controls.expect_controls(self.guest(name, **{"theme getMode": said}))
