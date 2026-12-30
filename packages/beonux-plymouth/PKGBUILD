@@ -8,8 +8,8 @@ arch=('any')
 url="https://github.com/beonux/beonux-plymouth"
 license=('MIT')
 makedepends=('git' 'make')
-_plymouth=6fa27a7245a37779c239146c894bc5261017ff78
-_fonts=0c5fa8f0b91f48bf30e549f1f4fb125e483f76c2
+_plymouth=6304f5761d49cf6f7b70195f47b22cd7ad4feabb
+_fonts=2a9f6f25946c50e431989b86c95c8cfde3bf61a6
 source=("plymouth::git+https://github.com/beonux/beonux-plymouth.git#commit=${_plymouth}"
         "fonts::git+https://github.com/beonux/beonux-fonts.git#commit=${_fonts}")
 sha256sums=('SKIP' 'SKIP')
