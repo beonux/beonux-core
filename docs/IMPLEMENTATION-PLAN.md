@@ -28,7 +28,7 @@ This plan covers `night/2026-12-30-day` of the Beonux organisation, on top of `f
 | Download, x86-64-v3 | 1.8 GB (`raw.zst`) | CI run 52662630309 (image 206) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
 | Profiles built in CI | 1 of 4 (x86-64-v3, the default since 2026-12-29) | `mkosi.conf`; 0 registered runners |
-| Memory at sign-in | 746 to 777 MB used of 4 GB; the aim is under 500 MB (D47) | `free -m`, images 210, 211 and 234; 855 on image 209 |
+| Memory at sign-in | programs and the desktop 432 to 452 MB, so the aim of under 500 MB (D47, D128) is met in a virtual computer; with the kernel's own part 746 to 777 MB of 4 GB | the PSS of all processes added up, three images of 2026-12-30, the last 234; `free -m` |
 | Password to desktop | 2.4 to 3.2 s | medians of five on images 207 to 210, two starts on image 234; virtual computers whose speed differs |
 
 **Engineering Scorecard:**
@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 425: 259 Done, 103 Partial, 56 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 426: 259 Done, 103 Partial, 57 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | P0.11 Virtual machine tests | Partial | ten jobs for every image: sign-in, screens, starts, store, update, trial, rollback, tamper, install, Secure Boot | required on main |
 | P1.37 Preview, Video Player, Audio Player | Partial | Preview opens photos of phones and PDFs and prints; Preview shows its whole PDF test set on image 206; Video Player plays MP4 and WebM in the shape of the film; Audio Player plays a song that is opened from Files; media keys reach both (image 209) | forms in PDFs, since Papers left the image (D215) |
 | P1.46 About, licences and source | Partial | 666 packages, 245 libraries and 6 pictures, each line leading to its licence texts (image 210) | the approved legal texts; the source beside the first release |
-| P1.47 Under 1 GB, 0.1 s | Partial | 746 to 777 MB at sign-in with 4 GB; a terminal opens in 0.15 s, Settings in 0.23 s, Files in 0.55 s (image 211) | a computer with 16 GB; 500 MB; the toolkit and the drawing, which take most of a start |
+| P1.47 Under 1 GB, 0.1 s | Partial | programs and the desktop 452 MB at sign-in, 753 with the kernel (image 234); a terminal opens in 0.15 s, Settings in 0.23 s, Files in 0.55 s (image 211) | a computer with 16 GB; a real computer; the toolkit and the drawing, which take most of a start |
 | P1.48 Agents that ask first | Partial | looking, clicking and typing are proved on image 204, with question, Stop, pause and end | a real agent; the manual; a question before each terminal window |
 | P1.52 Beonux on M1 and M2 | Partial | the ARM image reached the desktop in a virtual machine on a Mac, 2026-12-30, with a borrowed kernel | our own kernel; the start chain; a real M1 |
 | P1.51 Beonux beside macOS | Partial | the app moves in and out on a disk that is a file, and checks signatures | unpacking, starting, the MacBook Air |
@@ -553,7 +553,7 @@ The owner asked on 2026-12-30 for 9 or more everywhere. This is what stands betw
 | Category | Now | What a 9 Needs | Who |
 | --- | --- | --- | --- |
 | Architecture and Features | 7 | defaults that updates can change (P1.27); the recovery tool and the rest of Python in Rust (P1.17); beonux-calamares archived | the sessions; the owner archives |
-| Performance and Resources | 6 | under 500 MB, a window in 0.1 s (P1.47), measured on a real computer; developer tools out (P1.24) | the sessions; the owner's computers |
+| Performance and Resources | 6 | a window in 0.1 s (P1.47); under 500 MB is met in a virtual computer; both measured on a real computer; developer tools out (P1.24) | the sessions; the owner's computers |
 | Security and Supply Chain | 6 | Secure Boot on with the owner's key (P0.7); Arch packages frozen (P0.3); one release signed | the owner's key and yes; the sessions |
 | Verification and Reliability | 7 | the image tests on two real computers (P1.39); checks required on `main` (P0.15) | the owner |
 | Product, DX and Observability | 7 | a release, a day of use by a stranger, P1.53 and P1.54 | the owner; the sessions |
@@ -1021,6 +1021,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F423 | Medium | Product, DX and Observability | A floating window that gets smaller for the keyboard on the screen stays small when that keyboard goes | A9 session, 2026-12-30: "New playlist" in Audio Player by touch, then Enter; 706 high before, about 408 afterwards | Verified | Open | P1.35 |
 | F424 | Medium | Verification and Reliability | In Audio Player the first line of every list could not be pressed: a hidden notice lay over it. Preview and System Settings have no test that asks what lies on top of a control | A9 session, 2026-12-30; repaired in Audio Player with such a test | Verified | Partial | P1.42 |
 | F425 | Medium | Performance and Resources | An app that is removed on the page Apps leaves its shared parts behind: 1.3 GB in use before, 2.6 GB after both apps were gone | A9 session, image 0.0.1-dev.234, by touch | Verified | Open | P1.49 |
+| F426 | High | Verification and Reliability | In Video Player the end of a film was once never told: a test in the process that reads films did not end. By reading the code, a film could then stop with the message that it is broken | A9 session: `a_film_at_its_end_is_not_watched` on ARM at GitHub, 2026-12-30; the same test passed 900 times on the A9. The code is the same in `57c3388` and `a9cdc3a` | Verified | Open | P1.37 |
 
 ## 7. The Plan
 
@@ -2565,7 +2566,7 @@ Budgets. "Today" is images 199 and 200 in a virtual computer with 4 processors a
 | UKI | 181.1 MiB | 150 MiB or less | 210 MiB |
 | Packages in the base | 654 | 420 or fewer | 660, then lowered with each cut |
 | Kernel, initrd and userspace | 5.7 to 7.0 s, images 199 and 200 | 3.0 s or less | 6.5 s |
-| Idle memory after sign-in | 777 MB on image 211; each sign-in test keeps a list of what every program takes (PSS) | less than 500 MB, counted as D47 says | 1,000 MB, then lowered with each cut |
+| Idle memory after sign-in | 452 MB for programs and the desktop on image 234, 753 with the kernel; each sign-in test keeps a list of what every program takes (PSS) | less than 500 MB, counted as D47 says | 1,000 MB, then lowered with each cut |
 | First window of our own apps | Preview 0.18 s, Settings 0.26 s (image 203) | 0.1 s | 0.5 s |
 | Processes after sign-in | not measured | 90 or fewer | 120 |
 | Listening TCP and UDP sockets | 0; the sign-in test looks (`expect_closed_network`) | 0 | 1 |
@@ -2667,7 +2668,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F425, P0.24, P1.35 to P1.54 and D58 to D235; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F426, P0.24, P1.35 to P1.54 and D58 to D235; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
