@@ -1,18 +1,19 @@
-# Architecture Decision Records (D1–D12)
+# Decision records
 
-These records describe design decisions. Check [release evidence](../RELEASE-CHECKS.md) before treating a decision as a shipped feature.
+One page for each decision that somebody may question later: why it was made, what it costs and where the proof is. Every decision, also the small ones, stands in the [implementation plan](../IMPLEMENTATION-PLAN.md#2-decisions) with its number and date.
 
-| ID | Decision | State |
+| Decision | Status | Date |
 | --- | --- | --- |
-| D1 | Hermetic `/usr` image (EROFS + dm-verity); `/` is an encrypted Btrfs partition seeded from `/usr/share/factory` | Planned, verify on image |
-| D2 | Two `/usr` slots of 4 GiB each, ESP of 1 GiB | Planned, verify on image |
-| D3 | TPM2 unlock bound to PCR 7 plus a signed PCR 11 policy | Planned, verify on image |
-| D4 | Slot blessed only after a health check of greeter and shell (`beonux-health.service`) | Planned, verify on image |
-| D5 | Kernel `linux-cachyos-bore` (7.x line) with `linux-cachyos-lts` (6.18) as rescue UKI | Open |
-| D6 | Three image variants: `v3`, `v4`, `znver4` | Active |
-| D7 | Desktop: `niri` `v26.04`, DankMaterialShell (`dux-shell`) with `beonux/beonux-shell` overlay (`v0.0.1`), DMS greeter (`dux-greeter`) built from pinned source | Replaced: the window manager is beonux-makiniri since D70 |
-| D8 | NVIDIA only through a signed `beonux-nvidia` sysext | Planned, verify on image |
-| D9 | Default terminal: `kitty` | Active |
-| D10 | Update hosting: GitHub Releases of this repository. A place of our own on Cloudflare R2 may follow; `updates.beonux.org` does not exist | First release |
-| D11 | Versioning per `AGENTS.md` §3: `v0.0.1`, steps of `0.0.1`, rollover `0.0.999` to `0.1.0` | Done |
-| D12 | Repository and organisation name (`beonux`) | Open |
+| [The system is read-only and comes in two copies](0001-read-only-system.md) | Accepted | 2026-12-18 |
+| [A new version must prove itself before it stays](0002-health-before-approval.md) | Accepted | 2026-12-18 |
+| [The disk opens with a passphrase; the TPM comes later](0003-disk-opens-with-a-passphrase.md) | Accepted | 2026-12-26 |
+| [Separate images for older and newer PC processors](0004-three-processor-variants.md) | Accepted | 2026-12-18 |
+| [Beonux has a window manager of its own](0005-own-window-manager.md) | Accepted | 2026-12-27 |
+| [NVIDIA drivers come as a signed extension](0006-nvidia-as-an-extension.md) | Accepted, not built yet | 2026-12-29 |
+| [Updates come from GitHub until there is a server](0007-updates-from-github.md) | Accepted | 2026-12-28 |
+| [An update needs two signatures](0008-two-signatures-on-updates.md) | Accepted | 2026-12-30 |
+| [Decisions that can destroy something are proved](0009-proved-decisions.md) | Accepted | 2026-12-26 |
+| [Each new dependency is approved by name](0010-few-named-dependencies.md) | Accepted | 2026-12-29 |
+| [Macs with M1 and M2 get an image of their own](0011-macs-with-apple-chips.md) | Accepted, not built yet | 2026-12-30 |
+
+To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

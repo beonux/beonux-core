@@ -324,6 +324,17 @@ The critical findings of plan version 2 (default root password, default user, au
 | D185 | It is part of 0.0.1, which waits for it. The owner chose this knowing that the first release comes much later | 2026-12-30 | P1.52, P1.40 |
 | D186 | The image for ARM takes its packages from Arch Linux ARM and from asahi-alarm. Approved by name: `linux-asahi`, `m1n1`, `uboot-asahi`, `asahi-scripts`, `asahi-fwextract`, `asahi-audio`, `speakersafetyd`. Who publishes them is looked at before the first use | 2026-12-30 | P1.52 |
 | D187 | The Mac for these tests is a used MacBook Air with M1, bought once Beonux starts in a virtual machine. The MacBook Pro of the owner is not used for it | 2026-12-30 | P1.52, P1.39 |
+| D188 | The day of 30 December 2026 is worked on `night/2026-12-30-day`, unsigned until the owner signs. Its 24 items were approved one by one by form, and the owner added: "You also MUST bring scores to >= 9 everywhere" | 2026-12-30 | section 5 |
+| D189 | Films and songs in patented formats play from the start, as in Arch Linux. A format is taken out quickly if somebody with a right to it objects. No lawyer has looked at this. The owner, by form: "Do as Arch does" | 2026-12-30 | P1.37 |
+| D190 | `main` is protected in every repository of Beonux, by a script that the owner runs | 2026-12-30 | P0.15, P0.19 |
+| D191 | beonux-calamares and beonux-iso are archived, by a script that the owner runs. What is still used moves first | 2026-12-30 | P1.22 |
+| D192 | The owner tests on the MacBook Air on 2026-12-31, from a USB stick | 2026-12-30 | P1.39 |
+| D193 | GitHub's action `attest-build-provenance` is approved by name for the release build | 2026-12-30 | P0.2 |
+| D194 | `cargo-deny` is approved by name for the checks of the four repositories without it | 2026-12-30 | P0.19 |
+| D195 | Every repository gets the OpenSSF Best Practices badge. The owner: "you need to do it and fill everything using this laptop chrome and for all beonux repositories" | 2026-12-30 | P0.19 |
+| D196 | An agent asks each time before it sees or types into a terminal window | 2026-12-30 | P1.48 |
+| D197 | The launcher keeps no questions to Beonux AI in its history, and Beonux keeps a list of what agents did, without texts or pictures. Both by form | 2026-12-30 | P1.48 |
+| D198 | `llama.cpp` and `mise` are built from source for ARM, and the kernel for ARM is built by us with lockdown on once the image starts. Both by form | 2026-12-30 | P1.52 |
 
 ## 3. Snapshot
 
@@ -2525,7 +2536,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F400, P0.24, P1.35 to P1.52 and D58 to D187; both scorecards scored again; 26 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F400, P0.24, P1.35 to P1.52 and D58 to D198; both scorecards scored again; 26 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
