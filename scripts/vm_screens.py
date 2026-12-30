@@ -4,6 +4,7 @@ import time
 
 from vm_agent import expect_agent
 from vm_machine import PATIENCE, Failure
+from vm_preview import rows
 from vm_times import SESSION
 from vm_video import expect_video
 
@@ -119,10 +120,28 @@ def expect_left(machine):
     machine.screenshot("left", 1)
 
 
+def expect_noticed(machine):
+    """Plug in the second screen while the page Displays is open. The page shows it, and where it stands, without being opened again."""
+    window = f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings"
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host beonux-system-settings displays")
+    machine.wait_for("the page Displays", window, 30)
+    time.sleep(3 * PATIENCE)
+    machine.screenshot("displays-one")
+    machine.plug_in(1)
+    time.sleep(3 * PATIENCE)
+    machine.screenshot("displays-two")
+    one, two = (rows((machine.results / f"displays-{name}.png").read_bytes())[0] for name in ("one", "two"))
+    # Two more settings move everything below them. The clock and the bar are only a few rows of the picture.
+    changed = sum(before != after for before, after in zip(one, two))
+    if changed < len(one) / 5:
+        raise Failure(f"The page Displays did not notice the second screen: {changed} of {len(one)} rows changed")
+    tell(machine, "action close-window")
+    machine.wait_for("the end of System Settings", f"! {window}", 10)
+
+
 def expect_screens(machine):
     """Two windows on each of two screens, as with a laptop and a display that is plugged in beside it. Then an agent asks to see them, and two films play."""
-    machine.plug_in(1)
-    time.sleep(2 * PATIENCE)
+    expect_noticed(machine)
     found = json.loads(tell(machine, "--json outputs"))
     if sorted(found) != [FIRST, SECOND]:
         raise Failure(f"The computer has two screens, and the window manager {sorted(found)}")
