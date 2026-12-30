@@ -138,7 +138,7 @@ def five_starts(machine, _release):
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
     # Some work is done only after an installation or an update. It shows here and in no later start.
     machine.wait_for("the end of the first start", "systemctl is-system-running | grep -qE 'running|degraded'", 60)
-    slowest = machine.run("systemd-analyze blame --no-pager | sed -n 1,25p")
+    slowest = machine.run("systemd-analyze blame --no-pager | grep -v '[.]device$' | sed -n 1,25p")
     (machine.results / "first-start").write_text(slowest + "\n", encoding="utf-8")
     machine.run(f"echo beonux:{PASSWORD} | chpasswd")
     starts = [one_start(machine, number == 0) for number in range(STARTS)]
