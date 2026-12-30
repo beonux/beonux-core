@@ -40,13 +40,18 @@ class ProcessorsTests(unittest.TestCase):
         self.assertEqual(re.findall(r"(?m)^SigLevel.*", config), ["SigLevel    = Required DatabaseNever"])
         self.assertNotIn("TrustAll", config)
 
-    def test_arm_trusts_four_known_keys_and_no_other(self):
-        """Three of Arch Linux ARM, as its website lists them, and the one of asahi-alarm."""
+    def test_arm_trusts_five_known_keys_and_no_other(self):
+        """Four of Arch Linux ARM, as its website lists them, and the one of asahi-alarm.
+
+        The fourth signs the packages. It needs a line of its own: of the three signatures that vouch for it
+        one uses SHA-1, which GnuPG refuses, and two are too few.
+        """
         keys = ARM / "usr/share/pacman/keyrings"
         trusted = {line.split(":")[0] for name in ("archlinuxarm", "asahi-alarm") for line in (keys / f"{name}-trusted").read_text().split()}
         self.assertEqual(trusted, {
             "02922214DE8981D14DC2ACABBC704E86B823CD25", "9D22B7BB678DC056B1F7723CB55C5315DCD9EE1A",
             "69DD6C8FD314223E14362848BF7EEF7A9C6B5765", "12CE6799A94A3F1B5DDFFE88F576553597FB8FEB",
+            "68B3537F39A313B3E574D06777193F152BDBE6A6",
         })
         self.assertEqual(len(list(keys.iterdir())), 4)
 
