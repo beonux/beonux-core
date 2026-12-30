@@ -193,9 +193,8 @@ jobs:
     needs: build-images
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    # The five starts are a table to read. Secure Boot is a trial until 0.0.1 is signed. The store needs Flathub,
-    # which is not ours. They stop nothing.
-    continue-on-error: ${{ contains(fromJSON('["starts", "secureboot", "store"]'), matrix.case) }}
+    # The five starts are a table to read. The store needs Flathub, which is not ours. They stop nothing.
+    continue-on-error: ${{ contains(fromJSON('["starts", "store"]'), matrix.case) }}
     permissions:
       contents: read
       actions: read # to fetch the images that this run built
