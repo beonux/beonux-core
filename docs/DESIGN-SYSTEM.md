@@ -1,6 +1,8 @@
 # Beonux Design System Specification
 
-**Beonux Ceramic & Beonux Symbols: a disciplined, two-tier visual system for `beonux-makiniri`, `beonux-shell`, `dux-greeter`, `kitty`, and GTK4/Qt6.**
+**Beonux Ceramic & Beonux Symbols: a disciplined, two-tier visual system for `beonux-makiniri`, `beonux-shell`, `dux-greeter`, `beonux-terminal`, and GTK4/Qt6.**
+
+What buttons, fields, choices, lists and tabs look like and how they work is written once for all apps: [CONTROLS.md](https://github.com/beonux/beonux-common/blob/night/2026-12-31/docs/CONTROLS.md) of beonux-common.
 
 ---
 

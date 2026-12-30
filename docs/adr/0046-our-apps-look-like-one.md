@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-30
-- Plan: D199, D200, D201, D214, D215, D220, D224, D225, D227, D229, D230, D231
+- Plan: D199, D200, D201, D214, D215, D220, D224, D225, D227, D229, D230, D231, D252, D255, D256
 
 ## Context
 
@@ -11,6 +11,8 @@ The players were drawn with skins first. The owner: "Ideally the top left corner
 ## Decision
 
 Every app of ours has its menu under the "b" in the top left corner. The two players share one frame. The Audio Player has five colours of our own in place of skins. A clock, a calculator and a calendar are written by us in Rust, in the same way, and belong to 0.0.1. They work like the ones of macOS, and each also opens from the top bar. Preview is the only app for PDFs.
+
+Buttons, fields, choices, lists and tabs follow one standard, in every app, in the desktop and on the website. The rules are in `docs/CONTROLS.md` of beonux-common, and the controls in its crate `beonux-look`.
 
 ## Consequences
 
