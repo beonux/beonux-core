@@ -16,7 +16,8 @@ SPEC.loader.exec_module(vm_names)
 # As systemd 261 tells them: one line for each question.
 ASKED = '{"state":"success","question":[{"class":1,"type":1,"name":"github.com"},{"class":1,"type":28,"name":"github.com"}]}\n'
 LOST = '{"state":"rcode-failure","rcode":3,"question":[{"class":1,"type":1,"name":"nothere.example"}]}\n'
-OWN = '{"state":"rcode-failure","rcode":3,"question":[{"class":1,"type":1,"name":"listening.example.org"}]}\n'
+OWN = ('{"state":"rcode-failure","rcode":3,"question":[{"class":1,"type":1,"name":"listening.example.org"}],'
+       '"answer":[{"rr":{"key":{"class":1,"type":6,"name":"example.org"},"mname":"ns.example.org"}}]}\n')
 TIME = '{"state":"success","question":[{"class":1,"type":1,"name":"time.cloudflare.com"}],"answer":[{"rr":{"key":{"name":"time.cloudflare.com"}}}]}\n'
 
 

@@ -46,13 +46,15 @@ def expect_quiet_screen(machine):
 
 
 def names_in(told):
-    """The names in what the resolver tells, wherever they stand in it."""
+    """The names in what the resolver tells, wherever they stand in it. An answer that a name does not exist says
+    whose zone it would be in (a record of type 6): nobody asked for that one."""
     found, left = set(), [json.loads(line) for line in told.splitlines() if line.strip()]
     while left:
         thing = left.pop()
         if isinstance(thing, dict):
             key = thing.get("key", {})
-            found.update(place["name"] for place in [*thing.get("question", []), key] if "name" in place)
+            places = [*thing.get("question", []), key]
+            found.update(place["name"] for place in places if "name" in place and place.get("type") != 6)
             left.extend(thing.values())
         elif isinstance(thing, list):
             left.extend(thing)
