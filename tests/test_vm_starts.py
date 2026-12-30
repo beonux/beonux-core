@@ -72,8 +72,15 @@ class StartTests(unittest.TestCase):
 
     def test_a_virtual_computer_may_have_no_firmware_time(self):
         """systemd leaves out what it does not know."""
-        parts = vm_starts.parts_of("Startup finished in 800ms (kernel) + 1.5s (userspace) = 2.3s")
+        parts = vm_starts.parts_of("Startup finished in 800ms (kernel) + 1s (initrd) + 1.5s (userspace) = 3.3s")
         self.assertEqual((parts["systemd: firmware"], parts["systemd: kernel"], parts["systemd: userspace"]), (0.0, 0.8, 1.5))
+
+    def test_a_part_that_systemd_does_not_name_is_a_fault(self):
+        """It counted as no time at all, and the limit for the start held."""
+        for said, missing in (("", "initrd, kernel, userspace"),
+                              ("Startup finished in 800ms (kernel) + 1.5s (userspace) = 2.3s", "initrd")):
+            with self.subTest(said=said), self.assertRaisesRegex(Failure, f"how long this took: {missing}\n"):
+                vm_starts.parts_of(said)
 
 
 if __name__ == "__main__":

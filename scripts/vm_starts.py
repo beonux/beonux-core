@@ -4,7 +4,7 @@ import re
 import statistics
 import time
 
-from vm_machine import PATIENCE
+from vm_machine import PATIENCE, Failure
 from vm_split import split
 from vm_times import SESSION, drawn, restart, sign_in, until
 
@@ -12,6 +12,8 @@ STARTS = 5
 PASSWORD = "correcthorse"
 # What systemd says about the time before the sign-in screen.
 PARTS = ("firmware", "loader", "kernel", "initrd", "userspace")
+# A virtual computer may not tell these two.
+MAY_BE_UNKNOWN = {"firmware", "loader"}
 APPS = {
     "Settings": ("beonux-system-settings", "org.beonux.Settings"),
     "Preview": ("beonux-preview", "org.beonux.Preview"),
@@ -66,6 +68,8 @@ def seconds(text):
 def parts_of(said):
     """The parts of a start in the answer of systemd-analyze."""
     found = {name: seconds(time) for time, name in re.findall(r"((?:[\d.]+(?:min|ms|s) ?)+)\((\w+)\)", said)}
+    if missing := set(PARTS) - MAY_BE_UNKNOWN - found.keys():
+        raise Failure(f"systemd does not say how long this took: {', '.join(sorted(missing))}\n{said}")
     return {f"systemd: {name}": found.get(name, 0.0) for name in PARTS}
 
 
