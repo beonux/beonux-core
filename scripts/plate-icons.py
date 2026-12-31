@@ -39,7 +39,7 @@ def visible_icons(applications: Path) -> list[str]:
 
 def logo(share: Path, name: str) -> Path:
     """The app's own icon, which must be a drawing."""
-    # Alacritty keeps its drawing in the older folder.
+    # Some apps keep their drawing in the older folder.
     places = [share / folder / f"{name}.svg" for folder in ("icons/hicolor/scalable/apps", "pixmaps")]
     drawn = [place for place in places if name and place.is_file()]
     if not drawn:

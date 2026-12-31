@@ -139,10 +139,6 @@ done
 
 # 7c. Every app that the launcher shows is in our words and on our tile. Another
 # company's logo goes on the tile unchanged.
-if [ -f "${ROOT}/usr/share/applications/Alacritty.desktop" ]; then
-    sed -i -e 's/^Comment=.*/Comment=Another terminal, with fewer functions\nComment[fr]=Un autre terminal, avec moins de fonctions/' \
-        "${ROOT}/usr/share/applications/Alacritty.desktop"
-fi
 if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; then
     sed -i -e '/^\(Comment\|GenericName\)\[/d' \
         -e 's/^Comment=.*/Comment=Find and install apps\nComment[fr]=Trouver et installer des applications/' \

@@ -67,11 +67,11 @@ class PlateIcons(unittest.TestCase):
             self.assertAlmostEqual(y + 70 * scale, 64, places=2)
 
     def test_a_logo_in_the_older_folder_is_found(self):
-        """Alacritty brings its drawing there."""
-        self.app("Alacritty")
-        self.write("pixmaps/Alacritty.svg", LOGO.encode())
+        """Some apps bring their drawing there."""
+        self.app("Older")
+        self.write("pixmaps/Older.svg", LOGO.encode())
         plate_icons.main(self.root)
-        self.assertIn('d="M1 2L3 4"', self.plated("Alacritty").read_text())
+        self.assertIn('d="M1 2L3 4"', self.plated("Older").read_text())
 
     def test_the_logo_keeps_its_drawing_and_its_own_ids(self):
         """The logo is unchanged and cannot take the tile's colours."""

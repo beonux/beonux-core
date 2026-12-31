@@ -44,7 +44,6 @@ path = [
     "scripts/**",
     "tests/**",
     "tools/**",
-    "mkosi.extra/etc/alacritty/**",
     "mkosi.extra/etc/apparmor/**",
     "mkosi.extra/etc/apparmor.d/**",
     "mkosi.extra/etc/beonux/**",

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RECIPE = ROOT / "packages/beonux-coreutils/PKGBUILD"
-NAMED = {"alacritty", "bandwhich", "bottom", "dust", "git-delta", "gitui", "hyperfine", "sd", "tealdeer", "xh"}
+NAMED = {"bandwhich", "bottom", "dust", "git-delta", "gitui", "hyperfine", "sd", "tealdeer", "xh"}
 
 
 class CoreToolsTests(unittest.TestCase):

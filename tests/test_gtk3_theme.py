@@ -148,19 +148,6 @@ class Gtk3ThemeTests(unittest.TestCase):
 class TerminalTests(unittest.TestCase):
     """What programs write in the terminal, in both looks."""
 
-    def test_every_colour_of_the_other_terminal_can_be_read(self):
-        """With 7 to 1 on its ground. Black is the ground's own tone, and nobody writes with it."""
-        with (ROOT / "mkosi.extra/etc/alacritty/alacritty.toml").open("rb") as file:
-            theirs = tomllib.load(file)
-        colors = theirs["colors"]
-        ground = colors["primary"]["background"]
-        for part in ("primary", "normal", "bright"):
-            for name, colour in colors[part].items():
-                if (part, name) not in {("primary", "background"), ("normal", "black")}:
-                    with self.subTest(part=part, name=name):
-                        self.assertGreaterEqual(contrast(colour, ground), 7)
-        self.assertGreaterEqual(theirs["window"]["padding"]["x"], 13)
-
     def test_the_prompt_takes_the_colours_of_the_terminal(self):
         """Fixed ones of the dark look could not be read on the light ground."""
         prompt = (ROOT / "mkosi.extra/usr/share/beonux/theme/starship.toml").read_text(encoding="utf-8")

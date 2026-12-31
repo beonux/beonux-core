@@ -79,7 +79,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 540: 312 Done, 139 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 543: 313 Done, 141 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -366,7 +366,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D199 | Audio Player and Video Player share one frame, with the menu under the "b" | 2026-12-30 | P1.37 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D200 | Audio Player has colours in place of skins: Beonux, From the cover, Amber, Paper and Meadow. The small Video Player is always dark | 2026-12-30 | P1.37 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D201 | The "b" is the menu in every app of ours | 2026-12-30 | P1.32 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
-| D202 | `sd`, `git-delta`, `alacritty`, `bottom`, `dust`, `gitui`, `tealdeer`, `hyperfine`, `bandwhich` and `xh` are approved by name and in the image | 2026-12-30 | P1.49 ([docs/adr/0045](adr/0045-everyday-tools-and-one-click.md)) |
+| D202 | `sd`, `git-delta`, `alacritty`, `bottom`, `dust`, `gitui`, `tealdeer`, `hyperfine`, `bandwhich` and `xh` are approved by name and in the image. Alacritty left again (D298) | 2026-12-30 | P1.49 ([docs/adr/0045](adr/0045-everyday-tools-and-one-click.md)) |
 | D203 | Zed, Nushell, Helix, Zellij, Atuin and RustDesk install by one click and are not in the image | 2026-12-30 | P1.49 ([docs/adr/0045](adr/0045-everyday-tools-and-one-click.md)) |
 | D204 | WordCraft, GridCraft, DeckCraft and PdfCraft install by one click | 2026-12-30 | P1.49 ([docs/adr/0045](adr/0045-everyday-tools-and-one-click.md)) |
 | D205 | The general part of the owner's dotfiles is on for everybody. Nothing private goes into an image | 2026-12-30 | P1.49 ([docs/adr/0045](adr/0045-everyday-tools-and-one-click.md)) |
@@ -459,6 +459,12 @@ The critical findings of plan version 2 (default root password, default user, au
 | D292 | The manuals of Beonux AI, the window manager and the Mac app are in the handbook too, so it has sixteen | 2026-12-31 | P1.24 ([docs/adr/0062](adr/0062-only-public-work-goes-in.md)) |
 | D293 | Audio Player works on Linux and macOS, and 0.0.1 waits for the Mac. The owner: "the beonux version must become the official audio player that MUST work on macOS and Linux" | 2026-12-31 | P1.56 ([docs/adr/0063](adr/0063-the-release-waits-for-the-mac-player.md)) |
 | D294 | 0.0.1 waits until the owner has read the French quotes of The Wiser One | 2026-12-31 | P1.55 ([docs/adr/0063](adr/0063-the-release-waits-for-the-mac-player.md)) |
+| D295 | Media keys and the song in the control centre of a Mac are in 0.0.1. `objc2-media-player`, `objc2`, `objc2-foundation`, `objc2-encode` and `block2` are approved by name, for the Mac only, and one named file may use unsafe code | 2026-12-31 | P1.56 ([docs/adr/0064](adr/0064-how-audio-player-comes-to-the-mac.md)) |
+| D296 | We build GTK and GStreamer for the Mac app from source. Homebrew is for trials only, and each tool for the build needs a yes by name | 2026-12-31 | P1.56 ([docs/adr/0064](adr/0064-how-audio-player-comes-to-the-mac.md)) |
+| D297 | Audio Player on the Mac is for macOS 26 and later, on Apple processors only | 2026-12-31 | P1.56 ([docs/adr/0064](adr/0064-how-audio-player-comes-to-the-mac.md)) |
+| D298 | Alacritty leaves Beonux. Terminal is the only one with a window | 2026-12-31 | P1.37 ([docs/adr/0065](adr/0065-one-terminal-with-a-window.md)) |
+| D299 | beonux-icons may use `uv` in its checks and its release. No other repository gets it by this | 2026-12-31 | P1.24 ([docs/adr/0010](adr/0010-few-named-dependencies.md)) |
+| D300 | Windows move along one even curve in golden times, and a window that comes does so with a small pop | 2026-12-31 | P1.37 ([docs/adr/0066](adr/0066-one-even-movement-and-a-small-pop.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1259,6 +1265,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F538 | Low | Product, DX and Observability | The launcher shows Notepad twice, and the entry without a file answers Too few arguments | beonux-a9 on image b80d6e5, 2026-12-31; for 0.0.2 | Verified | Open | P1.34 |
 | F539 | Low | Product, DX and Observability | An empty note that was made in English keeps the title Untitled when the desktop speaks French | beonux-a9 on image b80d6e5, 2026-12-31; for 0.0.2 | Verified | Open | P1.32 |
 | F540 | Low | Product, DX and Observability | The gate for the Go code of the shell ended with a traceback in a fresh clone | beonux-a9, 2026-12-31. beonux-shell 374b17d names the command that is missing | Verified | Done | P1.25 |
+| F541 | Critical | Verification and Reliability | The image from d8b9e65 showed only the wallpaper: no bar, no dock and no welcome. A property of the button of The Wiser One had a name that Qt keeps for itself, and one refused file took the whole desktop along. The drawings before had shown only the card and the break | run 52976977961, five test cases red; repaired in beonux-shell 9f319ce, and beonux-a9 saw the bar on an image dev.267 with it. New check: `make load-shell` loads every file in Qt, on each change | Verified | Done | P1.55 |
+| F542 | High | Product, DX and Observability | A break showed neither "Remind me in 5 min" nor "End break"; only Escape ended it. Their row and the buttons waited for each other to be seen | beonux-a9 on an image dev.267, 2026-12-31; repaired in beonux-shell a30f073, with a test that refuses such a pair in every file. To be seen on the next image | Verified | Partial | P1.55 |
+| F543 | Medium | Product, DX and Observability | Windows began to move at their highest speed, a new one came without a movement, and the seven springs of our settings file were never read | the source of beonux-makiniri c48e8a8; repaired in ebcc7b6 (D300). To be seen on a real screen, with the time for a picture measured | Verified | Partial | P1.37 |
 
 ## 7. The Plan
 
@@ -2603,7 +2612,7 @@ petitcarnets = "=0.0.12"
 - **Interface:** one app to download; the menus and Command keys of a Mac.
 - **Test first:** the hostile songs of the Linux tests reach no file, no network and no new program.
 - **States tested:** refused, for the library alone.
-- **Done when:** a song plays on a real Mac with Apple chip and on one with Intel, and every hostile test passes on both.
+- **Done when:** a song plays on a real Mac with Apple chip and macOS 26, and every hostile test passes there (D297).
 - **Gate:** a job on GitHub's Macs, and the trial release.
 - **Breaking:** none.
 - **Rollback:** the release carries only the Linux packages.
@@ -2941,7 +2950,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F540, P0.24, P1.35 to P1.56 and D58 to D294; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F543, P0.24, P1.35 to P1.56 and D58 to D300; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

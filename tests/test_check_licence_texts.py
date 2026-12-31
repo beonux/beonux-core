@@ -86,13 +86,13 @@ class LicenceTexts(unittest.TestCase):
         self.assertIn("not seen here, as a Makefile installs them: made", said)
 
     def test_a_new_package_without_a_text_is_named(self):
-        """This is how alacritty cost a whole build. What a new package brings along counts as well."""
-        self.listed("extra", "alacritty", needs=["bare>=2", "libshared.so=1-64", "nobody-has-it"])
+        """This once cost a whole build. What a new package brings along counts as well."""
+        self.listed("extra", "fresh", needs=["bare>=2", "libshared.so=1-64", "nobody-has-it"])
         self.listed("extra", "bare", licence="ISC")
         self.listed("extra", "shared", ["usr/share/licenses/shared/", "usr/share/licenses/shared/COPYING"], gives=["libshared.so=1-64"])
-        answer, said = self.lists("alacritty")
+        answer, said = self.lists("fresh")
         self.assertEqual(answer, 1)
-        self.assertIn("alacritty: no text for MIT", said)
+        self.assertIn("fresh: no text for MIT", said)
         self.assertIn("bare: no text for ISC", said)
         self.assertNotIn("shared: no", said)
 

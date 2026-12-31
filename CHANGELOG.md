@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Windows move in one even way, whose times are powers of the golden ratio, and a window that comes does so with a small pop. Less motion leaves both out.
+- The bar loads again. A name in the button of The Wiser One stopped it, so the first image with it showed only the wallpaper; a check now loads every file of the desktop before an image is made. A break shows its two buttons.
 - New pages say how to check who signed a download, what we take from others and why, and how to package `beonux-ctl`. A development container has everything that the tests need.
 - The Wiser One stands in the bar: a quote for each day, and a timer that calls for a break. A break shows a watch
   whose hands are the x of Beonux.
@@ -75,7 +77,7 @@ All notable changes to this project will be documented in this file.
 - An agent sees and uses a terminal only after a yes to that one window. A test of the image has it refused, asked about and allowed.
 - Beonux AI opens an app that a person names. A test of the image sees that nothing opens before Return.
 - Light and dark can follow the sun, with a wallpaper for each. Choose it in System Settings under Appearance. A test of the image sets a place where it is noon, and one where it is midnight.
-- Terminal is our own app, Beonux Terminal, and kitty has left the image. It follows light and dark by itself, and Alacritty stays as the other one.
+- Terminal is our own app, Beonux Terminal, and kitty has left the image. It follows light and dark by itself, and it is the only terminal with a window.
 - A security key signs its person in and unlocks the screen. It is off until somebody adds one on the page Passkeys in System Settings, and the password always works too.
 - The panel under the clock shows the days of Calendar with their events, and works out a sum. Both apps open from there.
 - An image built on a computer whose files a group may change no longer keeps that right. ssh refused to work in such an image.
@@ -94,7 +96,7 @@ All notable changes to this project will be documented in this file.
 - The desktop is built without six known faults of Go.
 - Take the public build of zstd, so that its whole source goes with a release.
 - Each build of the image takes the pictures for the website: ten scenes with real apps, dark and light, in English and French.
-- The modern tools answer to `ls`, `grep` and the others in every bash too. `man` and `help` show examples for a command. Alacritty has the colours and the font of Terminal, and no longer hides the first letters.
+- The modern tools answer to `ls`, `grep` and the others in every bash too. `man` and `help` show examples for a command.
 - A new terminal asks no server for tools for developers. You add them yourself, with `mise use`.
 - The parts for signing in with a security key or a fingerprint are in the image. Nothing asks for either yet.
 - `make check` tries the 62 kept inputs of the fuzzers again, in under three seconds and without a fuzzer. There were 9 of them.

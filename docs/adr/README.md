@@ -67,5 +67,8 @@ One page for each decision that somebody may question later: why it was made, wh
 | [The Wiser One gives a thought and a break](0061-the-wiser-one-and-breaks.md) | Accepted | 2026-12-31 |
 | [Only public work goes into Beonux](0062-only-public-work-goes-in.md) | Accepted | 2026-12-31 |
 | [The release waits for Audio Player on the Mac](0063-the-release-waits-for-the-mac-player.md) | Accepted, not built yet | 2026-12-31 |
+| [How Audio Player comes to the Mac](0064-how-audio-player-comes-to-the-mac.md) | Accepted, not built yet | 2026-12-31 |
+| [One terminal with a window](0065-one-terminal-with-a-window.md) | Accepted | 2026-12-31 |
+| [One even movement, and a small pop](0066-one-even-movement-and-a-small-pop.md) | Accepted | 2026-12-31 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

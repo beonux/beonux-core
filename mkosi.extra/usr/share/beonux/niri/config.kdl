@@ -46,29 +46,12 @@ window-rule {
 // The shell blurs its own panels to their exact shape (blurEnabled in dms/settings.json).
 // A rule here would blur the full width of the bar and dock and cover window edges.
 
-animations {
-    window-open {
-        spring damping-ratio=0.86 stiffness=720 epsilon=0.0001
-    }
-    window-close {
-        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
-    }
-    workspace-switch {
-        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
-    }
-    horizontal-view-movement {
-        spring damping-ratio=1.0 stiffness=850 epsilon=0.0001
-    }
-    window-movement {
-        spring damping-ratio=0.9 stiffness=800 epsilon=0.0001
-    }
-    window-resize {
-        spring damping-ratio=0.9 stiffness=800 epsilon=0.0001
-    }
-    overview-open-close {
-        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
-    }
-}
+// Windows move in the one way of beonux-makiniri: evenly, with times that are
+// powers of the golden ratio. This turns all of it off:
+//
+//     animations {
+//         off
+//     }
 
 overview {
     zoom 0.5
