@@ -1,5 +1,6 @@
 """The pictures for the website: every scene is taken in both looks and languages, and a missing one is named."""
 
+import json
 import re
 import subprocess
 import sys
@@ -104,6 +105,16 @@ class PicturesTests(unittest.TestCase):
         wide = [f"set-column-width {share}%" for share in reversed(vm_pictures.SHARES)]
         self.assertEqual(orders, [wide[0], "focus-column-left", wide[1], "focus-column-left", wide[2]])
         self.assertTrue(min(vm_pictures.SHARES) >= 25 and sum(vm_pictures.SHARES) <= 97)
+
+    def test_notepad_shows_one_tab_in_each_language(self):
+        """A person who closed the empty note has one tab. The list of another language is not beside it."""
+        for words in vm_pictures.LANGUAGES.values():
+            held = json.loads(vm_pictures.one_tab(words))
+            self.assertEqual([tab["filePath"] for tab in held["tabs"]], [f"/home/beonux/{words.list_name}"])
+            self.assertFalse(held["tabs"][0]["isTemporary"])
+        with mock.patch.object(vm_pictures, "write") as write, mock.patch.object(vm_pictures, "take_twice", return_value=None):
+            vm_pictures.take_all(mock.Mock(), "fr")
+        self.assertIn(mock.call(mock.ANY, ".local/state/dms/notepad-session.json", vm_pictures.one_tab(vm_pictures.LANGUAGES["fr"])), write.mock_calls)
 
     def test_the_search_is_one_phrase_and_the_photo_is_not_the_film(self):
         """The whole name finds only the app, and two pictures side by side on the website show two subjects."""

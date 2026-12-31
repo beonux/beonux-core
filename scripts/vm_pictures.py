@@ -3,6 +3,7 @@
 Everything that is shown is made on the computer under test, from the photos and the programs that the image has. The
 sources are in vm_pictures.md. Nothing goes into the image. A scene that does not come up is named, and the others go on.
 """
+import json
 import shlex
 import time
 from collections import namedtuple
@@ -74,6 +75,13 @@ def make_photos(words):
     """The six photos under names that a person would give them in this language, in the folder that it has for them."""
     return " && ".join([f"mkdir -p ~/{words.folder}",
                         *(f"cp {PHOTOS}/{name}-light.jpg ~/{words.folder}/{title}.jpg" for name, title in words.photos.items())])
+
+
+def one_tab(words):
+    """What Notepad keeps for a person who closed its empty note: one tab with the list."""
+    tab = {"id": 1, "title": words.list_name, "filePath": f"{HOME}/{words.list_name}", "isTemporary": False,
+           "lastModified": "2027-01-12T10:09:00.000Z", "cursorPosition": 0, "scrollPosition": 0}
+    return json.dumps({"version": 1, "currentTabIndex": 0, "tabs": [tab]}).encode()
 
 
 def make_album(number, name, title, *songs):
@@ -277,6 +285,8 @@ def take_all(machine, language):
     words = LANGUAGES[language]
     machine.run(as_person(make_photos(words)))
     write(machine, words.list_name, words.list_text.encode())
+    machine.run(as_person("mkdir -p ~/.local/state/dms"))
+    write(machine, ".local/state/dms/notepad-session.json", one_tab(words))
     write(machine, words.plan_name, document([sheet(*page) for page in words.plan]))
     lost = []
     for look in ("dark", "light"):
