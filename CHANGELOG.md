@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- What you delete from the clipboard's history is gone. A second program kept a copy of everything, and is out.
 - What you keep out of a shared screen stays out of it, and windows have the colours of light and dark again. Two files
   for the window manager had not been written. The image test reads them now.
 - A person who signs out can sign in again at once. A helper for Bluetooth headphones now and then never ended, and held

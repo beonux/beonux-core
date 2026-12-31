@@ -93,6 +93,11 @@ def expect_window_rules(machine):
         machine.run(f"grep -qF '{words}' /home/beonux/.config/niri/dms/{name}.kdl")
 
 
+def expect_one_clipboard(machine):
+    """The desktop keeps what was copied, and nothing beside it does. A second store would keep what a person deletes."""
+    machine.run("! pgrep -u beonux -af 'wl-paste.*--watch|[c]liphist'")
+
+
 def expect_signed_out(machine):
     """No program of the person runs after signing out. The failure names those that do, and what holds them."""
     try:

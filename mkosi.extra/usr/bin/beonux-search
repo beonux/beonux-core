@@ -238,9 +238,11 @@ def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, rein
 
     if scope in ("all", "clipboard") and len(results) < limit:
         try:
-            out = subprocess.check_output(["cliphist", "list"], text=True, stderr=subprocess.DEVNULL, timeout=2)
-            results += [{"kind": "clipboard", "title": line.strip()} for line in out.splitlines() if q.lower() in line.lower()]
-        except (OSError, subprocess.SubprocessError):
+            # The desktop keeps the only store of what was copied, so what a person deletes there is gone here too.
+            ask = ["dms", "clipboard", "search", q, "--text", "--json", "--limit", str(limit)]
+            found = json.loads(subprocess.check_output(ask, text=True, stderr=subprocess.DEVNULL, timeout=2))
+            results += [{"kind": "clipboard", "title": entry["preview"].strip()} for entry in found.get("entries") or []]
+        except (OSError, ValueError, subprocess.SubprocessError):
             return results
     return results[:limit]
 

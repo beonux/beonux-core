@@ -44,6 +44,12 @@ class SignedOutTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(vm_machine.Failure):
                 vm_desktop.expect_window_rules(self.guest(**{f"dms/{name}.kdl": (1, "")}))
 
+    def test_a_second_store_of_the_clipboard_is_seen(self):
+        """What a person deleted in the desktop would live on in it."""
+        vm_desktop.expect_one_clipboard(self.guest())
+        with self.assertRaises(vm_machine.Failure):
+            vm_desktop.expect_one_clipboard(self.guest(**{"! pgrep -u beonux -af": (1, "wl-paste --watch cliphist store")}))
+
     def test_the_deaf_helper_is_one_that_systemd_can_read(self):
         """The words arrive in the file as three lines, whatever quotes they passed on the way."""
         guest = self.guest()

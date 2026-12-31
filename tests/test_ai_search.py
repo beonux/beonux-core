@@ -58,12 +58,16 @@ class TestBeonuxAISearch(unittest.TestCase):
         return [item["rel"] for item in json.loads(out)["results"]]
 
     def run_search(self, *args):
-        """What the program prints for these arguments, with a clipboard program that knows four entries."""
-        cliphist = self.home / ".bin/cliphist"
-        cliphist.parent.mkdir(exist_ok=True)
-        cliphist.write_text("#!/bin/sh\nprintf '1 a walnut\\n2 nothing\\n3 WALNUT\\n4 walnuts\\n'\n", encoding="utf-8")
-        cliphist.chmod(0o755)
-        env = self.env() | {"PATH": f"{cliphist.parent}{os.pathsep}{os.environ['PATH']}"}
+        """What the program prints for these arguments, with a desktop whose clipboard knows four entries."""
+        dms = self.home / ".bin/dms"
+        dms.parent.mkdir(exist_ok=True)
+        dms.write_text(f"#!{sys.executable}\n" + """import json, sys
+assert sys.argv[1:3] + sys.argv[4:7] == ["clipboard", "search", "--text", "--json", "--limit"], sys.argv
+words = [word for word in ("a walnut", "nothing", "WALNUT", "walnuts") if sys.argv[3].lower() in word.lower()]
+print(json.dumps({"entries": [{"preview": word} for word in words[:int(sys.argv[7])]]}))
+""", encoding="utf-8")
+        dms.chmod(0o755)
+        env = self.env() | {"PATH": f"{dms.parent}{os.pathsep}{os.environ['PATH']}"}
         return subprocess.check_output([sys.executable, SEARCH_BIN, *args, "--root", self.home], text=True, env=env)
 
     def program(self, name, shown):
@@ -86,9 +90,9 @@ class TestBeonuxAISearch(unittest.TestCase):
     def test_the_clipboard_is_searched_in_any_case_up_to_the_limit(self):
         """Its entries have no place to show."""
         self.assertEqual(self.run_search("walnut", "--scope", "clipboard"),
-                         "[clipboard] 1 a walnut\n[clipboard] 3 WALNUT\n[clipboard] 4 walnuts\n")
+                         "[clipboard] a walnut\n[clipboard] WALNUT\n[clipboard] walnuts\n")
         found = json.loads(self.run_search("Walnut", "--json", "--limit", "2"))
-        self.assertEqual([item["title"] for item in found["results"]], ["1 a walnut", "3 WALNUT"])
+        self.assertEqual([item["title"] for item in found["results"]], ["a walnut", "WALNUT"])
 
     def test_the_limit_holds_when_more_files_are_found(self):
         """The desktop asks for as many as it can show."""

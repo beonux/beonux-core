@@ -26,6 +26,7 @@ from vm_desktop import (
     close_welcome,
     expect_closed_files,
     expect_hidden_system,
+    expect_one_clipboard,
     expect_open_store,
     expect_signed_out,
     expect_window_rules,
@@ -252,6 +253,7 @@ def case_signin(machine, _release):
     expect_owner_keys(machine)
     show_a_window(machine)
     expect_window_rules(machine)
+    expect_one_clipboard(machine)
     expect_shells(machine)
     expect_settings(machine)
     expect_editor(machine)

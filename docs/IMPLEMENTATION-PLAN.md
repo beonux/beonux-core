@@ -52,7 +52,7 @@ The night of 30 to 31 December made the parts look and behave as one system. One
 
 Complexity was measured for the first time. 553 lines in 13 repositories are over a limit. Each of them is written down in a list that may only get shorter, and a check in each repository refuses a new one (F483).
 
-Image 0.0.1-dev.245 was tried by hand in a virtual computer on the GEEKOM A9, and what was found there is in section 6. Four images that this night made before it could not be built or did not pass, each for a fault of ours that is named there too. The state of the last image stands in the report of the morning. Nothing is released, and nothing of tonight has been started on a real computer.
+Image 0.0.1-dev.245 was tried by hand in a virtual computer on the GEEKOM A9, and what was found there is in section 6. Four images that this night made before it could not be built or did not pass, each for a fault of ours that is named there too. Image 0.0.1-dev.258 (`e4597cb`, CI run 52901243040) passed all ten tests at 05:15 and is the one that the owner reviews. beonux-a9 used it and the one before it on a screen for an hour and a half. It found that private things showed on a shared screen, which held the image back once more and is repaired (F514). Nothing is released, and nothing of tonight has been started on a real computer.
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
@@ -71,12 +71,12 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 520: 303 Done, 128 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 521: 303 Done, 129 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
-| Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
-| Memory at sign-in | 753 MB used: the shell 265, the kernel's stores 107 and its shared memory 65, the window manager 43 | image 234, `free -m` and PSS; 777 on image 211 |
-| Five starts (medians) | kernel 1.6 s, initrd 1.4, userspace 4.0; password to desktop 3.1; restart to sign-in screen 10.7 | image 211, virtual computer, 4 processors, 4 GB |
+| Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
+| Memory at sign-in | 771 MB used, 735 to 781 on the images of the night: the shell about 260, the kernel's stores 107, the window manager 43 | image 258, `free -m` and PSS |
+| Five starts (medians) | password to desktop 2.9 s; restart to sign-in screen 9.3; on image 211 the kernel took 1.6, the initrd 1.4 and userspace 4.0 | image 258, virtual computer, 4 processors, 4 GB |
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
@@ -1198,6 +1198,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F518 | Medium | Architecture and Features | Now and then sharing the screen does not start: the others see black, and the person has to share again. Nothing is lost and nothing private is shown | beonux-a9 on the image of e4597cb with a test client: 1 of 20 starts on one portal process failed, 0 of 20 on a fresh one each. xdg-desktop-portal-wlr 0.8.4 ends with "create_frame sent before the previous frame was destroyed"; its authors closed issue 404 about it, and 0.9.0 was not tried | Verified | Open | P1.41 |
 | F519 | Low | Product, DX and Observability | A second click on "Private lookups" while the password window is open asks for the password once more, although the switch is already right | seen by beonux-a9 on the image of e4597cb | Verified | Open | P1.54 |
 | F520 | Medium | Security and Supply Chain | Whoever presses the eye beside a password while the screen is shared shows the password to the others, on the lock screen and on the page Users of System Settings. Without the eye they see dots, and the password window of the system is left out whole | seen by beonux-a9 in a live shared picture of the image of e4597cb. Idea for 0.0.2: no eye while the screen is shared | Verified | Open | P1.54 |
+| F521 | High | Security and Supply Chain | "Clear" in the clipboard's history promises to delete everything for good, but a second program, cliphist, kept a copy of every word and picture in the person's own folder. Its package switched itself on, and nobody had chosen it. Words that a password manager marks as secret were in neither store | measured by beonux-a9 on the image of e4597cb: nothing left in the desktop's store, all of it in the second. With that service off, copying, pasting, the history and "Clear" worked. The package is out, and `beonux-search` asks the desktop's store, with a test that failed before; the image test looks for a second store. Waits for the next image | Verified | Partial | P1.54 |
 
 ## 7. The Plan
 
@@ -1338,7 +1339,7 @@ What Rust buys here is one tested code path, typed errors and no interpreter sta
 | swaybg (C) | the shell's wallpaper surface | remove if the shell already draws it |
 | GNU coreutils beside unused uutils | uutils first in the person's PATH, GNU kept for the system | decide one way: 0.13.0 is installed and unused. Run the image's own scripts and uutils' comparison tests against it, then make it the interactive default or remove it |
 | kitty (C, Python, Go; 86 MB) | a Rust terminal | keep: D9 chose it; reopen only if the memory budget fails |
-| cliphist, chezmoi (Go) | none proposed | keep, or move with D27 |
+| chezmoi (Go) | none proposed | keep, or move with D27 |
 | ananicy-cpp (C++) | none | remove unless P1.26 shows a gain |
 
 **Workspace rules.** Zero third-party crates except petitcarnets (D33), and none at all in `core`, because Anneal refuses a crate that has dependencies. One multi-call binary with a link per command, as uutils builds its own, so shared code is stored once. Tools that run as root open paths relative to a directory handle and refuse symbolic links; a trace test proves it, modelled on uutils' `check-toctou.sh`. `#![forbid(unsafe_code)]` in our crates. Every system call behind the `SystemOps` trait, so tests can make each one fail. No function above cyclomatic 10 or 60 lines, no file above 500. Exit statuses: 0 done, 1 failed, 2 usage, 3 could not check.
@@ -2847,7 +2848,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F520, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F521, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
