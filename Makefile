@@ -27,6 +27,7 @@ check:
 	@python3 -I scripts/check_snippets.py
 	@python3 -I scripts/check_versions.py
 	@python3 -I scripts/complexity_check.py
+	@python3 -I scripts/dependency_count.py
 	@python3 scripts/ecosystem.py check
 	@bash scripts/check.sh
 	@$(MAKE) -s fuzz-replay

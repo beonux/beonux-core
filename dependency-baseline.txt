@@ -1,0 +1,13 @@
+fuzz/Cargo.lock::arbitrary
+fuzz/Cargo.lock::cc
+fuzz/Cargo.lock::cfg-if
+fuzz/Cargo.lock::find-msvc-tools
+fuzz/Cargo.lock::getrandom
+fuzz/Cargo.lock::jobserver
+fuzz/Cargo.lock::libc
+fuzz/Cargo.lock::libfuzzer-sys
+fuzz/Cargo.lock::r-efi
+fuzz/Cargo.lock::shlex
+tools/kyber-judge/Cargo.lock::kyberlib
+tools/kyber-judge/Cargo.lock::rand_core
+tools/kyber-judge/Cargo.lock::zeroize
