@@ -5,7 +5,7 @@
 
 **The image installs with an encrypted disk, signs a person in, updates itself and undoes a broken update, all proved in a virtual machine on every build; what is missing for 0.0.1 is proof on real computers, Secure Boot switched on, and a release that a person can download.**
 
-This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/v0.0.1`. The lead repository averages 6.6 on Engineering, as scored on 2026-12-30, and 5.8 on the Repository Standard, as scored on 2026-12-31. The way to 0.0.1 has five parts: Secure Boot and the release key (P0.7), real computers (P1.39, P1.51, P1.52), the apps and pages that a first day needs (P1.37, P1.46, P1.49, P1.53, P1.54), memory and speed (P1.47), and agents that ask first (P1.48). 0.0.1 has no date (D137): it goes out when the owner says that it is ready.
+This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/v0.0.1`. The lead repository averages 6.6 on Engineering, as scored on 2026-12-30, and 8.0 on the Repository Standard, as scored on 2026-12-31. The way to 0.0.1 has five parts: Secure Boot and the release key (P0.7), real computers (P1.39, P1.51, P1.52), the apps and pages that a first day needs (P1.37, P1.46, P1.49, P1.53, P1.54), memory and speed (P1.47), and agents that ask first (P1.48). 0.0.1 has no date (D137): it goes out when the owner says that it is ready.
 
 | Field | Value |
 | --- | --- |
@@ -23,7 +23,7 @@ This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/
 | Figure | Value | Source |
 | --- | --- | --- |
 | Engineering average (lead) | 6.6 / 10, up from 6.2 on the morning of that day | section 5, scored 2026-12-30 |
-| Repository Standard average (lead) | 5.8 / 10. It was 7.0 the day before: a session that builds none of it scored it this time | section 5, scored 2026-12-31 |
+| Repository Standard average (lead) | 8.0 / 10, with 8 in every category. It was 5.8 that morning. A session that builds none of it scored both | section 5, scored 2026-12-31 |
 | Packages in the image | 666, with 245 libraries inside our own programs, each with its licence text | `attributions.tsv` of image 210 |
 | Download, x86-64-v3 | 1.8 GB (`raw.zst`) | CI run 52662630309 (image 206) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
@@ -47,6 +47,8 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 ## 1. Status
 
 ### Status on 2026-12-31
+
+At 19:25 this repository has 8 in every category, as beonux-decisions has; the six repositories without programs are being repaired (section 5). beonux-a9 tested image 0.0.1-dev.273 and found no new fault of high or medium weight; F419, F455, F489, F542 and F545 are closed. The guard was attacked four times by the session beonux-qr: no call passes without a yes, and a Python server that uv or pipx installed starts now without a folder being opened by hand. Six repositories wait on main for a check whose name has changed, so no pull request could be merged there; a script for the owner corrects it.
 
 At 17:25 the last night before the new year has begun. The guard between agents and their tools is built and has been a part of the image since `01032f7`; five attacks on it came to nothing in a virtual machine, and the image test repeats them (D301). Image `96bdd56` passed every test, and beonux-a9 found no fault of high or medium weight in it so far. Audio Player opens and plays on GitHub's Mac; nobody has heard it there. The findings of section 6 were compared with that image: 23 are closed and one is dropped. A new version, an update and the start from a USB key have not been tried on a real computer.
 
@@ -81,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 547: 358 Done, 106 Partial, 75 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 547: 363 Done, 101 Partial, 75 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -640,11 +642,11 @@ Adoption was not measured.
 | C4 | Releases and Pre-built Binaries | 8 | the whole way rehearsed to the draft of a release (run 52989157497 at `0b0cc9f`); it runs again at the commit that is signed | the first release, P0.2, P0.7 | signing tests in CI |
 | C5 | Packaging and Distribution | 8 | 26 packages at pinned commits, and `beonux-ctl` built, installed and removed on Debian, Ubuntu, Fedora and Arch Linux | recipes that others use, P0.3, P1.21 | the job "Packages of beonux-ctl" |
 | C6 | Quality Gates in CI | 8 | the whole gate, coverage of every script line, CodeQL, Lean, fuzzing and ten tests of each image; the ten passed on image `01032f7` | P0.11, P0.15 | required on main since 2026-12-30 |
-| C7 | Supply Chain and Security | 7 | licences and hashes in the SBOM, provenance, advisories asked for in CI, a list of dependencies that only gets shorter. At the scored commit four rows of section 6 were out of date; they are right since | P0.19, P1.8, P1.23 | `dependency-baseline.txt` |
+| C7 | Supply Chain and Security | 8 | licences and hashes in the SBOM, provenance, advisories asked for in CI, a list of dependencies that only gets shorter; every row of section 6 with weight High says what is true of it today. Not 9, because the signature on `/usr` is not enforced (F120), no file locks all versions (F84), and no program checks the settings of the repositories (F70) | P0.19, P1.8, P1.23 | `dependency-baseline.txt` |
 | C8 | Community and Governance | 8 | governance files, templates, CITATION.cff, KEYS.asc, a development container that CI builds | an answer to a first person from outside | `test_canonical_files.py` |
-| | **Average** | **7.9** | | | |
+| | **Average** | **8.0** | | | |
 
-Scored by the session beonux-a9 on 2026-12-31 at commit e1bece4, with one line of evidence for each number. It builds none of this repository. On the morning of the same day it gave 5.8, at 5f5ccde.
+Scored by the session beonux-a9 on 2026-12-31 at commit e1bece4, and Supply Chain again at ee4b0fa, with one line of evidence for each number. It builds none of this repository. On the morning of the same day it gave 5.8, at 5f5ccde.
 
 ### Repository Standard of Every Member
 
@@ -652,17 +654,18 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 
 | Repository | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | Average | Scored By |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `beonux-wallpapers` | 7 | 6 | 7 | 2 | n/a | 7 | 5 | 5 | 5.6 | its builder, the night before |
-| `.github` | 7 | 6 | 8 | 2 | n/a | 7 | 6 | 5 | 5.9 | its builder, the night before |
-| `beonux-press` | 7 | 7 | 7 | 2 | n/a | 8 | 6 | 5 | 6.0 | its builder, the night before |
-| `beonux-wiki` | 7 | 7 | 7 | 2 | n/a | 8 | 6 | 5 | 6.0 | its builder, the night before |
-| `beonux.github.io` | 7 | 8 | 8 | 2 | n/a | 8 | 7 | 5 | 6.4 | its builder, the night before |
-| `beonux-decisions` | 8 | 8 | 7 | 4 | 2 | 9 | 8 | 8 | 6.8 | its builder, the night before |
+| `beonux-wallpapers` | 7 | 7 | 8 | 8 | 6 | 7 | 7 | 8 | 7.2 | another session |
+| `beonux-inventory` | 7 | 7 | 7 | 8 | 6 | 7 | 6 | 6 | 6.8 | another session |
+| `.github` | 7 | 6 | 8 | 5 | n/a | 7 | 7 | 7 | 6.7 | another session |
+| `beonux-press` | 6 | 6 | 8 | 5 | n/a | 7 | 6 | 7 | 6.4 | another session |
+| `beonux-wiki` | 7 | 7 | 8 | 5 | n/a | 6 | 6 | 7 | 6.6 | another session |
+| `beonux.github.io` | 7 | 8 | 8 | 5 | n/a | 7 | 6 | 7 | 6.9 | another session |
+| `beonux-decisions` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-makiniri` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-typography` | 8 | 7 | 8 | 8 | n/a | 8 | 8 | 8 | 7.9 | another session |
 | `beonux-ai` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
 | `beonux-common` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
-| `beonux-core` | 8 | 8 | 8 | 8 | 8 | 8 | 7 | 8 | 7.9 | another session |
+| `beonux-core` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-settings` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
 | `beonux-calculator` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-calendar` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
@@ -682,7 +685,7 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | `beonux-terminal` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 | `beonux-video` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 
-What is still below 8: Documentation of typography, common, passkey, AI and settings, which had no page in the handbook when they were scored (they have one since, and are scored again); Supply Chain of this repository, for rows of section 6 that are right since. The sites, the wallpapers and `.github` are scored again tonight.
+What is still below 8: Documentation of typography, common, passkey, AI and settings, which had no page in the handbook when they were scored (they have one since, and are scored again); and the wallpapers, the inventory, `.github`, the press kit, the handbook and the website, scored for the first time by a session that did not build them. Those six are being repaired tonight. Their 5 for Releases stands because nothing of theirs has been tagged; what only a tag can prove will be named.
 
 ### What Each Score Needs for 9
 
@@ -708,6 +711,7 @@ The owner asked on 2026-12-30 for 9 or more everywhere. This is what stands betw
 
 | Date | Engineering | Repository | Change and Reason |
 | --- | --- | --- | --- |
+| 2026-12-31 (evening) | 6.6, not scored again | 8.0 | the same session scored again: pages of the manual, a rehearsed release, packages for four other systems, required checks, and rows of section 6 that say what is true |
 | 2026-12-31 | 6.6, not scored again | 5.8 | the eight categories were scored by a session that does not build this repository, with evidence for each |
 | 2026-12-30 (day) | 6.6 | 7.0 | limits stop the build; a record for each decision; release pipeline with provenance and rehearsed signing; hashes in the SBOM; fuzz inputs replayed; badge entries for 25 repositories; the players and the page Apps |
 | 2026-12-30 | 6.2 | 6.0 | encrypted installation, trial and rollback on every image; one `beonux-ctl` in Rust; our own window manager; memory and starts measured on each image; still no release and no real computer |
@@ -804,7 +808,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F67 | High | Security and Supply Chain | `offline_only` is never read, and `local_endpoint` may be any URL, so a policy file can send prompts and file content off the machine | `beonux-assist:49,53,103,124`, now in beonux-ai; since beonux-ai bffa0745d no address is read from a file, with a test. Checked 2026-12-29: beonux-ai tests/test_assist.py:298 holds the policy; the pin in core includes the fix | Read | Done | P0.21 |
 | F68 | Medium | Security and Supply Chain | The search index keeps up to 4,096 bytes of each text file, in a database created with mode 0644 under the usual umask | `beonux-search`; `ls -l search.db`; the index is 0600 since 2026-12-27, and since 2026-12-28 the text of files named like a password, and of links, is not kept, with a test. Checked 2026-12-29: The file is private, password files are left out, and it is off until allowed. Left: It still keeps the first 4096 characters of text files (D25) | Verified | Partial | P0.21 |
 | F69 | High | Security and Supply Chain | claude-squad is in the image from an unpinned source with `SKIP`, under a "Pinned-source" comment | `packages/claude-squad/PKGBUILD` and `mkosi.conf:191` at `546cce3`; removed, and `tests/test_package_sources.py` now rejects a source without a commit | Verified | Done | P0.3 |
-| F70 | High | Security and Supply Chain | Dependabot alerts and secret scanning were off on 10 of 13 repositories (only beonux-iso since 2026-12-26); 12 have no ruleset | `gh api repos/beonux/<repo>`. Checked 2026-12-29: gh api: secret scanning and push protection are on in all 25 repositories. 2026-12-31: 23 of 29 public repositories in use have an active ruleset, no alert of Dependabot or secret scanning is open. Left: calculator, calendar, clock, terminal, inventory and `.github` have none; no script checks these settings | Verified | Partial | P0.19 |
+| F70 | High | Security and Supply Chain | Dependabot alerts and secret scanning were off on 10 of 13 repositories (only beonux-iso since 2026-12-26); 12 have no ruleset | `gh api repos/beonux/<repo>`. Checked 2026-12-29: gh api: secret scanning and push protection are on in all 25 repositories. 2026-12-31: 24 of 30 public repositories have an active ruleset, no alert of Dependabot or secret scanning is open. Left: calculator, calendar, clock, terminal, inventory and `.github` have none; no script checks these settings | Verified | Partial | P0.19 |
 | F71 | High | Security and Supply Chain | Private vulnerability reporting is off on beonux-core and beonux-iso, though their SECURITY.md sends reporters there | `gh api .../private-vulnerability-reporting`; on for all 15 repositories since 2026-12-26; some SECURITY.md files still name a mailbox. Checked 2026-12-29: gh api: private reporting is on in all 25 repositories; no SECURITY.md names a mailbox | Verified | Done | P0.16 |
 | F72 | High | Performance and Resources | The default profile is znver4, which no CI run has built; 0 runners are registered | `gh run list`; runners API. Checked 2026-12-29: the default is x86-64-v3 now, the profile that CI builds. 2026-12-31: still 0 runners of our own. Left: A runner that can build znver4 and x86-64-v4; 0.0.1 has neither | Verified | Partial | P0.22 |
 | F73 | High | Verification and Reliability | The boot test ends at the account prompt, read by OCR; no sign-in, shell, update or rollback is tested | `build-release.yml`; fixed, seen in CI run 52018691105 | Read | Done | P0.11 |
@@ -1153,7 +1157,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F416 | Medium | Verification and Reliability | No fingerprint reader has been tried. The owner is getting a small USB one whose chip its shop does not name; libfprint 1.94.100 has a driver for one chip of such readers (3274:8012) and names three others as unsupported (2541:0236, 2541:9711, 2808:93a9) | the owner, 2026-12-30; the list of devices in Arch's package `libfprint` | Read | Open | P1.54 |
 | F417 | Low | Product, DX and Observability | `AGENTS.md` of twelve repositories still named 1 January 2027 as the date of 0.0.1, against D137 | repaired on the day branches | Verified | Done | P1.32 |
 | F418 | Medium | Security and Supply Chain | The first terminal that a person opened asked the servers of GitHub, Node, Rust, Zig and mise for the newest versions of a dozen tools, two of them the owner's own | `names-asked` of image `b0b6dd3`; the list in `mise/config.toml` is gone, and the image test refuses such questions. The question is asked of every image, and 96bdd56 passed | Verified | Done | P1.24 |
-| F419 | High | Product, DX and Observability | One press did not install WordCraft, GridCraft, DeckCraft or PdfCraft: Flatpak took the file for the name of an app, and then refused to add its source without a password | A9 session with image `b0b6dd3`; with the repair GridCraft was installed and opened there. The page itself with the repair has not been tried yet | Verified | Partial | P1.50 |
+| F419 | High | Product, DX and Observability | One press did not install WordCraft, GridCraft, DeckCraft or PdfCraft: Flatpak took the file for the name of an app, and then refused to add its source without a password | A9 session with image `b0b6dd3`; with the repair GridCraft was installed and opened there. Seen right on image `0.0.1-dev.273` by beonux-a9, 2026-12-31 | Verified | Done | P1.50 |
 | F420 | Medium | Product, DX and Observability | A bash in a window kept the old `ls` and `grep`, `man` was not found, and `help` showed an error at its first use | A9 session, image `b0b6dd3`; repaired in `mkosi.postinst` and the names files, held by `tests/test_terminal_commands.py`. 2026-12-31: beonux-a9 saw it right on image 96bdd56 | Verified | Done | P1.49 |
 | F421 | High | Verification and Reliability | Preview could end with SIGABRT when its window was closed: the last words of its reader were handled on the wrong thread | sign-in test of image `c0c0d8f`, CI run 52769651742, one crash in the list of systemd; the same abort in a new window test, which passes since `ab372ea` of beonux-preview. That the crash in the image was this one is inferred. 2026-12-31: every image since asks systemd for its list of crashes after the sign-in test, and `01032f7` had none | Verified | Done | P1.37 |
 | F422 | Medium | Verification and Reliability | The whole way from a tag to a draft cannot be rehearsed yet. GitHub starts a workflow by hand only when its file is on the default branch, and `main` is empty (D147) | `.github/workflows/release.yml`; its parts have tests, the whole has never run | Read | Open | P0.2 |
@@ -1189,7 +1193,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F452 | Low | Product, DX and Observability | Neovim stood in the dock as one more terminal, and a window with a name of its own as the letter B | picture `editor` of image `fda8aec`; its start entry names its window now. It has its own symbol in the picture `editor` of image 413c43f | Verified | Done | P1.49 |
 | F453 | High | Verification and Reliability | In Clock, an alarm that rang stopped itself, and the next one was never planned: the plan ended the unit that had started it | tried with the real systemd by two sessions; `beonux-clock` 9ffd656. The image test keeps a second timer waiting now. The test passes on image 413c43f | Verified | Done | P1.53 |
 | F454 | High | Verification and Reliability | Clock did not end when its window closed: its end waited for a thread that the window itself kept alive | run 52852306416, case screens; the repair is in the next image. The test `screens` passes on image 413c43f | Verified | Done | P1.53 |
-| F455 | High | Verification and Reliability | A dialog of GTK that says only with its first picture that it has one size took a whole column, and pushed the other windows out of sight | messages of Wayland, and the new screen test `test_a_dialog_that_says_its_size_late_floats`, which failed before | Verified | Partial | P1.35 |
+| F455 | High | Verification and Reliability | A dialog of GTK that says only with its first picture that it has one size took a whole column, and pushed the other windows out of sight | messages of Wayland, and the new screen test `test_a_dialog_that_says_its_size_late_floats`, which failed before. Seen right on image `0.0.1-dev.273` by beonux-a9, 2026-12-31 | Verified | Done | P1.35 |
 | F456 | High | Verification and Reliability | A person who started the older version from the start menu could not keep it: approving a version that passed its trial long ago fails, and the script stopped there | the real `systemd-bless-boot` of systemd 261.3; a test in beonux-upgrade that failed before. The image test starts it now. The tests `rollback` and `trial` pass on image 413c43f | Verified | Done | P0.9 |
 | F457 | High | Verification and Reliability | `beonux-recovery rollback` said that it was done, and the broken version started: a choice that an update left in the firmware counts more than the file it wrote | loader.conf(5), and a test that failed before. The image test starts it now. The tests `rollback` and `trial` pass on image 413c43f | Verified | Done | P0.9 |
 | F458 | High | Verification and Reliability | Calendar took a file that could not be read for an empty calendar, and the next new event was written over all others. A repeat that a person chose could be lost beside a rule of another program | two tests in `beonux-calendar` that failed before. 2026-12-31: both pass at `b117c58`, which the image has | Verified | Done | P1.53 |
@@ -1223,7 +1227,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F486 | Medium | Product, DX and Observability | On the sign-in screen the button of the keyboard for a finger kept the focus, and what a person then typed on the real keyboard was lost | beonux-a9 on image 250, who tried the repair in the running machine; a test runs the step. 2026-12-31: beonux-a9 saw it right on image 96bdd56 | Verified | Done | P1.54 |
 | F487 | Low | Product, DX and Observability | On the sign-in screen the symbol for a security key says nothing while no key is plugged in. The lock screen says "Insert your security key…" | beonux-a9 on image 250 | Verified | Open | P1.54 |
 | F488 | Low | Product, DX and Observability | The row of words that opens once on the first window lies over the search field of System Settings until a person clicks | beonux-a9 on image 250 | Verified | Open | P1.36 |
-| F489 | High | Product, DX and Observability | The window of Software Update closed the moment it was finished. Nobody could read "Version … is ready", or why an update was refused | beonux-a9, who updated image 250 to 251 on the screen. Repaired and seen in the running machine; a test drives it on a real terminal. Waits for the next image | Verified | Partial | P0.10 |
+| F489 | High | Product, DX and Observability | The window of Software Update closed the moment it was finished. Nobody could read "Version … is ready", or why an update was refused | beonux-a9, who updated image 250 to 251 on the screen. Repaired and seen in the running machine; a test drives it on a real terminal. Seen right on image `0.0.1-dev.273` by beonux-a9, 2026-12-31 | Verified | Done | P0.10 |
 | F490 | Medium | Product, DX and Observability | That window said nothing during the whole download, and the dock showed it as a letter B with the name Terminal | beonux-a9 on image 250. It now says that it works, and has its name and icon. Seen right by beonux-a9 on image e8d4f98 | Verified | Done | P0.10 |
 | F491 | Low | Product, DX and Observability | Nothing on the desktop says that a new version runs on trial. Whoever does nothing is back on the old one after the next restart, without a word | beonux-a9 on image 251. The update window says it before the restart. System Settings does say that the next start brings the old one back. A notice after sign-in follows after 0.0.1 | Verified | Open | P0.10 |
 | F492 | Medium | Product, DX and Observability | Searching in Files also finds what lies in hidden folders, such as `~/.cache`, although hidden files are not shown | beonux-a9 on image 250, twice. It comes from GNOME Files 51.2; no setting is known | Verified | Open | P1.36 |
@@ -1276,12 +1280,12 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F539 | Low | Product, DX and Observability | An empty note that was made in English keeps the title Untitled when the desktop speaks French | beonux-a9 on image b80d6e5, 2026-12-31; for 0.0.2 | Verified | Open | P1.32 |
 | F540 | Low | Product, DX and Observability | The gate for the Go code of the shell ended with a traceback in a fresh clone | beonux-a9, 2026-12-31. beonux-shell 374b17d names the command that is missing | Verified | Done | P1.25 |
 | F541 | Critical | Verification and Reliability | The image from d8b9e65 showed only the wallpaper: no bar, no dock and no welcome. A property of the button of The Wiser One had a name that Qt keeps for itself, and one refused file took the whole desktop along. The drawings before had shown only the card and the break | run 52976977961, five test cases red; repaired in beonux-shell 9f319ce, and beonux-a9 saw the bar on an image dev.267 with it. New check: `make load-shell` loads every file in Qt, on each change | Verified | Done | P1.55 |
-| F542 | High | Product, DX and Observability | A break showed neither "Remind me in 5 min" nor "End break"; only Escape ended it. Their row and the buttons waited for each other to be seen | beonux-a9 on an image dev.267, 2026-12-31; repaired in beonux-shell a30f073, with a test that refuses such a pair in every file. To be seen on the next image | Verified | Partial | P1.55 |
+| F542 | High | Product, DX and Observability | A break showed neither "Remind me in 5 min" nor "End break"; only Escape ended it. Their row and the buttons waited for each other to be seen | beonux-a9 on an image dev.267, 2026-12-31; repaired in beonux-shell a30f073, with a test that refuses such a pair in every file. Seen right on image `0.0.1-dev.273` by beonux-a9, 2026-12-31 | Verified | Done | P1.55 |
 | F543 | Medium | Product, DX and Observability | Windows began to move at their highest speed, a new one came without a movement, and the seven springs of our settings file were never read | the source of beonux-makiniri c48e8a8; repaired in ebcc7b6 (D300). 34a3954 counts late pictures: ten windows and a held key gave 1 of 48 on a virtual screen. To be seen on a real screen, with the time for a picture measured | Verified | Partial | P1.37 |
 | F544 | Medium | Security and Supply Chain | The guard handed on every member of what a tool server says about itself and its tools, except the instructions it knew. An order to the model under another name would have reached the agent | found by a new fuzz target in its first minute, 2026-12-31; repaired in the guard at 656d126 with two tests that failed before, and 350,000 conversations after it broke no promise. The next image has to have it | Verified | Partial | P1.57 |
-| F545 | Medium | Product, DX and Observability | After "Stop" on the lock screen the button kept the keyboard, so the next letters of the password were lost | beonux-a9 on image 96bdd56, 2026-12-31; its repair is in beonux-shell, with a test, and worked in the running machine. The next image has to have it | Verified | Partial | P1.54 |
+| F545 | Medium | Product, DX and Observability | After "Stop" on the lock screen the button kept the keyboard, so the next letters of the password were lost | beonux-a9 on image 96bdd56, 2026-12-31; its repair is in beonux-shell, with a test, and worked in the running machine. Seen right on image `0.0.1-dev.273` by beonux-a9, 2026-12-31 | Verified | Done | P1.54 |
 | F546 | Low | Product, DX and Observability | A tap on empty space above a short text in a terminal opens the keyboard on the screen, though nobody wants to write there | beonux-a9 on image 96bdd56, 2026-12-31, twice of two | Verified | Open | P1.42 |
-| F547 | Medium | Product, DX and Observability | On a screen of 1280 by 800 a window at half or a quarter of it was cut at the right, and buttons were lost: in Clock, Calendar, Preview and System Settings at a quarter, in Clock also at half. In Notepad the state of the file was cut in French | beonux-a9 on image `96bdd56`, 2026-12-31. Repaired and held by tests: Notepad in beonux-shell `6103aec`, Clock `3619a64`, Calendar `60c4d69`, Preview `caec43a`. System Settings `64db55c`. Terminal is being repaired. To be seen on the next image | Verified | Partial | P1.55 |
+| F547 | Medium | Product, DX and Observability | On a screen of 1280 by 800 a window at half or a quarter of it was cut at the right, and buttons were lost: in Clock, Calendar, Preview and System Settings at a quarter, in Clock also at half. In Notepad the state of the file was cut in French | beonux-a9 on image `96bdd56`, 2026-12-31. Repaired and held by tests: Notepad in beonux-shell `6103aec`, Clock `3619a64`, Calendar `60c4d69`, Preview `caec43a`. System Settings `64db55c`, Terminal `c8172bc`. Video Player and Audio Player at a quarter are being repaired. To be seen on the next image | Verified | Partial | P1.55 |
 
 ## 7. The Plan
 
