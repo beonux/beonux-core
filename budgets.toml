@@ -7,7 +7,7 @@ start_file_mib = 190    # the kernel and all it needs before the disk opens
 packages = 690
 
 [quick]                 # the same for a test build, which is packed quickly and a quarter less tightly
-download_mb = 1900
+download_mb = 1800
 start_file_mib = 190
 packages = 690
 

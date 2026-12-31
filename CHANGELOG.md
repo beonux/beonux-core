@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Beonux is 181 MB smaller in its two image files, without the parts that nobody used.
+- Beonux Sans Mono may be put into a document. Its files said by mistake that they are for looking and printing only.
+- A check holds the form of our pages: one title, headings in their order, words for each picture.
 - The installer and the file search have a manual page each, and tests hold both to what the programs say.
 - The list of all parts says rightly which licences have a known name, shows no text twice, and knows which libraries are ours.
 - Tab completes the words of the update and recovery commands.

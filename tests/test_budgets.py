@@ -70,7 +70,7 @@ class BudgetTests(unittest.TestCase):
 
     def test_a_test_build_may_be_packed_less_tightly(self):
         """It is packed quickly, so it has a limit of its own. The one for people stays."""
-        self.build(download=1_850_000_000)
+        self.build(download=1_780_000_000)
         self.assertIsNone(self.check("quick")[1])
         self.assertIsNotNone(self.check("image")[1])
 

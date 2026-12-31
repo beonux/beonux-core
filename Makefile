@@ -22,6 +22,7 @@ check:
 	@python3 scripts/check-name.py
 	@python3 scripts/check_names.py
 	@python3 -I scripts/check_links.py
+	@python3 -I scripts/check_form.py
 	@python3 -I scripts/check_versions.py
 	@python3 -I scripts/complexity_check.py
 	@python3 scripts/ecosystem.py check
