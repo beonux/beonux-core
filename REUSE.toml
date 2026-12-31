@@ -111,10 +111,8 @@ path = [
     "tools/kyber-judge/**",
     "proofs/BeonuxProofs.lean",
     "proofs/BeonuxProofs/**",
-    "scripts/observability.py",
-    "tests/test_observability_and_supply_chain.py",
+    "tests/test_sbom.py",
     "docs/THREAT_MODEL.md",
-    "docs/RUNBOOK.md",
     "docs/PRODUCT-EXPERIENCE.md",
     "scripts/sbom.py",
 ]
@@ -145,3 +143,22 @@ SPDX-License-Identifier = "MIT"
 path = ["packages/beonux-greetd/change-expired-password.patch"]
 SPDX-FileCopyrightText = "Victor Tran and the authors of greetd"
 SPDX-License-Identifier = "GPL-3.0-only"
+
+[[annotations]]
+# A change of Plymouth that we wrote, and its test, under the licence of Plymouth: both are of use only inside it.
+path = ["packages/beonux-plymouthd/*.patch", "packages/beonux-plymouthd/keyboard-test.c"]
+SPDX-FileCopyrightText = ["The authors of Plymouth", "2026 Sebastien Rousseau"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+# The Contributor Covenant, shortened.
+path = ["CODE_OF_CONDUCT.md"]
+SPDX-FileCopyrightText = "The authors of the Contributor Covenant"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+# Written here. A comment in the first lines would not be read by every program that reads these files.
+path = ["mkosi.extra/etc/pam.d/*", "mkosi.extra/usr/share/applications/*.desktop"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau"
+SPDX-License-Identifier = "MIT OR Apache-2.0"

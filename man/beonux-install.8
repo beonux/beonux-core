@@ -1,0 +1,40 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+.\" SPDX-License-Identifier: MIT OR Apache-2.0
+.TH BEONUX\-INSTALL 8 "" "Beonux" "System administration"
+.SH NAME
+beonux\-install \- put the running Beonux on a disk and encrypt it
+.SH SYNOPSIS
+.B beonux\-install
+.RB [ \-\-disk
+.IR DEVICE ]
+.RB [ \-\-keyboard
+.IR NAME ]
+.RB [ \-\-dry\-run ]
+.SH DESCRIPTION
+Puts the Beonux that is running, as from a USB key, on a disk and encrypts it.
+.B Everything on that disk is erased.
+Before it writes, the program names the disk, and goes on only when you type ERASE.
+What you leave out of the command line, it asks for.
+.SH OPTIONS
+.TP
+.BI \-\-disk " DEVICE"
+The disk to use, such as /dev/nvme0n1.
+.TP
+.BI \-\-keyboard " NAME"
+The keyboard you type with, such as us, gb, fr or de.
+.TP
+.B \-\-dry\-run
+Check everything and write nothing.
+.TP
+.B \-\-help
+Show a short text about the options.
+.SH EXAMPLES
+See whether Beonux fits on a disk, without a change to it:
+.PP
+.RS
+.B beonux\-install \-\-disk /dev/nvme0n1 \-\-dry\-run
+.RE
+.SH SEE ALSO
+.BR beonux\-ctl (1),
+.BR beonux\-upgrade (8),
+.BR beonux\-recovery (8)

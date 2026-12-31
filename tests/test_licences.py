@@ -159,7 +159,7 @@ class Licences(unittest.TestCase):
         self.assertEqual({part["name"]: part["maker"] for part in told},
                          {"beonux-ctl": "beonux", "glibc": "cachyos", "acl": "arch", "x": ""})
         self.assertEqual(told[0], {"name": "acl", "version": "1-1", "address": "https://example.org", "size": 42,
-                                   "maker": "arch", "licences": ["MIT"], "known": ["MIT"], "what": "", "direct": True,
+                                   "maker": "arch", "licences": ["MIT"], "what": "", "direct": True,
                                    "needs": [], "gives": []})
         self.assertEqual(json.loads((self.root / "libraries.json").read_text(encoding="utf-8")), [])
 
@@ -172,11 +172,17 @@ class Licences(unittest.TestCase):
         self.assertEqual({key: told[key] for key in ("what", "direct", "needs", "gives")},
                          {"what": "Does it", "direct": False, "needs": ["glibc", "libssl.so"], "gives": ["liba.so"]})
 
-    def test_the_inventory_knows_which_licences_have_a_name(self):
-        """A name that SPDX does not have stays a word, and a combined one needs all its parts."""
+    def test_the_inventory_hears_todays_name_of_a_licence(self):
+        """And only the offers that Beonux takes."""
         self.package("a", "GPL3", "MIT OR Unheard-1.0", "LicenseRef-Qt-Commercial")
         told, = licences.facts(self.root)
-        self.assertEqual((told["licences"], told["known"]), (["GPL-3.0-only", "MIT OR Unheard-1.0"], ["GPL-3.0-only"]))
+        self.assertEqual(told["licences"], ["GPL-3.0-only", "MIT OR Unheard-1.0"])
+
+    def test_a_licence_that_the_package_brings_is_listed_once(self):
+        """System Settings would show the same text twice."""
+        self.package("a", "GPL-3.0-only")
+        self.write("a/GPL-3.0-only.txt", "the GPL")
+        self.assertEqual(self.image()[0][6], "a/GPL-3.0-only.txt")
 
     def test_a_text_that_lies_only_with_the_manual_is_kept(self):
         """The image leaves the manuals out."""

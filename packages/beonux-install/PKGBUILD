@@ -24,6 +24,7 @@ build() {
 
 package() {
     install -Dm755 "$srcdir/target/release/beonux-install" "$pkgdir/usr/bin/beonux-install"
+    install -Dm644 "$startdir/../../man/beonux-install.8" -t "$pkgdir/usr/share/man/man8/"
     install -Dm644 "$startdir/../../LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
     python3 "$startdir/../../scripts/licences.py" rust "$startdir/../../cli/beonux-install" "$pkgdir/usr/share/licenses/$pkgname"
 }

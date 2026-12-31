@@ -30,7 +30,6 @@ scripts/generate-wallpapers.py::render_wallpaper sloc=171
 scripts/licences.py::common_names cyclomatic=16
 scripts/licences.py::crates cyclomatic=11
 scripts/licences.py::texts_beside cyclomatic=11
-scripts/licences.py::texts_of cyclomatic=13
 scripts/measure-desktop.py::window cyclomatic=15
 scripts/plate-icons.py::main cognitive=20 cyclomatic=11
 scripts/sbom.py::list_tracked_files cyclomatic=14

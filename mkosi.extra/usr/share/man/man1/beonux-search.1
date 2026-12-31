@@ -1,0 +1,49 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+.\" SPDX-License-Identifier: MIT OR Apache-2.0
+.TH BEONUX\-SEARCH 1 "" "Beonux" "User commands"
+.SH NAME
+beonux\-search \- find files, apps and what you copied
+.SH SYNOPSIS
+.B beonux\-search
+.RB [ \-\-scope
+.IR SCOPE ]
+.RB [ \-\-root
+.IR FOLDER ]
+.RB [ \-\-limit
+.IR NUMBER ]
+.RB [ \-\-json ]
+.RI [ WORDS ]
+.br
+.B beonux\-search \-\-reindex
+.SH DESCRIPTION
+Finds files by their name and their text, apps by their name, and texts that you copied.
+The launcher uses the same program.
+It reads your files only after you allowed it in System Settings.
+Nothing leaves the computer.
+.SH OPTIONS
+.TP
+.BI \-\-scope " SCOPE"
+Where to look: all, files, apps or clipboard.
+.TP
+.BI \-\-root " FOLDER"
+The folder to look for files in.
+.TP
+.BI \-\-limit " NUMBER"
+How many results to show at most.
+.TP
+.B \-\-reindex
+Read all files again before the search.
+.TP
+.B \-\-json
+Write the results for another program.
+.TP
+.BR \-h ", " \-\-help
+Show a short text about the options.
+.SH EXAMPLES
+Find five files about a garden:
+.PP
+.RS
+.B beonux\-search \-\-scope files \-\-limit 5 garden
+.RE
+.SH SEE ALSO
+.BR beonux\-assist (1)

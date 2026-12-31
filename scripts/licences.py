@@ -176,24 +176,32 @@ def common_names(name, licences, has_own, common):
     return wanted
 
 
-def texts_of(root, name, licences):
-    """The texts of a package: its own ones, and the common ones of its licences.
-
-    What a package brings may be only a list of authors, so a licence that is the same everywhere is always added.
-    """
+def bring(root, name):
+    """Put the texts that lie elsewhere beside a package: ours, and those of a package that has them only in its manual."""
     own, manual = root / LICENCES / name, root / "usr/share/doc" / name
-    hold(root, own)
     kept = [OURS / "packages" / f"{name}.txt", *(manual.iterdir() if manual.is_dir() and not own.is_dir() else ())]
     for text in kept:
         # The image leaves the manuals out, and some packages have their licence only there.
         if text.is_file() and (text.parent != manual or TEXTS.match(text.name)):
             own.mkdir(exist_ok=True)
             shutil.copyfile(text, own / text.name)
+
+
+def texts_of(root, name, licences):
+    """The texts of a package: its own ones, and the common ones of its licences.
+
+    What a package brings may be only a list of authors, so a licence that is the same everywhere is always added.
+    """
+    own = root / LICENCES / name
+    hold(root, own)
+    bring(root, name)
     texts = [path for path in sorted(own.rglob("*")) if path.is_file() and path.suffix not in (".patch", ".tsv")
              and "texts" not in path.relative_to(own).parts]
     common = {path.stem: path for path in (root / LICENCES / "spdx").rglob("*.txt")}
     wanted = common_names(name, licences, bool(texts), common)
-    return texts + [common[part] for part in dict.fromkeys(wanted)]
+    # Our own packages bring the same text under the same name, and once is enough.
+    there = {path.name for path in texts}
+    return texts + [common[part] for part in dict.fromkeys(wanted) if common[part].name not in there]
 
 
 def packages(root, lost):
@@ -224,15 +232,14 @@ def without_versions(names):
 
 
 def facts(root):
-    """What pacman knows of each package. `known` are the names of licences that SPDX has a text for."""
-    common = {path.stem for path in (root / LICENCES / "spdx").rglob("*.txt")}
+    """What pacman knows of each package. Their licences have today's names."""
     for description in sorted((root / "var/lib/pacman/local").glob("*/desc")):
         about = {name: lines for name, lines in fields(description.read_text(encoding="utf-8")).items() if lines}
         first = {name: lines[0] for name, lines in about.items()}
         said = [OLD.get(name, name) for name in about.get("LICENSE", []) if name not in NOT_TAKEN]
         yield {"name": first["NAME"], "version": first["VERSION"], "address": first.get("URL", ""),
                "size": int(first.get("SIZE", 0)), "maker": maker(first["NAME"], first.get("PACKAGER", "")),
-               "licences": said, "known": [name for name in said if set(names_in(name)) <= common],
+               "licences": said,
                "what": first.get("DESC", ""), "direct": first.get("REASON", "0") == "0",
                "needs": without_versions(about.get("DEPENDS", [])), "gives": without_versions(about.get("PROVIDES", []))}
 

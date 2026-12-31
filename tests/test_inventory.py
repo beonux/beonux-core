@@ -27,7 +27,7 @@ ABOUT = {"kind": "app", "what": "Plays.", "what_fr": "Joue.", "why": "Songs play
 def package(name, **more):
     """What licences.py knows of a package."""
     return {"name": name, "version": "1-1", "address": "https://example.org", "size": 7, "maker": "arch", "licences": ["MIT"],
-            "known": ["MIT"], "what": "Does it", "direct": False, "needs": [], "gives": [], **more}
+            "what": "Does it", "direct": False, "needs": [], "gives": [], **more}
 
 
 def asked_for():
@@ -70,6 +70,19 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(part["names"], {"en": "Audio Player", "fr": "Lecteur audio"})
         self.assertEqual((part["needed_by"], part["texts"], part["language"]), (["a", "b"], ["x.txt"], "Rust"))
         self.assertEqual(part["package"], "https://github.com/beonux/beonux-core/tree/main/packages/beonux-music")
+
+    def test_a_licence_counts_as_known_when_spdx_has_every_name(self):
+        """As the format says. It does not matter whether the text is ours or of the project."""
+        for licence, known in (("Zlib", True), ("BSD-3-Clause AND (MIT OR Apache-2.0)", True), ("BSD", False), ("MIT AND BSD", False),
+                               ("custom:zlib/libpng", False), ("MIT AND LicenseRef-WHENCE", False), ("", False)):
+            with self.subTest(licence=licence):
+                self.assertEqual(inventory.of_package(package("a", licences=[licence]), {}, (), [])["licence_known"], known)
+
+    def test_a_library_from_our_own_page_is_ours(self):
+        """The website shows pages only for what we wrote."""
+        library = {"name": "a", "version": "1", "licence": "MIT", "by": "", "what": "", "inside": ["b"], "texts": []}
+        for address, ours in (("https://github.com/sebastienrousseau/petitcarnets", True), ("https://github.com/duxlabs-dev/dux-go", False)):
+            self.assertEqual(inventory.of_library({**library, "address": address})["ours"], ours)
 
     def test_a_part_that_another_one_brings_has_its_own_sentence(self):
         """And neither a reason nor words of ours."""

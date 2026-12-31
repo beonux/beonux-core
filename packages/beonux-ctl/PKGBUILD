@@ -19,8 +19,9 @@ build() {
 
 package() {
     install -Dm755 "$srcdir/target/release/beonux-ctl" "$pkgdir/usr/bin/beonux-ctl"
-    # The Tab key completes its words. The manual page stays out: the image has no program that shows one.
+    # The Tab key completes its words. The image leaves all manual pages out, and another system shows this one.
     python3 "$startdir/../../scripts/command-files.py" "$srcdir/target/release/beonux-ctl" "$srcdir/command"
+    install -Dm644 "$srcdir/command/man1/beonux-ctl.1" -t "$pkgdir/usr/share/man/man1/"
     install -Dm644 "$srcdir/command/bash/beonux-ctl" -t "$pkgdir/usr/share/bash-completion/completions/"
     install -Dm644 "$srcdir/command/zsh/_beonux-ctl" -t "$pkgdir/usr/share/zsh/site-functions/"
     install -Dm644 "$srcdir/command/fish/beonux-ctl.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d/"

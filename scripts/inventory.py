@@ -29,6 +29,16 @@ PAGES = {
     "beonux": "https://github.com/beonux/beonux-core/tree/main/packages/{}",
 }
 
+# Where the owner of Beonux keeps what they wrote.
+OURS = re.compile(r"https://github\.com/(beonux|sebastienrousseau)/")
+# Names that SPDX does not have, so nobody can look them up there.
+NOT_SPDX = re.compile(r"\bcustom\b|\bLicenseRef-|(^|[ (])BSD($|[ )])")
+
+
+def plain(licence):
+    """Whether SPDX has every name in an expression."""
+    return bool(licence) and not NOT_SPDX.search(licence)
+
 
 def kind_of(name):
     """What sort of part this is, by its name."""
@@ -66,7 +76,7 @@ def of_package(package, about, askers, texts):
         "id": f"package/{name}", "name": about.get("name", name), "version": package["version"],
         "kind": about.get("kind") or kind_of(name),
         "what": in_languages(about, "what") or {"en": package["what"]},
-        "licence": one_licence(package["licences"]), "licence_known": package["licences"] == package["known"],
+        "licence": one_licence(package["licences"]), "licence_known": plain(one_licence(package["licences"])),
         "source": package["address"], "maker": package["maker"], "ours": package["maker"] == "beonux",
         "direct": bool(about), "needed_by": sorted(askers), "size": package["size"], "texts": texts,
     }
@@ -88,8 +98,8 @@ def of_library(library):
     part = {
         "id": f"library/{name}/{library['version']}", "name": name, "version": library["version"], "kind": "library",
         "what": {"en": library["what"]} if library["what"] else {},
-        "licence": library["licence"], "licence_known": True, "source": library["address"], "maker": library["by"],
-        "ours": False, "direct": False, "needed_by": [], "inside": sorted(library["inside"]),
+        "licence": library["licence"], "licence_known": plain(library["licence"]), "source": library["address"], "maker": library["by"],
+        "ours": bool(OURS.match(library["address"])), "direct": False, "needed_by": [], "inside": sorted(library["inside"]),
         "language": "Go" if go else "Rust", "texts": library["texts"],
     }
     if name not in ("Go", "Rust"):
@@ -101,7 +111,7 @@ def of_picture(fields):
     """One wallpaper, from its line in attributions.tsv."""
     _, name, _, licence, address, by, texts = fields
     return {"id": f"picture/{name}", "name": name, "version": "", "kind": "picture",
-            "what": {"en": f"A wallpaper by {by}", "fr": f"Un fond d’écran de {by}"}, "licence": licence, "licence_known": True,
+            "what": {"en": f"A wallpaper by {by}", "fr": f"Un fond d’écran de {by}"}, "licence": licence, "licence_known": plain(licence),
             "source": address, "maker": by, "ours": False, "direct": True, "needed_by": [], "texts": texts.split()}
 
 

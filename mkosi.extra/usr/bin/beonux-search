@@ -248,13 +248,13 @@ def query_fts(query: str, scope: str, root: Path, limit: int, policy: dict, rein
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Beonux SQLite FTS5 shared system-wide search")
-    parser.add_argument("query", nargs="?", default="", help="Search query (or 'index' with --reindex)")
-    parser.add_argument("--scope", choices=["all", "files", "apps", "clipboard"], default="all")
-    parser.add_argument("--root", default=str(Path.home()), help="Root directory for file search")
-    parser.add_argument("--limit", type=int, default=15)
-    parser.add_argument("--reindex", action="store_true", help="Rebuild SQLite FTS5 index before searching")
-    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser = argparse.ArgumentParser(description="Finds files, apps and what you copied")
+    parser.add_argument("query", nargs="?", default="", help="The words to look for")
+    parser.add_argument("--scope", choices=["all", "files", "apps", "clipboard"], default="all", help="Where to look")
+    parser.add_argument("--root", default=str(Path.home()), help="The folder to look for files in")
+    parser.add_argument("--limit", type=int, default=15, help="How many results to show at most")
+    parser.add_argument("--reindex", action="store_true", help="Read all files again before the search")
+    parser.add_argument("--json", action="store_true", help="Write the results for another program")
     args = parser.parse_args()
 
     policy = load_policy()

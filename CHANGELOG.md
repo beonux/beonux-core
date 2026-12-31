@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The installer and the file search have a manual page each, and tests hold both to what the programs say.
+- The list of all parts says rightly which licences have a known name, shows no text twice, and knows which libraries are ours.
+- Tab completes the words of the update and recovery commands.
+- A report about security gets an answer within 14 days. The program that only counted files of this repository is gone.
 - `beonux-update` comes from the package of beonux-upgrade, so there is one copy of it. The old place leads to it.
 - The licences of the shell are complete on the computer: each sound, symbol and protocol that is not from Dux Shell.
 - Each part of Beonux has a plain sentence that says what it does and why it is here, in English and French. The list of

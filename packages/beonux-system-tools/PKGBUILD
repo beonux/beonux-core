@@ -8,8 +8,8 @@ url="https://github.com/beonux/beonux-upgrade"
 license=('MIT OR Apache-2.0')
 depends=('bash' 'systemd' 'python')
 makedepends=('git' 'cargo')
-_upgrade=0c29ff29328a41bb81052ecb8e78451d1a9aaf8b
-_recovery=f78866bc6c655d59715db3b7fcfc6e68cdace612
+_upgrade=8c307deb167ec2fca8c9fc305cf1a9a1ca57efc3
+_recovery=8498a0eaba3c0a0da7299da948a80ab50a6c817e
 source=("upgrade::git+https://github.com/beonux/beonux-upgrade.git#commit=${_upgrade}"
         "recovery::git+https://github.com/beonux/beonux-recovery.git#commit=${_recovery}")
 sha256sums=('SKIP' 'SKIP')
@@ -32,6 +32,17 @@ package() {
     install -Dm755 "$srcdir/upgrade/bin/beonux-update" "$pkgdir/usr/bin/beonux-update"
     install -Dm755 "$srcdir/recovery/bin/beonux-recovery" "$pkgdir/usr/bin/beonux-recovery"
     install -Dm644 -t "$pkgdir/usr/share/man/man8" "$srcdir/upgrade/man/"beonux-{upgrade,update}.8 "$srcdir/recovery/man/beonux-recovery.8"
+    # What Tab completes, in the three shells.
+    local project program completions
+    for project in upgrade recovery; do
+        completions="$srcdir/$project/completions"
+        for program in "$completions"/*.bash; do
+            program=$(basename "$program" .bash)
+            install -Dm644 "$completions/$program.bash" "$pkgdir/usr/share/bash-completion/completions/$program"
+            install -Dm644 "$completions/$program.fish" "$pkgdir/usr/share/fish/vendor_completions.d/$program.fish"
+            install -Dm644 "$completions/_$program" "$pkgdir/usr/share/zsh/site-functions/_$program"
+        done
+    done
     for project in upgrade recovery; do
         install -Dm644 "$srcdir/$project/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$project/LICENSE"
         install -Dm644 "$srcdir/$project/LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/$project/"
