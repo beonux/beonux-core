@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- System Settings searches everything that Beonux is made of, without a network. It fetches a newer list only when a
+  person presses the button for it, and the privacy text says so.
 - Beonux is 181 MB smaller in its two image files, without the parts that nobody used.
 - Beonux Sans Mono may be put into a document. Its files said by mistake that they are for looking and printing only.
 - A check holds the form of our pages: one title, headings in their order, words for each picture.

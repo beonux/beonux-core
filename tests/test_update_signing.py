@@ -197,8 +197,11 @@ class Trusted(unittest.TestCase):
             root = Path(folder)
             shutil.copytree(KEYS, root / "usr/share/beonux/keys")
             (root / "etc/systemd").mkdir(parents=True)
-            subprocess.run(["bash", "-c", step], check=True, env={**os.environ, "ROOT": folder})
-            key = (root / "etc/systemd/import-pubring.gpg").read_bytes()
+            subprocess.run(["bash", "-c", f"umask 077\n{step}"], check=True, env={**os.environ, "ROOT": folder})
+            made = root / "etc/systemd/import-pubring.gpg"
+            key = made.read_bytes()
+            # Who looks for a newer list of parts is not root.
+            self.assertEqual(made.stat().st_mode & 0o777, 0o644)
         # OpenPGP version 4: the fingerprint is the SHA-1 of the first packet, behind 0x99 and its length.
         self.assertEqual(key[0], 0x98)
         body = key[2:2 + key[1]]
