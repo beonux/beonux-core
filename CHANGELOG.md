@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+### Highlights
+
+- **A system that repairs itself**: an update goes beside the running system. If the new one does not start well, the computer goes back by itself.
+- **Your files are yours**: the installer encrypts the disk, nothing waits for connections from outside, and no account is needed.
+- **Made as one**: the desktop, the window manager and nine apps are ours, in English and French, for mouse, keys and touch.
+- **An early version**: so far it was tried in virtual computers. Please do not rely on it as your only computer.
+
+### Changes
+
 - New pages say how to check who signed a download, what we take from others and why, and how to package `beonux-ctl`. A development container has everything that the tests need.
 - The Wiser One stands in the bar: a quote for each day, and a timer that calls for a break. A break shows a watch
   whose hands are the x of Beonux.

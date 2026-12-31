@@ -52,6 +52,8 @@ The owner read the report of the night at 07:50 and did not accept it: too many 
 
 At 10:35 the owner decided that one row of windows runs through all screens side by side, in 0.0.1 (D274). It works on two simulated screens; nobody has tried it on two real ones. 0.0.1 now waits for the scores and not for a date (D276).
 
+At 14:10 the scores of the members stand at 8 or more in every category, except three things. Documentation is 7 where the handbook has no page of the member yet: shell, makiniri, mac, icons, settings, passkey, common, typography, decisions. beonux-makiniri waits for its new score, and beonux-core itself has not been scored again since its new pages. Each score comes from a session that did not build the member. 0.0.1 also waits for Audio Player on the Mac (D293) and for the owner's reading of the French quotes (D294).
+
 The night of 30 to 31 December made the parts look and behave as one system. One standard now says how a button, a field, a switch and a list look and how large they are to touch, and our apps, the shell and System Settings share it (D255). Every symbol of our own interface is a vector drawing (D259). Text that the night measured has a contrast of 7:1 or more in light and dark (D264); read from a screen were the pages of System Settings, the start screen and the menu of the update window, while the launcher, the control centre, the notifications and the apps looked right and were not measured. A window has a small handle at its top that opens its actions, for people who do not know a shortcut (D258). Light and dark follow the sun (D254). Calculator, Calendar and Clock have windows, and the panel under the clock shows the next events and the time in other cities (D231). A security key signs a person in (D221). Our own Terminal replaced the borrowed one.
 
 Image 0.0.1-dev.263 passed every test on GitHub, and beonux-a9 tried it by hand in a virtual machine: the installation on an empty disk, the first account, a start from that disk alone, and a power cut while the computer wrote to the disk. No file was lost, and the start partition was checked and repaired at the next start. Not tried: a real power cut and a real disk.
@@ -77,7 +79,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 533: 308 Done, 138 Partial, 80 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 540: 312 Done, 139 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1250,6 +1252,13 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F531 | Medium | Product, DX and Observability | With two screens and a row for each, the second screen shows the shadows of windows that wait outside the edge of the first one | beonux-a9 on image b80d6e5, 2026-12-31, twice, light and dark. All shadows are drawn on every screen. The repair is beonux-makiniri c48e8a8, with tests on virtual screens; the next image has to show it | Verified | Partial | P1.55 |
 | F532 | Low | Product, DX and Observability | The strip with Width, Keep in view, Hide and Close, which shows itself once at the first start, stays when its window has scrolled away, and covers the tabs of another one | beonux-a9 on image b80d6e5, 2026-12-31. The repair is beonux-makiniri c48e8a8, with tests on virtual screens; the next image has to show it | Verified | Partial | P1.55 |
 | F533 | Medium | Verification and Reliability | The tests of an image gave their virtual computer ten seconds to start, and its report crashed when it did not. Nobody could say whether Beonux or the test was at fault | image b80d6e5, 2026-12-31: `store` once and `screens` twice. It gets a minute now, and the exit status is named; the next image has to show it | Verified | Partial | P1.54 |
+| F534 | Medium | Security and Supply Chain | The packages of eight repositories did not carry the licence texts of the libraries inside their programs | the trial releases of 31 December, read package by package. Each package has them now, and in the shell a list that gives the same 62 Go libraries as its CycloneDX file (trial 52968814757) | Verified | Done | P1.46 |
+| F535 | Medium | Product, DX and Observability | `make uninstall` in several repositories deleted a whole folder, also files that somebody else had put there | read in the Makefiles, 2026-12-31; the owner: only own files. It names each file now, and a test puts a strange file beside them that has to stay | Verified | Done | P1.25 |
+| F536 | Medium | Verification and Reliability | The way from a tag to a draft had never run as a whole, because `main` is empty and GitHub starts such a workflow by hand only from there | `release.yml`, 2026-12-31. A change of it on a night branch is a trial now, with everything except the draft; the first run has to show it | Verified | Partial | P1.25 |
+| F537 | Medium | Verification and Reliability | A terminal process that runs out of open files ended with every shell in it. Reckoned from a test with a lower limit, that is at about 80 windows | beonux-terminal, 2026-12-31. b1349b9 raises the limit, gives programs the old one, and refuses a window when there is no room; a test asks for 12 windows with 200 files | Verified | Done | P1.35 |
+| F538 | Low | Product, DX and Observability | The launcher shows Notepad twice, and the entry without a file answers Too few arguments | beonux-a9 on image b80d6e5, 2026-12-31; for 0.0.2 | Verified | Open | P1.34 |
+| F539 | Low | Product, DX and Observability | An empty note that was made in English keeps the title Untitled when the desktop speaks French | beonux-a9 on image b80d6e5, 2026-12-31; for 0.0.2 | Verified | Open | P1.32 |
+| F540 | Low | Product, DX and Observability | The gate for the Go code of the shell ended with a traceback in a fresh clone | beonux-a9, 2026-12-31. beonux-shell 374b17d names the command that is missing | Verified | Done | P1.25 |
 
 ## 7. The Plan
 
@@ -2573,7 +2582,7 @@ petitcarnets = "=0.0.12"
 - **For the person:** you press the small tree in the bar and read one good sentence. If you like, it also tells you when to rest, and then your screen becomes a quiet morning in the fog.
 - **Problem:** D283, D284, D285, D286, D287.
 - **Change:** a file with the quotes, the choice for each day, a symbol in the bar, a card and the full screen of a break. The timer waits while the microphone is on, a window fills the screen or others see the screen.
-- **State:** Next. The card, the timer and the full screen are built in beonux-shell b54ba28, and were seen in a virtual computer in both looks and languages. An image has not shown them yet. The owner still reads the French quotes.
+- **State:** Next. The card, the timer and the full screen are built in beonux-shell 6475878, which is in image d8b9e65, and were seen in a virtual computer in both looks and languages. An image has not shown them yet. The owner still reads the French quotes.
 - **Files:** beonux-shell `quickshell/Modules/Wiser/`, `quickshell/Services/DailyQuoteService.qml`, `quickshell/Services/BreakReminderService.qml`; `mkosi.extra/usr/share/beonux/dms/settings.json`.
 - **Interface:** one symbol in the bar, one switch in its card, and the page Break timer in Settings.
 - **Test first:** the quote of a day equals the one on wiserone.com; a round of four ends with the long break; a paused timer keeps its time.
@@ -2589,16 +2598,16 @@ petitcarnets = "=0.0.12"
 - **For the person:** the player you know from Beonux also opens your music on a Mac.
 - **Problem:** D293.
 - **Change:** the shared libraries and the player compile for macOS; the two readers of songs become helpers in Apple's App Sandbox; media keys; an app bundle that the owner signs.
-- **State:** Next. beonux-common compiles for Apple chips. beonux-music stops at the handover of sound, which exists only for Linux. Nothing has run on a Mac.
+- **State:** Next. beonux-common ran on GitHub's macos-15 on 2026-12-31: 42 unit tests and 15 of the handover of sound passed, a locked process among them, and 20 of 21 hostile tries worked when free and failed in the App Sandbox. The 21st was a fault of the test. The two readers and the app have not run on a Mac yet.
 - **Files:** beonux-music, beonux-common.
 - **Interface:** one app to download; the menus and Command keys of a Mac.
 - **Test first:** the hostile songs of the Linux tests reach no file, no network and no new program.
-- **States tested:** none.
+- **States tested:** refused, for the library alone.
 - **Done when:** a song plays on a real Mac with Apple chip and on one with Intel, and every hostile test passes on both.
 - **Gate:** a job on GitHub's Macs, and the trial release.
 - **Breaking:** none.
 - **Rollback:** the release carries only the Linux packages.
-- **Effort:** L · **Depends on:** the Apple Developer membership of the owner · **Owner:** Sebastien Rousseau
+- **Effort:** L · **Depends on:** the owner's Developer ID on GitHub (they have the membership) · **Owner:** Sebastien Rousseau
 
 #### P1.26. Tune and Measure
 
@@ -2932,7 +2941,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F533, P0.24, P1.35 to P1.56 and D58 to D294; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F540, P0.24, P1.35 to P1.56 and D58 to D294; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
