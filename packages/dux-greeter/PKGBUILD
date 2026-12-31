@@ -80,6 +80,9 @@ prepare() {
     # A finger finds each button in the field, which is 55 high.
     grep -q 'buttonSize: Theme.buttonHeightXS$' "$field"
     sed -i 's/buttonSize: Theme.buttonHeightXS$/buttonSize: 44/' "$field"
+    # The button of that keyboard gives the letters of the real one back to the field.
+    test "$(grep -c '^                            keyboardController.show();$' "$field")" = 1
+    sed -i '/^                            keyboardController.show();$/a\                        inputField.forceActiveFocus();' "$field"
     # The keyboard for a finger is the one of the desktop, in the person's own layout.
     cp "${srcdir}/TouchBoard.qml" "${srcdir}/TouchKeyboard.js" quickshell/Common/
     cp "${srcdir}/Keyboard.qml" dux-qml-common/DCommon/Session/

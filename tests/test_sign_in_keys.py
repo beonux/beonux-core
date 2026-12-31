@@ -1,5 +1,7 @@
 """Signing in with a security key or a finger: it is off until a person adds one."""
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -54,6 +56,18 @@ class SignInKeyTests(unittest.TestCase):
         self.assertIn("+                    focusPolicy: Qt.NoFocus\n", button)
         self.assertIn("!(root.host?.externalAuthInProgress ?? false)\n", button)
         self.assertIn("-                    GreeterState.passwordSubmitRequested = true;\n", patch)
+
+    def test_the_keyboard_on_the_screen_leaves_the_letters_in_the_field(self):
+        """Its button kept the focus, and what a person typed next was lost. The step of the recipe runs on such a button."""
+        recipe = (ROOT / "packages/dux-greeter/PKGBUILD").read_text(encoding="utf-8")
+        step = recipe.partition("    # The button of that keyboard gives")[2].partition("    # The keyboard for a finger")[0].partition("\n")[2]
+        button = "                        else\n                            keyboardController.show();\n                    }\n"
+        with tempfile.NamedTemporaryFile("w+", suffix=".qml", encoding="utf-8") as file:
+            file.write(button)
+            file.flush()
+            subprocess.run(["bash", "-euc", f"field={file.name}\n{step}"], check=True)
+            done = Path(file.name).read_text(encoding="utf-8")
+        self.assertEqual(done, button.replace("show();\n", "show();\n                        inputField.forceActiveFocus();\n"))
 
     def test_a_new_computer_knows_no_key(self):
         """The file is there, so that the lock screen sees the first key, and it holds nobody."""
