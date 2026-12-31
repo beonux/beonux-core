@@ -41,6 +41,12 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(sorted(file.name for file in folder.glob("dot-ai-*.txt")), ["dot-ai-after.txt", "dot-ai-before.txt"])
         vm_ai.vm_times.sign_in.assert_called_once_with(mock.ANY, "secret")
 
+    def test_nobody_waits_for_the_end_of_the_window(self):
+        """It stays open for an hour, so a command that waits for it never answers."""
+        guest = mock.Mock()
+        vm_ai.open_window(guest, "dot ai")
+        self.assertNotIn("--wait", guest.run.call_args.args[0])
+
     def test_a_missing_answer_is_told_with_the_text_of_the_window(self):
         """Whoever reads the failure sees what a person would have seen."""
         with self.assertRaisesRegex(vm_machine.Failure, "“Beonux AI is off(.|\n)*No AI here"):

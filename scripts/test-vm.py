@@ -21,7 +21,15 @@ from pathlib import Path
 
 import vm_times
 from vm_ai import expect_dot_ai
-from vm_desktop import close_welcome, expect_closed_files, expect_hidden_system, expect_open_store, show_a_window, version
+from vm_desktop import (
+    close_welcome,
+    expect_closed_files,
+    expect_hidden_system,
+    expect_open_store,
+    expect_signed_out,
+    show_a_window,
+    version,
+)
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
@@ -181,7 +189,7 @@ def sign_in_again(machine, password):
     # The window manager may be gone before it answers, so the end of the session decides.
     machine.try_run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
                     "niri msg action quit --skip-confirmation")
-    machine.wait_for("the end of the session", "! pgrep -u beonux")
+    expect_signed_out(machine)
     machine.picture("signed-out")
     vm_times.sign_in(machine, password)
     machine.run("pgrep -u beonux -x makiniri")

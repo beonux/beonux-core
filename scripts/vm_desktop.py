@@ -82,3 +82,13 @@ def show_a_window(machine):
         raise Failure(f"One window was opened, but the window manager has {len(windows)}")
     size = windows[0]["layout"]["window_size"]
     (machine.results / "window-size").write_text(f"{size[0]} {size[1]}\n", encoding="utf-8")
+
+
+def expect_signed_out(machine):
+    """No program of the person runs after signing out. The failure names those that do, and what holds them."""
+    try:
+        machine.wait_for("the end of the session", "! pgrep -u beonux")
+    except Failure as open_still:
+        held = machine.try_run("loginctl list-sessions --no-legend; loginctl user-status beonux --no-pager -n 0; "
+                               "ps -u beonux -o pid,ppid,lstart,args")[1]
+        raise Failure(f"{open_still}\n{held}") from None

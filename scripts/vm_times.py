@@ -47,6 +47,8 @@ def restart(machine, what):
 def sign_in(machine, password):
     """Type the password, and note how long the desktop takes from Return."""
     until(machine, f"! {drawn('beonux')}")
+    # The settings are read before the field takes keys: a password typed at once lost its first letters.
+    machine.picture("sign-in")
     machine.type(password)
     begin = time.monotonic()
     until(machine, drawn("beonux"))

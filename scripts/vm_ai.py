@@ -60,13 +60,15 @@ def tmux(words):
 
 def open_window(machine, command):
     """A terminal without a screen that shows this command, and stays when it ends."""
-    machine.run(f"{SESSION} --service-type=forking --unit=test-window tmux -L test -f /dev/null new-session -d -x 110 -y 36 "
-                f"'{command}; sleep 3600' >/dev/null 2>&1 || true")
+    # Nobody waits for its end: it stays open until the test closes it.
+    machine.run("systemd-run --quiet --collect --user --machine=beonux@.host --service-type=forking "
+                f"tmux -L test -f /dev/null new-session -d -x 110 -y 36 '{command}; sleep 3600'")
 
 
 def close_window(machine):
     """The window goes; the screen of dot ai stays where it is."""
     machine.run(tmux("kill-server"))
+    machine.wait_for("the end of the window", f"! {tmux('ls')} 2>/dev/null", 10)
 
 
 def expect_shown(machine, text, times=1, seconds=20):

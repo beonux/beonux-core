@@ -51,12 +51,20 @@ class StoreTests(unittest.TestCase):
         """The pictures show the store, the app, and the app in the launcher."""
         guest = self.guest()
         vm_store.store(guest, None)
-        self.assertEqual(list(dict.fromkeys(guest.shots)), ["store", "store-app", "store-launcher", "store-page", "store-page-done"])
+        self.assertEqual(list(dict.fromkeys(guest.shots)), ["sign-in", "store", "store-app", "store-launcher", "store-page", "store-page-done"])
         self.assertEqual(guest.clicks, [vm_store.INSTALL])
         self.assertIn("flathub", (guest.results / "store-remotes").read_text(encoding="utf-8"))
         for command in dict.fromkeys(guest.asked):
             with self.subTest(command=command[:90]), self.assertRaises(vm_machine.Failure):
                 vm_store.store(self.guest({command: (1, "broken")}), None)
+
+    def test_the_password_waits_for_the_drawn_field(self):
+        """Letters typed before the sign-in screen is drawn are lost, and then the password is wrong."""
+        guest = self.guest()
+        shots = []
+        with mock.patch.object(guest, "type", side_effect=lambda text: shots.append(list(guest.shots))):
+            vm_times.sign_in(guest, "correcthorse")
+        self.assertIn("sign-in", shots[0])
 
     def test_a_store_without_a_shop_is_told(self):
         """An image without Flathub shows an empty store."""
