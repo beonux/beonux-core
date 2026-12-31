@@ -8,7 +8,7 @@ url="https://github.com/beonux/beonux-ai"
 license=('MIT OR Apache-2.0')
 depends=('bash' 'python' 'systemd')
 makedepends=('git' 'make')
-_ai=52504a28c4244d5f3cfa2c8502823977cec8e660
+_ai=14db8a4c4acb217f99556f375f8d50d8d755fede
 source=("ai::git+https://github.com/beonux/beonux-ai.git#commit=${_ai}")
 sha256sums=('SKIP')
 
@@ -19,5 +19,4 @@ prepare() {
 # The plugin goes into the folder of the shell, /usr/lib/beonux-shell/PLUGINS.
 package() {
     make -C "$srcdir/ai" install DESTDIR="$pkgdir"
-    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir/ai/LICENSE" "$srcdir/ai/LICENSES/"{Apache-2.0,MIT}.txt
 }

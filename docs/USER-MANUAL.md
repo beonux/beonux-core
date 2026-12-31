@@ -89,6 +89,8 @@ Super is the key with a logo beside Alt; on a Mac keyboard it is Command. Super 
 | Control + Alt + Delete, or Super + Shift + Q | Power menu |
 | Super + Escape, or Control + Super + Q | Lock the screen |
 
+With two screens side by side, one row of windows runs through both. A window at the edge continues on the next screen. Go to it with Super + Alt + Right, and it comes whole onto one of the two. To give each screen its own row, open System Settings, Displays, and switch off **One row across both screens**.
+
 Each press of Super + Alt + F gives a window its next width: a quarter of the screen, a half, about two thirds, all of it, and then a quarter again.
 
 Let the pointer rest in a corner of the screen: the lower left one shows all windows, the lower right one the windows of the app in use, and the upper right one the desktop. For the desktop the windows leave along the four arms of the Beonux X, and a small piece stays in each corner. Do it again, press Escape or click such a piece, and they come back. System Settings, Windows, changes each corner.

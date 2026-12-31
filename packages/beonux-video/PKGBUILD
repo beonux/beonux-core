@@ -13,7 +13,7 @@ provides=('aalib' 'libcaca')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_video=bb02a98c7cfee427e12b2d22d440f8ceba7a50ca
+_video=700a2ada5806d1d6f29a3cee2cc647287e3a803a
 source=("video::git+https://github.com/beonux/beonux-video.git#commit=${_video}")
 sha256sums=('SKIP')
 

@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- One row of windows runs through all screens that stand side by side. A window at the edge continues on the next screen.
+  A switch in System Settings, Displays, gives each screen its own row again.
+- A text keeps its lines when its font changes from Inter to Beonux Sans.
 - A window can take a quarter of the screen. The shortcut for its width goes through four sizes.
 - A window stays readable when another one is in front. Its text was drawn at half of its colour.
 - Two pictures that nothing used, and whose maker nobody knew, are gone.

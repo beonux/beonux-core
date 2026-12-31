@@ -61,5 +61,7 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Beonux formats sticks that others read](0055-sticks-for-other-computers.md) | Accepted | 2026-12-31 |
 | [Every repository reaches eight](0056-every-repository-reaches-eight.md) | Accepted | 2026-12-31 |
 | [A list of what Beonux is made of](0057-a-list-of-what-beonux-is-made-of.md) | Accepted | 2026-12-31 |
+| [One row of windows across the screens](0058-one-row-across-the-screens.md) | Accepted | 2026-12-31 |
+| [The scores come before the date](0059-the-scores-come-before-the-date.md) | Accepted | 2026-12-31 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.
