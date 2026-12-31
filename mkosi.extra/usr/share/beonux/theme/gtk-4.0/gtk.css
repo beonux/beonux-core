@@ -84,6 +84,15 @@ treeview.view > header > button > box { color: color-mix(in srgb, currentColor 9
 columnview > header > button:hover > box,
 treeview.view > header > button:hover > box { color: currentColor; }
 
+/* A window without the focus stays readable: at the usual half of its colour, the path in Files read at 2.2 to 1. */
+headerbar:backdrop > windowhandle,
+toolbarview > .top-bar:backdrop > windowhandle,
+toolbarview > .bottom-bar:backdrop > windowhandle,
+tabbar .box:backdrop > *,
+searchbar > revealer > box:backdrop > *,
+actionbar > revealer > box:backdrop > *,
+banner > revealer > widget:backdrop > * { filter: none; }
+
 .sidebar-pane { min-width: 233px; }
 .navigation-sidebar { padding: 5px 0 13px; }
 .navigation-sidebar > row {

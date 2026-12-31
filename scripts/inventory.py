@@ -69,6 +69,12 @@ def one_licence(licences):
     return " AND ".join(f"({name})" if " OR " in name and len(licences) > 1 else name for name in licences)
 
 
+def told(about):
+    """Why a part is here, the words that find it, and its name for people: what is known of them."""
+    fields = {field: in_languages(about, key) for field, key in (("why", "why"), ("words", "words"), ("names", "name"))}
+    return {field: texts for field, texts in fields.items() if texts}
+
+
 def of_package(package, about, askers, texts):
     """One package of the system."""
     name = package["name"]
@@ -82,28 +88,27 @@ def of_package(package, about, askers, texts):
     }
     if package["maker"] in PAGES:
         part["package"] = PAGES[package["maker"]].format(quote(name))
-    for field, told in (("why", "why"), ("words", "words"), ("names", "name")):
-        if found := in_languages(about, told):
-            part[field] = found
+    part.update(told(about))
     if "language" in about:
         part["language"] = about["language"]
     return part
 
 
-def of_library(library):
-    """One library inside our own programs."""
+def of_library(library, about):
+    """One library inside our own programs. A few have a sentence of ours."""
     name = library["name"]
     go = library["address"].startswith(("https://pkg.go.dev/", "https://go.dev"))
     page = "https://pkg.go.dev/" if go else "https://crates.io/crates/"
     part = {
         "id": f"library/{name}/{library['version']}", "name": name, "version": library["version"], "kind": "library",
-        "what": {"en": library["what"]} if library["what"] else {},
+        "what": in_languages(about, "what") or ({"en": library["what"]} if library["what"] else {}),
         "licence": library["licence"], "licence_known": plain(library["licence"]), "source": library["address"], "maker": library["by"],
         "ours": bool(OURS.match(library["address"])), "direct": False, "needed_by": [], "inside": sorted(library["inside"]),
         "language": "Go" if go else "Rust", "texts": library["texts"],
     }
     if name not in ("Go", "Rust"):
         part["package"] = page + quote(name)
+    part.update(told(about))
     return part
 
 
@@ -139,7 +144,7 @@ def inventory(folder, version, date, words):
     asked = needed_by(packages)
     parts = [of_package(package, words.get(package["name"], {}), asked[package["name"]], texts[package["name"]])
              for package in packages]
-    parts += [of_library(library) for library in libraries]
+    parts += [of_library(library, words.get(library["name"], {})) for library in libraries]
     parts += [of_picture(row) for row in rows if row[0] == "picture"]
     return {"format": FORMAT, "version": version, "date": date, "count": len(parts), "parts": parts}
 
@@ -147,10 +152,10 @@ def inventory(folder, version, date, words):
 def main(folder, version, date, *outs):
     """Write the list to each place that is named."""
     words = tomllib.loads(WORDS.read_text(encoding="utf-8"))
-    told = inventory(Path(folder), version, date, words)
+    whole = inventory(Path(folder), version, date, words)
     for out in outs:
-        Path(out).write_text(json.dumps(told, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"inventory.json: {told['count']} parts")
+        Path(out).write_text(json.dumps(whole, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"inventory.json: {whole['count']} parts")
 
 
 if __name__ == "__main__":

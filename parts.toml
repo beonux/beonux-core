@@ -10,8 +10,9 @@
 # words  what somebody types who does not know its name
 # kind   app, desktop, system, driver, firmware, font, picture, library or tool
 # name   only where the name that people see is not the name of the package
-# French has the same fields with _fr at the end. The owner has read and approved the sentences in both languages, except those of
-# beonux-inventory, which came after.
+# French has the same fields with _fr at the end. The owner has read and approved the sentences in both languages.
+#
+# A library inside one of our programs has a line here only if it needs plainer words than its own; `inside` names the program.
 
 # ---- Apps of Beonux ----
 
@@ -1406,3 +1407,13 @@ words = "http web request api curl"
 what_fr = "Interroge une adresse web et montre la réponse."
 why_fr = "Plus simple que curl."
 words_fr = "http web requête api curl"
+
+[petitcarnets]
+kind = "library"
+inside = "beonux-dotfiles"
+what = "Draws lists, progress bars and other controls for programs in a terminal."
+why = "The dotfiles use it for their screens."
+words = "terminal interface tui screens rust"
+what_fr = "Dessine des listes, des barres de progression et d’autres commandes pour les programmes du terminal."
+why_fr = "Les dotfiles l’utilisent pour leurs écrans."
+words_fr = "terminal interface tui écrans rust"

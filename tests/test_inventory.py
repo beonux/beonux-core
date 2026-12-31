@@ -82,7 +82,7 @@ class InventoryTests(unittest.TestCase):
         """The website shows pages only for what we wrote."""
         library = {"name": "a", "version": "1", "licence": "MIT", "by": "", "what": "", "inside": ["b"], "texts": []}
         for address, ours in (("https://github.com/sebastienrousseau/petitcarnets", True), ("https://github.com/duxlabs-dev/dux-go", False)):
-            self.assertEqual(inventory.of_library({**library, "address": address})["ours"], ours)
+            self.assertEqual(inventory.of_library({**library, "address": address}, {})["ours"], ours)
 
     def test_a_part_that_another_one_brings_has_its_own_sentence(self):
         """And neither a reason nor words of ours."""
@@ -112,7 +112,7 @@ class InventoryTests(unittest.TestCase):
         library = {"name": "toml", "version": "1", "licence": "MIT", "address": "https://t", "by": "Tom", "texts": [],
                    "what": "Reads TOML", "inside": ["b", "a"]}
         go = {**library, "name": "Go", "address": "https://go.dev", "what": ""}
-        rust, golang = (inventory.of_library(one) for one in (library, go))
+        rust, golang = (inventory.of_library(one, {}) for one in (library, go))
         self.assertEqual((rust["id"], rust["inside"], rust["language"], rust["package"], rust["what"]),
                          ("library/toml/1", ["a", "b"], "Rust", "https://crates.io/crates/toml", {"en": "Reads TOML"}))
         self.assertEqual((golang["language"], golang["what"], "package" in golang), ("Go", {}, False))
@@ -136,8 +136,17 @@ class WordsTests(unittest.TestCase):
     """parts.toml, which a person reads."""
 
     def test_every_package_that_we_ask_for_is_explained(self):
-        """And nothing is explained that we do not ask for."""
-        self.assertEqual(sorted(WORDS), sorted(asked_for()))
+        """And nothing is explained that we do not ask for. A library names the program that it is inside."""
+        self.assertEqual(sorted(name for name, about in WORDS.items() if "inside" not in about), sorted(asked_for()))
+        self.assertLessEqual({about["inside"] for about in WORDS.values() if "inside" in about}, set(asked_for()))
+
+    def test_a_library_can_have_a_sentence_of_ours(self):
+        """Its own makers write for programmers, and in English."""
+        library = {"name": "petitcarnets", "version": "1", "what": "Elm architecture", "licence": "MIT", "address": "https://example.org",
+                   "by": "Somebody", "inside": ["beonux-dotfiles"], "texts": []}
+        part = inventory.of_library(library, WORDS["petitcarnets"])
+        self.assertEqual((part["what"]["fr"], part["why"]["en"]), (WORDS["petitcarnets"]["what_fr"], WORDS["petitcarnets"]["why"]))
+        self.assertEqual(inventory.of_library(library, {})["what"], {"en": "Elm architecture"})
 
     def test_each_explanation_is_one_short_sentence(self):
         """It has to be read on a small screen."""

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A window stays readable when another one is in front. Its text was drawn at half of its colour.
+- Two pictures that nothing used, and whose maker nobody knew, are gone.
 - System Settings searches everything that Beonux is made of, without a network. It fetches a newer list only when a
   person presses the button for it, and the privacy text says so.
 - Beonux is 181 MB smaller in its two image files, without the parts that nobody used.

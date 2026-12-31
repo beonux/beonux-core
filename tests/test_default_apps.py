@@ -410,6 +410,13 @@ class DefaultAppsTests(unittest.TestCase):
             self.assertIsNotNone(share, table)
             self.assertGreaterEqual(int(share[1]), 90)
 
+    def test_a_window_without_focus_keeps_its_colours(self):
+        """libadwaita draws these parts of it at half of their colour."""
+        css = (SHARE / "beonux/theme/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        parts = re.search(r"([^}/]*:backdrop[^}]*)\{ filter: none; \}", css)[1]
+        for part in ("headerbar", ".top-bar", ".bottom-bar", "tabbar .box", "searchbar", "actionbar", "banner"):
+            self.assertRegex(parts, rf"{re.escape(part)}[^,]*:backdrop > [a-z*]+")
+
     def test_no_key_ends_the_session_at_once(self):
         """Signing out closes every app with what is not saved, so a key only opens the menu that asks."""
         keys = self.keys()
