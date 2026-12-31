@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/image-sbom.py"
+sys.path.insert(0, str(SCRIPT.parent))
+import licences  # noqa: E402
 
 
 def package(name, version="1-1"):
@@ -18,7 +20,7 @@ def package(name, version="1-1"):
 def about(name, version="1-1", **more):
     """What pacman knows of it."""
     return {"name": name, "version": version, "address": "https://example.org", "size": 7, "maker": "arch",
-            "licences": ["MIT"], "known": ["MIT"], **more}
+            "licences": ["MIT"], "what": "", "direct": True, "needs": [], "gives": [], **more}
 
 
 class ImageInventoryTests(unittest.TestCase):
@@ -39,6 +41,17 @@ class ImageInventoryTests(unittest.TestCase):
         done = subprocess.run([sys.executable, SCRIPT, *names, folder / "cache"], capture_output=True, text=True)
         return done, json.loads(names[2].read_text()) if names[2].exists() else None
 
+    def test_these_facts_are_those_that_the_build_writes(self):
+        """Field by field: a field that licences.py no longer writes stopped a finished image once."""
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        entry = root / "var/lib/pacman/local/a-1-1/desc"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("%NAME%\na\n\n%VERSION%\n1-1\n\n%LICENSE%\nMIT\n\n")
+        told, = licences.facts(root)
+        self.assertEqual(told.keys(), about("a").keys())
+        done, bom = self.write([package("a")], [told])
+        self.assertEqual((done.stderr, bom["components"][0]["licenses"]), ("", [{"expression": "MIT"}]))
+
     def test_a_package_has_its_address_licence_and_size(self):
         """The address (purl) is what a program that looks for known faults needs."""
         done, bom = self.write([package("gtk4", "1:4.24+2-1")], [about("gtk4", "1:4.24+2-1", maker="cachyos")])
@@ -53,8 +66,7 @@ class ImageInventoryTests(unittest.TestCase):
     def test_a_package_of_an_unknown_maker_has_no_address(self):
         """Its licences are names: SPDX does not know them all, and one of them is two in one."""
         said = ["MIT", "custom:x", "MIT OR ISC", "LicenseRef-x"]
-        known = [said[0], *said[2:]]
-        done, bom = self.write([package("a")], [about("a", maker="", address="", licences=said, known=known)])
+        done, bom = self.write([package("a")], [about("a", maker="", address="", licences=said)])
         self.assertEqual(done.stderr, "")
         part, = bom["components"]
         self.assertFalse({"purl", "bom-ref", "externalReferences"} & part.keys())

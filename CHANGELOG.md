@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A window can take a quarter of the screen. The shortcut for its width goes through four sizes.
 - A window stays readable when another one is in front. Its text was drawn at half of its colour.
 - Two pictures that nothing used, and whose maker nobody knew, are gone.
 - System Settings searches everything that Beonux is made of, without a network. It fetches a newer list only when a

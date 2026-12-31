@@ -10,14 +10,17 @@ import json
 from pathlib import Path
 from urllib.parse import quote
 
+from inventory import plain
+
 
 def licences(package):
     """The licences as CycloneDX wants them: one SPDX expression, or a list of names."""
-    said, known = package["licences"], package["known"]
+    said = package["licences"]
+    known = [name for name in said if plain(name)]
     if len(said) == 1 and said == known:
         return [{"expression": said[0]}]
-    # An id is one that SPDX gave out. LicenseRef-x is a project's own word.
-    ids = {name for name in known if " " not in name and not name.startswith("LicenseRef-")}
+    # An id is one that SPDX gave out.
+    ids = {name for name in known if " " not in name}
     return [{"license": {"id" if name in ids else "name": name}} for name in said]
 
 
