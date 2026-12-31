@@ -622,7 +622,7 @@ The same eight categories, scored in the night to 2026-12-31. No member has a 9 
 | `beonux-recovery` | 8 | 7 | 7 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
 | `beonux-upgrade` | 8 | 7 | 7 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
 | `beonux-decisions` | 8 | 8 | 7 | 4 | 2 | 9 | 8 | 8 | 6.8 | its builder |
-| `beonux-terminal` | 8 | 8 | 8 | 6 | 7 | 8 | 7 | 8 | 7.5 | its builder |
+| `beonux-terminal` | 8 | 8 | 8 | 6 | 7 | 8 | 8 | 8 | 7.6 | its builder |
 
 What lifts the lowest ones: a release for each (C4), a recipe or `docs/packaging.md` (C5), advisories asked for in CI and a second reviewer (C7). Since the scoring, the wrong lines that beonux-a9 named in the READMEs of shell, calculator, calendar, preview and icons are corrected, 13 members say when a security report is answered, and settings, preview, calculator and calendar have a release workflow with a trial run. Calculator, Calendar and Preview also have a page for those who package them, tried without a network, and `make uninstall`; Makiniri can be installed on any Linux. In beonux-core 745 files name their licence instead of 84, and CI asks for known faults of the crates. The numbers stay until somebody scores again.
 
