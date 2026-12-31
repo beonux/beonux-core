@@ -465,6 +465,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D298 | Alacritty leaves Beonux. Terminal is the only one with a window | 2026-12-31 | P1.37 ([docs/adr/0065](adr/0065-one-terminal-with-a-window.md)) |
 | D299 | beonux-icons may use `uv` in its checks and its release. No other repository gets it by this | 2026-12-31 | P1.24 ([docs/adr/0010](adr/0010-few-named-dependencies.md)) |
 | D300 | Windows move along one even curve in golden times, and a window that comes does so with a small pop | 2026-12-31 | P1.37 ([docs/adr/0066](adr/0066-one-even-movement-and-a-small-pop.md)) |
+| D301 | A guard from Tunnelward stands between an agent and each of its tools, and 0.0.1 waits for it. The connector may follow later, off at first. The gateway stays out of the image | 2026-12-31 | P1.57 ([docs/adr/0067](adr/0067-a-guard-between-agents-and-their-tools.md)) |
+| D302 | `passmcp` 0.0.11 checks `beonux-agent` in the tests of beonux-ai on GitHub. It is not in the image | 2026-12-31 | P1.57 ([docs/adr/0067](adr/0067-a-guard-between-agents-and-their-tools.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1361,6 +1363,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.54 Sign in with a key or a finger | Added | Partial | a security key in place of the password; the fingerprint, hidden (D221, D222) | the owner's YubiKey signs in and unlocks, and the password works without it |
 | P1.55 The Wiser One | Added | Next | a thought of the day, and a timer for breaks (D283, D284) | the card and a whole break were seen on an image, in both languages and looks |
 | P1.56 Audio Player on the Mac | Added | Next | the same player on macOS, with the same promise about damaged songs (D293) | a song plays on a real Mac, and the hostile files reach neither a file nor the network |
+| P1.57 A guard for the tools of agents | Added | Next | Beonux asks before an agent uses a tool, locks the tool in and keeps a signed log (D301) | the five attacks fail on an image, and a real agent does a task with two tools |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -2618,6 +2621,22 @@ petitcarnets = "=0.0.12"
 - **Rollback:** the release carries only the Linux packages.
 - **Effort:** L · **Depends on:** the owner's Developer ID on GitHub (they have the membership) · **Owner:** Sebastien Rousseau
 
+#### P1.57. A Guard for the Tools of Agents
+
+- **For the person:** you give your agent a new tool, and Beonux tells you on one card what it can read and what it can change. Deleting, sending or paying needs your yes each time. Later you can look up what was done.
+- **Problem:** D301.
+- **Change:** a command in Tunnelward that stands between an agent and one tool without a port; a card and the Stop button of the desktop; a page in System Settings; a lock around each tool; a package with its source.
+- **State:** Next. Tunnelward 0.0.38 was tried on 2026-12-31 with our own agent server. The guard itself is not written.
+- **Files:** a new command in `sebastienrousseau/tunnelward`; beonux-shell, beonux-makiniri, beonux-settings; `packages/`.
+- **Interface:** one word in front of the command of a tool, one card, one page in Settings.
+- **Test first:** a tool that changed since the yes, a hidden instruction, a tool that reads the SSH key, a program that answers the card, and a changed line in the log. All five are refused or found.
+- **States tested:** none yet.
+- **Done when:** the five attacks fail on an image, no port is open, and a person can refuse, pause and stop a real agent that works with two tools.
+- **Gate:** the tests of Tunnelward and a test of the image.
+- **Breaking:** none.
+- **Rollback:** leave the package out. The tools for the screen keep their own questions.
+- **Effort:** L · **Depends on:** a release of Tunnelward by the owner, and their sign-in for the real agent · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -2773,7 +2792,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.55, P1.56, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.53, P1.54 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.55, P1.56, P1.57, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.53, P1.54 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.1 done | P0 | P0.1 | No | C2; C8 | done |
 | 0.0.2 | P0 | P0.12, P0.23, P1.15, P1.51, P1.52 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
@@ -2950,7 +2969,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F543, P0.24, P1.35 to P1.56 and D58 to D300; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F543, P0.24, P1.35 to P1.57 and D58 to D302; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

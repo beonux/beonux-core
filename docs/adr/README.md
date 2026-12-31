@@ -70,5 +70,6 @@ One page for each decision that somebody may question later: why it was made, wh
 | [How Audio Player comes to the Mac](0064-how-audio-player-comes-to-the-mac.md) | Accepted, not built yet | 2026-12-31 |
 | [One terminal with a window](0065-one-terminal-with-a-window.md) | Accepted | 2026-12-31 |
 | [One even movement, and a small pop](0066-one-even-movement-and-a-small-pop.md) | Accepted | 2026-12-31 |
+| [A guard between agents and their tools](0067-a-guard-between-agents-and-their-tools.md) | Accepted, not built yet | 2026-12-31 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.
