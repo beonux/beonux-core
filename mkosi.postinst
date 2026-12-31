@@ -33,12 +33,6 @@ chmod 0755 "${ROOT}/usr/libexec/beonux-first-login" "${ROOT}/usr/libexec/beonux-
 chmod 0440 "${ROOT}/etc/sudoers.d/10-wheel"
 
 mkdir -p "${ROOT}/var/cache/pacman/pkg" "${ROOT}/var/lib/pacman/local"
-if [ -f "${ROOT}/usr/share/applications/arch-update.desktop" ]; then
-    sed -i -e '/^\(Name\|Comment\|GenericName\)\[/d' -e 's/^Icon=.*/Icon=beonux-updates/' \
-        -e 's/^Name=.*/Name=Software Update\nName[fr]=Mise à jour logicielle/' \
-        -e 's/^Comment=.*/Comment=Keep Beonux up to date\nComment[fr]=Garder Beonux à jour/' \
-        -e 's|^Exec=.*|Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update\nStartupWMClass=org.beonux.Update|' -e 's/^Terminal=.*/Terminal=false/' "${ROOT}/usr/share/applications/arch-update.desktop"
-fi
 
 # 3b. The image ships no account and a locked root. The first account is made
 # at the first start by beonux-create-account, with a password that has already
@@ -67,7 +61,6 @@ systemctl --root="${ROOT}" enable \
     apparmor.service \
     ntpd-rs.service \
     power-profiles-daemon.service \
-    ananicy-cpp.service \
     systemd-repart.service
 
 for file in usr/bin/beonux-upgrade usr/bin/beonux-recovery usr/bin/beonux-assist usr/bin/beonux-system-settings usr/bin/beonux-{calculator,calendar,clock,clock-window,terminal} usr/lib/systemd/user/beonux-clock.service usr/lib/beonux-terminal/beonux-terminal-start usr/bin/beonux-preview usr/libexec/beonux-preview-reader usr/bin/beonux-video usr/lib/beonux-video/beonux-video-decoder usr/bin/beonux-music usr/lib/beonux-music/beonux-music-decoder usr/lib/beonux-music/beonux-music-reader usr/libexec/beonux-settings-helper usr/bin/dux-greeter usr/bin/dms usr/bin/{makiniri,makiniri-session,niri} usr/lib/systemd/user/{dms,beonux-ai}.service \
@@ -89,6 +82,9 @@ systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@
 systemctl --root="${ROOT}" set-default graphical.target
 # This timer would download and install a new version by itself. A person starts an update and chooses to keep it.
 systemctl --root="${ROOT}" disable systemd-sysupdate-update.timer
+# This one asks the network for the keys of Arch's packagers, which nobody needs here. Its package starts it by a
+# link in /usr, and only a mask holds against that.
+systemctl --root="${ROOT}" mask archlinux-keyring-wkd-sync.timer
 
 # Boot assessment is required on disk images. Failure must stop the build.
 if [ -f "${ROOT}/usr/lib/systemd/system/systemd-bless-boot.service" ]; then
@@ -100,6 +96,9 @@ if [ -f "${ROOT}/etc/locale.gen" ]; then
     sed -i -E 's/^#(en_GB\.UTF-8 UTF-8|en_US\.UTF-8 UTF-8|fr_FR\.UTF-8 UTF-8|de_DE\.UTF-8 UTF-8|es_ES\.UTF-8 UTF-8|ja_JP\.UTF-8 UTF-8)/\1/' "${ROOT}/etc/locale.gen"
     chroot "${ROOT}" /usr/bin/locale-gen
 fi
+# Texts in another language could never be shown: /usr is signed, so nobody can add a language to the list above.
+find "${ROOT:?}/usr/share/locale" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended \
+    ! -regex '.*/(en|fr|de|es|ja)([_@].*)?' -exec rm -r {} +
 
 # 7. Write Beonux os-release metadata
 cat >"${ROOT}/usr/lib/os-release" <<EOF
@@ -128,12 +127,10 @@ sed -i -E '/^alias (ls|grep)=/d' "${ROOT}/etc/skel/.bashrc"
 # What a new account finds in its terminal.
 bash "${SRCDIR}/scripts/write-new-account.sh" "${ROOT}"
 
-# 7b. What a new account sees: our icons in GTK apps, no tray icon for Arch
-# packages, no test tools of hwloc and v4l-utils among the apps, and not the
-# web page of CUPS: System Settings has the printers. bottom answers to "top" in
-# the terminal.
+# 7b. What a new account sees: our icons in GTK apps, no test tools of hwloc
+# and v4l-utils among the apps, and not the web page of CUPS: System Settings
+# has the printers. bottom answers to "top" in the terminal.
 chroot "${ROOT}" /usr/bin/glib-compile-schemas --strict /usr/share/glib-2.0/schemas
-rm -f "${ROOT}/etc/xdg/autostart/arch-update-tray.desktop"
 for app in bottom cups lstopo qv4l2 qvidcap; do
     if [ -f "${ROOT}/usr/share/applications/$app.desktop" ]; then
         sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "${ROOT}/usr/share/applications/$app.desktop"
@@ -158,6 +155,10 @@ python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
 
 # 7e. Everything in the image has its licence text, which System Settings shows.
 python3 "${SRCDIR}/scripts/licences.py" image "${ROOT}" "${OUTPUTDIR:?OUTPUTDIR must be set by mkosi}/packages.json"
+# The same facts with plain words, for the search in System Settings and on the website.
+cp "${ROOT}/usr/share/beonux/attributions.tsv" "${OUTPUTDIR}/attributions.tsv"
+python3 "${SRCDIR}/scripts/inventory.py" "${OUTPUTDIR}" "${IMAGE_VERSION:-0.0.1}" "$(date -u +%F)" \
+    "${ROOT}/usr/share/beonux/inventory.json" "${OUTPUTDIR}/inventory.json"
 
 # 7f. systemd takes the public half of our OpenPGP key only in its binary form.
 sed -e '/^-/d' -e '/^$/d' -e '/^=/d' "${ROOT:?}/usr/share/beonux/keys/beonux-release.pub" |

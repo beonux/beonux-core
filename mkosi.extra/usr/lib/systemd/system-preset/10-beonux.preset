@@ -11,7 +11,6 @@ enable nftables.service
 enable apparmor.service
 enable ntpd-rs.service
 enable power-profiles-daemon.service
-enable ananicy-cpp.service
 enable systemd-bless-boot.service
 enable beonux-health.service
 enable beonux-failed-version.service

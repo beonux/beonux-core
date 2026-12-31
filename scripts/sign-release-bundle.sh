@@ -16,7 +16,7 @@ for id in beonux-v3 beonux-znver4; do
     src=$v3
     if [[ "$id" == beonux-znver4 ]]; then src=$zen; fi
     stem="${id}_${version}"
-    for ext in raw.zst efi manifest cdx.json gpt.json; do
+    for ext in raw.zst efi manifest cdx.json gpt.json inventory.json; do
         test -s "$src/$stem.$ext"
         cp "$src/$stem.$ext" "$stage/"
     done
@@ -29,7 +29,7 @@ for id in beonux-v3 beonux-znver4; do
 done
 (
     cd "$stage"
-    sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
+    sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json *.inventory.json > SHA256SUMS
     sha256sum -c SHA256SUMS
 )
 bash "$(dirname "${BASH_SOURCE[0]}")/sign-list.sh" "$stage" "$public"

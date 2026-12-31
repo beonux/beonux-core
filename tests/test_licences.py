@@ -159,7 +159,18 @@ class Licences(unittest.TestCase):
         self.assertEqual({part["name"]: part["maker"] for part in told},
                          {"beonux-ctl": "beonux", "glibc": "cachyos", "acl": "arch", "x": ""})
         self.assertEqual(told[0], {"name": "acl", "version": "1-1", "address": "https://example.org", "size": 42,
-                                   "maker": "arch", "licences": ["MIT"], "known": ["MIT"]})
+                                   "maker": "arch", "licences": ["MIT"], "known": ["MIT"], "what": "", "direct": True,
+                                   "needs": [], "gives": []})
+        self.assertEqual(json.loads((self.root / "libraries.json").read_text(encoding="utf-8")), [])
+
+    def test_the_inventory_hears_what_a_package_needs(self):
+        """Without the versions behind the names, and whether we asked for it."""
+        self.package("a", "MIT")
+        with (self.root / "var/lib/pacman/local/a-1/desc").open("a", encoding="utf-8") as file:
+            file.write("%DESC%\nDoes it\n\n%REASON%\n1\n\n%DEPENDS%\nglibc>=2.40\nlibssl.so=3-64\n\n%PROVIDES%\nliba.so=1-64\n\n")
+        told, = licences.facts(self.root)
+        self.assertEqual({key: told[key] for key in ("what", "direct", "needs", "gives")},
+                         {"what": "Does it", "direct": False, "needs": ["glibc", "libssl.so"], "gives": ["liba.so"]})
 
     def test_the_inventory_knows_which_licences_have_a_name(self):
         """A name that SPDX does not have stays a word, and a combined one needs all its parts."""
@@ -204,6 +215,13 @@ class Licences(unittest.TestCase):
             ["picture", "Golden light", "", "CC0-1.0", "https://github.com/beonux/beonux-wallpapers", "Ada",
              "spdx/CC0-1.0.txt"],
         ])
+
+    def test_a_library_names_every_program_that_holds_it(self):
+        """One list was written before the sentence about each library, and has six fields."""
+        self.write("beonux-shell/parts.tsv", "toml\t1\tMIT\thttps://t\tTom\t0.txt\n")
+        self.write("dux-greeter/parts.tsv", "toml\t1\tMIT\thttps://t\tTom\t0.txt\tReads TOML\n")
+        told, = licences.libraries(self.root)
+        self.assertEqual((told["inside"], told["what"]), (["beonux-shell", "dux-greeter"], "Reads TOML"))
 
     def test_a_wallpaper_without_a_name_stops_the_image(self):
         """Image 193 stopped here with a word of Python and no reason."""

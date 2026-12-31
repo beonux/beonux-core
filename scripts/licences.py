@@ -118,7 +118,7 @@ def rust(folder, out):
         licence = (package["license"] or said_by(texts)).replace("/", " OR ")
         address = package["repository"] or f"https://crates.io/crates/{package['name']}"
         by = ", ".join(re.sub(r"\s*<.*?>", "", author) for author in package["authors"])
-        yield row(package["name"], package["version"], licence, address, by, keep(texts, out / "texts"))
+        yield row(package["name"], package["version"], licence, address, by, keep(texts, out / "texts"), package.get("description") or "")
 
 
 def go(folder, out):
@@ -218,6 +218,11 @@ def maker(name, packager):
     return next((who for who, mark in (("cachyos", "cachyos"), ("arch", "@archlinux.org")) if mark in packager.lower()), "")
 
 
+def without_versions(names):
+    """Names of packages or of what they give, such as libssl.so, without the version behind them."""
+    return [re.split(r"[<>=]", name)[0] for name in names]
+
+
 def facts(root):
     """What pacman knows of each package. `known` are the names of licences that SPDX has a text for."""
     common = {path.stem for path in (root / LICENCES / "spdx").rglob("*.txt")}
@@ -227,20 +232,34 @@ def facts(root):
         said = [OLD.get(name, name) for name in about.get("LICENSE", []) if name not in NOT_TAKEN]
         yield {"name": first["NAME"], "version": first["VERSION"], "address": first.get("URL", ""),
                "size": int(first.get("SIZE", 0)), "maker": maker(first["NAME"], first.get("PACKAGER", "")),
-               "licences": said, "known": [name for name in said if set(names_in(name)) <= common]}
+               "licences": said, "known": [name for name in said if set(names_in(name)) <= common],
+               "what": first.get("DESC", ""), "direct": first.get("REASON", "0") == "0",
+               "needs": without_versions(about.get("DEPENDS", [])), "gives": without_versions(about.get("PROVIDES", []))}
+
+
+def libraries(root):
+    """Each library inside our own programs, with every program that holds it."""
+    found = {}
+    for listing in sorted((root / LICENCES).glob("*/parts.tsv")):
+        for line in listing.read_text(encoding="utf-8").splitlines():
+            name, version, licence, address, by, texts, *what = line.split("\t")
+            texts = [f"{listing.parent.name}/texts/{text}" for text in texts.split()]
+            library = {"name": name, "version": version, "licence": licence, "address": address, "by": by,
+                       "texts": texts, "what": "".join(what), "inside": []}
+            known = found.setdefault((name, version), library)
+            known["inside"].append(listing.parent.name)
+            known["what"] = known["what"] or library["what"]
+            if not licence or not texts:
+                gap = f"{name} in {listing.parent.name}: no {'text' if licence else 'licence'}"
+                known.setdefault("lost", []).append(gap)
+    return [found[key] for key in sorted(found)]
 
 
 def parts(root, lost):
     """One line for each library inside our own programs."""
-    lines = {}
-    for listing in sorted((root / LICENCES).glob("*/parts.tsv")):
-        for line in listing.read_text(encoding="utf-8").splitlines():
-            name, version, licence, address, by, texts = line.split("\t")
-            places = [f"{listing.parent.name}/texts/{text}" for text in texts.split()]
-            if not licence or not places:
-                lost.append(f"{name} in {listing.parent.name}: no {'text' if licence else 'licence'}")
-            lines.setdefault((name, version), row("library", name, version, licence, address, by, " ".join(places)))
-    return [lines[key] for key in sorted(lines)]
+    for library in libraries(root):
+        lost.extend(library.get("lost", []))
+        yield row("library", *(library[name] for name in ("name", "version", "licence", "address", "by")), " ".join(library["texts"]))
 
 
 def pictures(root, lost):
@@ -280,11 +299,13 @@ def main(words):
         lines = image(asked.folder)
         if asked.out:
             asked.out.write_text(json.dumps(list(facts(asked.folder)), indent=1) + "\n", encoding="utf-8")
+            found = libraries(asked.folder)
+            asked.out.with_name("libraries.json").write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     else:
         to = asked.out / "parts.tsv"
         lines = list({"rust": rust, "go": go}[asked.what](asked.folder, asked.out))
         # Seen here, a gap costs the packaging of one program; image() would see it at the end of the whole build.
-        without = [line.split("\t")[0] for line in lines if not line.split("\t")[-1]]
+        without = [line.split("\t")[0] for line in lines if not line.split("\t")[5]]
         if without:
             raise Missing("\n".join(without))
     to.parent.mkdir(parents=True, exist_ok=True)

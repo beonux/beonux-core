@@ -59,5 +59,7 @@ One page for each decision that somebody may question later: why it was made, wh
 | [The interface is made of SVG only](0053-the-interface-is-svg.md) | Accepted | 2026-12-30 |
 | [Every text reaches 7 to 1](0054-every-text-reaches-aaa.md) | Accepted | 2026-12-31 |
 | [Beonux formats sticks that others read](0055-sticks-for-other-computers.md) | Accepted | 2026-12-31 |
+| [Every repository reaches eight](0056-every-repository-reaches-eight.md) | Accepted | 2026-12-31 |
+| [A list of what Beonux is made of](0057-a-list-of-what-beonux-is-made-of.md) | Accepted | 2026-12-31 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

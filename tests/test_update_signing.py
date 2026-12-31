@@ -71,7 +71,7 @@ class Signing(unittest.TestCase):
         """The files of one build. Their content does not matter here."""
         folder.mkdir()
         parts = [f"{part}.0a1b.raw.zst" for part in ("usr", "usr-verity", "usr-verity-sig")]
-        for end in ("raw.zst", "efi", "manifest", "cdx.json", "gpt.json", *parts):
+        for end in ("raw.zst", "efi", "manifest", "cdx.json", "gpt.json", "inventory.json", *parts):
             (folder / f"{stem}.{end}").write_text(f"{stem} {end}", encoding="utf-8")
         shutil.copy(self.folder / "stick/update-key.pem", folder)
 
@@ -85,7 +85,7 @@ class Signing(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         bundle = self.folder / "bundle"
         names = {path.name for path in bundle.iterdir()}
-        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names), 22)
         self.assertLessEqual({"SHA256SUMS", "SHA256SUMS.gpg", "SHA256SUMS.asc", "SHA256SUMS.mldsa"}, names)
         check = ["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", str(self.folder / "stick/update-key.pem"), "-rawin",
                  "-in", str(bundle / "SHA256SUMS"), "-sigfile", str(bundle / "SHA256SUMS.mldsa")]

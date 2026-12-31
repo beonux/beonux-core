@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Software Update
+Name[fr]=Mise à jour logicielle
+Comment=Keep Beonux up to date
+Comment[fr]=Garder Beonux à jour
+Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update
+Icon=beonux-updates
+StartupWMClass=org.beonux.Update
+Terminal=false
+Categories=System;
+Keywords=update;upgrade;version;
+Keywords[fr]=mise à jour;version;

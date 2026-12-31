@@ -397,14 +397,10 @@ class DefaultAppsTests(unittest.TestCase):
 
     def test_software_update_opens_one_window(self):
         """Its entry named a terminal and asked for another one, so two opened. The dock knows the window by its class."""
-        postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
-        command = postinst[postinst.index("sed -i -e", postinst.index("applications/arch-update.desktop")):]
-        rules = command[:command.index('"${ROOT}/usr/share/applications/arch-update.desktop"')].removeprefix("sed -i ")
-        entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
-        done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
-        self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update", "Name[fr]=Mise à jour logicielle",
-                                                    "Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update",
-                                                    "StartupWMClass=org.beonux.Update", "Terminal=false"])
+        entry = (SHARE / "applications/org.beonux.Update.desktop").read_text(encoding="utf-8").splitlines()
+        for line in ("Name=Software Update", "Name[fr]=Mise à jour logicielle", "Terminal=false", "StartupWMClass=org.beonux.Update",
+                     "Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update"):
+            self.assertIn(line, entry)
 
     def test_headings_of_a_table_can_be_read(self):
         """GTK gives them 40 per cent of the colour of text, 2.3 to 1 in light mode."""
@@ -460,12 +456,18 @@ class DefaultAppsTests(unittest.TestCase):
         corners = re.search(r"hot-corners \{([^}]*)\}", niri_config())[1].split()
         self.assertEqual(corners, ["bottom-left", '"windows"', "bottom-right", '"app"', "top-right", '"desktop"'])
 
-    def test_nothing_checks_arch_packages(self):
-        """beonux is updated as a whole image."""
-        preset = (ROOT / "mkosi.extra/usr/lib/systemd/user-preset/10-beonux.preset").read_text(encoding="utf-8")
-        self.assertIn("disable arch-update.timer", preset)
-        self.assertIn("etc/xdg/autostart/arch-update-tray.desktop",
-                      (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
+    def test_the_image_has_no_second_way_to_update(self):
+        """Beonux is updated as a whole image: no notifier, no list of mirrors, no store in the settings of pacman."""
+        self.assertEqual({"cachy-update", "cachyos-keyring", "cachyos-mirrorlist", "cachyos-v4-mirrorlist"} & packages(), set())
+        self.assertNotIn("Include", (ROOT / "mkosi.extra/etc/pacman.conf").read_text(encoding="utf-8"))
+        self.assertIn("mask archlinux-keyring-wkd-sync.timer", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
+
+    def test_only_languages_that_can_be_chosen_keep_their_texts(self):
+        """The texts of all others took 200 MB, and nobody can add a language to a signed system."""
+        postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        chosen = set(re.findall(r"([a-z]{2})_[A-Z]{2}\\\.UTF-8 UTF-8", postinst))
+        kept = re.search(r"! -regex '\.\*/\(([a-z|]+)\)", postinst)[1]
+        self.assertEqual(set(kept.split("|")), chosen)
 
 
 if __name__ == "__main__":

@@ -136,7 +136,8 @@ jobs:
           [[ ${#manifests[@]} -eq 1 ]]
           stem="${manifests[0]%.manifest}"
           python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json" ../mkosi.cache ../mkosi.localrepo
-          rm packages.json
+          mv inventory.json "$stem.inventory.json"
+          rm packages.json libraries.json attributions.tsv
           test -s "$stem.raw.zst"
           test -s "$stem.efi"
           disk=$(mktemp "$RUNNER_TEMP/beonux-layout.XXXXXX")
@@ -146,7 +147,7 @@ jobs:
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py "$stem.efi"
           python3 ../scripts/check-budgets.py "$PACKED" .
-          sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json > SHA256SUMS
+          sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json *.inventory.json > SHA256SUMS
           sha256sum -c SHA256SUMS
           {
             echo '### Image artefacts'
@@ -211,6 +212,7 @@ jobs:
             mkosi.output/*.efi
             mkosi.output/*.gpt.json
             mkosi.output/*.cdx.json
+            mkosi.output/*.inventory.json
             mkosi.output/*.manifest
             mkosi.output/SHA256SUMS
           retention-days: ${{ matrix.build == 'next' && 1 || 14 }}

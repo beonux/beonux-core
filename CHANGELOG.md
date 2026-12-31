@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Each part of Beonux has a plain sentence that says what it does and why it is here, in English and French. The list of
+  all 932 parts is in the image, for a search.
+- Parts that nobody used are gone: a second updater, a service without rules, files for building programs, and texts in
+  languages that cannot be chosen.
 - Disks formats a stick that Windows, a Mac or a camera also reads, with FAT or exFAT. The start partition is checked
   before it is used.
 - What you delete from the clipboard's history is gone. A second program kept a copy of everything, and is out.

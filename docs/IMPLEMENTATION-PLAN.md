@@ -48,6 +48,8 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2026-12-31
 
+The owner read the report of the night at 07:50 and did not accept it: too many open faults, and scores that are too low. The work goes on until every category of every repository stands at 8 or more (D267), with beonux-shell first. Two orders came with it: an inventory of all parts, without those that nobody needs (D271), and a fast search over it on the website and in Beonux (D272).
+
 The night of 30 to 31 December made the parts look and behave as one system. One standard now says how a button, a field, a switch and a list look and how large they are to touch, and our apps, the shell and System Settings share it (D255). Every symbol of our own interface is a vector drawing (D259). Text that the night measured has a contrast of 7:1 or more in light and dark (D264); read from a screen were the pages of System Settings, the start screen and the menu of the update window, while the launcher, the control centre, the notifications and the apps looked right and were not measured. A window has a small handle at its top that opens its actions, for people who do not know a shortcut (D258). Light and dark follow the sun (D254). Calculator, Calendar and Clock have windows, and the panel under the clock shows the next events and the time in other cities (D231). A security key signs a person in (D221). Our own Terminal replaced the borrowed one.
 
 Complexity was measured for the first time. 553 lines in 13 repositories are over a limit. Each of them is written down in a list that may only get shorter, and a check in each repository refuses a new one (F483).
@@ -71,7 +73,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 523: 304 Done, 129 Partial, 83 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 526: 304 Done, 130 Partial, 2 Next, 83 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -423,6 +425,13 @@ The critical findings of plan version 2 (default root password, default user, au
 | D264 | Every text of Beonux has 7 to 1, light and dark, measured against the ground it stands on. Terminal has a solid ground for it. The owner: "You MUST ensure 100% AAA. and color ratio compliance everywhere!" | 2026-12-31 | P1.49 ([docs/adr/0054](adr/0054-every-text-reaches-aaa.md)) |
 | D265 | Video Player and Audio Player take the shared controls of D255 for 0.0.1, as shown to the owner | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 | D266 | `dosfstools` and `exfatprogs` come into 0.0.1, so that Beonux formats a stick that other computers read. The recommendation was to wait until after 0.0.1 | 2026-12-31 | P1.11 ([docs/adr/0055](adr/0055-sticks-for-other-computers.md)) |
+| D267 | Every category of every repository reaches 8 before 0.0.1. Each release is rehearsed to its last step, and the release itself waits for the owner's word, so category 4 says what it still needs | 2026-12-31 | P1.54 ([docs/adr/0056](adr/0056-every-repository-reaches-eight.md)) |
+| D268 | Every repository has a workspace in a container, on the official image of Ubuntu 26.04, fixed by its digest | 2026-12-31 | P1.54 ([docs/adr/0056](adr/0056-every-repository-reaches-eight.md)) |
+| D269 | The official images of Debian, Fedora and Arch Linux are used in tests on GitHub, fixed by their digests, and nowhere else | 2026-12-31 | P1.54 ([docs/adr/0056](adr/0056-every-repository-reaches-eight.md)) |
+| D270 | Whoever reports a security fault gets an answer within 14 days, in every repository, and no other term is promised | 2026-12-31 | P1.54 ([docs/adr/0056](adr/0056-every-repository-reaches-eight.md)) |
+| D271 | An inventory of all parts. What nobody needs leaves the image, and each part that we ask for has a reason that a person can read. The owner: "making sure we have a cohesive system that has a true sense of all the components and functions" | 2026-12-31 | P1.24 ([docs/adr/0057](adr/0057-a-list-of-what-beonux-is-made-of.md)) |
+| D272 | A fast search over that inventory, by words, category, licence and source, on the website and in Beonux, there without a network and with the local assistant. Its home is the public repository `beonux-inventory` | 2026-12-31 | P1.24 ([docs/adr/0057](adr/0057-a-list-of-what-beonux-is-made-of.md)) |
+| D273 | Beonux fetches a newer list only when a person presses a button for it, or with an update that they asked for | 2026-12-31 | P1.24 ([docs/adr/0057](adr/0057-a-list-of-what-beonux-is-made-of.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -601,7 +610,7 @@ The same eight categories, scored in the night to 2026-12-31. No member has a 9 
 
 | Repository | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | Average | Scored By |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `beonux-shell` | 4 | 5 | 5 | 2 | 3 | 6 | 5 | 4 | 4.2 | beonux-a9 |
+| `beonux-shell` | 5 | 4 | 5 | 2 | 3 | 6 | 5 | 6 | 4.5 | beonux-a9 |
 | `beonux-settings` | 6 | 4 | 4 | 2 | 3 | 7 | 6 | 4 | 4.5 | beonux-a9 |
 | `beonux-calculator` | 4 | 6 | 6 | 2 | 3 | 7 | 5 | 6 | 4.9 | beonux-a9 |
 | `beonux-calendar` | 4 | 6 | 6 | 2 | 3 | 7 | 5 | 6 | 4.9 | beonux-a9 |
@@ -609,11 +618,16 @@ The same eight categories, scored in the night to 2026-12-31. No member has a 9 
 | `beonux-mac` | 7 | 6 | 6 | 3 | 1 | 6 | 6 | 7 | 5.2 | its builder |
 | `beonux-makiniri` | 7 | 7 | 5 | 5 | 3 | 6 | 6 | 5 | 5.5 | beonux-a9 |
 | `beonux-typography` | 8 | 5 | 6 | 4 | 2 | 7 | 6 | 6 | 5.5 | its builder |
+| `beonux-wallpapers` | 7 | 6 | 7 | 2 | n/a | 7 | 5 | 5 | 5.6 | its builder |
 | `beonux-core` | 6 | 7 | 7 | 5 | 4 | 6 | 5 | 6 | 5.8 | beonux-a9 |
+| `.github` | 7 | 6 | 8 | 2 | n/a | 7 | 6 | 5 | 5.9 | its builder |
+| `beonux-wiki` | 7 | 7 | 7 | 2 | n/a | 8 | 6 | 5 | 6.0 | its builder |
+| `beonux-press` | 7 | 7 | 7 | 2 | n/a | 8 | 6 | 5 | 6.0 | its builder |
 | `beonux-common` | 8 | 7 | 6 | 4 | 2 | 8 | 7 | 7 | 6.1 | its builder |
 | `beonux-icons` | 5 | 7 | 6 | 6 | 3 | 8 | 7 | 7 | 6.1 | beonux-a9 |
 | `beonux-i18n` | 8 | 7 | 7 | 4 | 2 | 9 | 8 | 6 | 6.4 | its builder |
 | `beonux-passkey` | 8 | 6 | 6 | 4 | 2 | 9 | 8 | 8 | 6.4 | its builder |
+| `beonux.github.io` | 7 | 8 | 8 | 2 | n/a | 8 | 7 | 5 | 6.4 | its builder |
 | `beonux-ai` | 8 | 7 | 7 | 4 | 3 | 7 | 8 | 8 | 6.5 | its builder |
 | `beonux-music` | 8 | 6 | 7 | 4 | 2 | 9 | 8 | 8 | 6.5 | its builder |
 | `beonux-plymouth` | 8 | 7 | 7 | 4 | 3 | 7 | 8 | 8 | 6.5 | its builder |
@@ -1200,7 +1214,10 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F520 | Medium | Security and Supply Chain | Whoever presses the eye beside a password while the screen is shared shows the password to the others, on the lock screen and in Change Your Password; other forms were not tried. Without the eye they see dots, which show how long it is, and the password window of the system is left out whole | seen by beonux-a9 in a live shared picture of the image of e4597cb. Idea for 0.0.2: no eye while the screen is shared | Verified | Open | P1.54 |
 | F521 | High | Security and Supply Chain | "Clear" in the clipboard's history promises to delete everything for good, but a second program, cliphist, kept a copy of every word and picture in the person's own folder. Its package switched itself on, and nobody had chosen it. Words marked as secret, as password managers can do, were in neither store; tried with the mark, not with a real password manager | measured by beonux-a9 on the image of e4597cb: nothing left in the desktop's store, all of it in the second. With that service off, copying, pasting, the history and "Clear" worked. The package is out, and `beonux-search` asks the desktop's store, with a test that failed before; the image test looks for a second store. Passed on the image of be24512, and beonux-a9 found no word left after "Clear", a sign-out and a restart | Verified | Done | P1.54 |
 | F522 | Medium | Architecture and Features | After deep sleep the test machine showed no picture with its usual virtual graphics card. With another one, the same image showed the lock screen, and the password opened it. It locks before it sleeps. Nobody has seen it wake on real graphics, nor from the light sleep that many newer laptops use | beonux-a9 on the image of e4597cb, one machine for each card: with virtio-gpu black and with errors of its driver, with bochs-drm right. A third trial with the light sleep never woke and gives no answer. Step 7 of the MacBook Air test asks for it | Verified | Open | P1.39 |
-| F523 | Low | Product, DX and Observability | When a timer or an alarm rings while the screen is locked, the lock screen does not say why. The person hears it and sees the reason after signing in | seen by beonux-a9 on the image of be24512: both rang with the Clock closed and the screen locked, by the record of the player; nobody listened. For 0.0.2 | Verified | Open | P1.54 |
+| F523 | Low | Product, DX and Observability | When a timer or an alarm rings while the screen is locked, the lock screen does not say why. The person hears it and sees the reason after signing in | seen by beonux-a9 on the image of be24512: both rang with the Clock closed and the screen locked, by the record of the player; nobody listened. | Verified | Open | P1.54 |
+| F524 | High | Security and Supply Chain | The licence record of beonux-shell named only Sebastien Rousseau and MIT or Apache-2.0 for every file, while 2166 of its 3342 files are unchanged files of Dux Shell, under MIT, and some sounds and pictures have other licences again. The licence file of Dux Shell was there all the time | found by beonux-a9 at 08121f5, by comparing the files with the revision in `upstream.lock` | Verified | Next | P1.54 |
+| F525 | Medium | Verification and Reliability | `make DESTDIR=... install` of beonux-shell wrote its service into the home of whoever builds a package, over their own one, and gave no error. The package of Beonux does not use it | tried by beonux-a9 at 08121f5 | Verified | Next | P1.54 |
+| F526 | Medium | Performance and Resources | The image held parts that nothing uses: a second updater with its four helpers, a service for priorities without any rule, the tools that build a start file, files for building programs, and the texts of languages that cannot be chosen. A timer asked the network for the keys of Arch's packagers | read from a running image 0.0.1-dev.259 by beonux-a9. Taken out for the next image; its size is not measured yet | Verified | Partial | P1.24 |
 
 ## 7. The Plan
 
@@ -2850,7 +2867,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F523, P0.24, P1.35 to P1.54 and D58 to D266; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F526, P0.24, P1.35 to P1.54 and D58 to D273; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

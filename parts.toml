@@ -1,0 +1,1389 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Each part of Beonux that we ask for by name: what it does for a person, and why it is here. scripts/inventory.py puts
+# this into the list that System Settings and the website search. A package in mkosi.conf without a line here, or a
+# line without a package, fails a test.
+#
+# what   one sentence in plain words
+# why    one sentence: what a person would miss without it
+# words  what somebody types who does not know its name
+# kind   app, desktop, system, driver, firmware, font, picture, library or tool
+# name   only where the name that people see is not the name of the package
+# French has the same fields with _fr at the end. Its words are a draft until the owner has read them.
+
+# ---- Apps of Beonux ----
+
+[beonux-calculator]
+name = "Calculator"
+kind = "app"
+language = "Rust"
+what = "Works out a whole sum as you type it, and does not round on the way."
+why = "A computer needs a calculator from the first day."
+words = "sum maths percent convert units"
+name_fr = "Calculatrice"
+what_fr = "Calcule une opération entière pendant que vous la tapez, sans arrondir en route."
+why_fr = "Un ordinateur a besoin d’une calculatrice dès le premier jour."
+words_fr = "calcul somme pourcentage convertir unités maths"
+
+[beonux-calendar]
+name = "Calendar"
+kind = "app"
+language = "Rust"
+what = "Keeps your days and events on this computer."
+why = "Your dates stay with you: no account and no server."
+words = "date event appointment month agenda ics"
+name_fr = "Calendrier"
+what_fr = "Garde vos journées et vos rendez-vous sur cet ordinateur."
+why_fr = "Vos dates restent chez vous : ni compte, ni serveur."
+words_fr = "date événement rendez-vous mois agenda ics"
+
+[beonux-clock]
+name = "Clock"
+kind = "app"
+language = "Rust"
+what = "Shows the time around the world, with alarms, timers and a stopwatch."
+why = "An alarm rings even when no window is open."
+words = "alarm timer stopwatch world time zone"
+name_fr = "Horloge"
+what_fr = "Donne l’heure partout dans le monde, avec alarmes, minuteurs et chronomètre."
+why_fr = "Une alarme sonne même quand aucune fenêtre n’est ouverte."
+words_fr = "alarme réveil minuteur chronomètre fuseau heure"
+
+[beonux-music]
+name = "Audio Player"
+kind = "app"
+language = "Rust"
+what = "Plays the music on this computer."
+why = "Songs play without an account."
+words = "music song album playlist mp3 flac sound"
+name_fr = "Lecteur audio"
+what_fr = "Lit la musique de cet ordinateur."
+why_fr = "Vos morceaux se lisent sans compte."
+words_fr = "musique chanson morceau album liste mp3 flac son"
+
+[beonux-video]
+name = "Video Player"
+kind = "app"
+language = "Rust"
+what = "Plays films and clips."
+why = "A film opens with a click, and the part that reads the file works in a closed space."
+words = "film movie clip mp4 mkv subtitles"
+name_fr = "Lecteur vidéo"
+what_fr = "Lit les films et les clips."
+why_fr = "Un film s’ouvre d’un clic, et la partie qui lit le fichier travaille dans un espace fermé."
+words_fr = "film vidéo clip mp4 mkv sous-titres"
+
+[beonux-preview]
+name = "Preview"
+kind = "app"
+language = "Rust"
+what = "Shows pictures and PDF files."
+why = "Photos and papers open with a click, and the part that reads the file works in a closed space."
+words = "photo picture image pdf document heic jpeg png"
+name_fr = "Aperçu"
+what_fr = "Affiche les images et les fichiers PDF."
+why_fr = "Photos et documents s’ouvrent d’un clic, et la partie qui lit le fichier travaille dans un espace fermé."
+words_fr = "photo image pdf document heic jpeg png"
+
+[beonux-terminal]
+name = "Terminal"
+kind = "app"
+language = "Rust"
+what = "The window in which you type commands."
+why = "Recovery, updates and the installer use it too."
+words = "command line console shell prompt"
+name_fr = "Terminal"
+what_fr = "La fenêtre où l’on tape des commandes."
+why_fr = "Le dépannage, les mises à jour et l’installation y passent aussi."
+words_fr = "commande ligne console shell invite"
+
+[beonux-system-settings]
+name = "System Settings"
+kind = "app"
+language = "Rust"
+what = "Changes how Beonux looks and works."
+why = "One place for everything that can be changed."
+words = "settings preferences options control panel configuration"
+name_fr = "Paramètres système"
+what_fr = "Change l’aspect et le fonctionnement de Beonux."
+why_fr = "Un seul endroit pour tout ce qui se règle."
+words_fr = "réglages préférences options configuration"
+
+[beonux-wallpapers]
+name = "Beonux Wallpapers"
+kind = "picture"
+what = "Six photos and drawings for the desktop, each for dark and light."
+why = "The desktop looks finished at the first start."
+words = "background desktop photo wallpaper"
+name_fr = "Fonds d’écran Beonux"
+what_fr = "Six photos et dessins pour le bureau, chacun en clair et en sombre."
+why_fr = "Le bureau est beau dès le premier démarrage."
+words_fr = "fond écran bureau photo image"
+
+# ---- The desktop ----
+
+[beonux-shell]
+name = "Beonux Shell"
+kind = "desktop"
+language = "QML and Go"
+what = "The bar, the launcher, the dock, messages, the lock screen and the control centre."
+why = "It is what you see and use when no app is open."
+words = "bar dock launcher notifications lock screen control centre"
+name_fr = "Beonux Shell"
+what_fr = "La barre, le lanceur, le Dock, les notifications, l’écran de verrouillage et le centre de contrôle."
+why_fr = "C’est ce que vous voyez et utilisez quand aucune app n’est ouverte."
+words_fr = "barre dock lanceur notifications verrouillage centre contrôle"
+
+[beonux-makiniri]
+name = "makiniri"
+kind = "desktop"
+language = "Rust"
+what = "Places the windows, and draws everything on the screen."
+why = "Windows stay side by side in a row, and none covers another."
+words = "window manager compositor tiling wayland screen"
+name_fr = "makiniri"
+what_fr = "Place les fenêtres et dessine tout ce qui s’affiche à l’écran."
+why_fr = "Les fenêtres restent côte à côte sur une rangée, sans se recouvrir."
+words_fr = "gestionnaire fenêtres compositeur wayland écran"
+
+[quickshell]
+kind = "desktop"
+what = "Runs the parts of the desktop that are written in QML."
+why = "The Beonux shell is built on it."
+words = "qml desktop toolkit"
+what_fr = "Fait fonctionner les parties du bureau écrites en QML."
+why_fr = "Beonux Shell repose dessus."
+words_fr = "qml bureau"
+
+[dux-qt-runtime]
+kind = "desktop"
+what = "The parts of Qt that the desktop uses."
+why = "The Beonux shell is built on it."
+words = "qt qml toolkit"
+what_fr = "Les éléments de Qt dont le bureau se sert."
+why_fr = "Beonux Shell repose dessus."
+words_fr = "qt qml"
+
+[beonux-fonts]
+name = "Beonux Fonts"
+kind = "font"
+what = "Beonux Sans, its cut for the terminal, and letters for other languages, symbols and emoji."
+why = "Every text in Beonux is set in them."
+words = "font typeface letters emoji symbols"
+name_fr = "Polices Beonux"
+what_fr = "Beonux Sans, sa version pour le terminal, et des caractères pour d’autres langues, les symboles et les emojis."
+why_fr = "Tous les textes de Beonux s’affichent avec elles."
+words_fr = "police typographie caractères lettres emoji symboles"
+
+[plymouth]
+kind = "desktop"
+what = "Shows the start screen and asks for the password of the disk."
+why = "You see a calm picture instead of lines of text while the computer starts."
+words = "boot splash start screen passphrase"
+what_fr = "Affiche l’écran de démarrage et demande le mot de passe du disque."
+why_fr = "Pendant le démarrage, vous voyez une image calme et non des lignes de texte."
+words_fr = "démarrage écran accueil phrase secrète"
+
+[beonux-plymouth]
+name = "Beonux start screen"
+kind = "desktop"
+what = "The look of the start screen."
+why = "The question for the password of the disk is easy to read there."
+words = "boot splash start screen passphrase"
+name_fr = "Écran de démarrage Beonux"
+what_fr = "L’aspect de l’écran de démarrage."
+why_fr = "La demande du mot de passe du disque y est facile à lire."
+words_fr = "démarrage écran accueil phrase secrète"
+
+[beonux-plymouthd]
+name = "Keyboard repair for the start screen"
+kind = "desktop"
+language = "C"
+what = "Keeps the start screen working when a keyboard is pulled out."
+why = "Without it the question for the password could stop answering."
+words = "boot keyboard usb start screen"
+name_fr = "Correctif clavier de l’écran de démarrage"
+what_fr = "Garde l’écran de démarrage actif quand on débranche un clavier."
+why_fr = "Sans lui, la demande du mot de passe pourrait ne plus répondre."
+words_fr = "démarrage clavier usb écran"
+
+[greetd]
+kind = "desktop"
+language = "Rust"
+what = "Starts the sign-in screen and the session of the person."
+why = "Nobody could sign in without it."
+words = "login sign in session"
+what_fr = "Lance l’écran de connexion, puis la session."
+why_fr = "Sans lui, personne ne pourrait se connecter."
+words_fr = "connexion session ouvrir"
+
+[beonux-greetd]
+name = "Sign-in service"
+kind = "desktop"
+language = "Rust"
+what = "Checks the password, and lets you replace one that has expired."
+why = "A new account chooses its own password at the first sign-in."
+words = "login password expired account"
+name_fr = "Service de connexion"
+what_fr = "Vérifie le mot de passe et permet d’en remplacer un qui a expiré."
+why_fr = "Un nouveau compte choisit son propre mot de passe à la première connexion."
+words_fr = "connexion mot passe expiré compte"
+
+[dux-greeter]
+name = "Sign-in screen"
+kind = "desktop"
+language = "QML and Go"
+what = "The screen on which you choose your account and type the password."
+why = "It looks like the desktop behind it."
+words = "login sign in password account"
+name_fr = "Écran de connexion"
+what_fr = "L’écran où vous choisissez votre compte et tapez le mot de passe."
+why_fr = "Il ressemble au bureau qui se trouve derrière."
+words_fr = "connexion mot passe compte"
+
+[xdg-desktop-portal]
+kind = "desktop"
+what = "Lets an app ask for a file, the camera or the screen, and lets you say no."
+why = "An app gets only what you hand to it."
+words = "permission sandbox portal privacy file dialog"
+what_fr = "Permet à une app de demander un fichier, la caméra ou l’écran, et à vous de refuser."
+why_fr = "Une app ne reçoit que ce que vous lui donnez."
+words_fr = "autorisation permission vie privée fichier"
+
+[xdg-desktop-portal-gtk]
+kind = "desktop"
+what = "Draws the windows in which you choose a file or a printer."
+why = "Every app shows the same window for it."
+words = "file dialog open save print"
+what_fr = "Dessine les fenêtres où l’on choisit un fichier ou une imprimante."
+why_fr = "Toutes les apps montrent la même fenêtre."
+words_fr = "fichier ouvrir enregistrer imprimer"
+
+[xdg-desktop-portal-wlr]
+kind = "desktop"
+what = "Shares your screen or one window in a call."
+why = "Screen sharing would not work without it."
+words = "screen sharing call meeting record"
+what_fr = "Partage votre écran ou une fenêtre pendant un appel."
+why_fr = "Sans lui, le partage d’écran ne fonctionnerait pas."
+words_fr = "partage écran appel réunion visio"
+
+[wl-clipboard]
+kind = "tool"
+what = "Copies and pastes from the terminal."
+why = "Beonux AI and scripts put text on the clipboard with it."
+words = "copy paste clipboard"
+what_fr = "Copie et colle depuis le terminal."
+why_fr = "Beonux AI et les scripts s’en servent pour le presse-papiers."
+words_fr = "copier coller presse-papiers"
+
+[polkit]
+kind = "system"
+what = "Asks for your password before something changes the whole computer."
+why = "No app can change the system behind your back."
+words = "permission administrator password authorisation"
+what_fr = "Demande votre mot de passe avant tout changement qui touche l’ordinateur entier."
+why_fr = "Une app ne peut pas modifier le système à votre insu."
+words_fr = "autorisation administrateur mot passe"
+
+[gnome-keyring]
+kind = "system"
+what = "Keeps the passwords that apps save, locked with your own."
+why = "Browsers and mail apps need a safe place for passwords."
+words = "password store secrets keyring"
+what_fr = "Garde les mots de passe des apps, protégés par le vôtre."
+why_fr = "Navigateurs et messageries ont besoin d’un endroit sûr."
+words_fr = "mot passe trousseau secrets"
+
+# ---- Apps of others ----
+
+[nautilus]
+name = "Files"
+kind = "app"
+what = "Shows your files and folders."
+why = "Copying, moving and opening files is daily work."
+words = "file manager folder explorer finder"
+name_fr = "Fichiers"
+what_fr = "Affiche vos fichiers et vos dossiers."
+why_fr = "Copier, déplacer et ouvrir des fichiers, c’est le quotidien."
+words_fr = "gestionnaire fichiers dossier explorateur finder"
+
+[gnome-disk-utility]
+name = "Disks"
+kind = "app"
+what = "Shows, formats and checks disks and sticks."
+why = "A new stick can be made ready without a command."
+words = "disk usb stick drive format partition"
+name_fr = "Disques"
+what_fr = "Affiche, formate et vérifie les disques et les clés USB."
+why_fr = "Une nouvelle clé se prépare sans commande."
+words_fr = "disque clé usb formater partition"
+
+[bazaar]
+kind = "app"
+what = "The shop for apps from Flathub."
+why = "New apps come with one click."
+words = "app store install software flathub"
+what_fr = "La boutique des apps de Flathub."
+why_fr = "Une nouvelle app s’installe d’un clic."
+words_fr = "boutique apps installer logiciel flathub"
+
+[flatpak]
+kind = "system"
+what = "Installs apps from Flathub and keeps each in its own space."
+why = "An app is added or removed without touching the system."
+words = "app install sandbox flathub"
+what_fr = "Installe les apps de Flathub et garde chacune dans son espace."
+why_fr = "Une app s’ajoute ou se retire sans toucher au système."
+words_fr = "app installer flathub isolement"
+
+[alacritty]
+kind = "app"
+language = "Rust"
+what = "Another terminal, fast and plain."
+why = "Some people know it and want it at hand."
+words = "terminal console command line"
+what_fr = "Un autre terminal, rapide et sans fioritures."
+why_fr = "Certains le connaissent et veulent l’avoir sous la main."
+words_fr = "terminal console commande"
+
+[neovim]
+kind = "app"
+what = "Edits text in the terminal, with the keys of Vim."
+why = "People who write programs expect it."
+words = "editor vim text code"
+what_fr = "Modifie du texte dans le terminal, avec les touches de Vim."
+why_fr = "Les personnes qui programment s’attendent à le trouver."
+words_fr = "éditeur vim texte code"
+
+[nano]
+kind = "tool"
+what = "Edits a text in the terminal without anything to learn first."
+why = "The simple editor when the desktop does not start."
+words = "editor text"
+what_fr = "Modifie un texte dans le terminal, sans rien à apprendre."
+why_fr = "L’éditeur simple, même quand le bureau ne démarre pas."
+words_fr = "éditeur texte"
+
+[yazi]
+kind = "tool"
+language = "Rust"
+what = "Shows files and folders in the terminal."
+why = "Quick to use with the keyboard alone."
+words = "file manager terminal folder"
+what_fr = "Affiche fichiers et dossiers dans le terminal."
+why_fr = "Il se pilote vite, au clavier seul."
+words_fr = "gestionnaire fichiers terminal dossier"
+
+# ---- Pictures, sound and film ----
+
+[libheif]
+kind = "library"
+what = "Opens the photos that phones take."
+why = "Preview shows HEIC and AVIF pictures with it."
+words = "photo iphone heic avif picture"
+what_fr = "Ouvre les photos prises par les téléphones."
+why_fr = "Aperçu s’en sert pour les images HEIC et AVIF."
+words_fr = "photo iphone heic avif image"
+
+[poppler-glib]
+kind = "library"
+what = "Draws the pages of a PDF file."
+why = "Preview shows PDF files with it."
+words = "pdf document page"
+what_fr = "Dessine les pages d’un fichier PDF."
+why_fr = "Aperçu s’en sert pour les fichiers PDF."
+words_fr = "pdf document page"
+
+[gstreamer]
+kind = "library"
+what = "Leads sound and pictures from a file to the speakers and the screen."
+why = "Audio Player and Video Player are built on it."
+words = "media audio video codec"
+what_fr = "Conduit le son et l’image d’un fichier jusqu’aux haut-parleurs et à l’écran."
+why_fr = "Lecteur audio et Lecteur vidéo reposent dessus."
+words_fr = "média audio vidéo codec"
+
+[gst-plugins-base]
+kind = "library"
+what = "The basic parts for playing sound and film."
+why = "Audio Player and Video Player need them."
+words = "media audio video codec"
+what_fr = "Les éléments de base pour lire le son et les films."
+why_fr = "Lecteur audio et Lecteur vidéo en ont besoin."
+words_fr = "média audio vidéo codec"
+
+[gst-plugins-good]
+kind = "library"
+what = "Reads the common files for sound and film."
+why = "Audio Player and Video Player need them."
+words = "media mp4 mkv flac codec"
+what_fr = "Lit les fichiers courants de son et de film."
+why_fr = "Lecteur audio et Lecteur vidéo en ont besoin."
+words_fr = "média mp4 mkv flac codec"
+
+[gst-libav]
+kind = "library"
+what = "Reads the formats for sound and film that GStreamer does not know itself."
+why = "More of your files play."
+words = "media ffmpeg codec h264 aac"
+what_fr = "Lit les formats que GStreamer ne connaît pas lui-même."
+why_fr = "Davantage de vos fichiers se lisent."
+words_fr = "média ffmpeg codec h264 aac"
+
+[gst-plugin-va]
+kind = "library"
+what = "Lets the graphics chip do the work of a film."
+why = "A film uses less power and the computer stays cool."
+words = "video hardware graphics battery"
+what_fr = "Confie la lecture d’un film à la puce graphique."
+why_fr = "Un film consomme moins et l’ordinateur chauffe moins."
+words_fr = "vidéo matériel graphique batterie"
+
+[gst-plugin-dav1d]
+kind = "library"
+language = "Rust"
+what = "Reads AV1, the format of many films on the web."
+why = "Such a film also plays where the graphics chip does not know it."
+words = "video av1 codec"
+what_fr = "Lit l’AV1, le format de nombreux films sur le web."
+why_fr = "Ces films se lisent même quand la puce graphique ne connaît pas ce format."
+words_fr = "vidéo av1 codec"
+
+[pipewire]
+kind = "system"
+what = "Brings sound to the speakers, and the picture of the camera to apps."
+why = "Nothing would be heard without it."
+words = "sound audio speaker microphone camera"
+what_fr = "Apporte le son aux haut-parleurs et l’image de la caméra aux apps."
+why_fr = "Sans lui, on n’entendrait rien."
+words_fr = "son audio haut-parleur micro caméra"
+
+[pipewire-pulse]
+kind = "system"
+what = "Plays the sound of apps that were made for PulseAudio."
+why = "Most apps still ask for it."
+words = "sound audio pulseaudio"
+what_fr = "Lit le son des apps conçues pour PulseAudio."
+why_fr = "La plupart des apps le demandent encore."
+words_fr = "son audio pulseaudio"
+
+[pipewire-alsa]
+kind = "system"
+what = "Plays the sound of older apps."
+why = "They speak only to ALSA."
+words = "sound audio alsa"
+what_fr = "Lit le son des apps plus anciennes."
+why_fr = "Elles ne parlent qu’à ALSA."
+words_fr = "son audio alsa"
+
+[pipewire-jack]
+kind = "system"
+what = "Plays the sound of programs for making music."
+why = "They speak only to JACK."
+words = "sound audio jack studio recording"
+what_fr = "Lit le son des logiciels de création musicale."
+why_fr = "Ils ne parlent qu’à JACK."
+words_fr = "son audio jack studio enregistrement"
+
+[wireplumber]
+kind = "system"
+what = "Chooses the right speaker and microphone."
+why = "Sound moves to the headphones when you plug them in."
+words = "sound headphones speaker microphone"
+what_fr = "Choisit le bon haut-parleur et le bon micro."
+why_fr = "Le son passe au casque dès que vous le branchez."
+words_fr = "son casque haut-parleur micro"
+
+# ---- Printing ----
+
+[cups]
+kind = "system"
+what = "Prints on paper and into PDF files."
+why = "Every app prints through it."
+words = "printer print paper pdf"
+what_fr = "Imprime sur papier et en PDF."
+why_fr = "Toutes les apps impriment par lui."
+words_fr = "imprimante imprimer papier pdf"
+
+[ipp-usb]
+kind = "system"
+language = "Go"
+what = "Finds a printer on a USB cable."
+why = "Such a printer works without a driver of its maker."
+words = "printer usb driver scanner"
+what_fr = "Trouve une imprimante branchée en USB."
+why_fr = "Elle fonctionne sans pilote du fabricant."
+words_fr = "imprimante usb pilote scanner"
+
+# ---- Signing in with a key or a finger ----
+
+[beonux-passkey]
+name = "Passkeys"
+kind = "system"
+language = "Rust"
+what = "Keeps passkeys on this computer, sealed by its security chip."
+why = "You sign in on websites without a password."
+words = "passkey webauthn fido sign in tpm"
+name_fr = "Clés d’accès"
+what_fr = "Garde vos clés d’accès sur cet ordinateur, scellées par sa puce de sécurité."
+why_fr = "Vous vous connectez aux sites sans mot de passe."
+words_fr = "passkey clé accès webauthn fido connexion tpm"
+
+[pam-u2f]
+kind = "system"
+what = "Signs you in with a security key."
+why = "It does nothing until you set a key up."
+words = "yubikey security key fido sign in"
+what_fr = "Vous connecte avec une clé de sécurité."
+why_fr = "Il ne fait rien tant que vous n’avez pas ajouté de clé."
+words_fr = "yubikey clé sécurité fido connexion"
+
+[libfido2]
+kind = "library"
+what = "Speaks to security keys."
+why = "Signing in with a key needs it."
+words = "yubikey security key fido"
+what_fr = "Communique avec les clés de sécurité."
+why_fr = "La connexion avec une clé en a besoin."
+words_fr = "yubikey clé sécurité fido"
+
+[libcbor]
+kind = "library"
+what = "Reads the messages of security keys."
+why = "libfido2 needs it."
+words = "security key fido"
+what_fr = "Lit les messages des clés de sécurité."
+why_fr = "libfido2 en a besoin."
+words_fr = "clé sécurité fido"
+
+[fprintd]
+kind = "system"
+what = "Checks a finger instead of a password."
+why = "It does nothing until you set a finger up."
+words = "fingerprint reader finger sign in"
+what_fr = "Vérifie un doigt au lieu d’un mot de passe."
+why_fr = "Il ne fait rien tant que vous n’avez pas ajouté de doigt."
+words_fr = "empreinte doigt lecteur connexion"
+
+[libfprint]
+kind = "driver"
+what = "Speaks to fingerprint readers."
+why = "Signing in with a finger needs it."
+words = "fingerprint reader finger"
+what_fr = "Communique avec les lecteurs d’empreintes."
+why_fr = "La connexion avec un doigt en a besoin."
+words_fr = "empreinte doigt lecteur"
+
+[libgusb]
+kind = "library"
+what = "Speaks to devices on USB."
+why = "libfprint needs it."
+words = "usb"
+what_fr = "Communique avec les appareils USB."
+why_fr = "libfprint en a besoin."
+words_fr = "usb"
+
+# ---- Network ----
+
+[iwd]
+kind = "system"
+what = "Connects to Wi-Fi."
+why = "Small and quick, and made for this one job."
+words = "wifi wireless network internet"
+what_fr = "Se connecte au Wi-Fi."
+why_fr = "Petit, rapide, et conçu pour cette seule tâche."
+words_fr = "wifi sans-fil réseau internet"
+
+[wireless-regdb]
+kind = "system"
+what = "Knows which Wi-Fi channels each country allows."
+why = "Wi-Fi uses the channels that your country allows, and no others."
+words = "wifi country channel"
+what_fr = "Connaît les canaux Wi-Fi autorisés dans chaque pays."
+why_fr = "Le Wi-Fi utilise les canaux permis dans votre pays, et pas les autres."
+words_fr = "wifi pays canal"
+
+[bluez]
+kind = "system"
+what = "Connects headphones, mice and keyboards by Bluetooth."
+why = "Bluetooth would not work without it."
+words = "bluetooth headphones mouse keyboard"
+what_fr = "Connecte casques, souris et claviers en Bluetooth."
+why_fr = "Sans lui, pas de Bluetooth."
+words_fr = "bluetooth casque souris clavier"
+
+[bluez-utils]
+kind = "tool"
+what = "Bluetooth from the terminal, and the buttons on headphones."
+why = "The buttons on your headphones pause and skip the music."
+words = "bluetooth headphones buttons"
+what_fr = "Le Bluetooth depuis le terminal, et les boutons des casques."
+why_fr = "Les boutons de votre casque mettent la musique en pause ou passent au morceau suivant."
+words_fr = "bluetooth casque boutons"
+
+[nftables]
+kind = "system"
+what = "The firewall: it decides who may reach this computer over the network."
+why = "Another computer connects only if you allow it."
+words = "firewall network security port"
+what_fr = "Le pare-feu : il décide qui peut joindre cet ordinateur par le réseau."
+why_fr = "Un autre ordinateur ne se connecte que si vous l’autorisez."
+words_fr = "pare-feu parefeu réseau sécurité port"
+
+[systemd-resolvconf]
+kind = "system"
+what = "Tells the system which server looks up the names of websites."
+why = "A VPN can set its own name server."
+words = "dns name server network"
+what_fr = "Indique au système quel serveur traduit les noms des sites."
+why_fr = "Un VPN peut choisir son propre serveur de noms."
+words_fr = "dns nom serveur réseau"
+
+[ca-certificates]
+kind = "system"
+what = "The list of who may vouch for a website."
+why = "Without it no secure page would open."
+words = "certificate https tls security"
+what_fr = "La liste de ceux qui peuvent se porter garants d’un site."
+why_fr = "Sans elle, aucune page sécurisée ne s’ouvrirait."
+words_fr = "certificat https tls sécurité"
+
+[openssh]
+kind = "tool"
+what = "Connects to another computer from the terminal."
+why = "Other computers cannot connect to yours: that part is off."
+words = "ssh remote server login"
+what_fr = "Se connecte à un autre ordinateur depuis le terminal."
+why_fr = "L’inverse est coupé : les autres ne peuvent pas se connecter au vôtre."
+words_fr = "ssh distance serveur connexion"
+
+[ntpd-rs]
+kind = "system"
+language = "Rust"
+what = "Sets the clock over the network, with signed answers."
+why = "Secure pages and updates need the right time."
+words = "time clock network ntp"
+what_fr = "Règle l’heure par le réseau, avec des réponses signées."
+why_fr = "Pages sécurisées et mises à jour ont besoin de l’heure juste."
+words_fr = "heure horloge réseau ntp"
+
+# ---- Security, start and update ----
+
+[beonux-ctl]
+name = "beonux"
+kind = "tool"
+language = "Rust"
+what = "Says how this computer stands, and starts an update."
+why = "One command for everything about the system itself."
+words = "status health doctor update"
+name_fr = "beonux"
+what_fr = "Dit comment va cet ordinateur et lance une mise à jour."
+why_fr = "Une seule commande pour tout ce qui touche au système."
+words_fr = "état santé diagnostic mise jour"
+
+[beonux-system-tools]
+name = "Update and Recovery"
+kind = "system"
+language = "Rust and shell"
+what = "Updates Beonux, goes back to the version before, and helps when it does not start."
+why = "If an update goes wrong, you go back."
+words = "update upgrade rollback recovery repair"
+name_fr = "Mise à jour et dépannage"
+what_fr = "Met Beonux à jour, revient à la version précédente et aide quand il ne démarre pas."
+why_fr = "Si une mise à jour ne va pas, vous revenez en arrière."
+words_fr = "mise jour version retour dépannage réparer"
+
+[beonux-install]
+name = "Install Beonux"
+kind = "system"
+language = "Rust"
+what = "Puts Beonux on the disk and encrypts it."
+why = "You try Beonux from a stick first, and install it when you like it."
+words = "install disk encryption setup"
+name_fr = "Installer Beonux"
+what_fr = "Place Beonux sur le disque et le chiffre."
+why_fr = "Vous essayez d’abord Beonux depuis une clé, et vous l’installez s’il vous plaît."
+words_fr = "installer disque chiffrement"
+
+[apparmor]
+kind = "system"
+what = "Limits what a program may do, even when it is attacked."
+why = "One faulty program does not open the whole computer."
+words = "security sandbox protection"
+what_fr = "Limite ce qu’un programme peut faire, même quand il est attaqué."
+why_fr = "Un programme défaillant n’ouvre pas tout l’ordinateur."
+words_fr = "sécurité protection isolement"
+
+[sudo-rs]
+kind = "system"
+language = "Rust"
+what = "Runs one command as administrator, after your password."
+why = "It is written in Rust, which rules out many memory faults."
+words = "sudo administrator root password"
+what_fr = "Exécute une commande en administrateur, après votre mot de passe."
+why_fr = "Il est écrit en Rust, un langage qui évite de nombreuses erreurs de mémoire."
+words_fr = "sudo administrateur root mot passe"
+
+[tpm2-tss]
+kind = "library"
+what = "Speaks to the security chip."
+why = "Passkeys and the key of the disk can be sealed there."
+words = "tpm security chip encryption"
+what_fr = "Communique avec la puce de sécurité."
+why_fr = "Elle peut sceller les clés d’accès et la clé du disque."
+words_fr = "tpm puce sécurité chiffrement"
+
+[sbctl]
+kind = "tool"
+language = "Go"
+what = "Shows whether Secure Boot is on."
+why = "The command beonux doctor uses it."
+words = "secure boot firmware uefi"
+what_fr = "Indique si Secure Boot est actif."
+why_fr = "La commande beonux doctor s’en sert."
+words_fr = "secure boot firmware uefi"
+
+[cryptsetup]
+kind = "system"
+what = "Encrypts the disk."
+why = "A thief gets the computer and not your files."
+words = "encryption luks disk password"
+what_fr = "Chiffre le disque."
+why_fr = "Un voleur emporte l’ordinateur, pas vos fichiers."
+words_fr = "chiffrement luks disque mot passe"
+
+[btrfs-progs]
+kind = "system"
+what = "Looks after the disk on which your files lie."
+why = "The installer and Recovery need it."
+words = "disk file system btrfs repair"
+what_fr = "Prend soin du disque où se trouvent vos fichiers."
+why_fr = "L’installation et le dépannage en ont besoin."
+words_fr = "disque système fichiers btrfs réparer"
+
+[dosfstools]
+kind = "tool"
+what = "Formats and checks FAT disks and sticks."
+why = "Such a stick works almost everywhere: computers, cameras, televisions."
+words = "usb stick format fat fat32"
+what_fr = "Formate et vérifie les disques et clés en FAT."
+why_fr = "Ces clés se lisent presque partout : ordinateurs, appareils photo, téléviseurs."
+words_fr = "clé usb formater fat fat32"
+
+[exfatprogs]
+kind = "tool"
+what = "Formats and checks exFAT sticks and cards."
+why = "Large files fit, and Windows and Mac read it."
+words = "usb stick sd card format exfat"
+what_fr = "Formate et vérifie les clés et cartes en exFAT."
+why_fr = "Les gros fichiers y tiennent, et Windows comme macOS les lisent."
+words_fr = "clé usb carte sd formater exfat"
+
+[zstd]
+name = "zstd"
+kind = "library"
+what = "Packs files small, and quickly."
+why = "The system and its updates are packed with it."
+words = "compression zst archive"
+name_fr = "zstd"
+what_fr = "Réduit la taille des fichiers, et vite."
+why_fr = "Le système et ses mises à jour sont compressés avec lui."
+words_fr = "compression zst archive"
+
+# ---- The base ----
+
+[base]
+kind = "system"
+what = "The small set of packages that every Arch system starts from."
+why = "Everything else stands on it."
+words = "arch linux base"
+what_fr = "Le petit ensemble de paquets par lequel commence tout système Arch."
+why_fr = "Tout le reste s’appuie dessus."
+words_fr = "arch linux base"
+
+[systemd]
+kind = "system"
+what = "Starts the computer and looks after everything that runs in the background."
+why = "Everything else stands on it."
+words = "start boot service background log"
+what_fr = "Démarre l’ordinateur et surveille ce qui tourne en arrière-plan."
+why_fr = "Tout le reste s’appuie dessus."
+words_fr = "démarrage service arrière-plan journal"
+
+[linux-cachyos]
+name = "Linux (CachyOS)"
+kind = "system"
+what = "The kernel, the part between the programs and the machine."
+why = "This build is made for recent processors."
+words = "kernel linux cachyos"
+name_fr = "Linux (CachyOS)"
+what_fr = "Le noyau : il fait le lien entre les programmes et la machine."
+why_fr = "Cette version est faite pour les processeurs récents."
+words_fr = "noyau linux cachyos"
+
+[linux-cachyos-nvidia-open]
+name = "NVIDIA modules for Linux"
+kind = "driver"
+what = "Lets the kernel use recent NVIDIA graphics cards."
+why = "Only in the image for NVIDIA cards."
+words = "nvidia graphics card geforce"
+name_fr = "Modules NVIDIA pour Linux"
+what_fr = "Permet au noyau d’utiliser les cartes graphiques NVIDIA récentes."
+why_fr = "Seulement dans l’image pour les cartes NVIDIA."
+words_fr = "nvidia carte graphique geforce"
+
+[linux-asahi]
+name = "Linux (Asahi)"
+kind = "system"
+what = "The kernel for Macs with an M chip."
+why = "Only in the image for these Macs."
+words = "kernel mac apple silicon m1 m2"
+name_fr = "Linux (Asahi)"
+what_fr = "Le noyau pour les Mac à puce M."
+why_fr = "Seulement dans l’image pour ces Mac."
+words_fr = "noyau mac apple silicon m1 m2"
+
+[zram-generator]
+kind = "system"
+language = "Rust"
+what = "Packs memory that is seldom used, in place of writing it to the disk."
+why = "More apps stay open at the same time."
+words = "memory ram swap"
+what_fr = "Compresse la mémoire peu utilisée au lieu de l’écrire sur le disque."
+why_fr = "Davantage d’apps restent ouvertes en même temps."
+words_fr = "mémoire ram échange"
+
+[power-profiles-daemon]
+kind = "system"
+what = "Switches between saving power and working at full speed."
+why = "The battery lasts longer when you ask for it."
+words = "battery power saving performance"
+what_fr = "Passe de l’économie d’énergie à la pleine vitesse."
+why_fr = "La batterie dure plus longtemps quand vous le demandez."
+words_fr = "batterie énergie économie performance"
+
+[bolt]
+kind = "system"
+what = "Lets you allow a Thunderbolt device."
+why = "A strange dock cannot read the memory of the computer."
+words = "thunderbolt dock usb4"
+what_fr = "Vous laisse autoriser un appareil Thunderbolt."
+why_fr = "Une station inconnue ne peut pas lire la mémoire de l’ordinateur."
+words_fr = "thunderbolt station usb4"
+
+[bash]
+kind = "tool"
+what = "The usual command line of Linux."
+why = "Scripts ask for it."
+words = "shell command line script"
+what_fr = "La ligne de commande habituelle de Linux."
+why_fr = "Les scripts la demandent."
+words_fr = "shell commande script"
+
+[uutils-coreutils]
+kind = "tool"
+language = "Rust"
+what = "The basic commands, such as ls, cp and rm."
+why = "They are written in Rust, which rules out many memory faults."
+words = "commands ls cp mv rm cat"
+what_fr = "Les commandes de base, comme ls, cp et rm."
+why_fr = "Elles sont écrites en Rust, un langage qui évite de nombreuses erreurs de mémoire."
+words_fr = "commandes ls cp mv rm cat"
+
+[beonux-coreutils]
+name = "Names of the basic commands"
+kind = "tool"
+what = "Gives the basic commands their usual names."
+why = "ls stays ls."
+words = "commands ls cp mv rm cat"
+name_fr = "Noms des commandes de base"
+what_fr = "Donne aux commandes de base leurs noms habituels."
+why_fr = "ls reste ls."
+words_fr = "commandes ls cp mv rm cat"
+
+# ---- Graphics and firmware ----
+
+[mesa]
+kind = "driver"
+what = "Draws with the graphics chip."
+why = "The desktop, films and games need it."
+words = "graphics gpu opengl driver"
+what_fr = "Dessine avec la puce graphique."
+why_fr = "Le bureau, les films et les jeux en ont besoin."
+words_fr = "graphique gpu opengl pilote"
+
+[vulkan-radeon]
+kind = "driver"
+what = "Vulkan for AMD graphics chips."
+why = "Games and the offline assistant run faster."
+words = "graphics amd radeon vulkan games"
+what_fr = "Vulkan pour les puces graphiques AMD."
+why_fr = "Les jeux et l’assistant hors ligne vont plus vite."
+words_fr = "graphique amd radeon vulkan jeux"
+
+[vulkan-intel]
+kind = "driver"
+what = "Vulkan for Intel graphics chips."
+why = "Games and the offline assistant run faster."
+words = "graphics intel vulkan games"
+what_fr = "Vulkan pour les puces graphiques Intel."
+why_fr = "Les jeux et l’assistant hors ligne vont plus vite."
+words_fr = "graphique intel vulkan jeux"
+
+[vulkan-asahi]
+kind = "driver"
+what = "Vulkan for the graphics of Macs with an M chip."
+why = "Only in the image for these Macs."
+words = "graphics mac apple silicon vulkan"
+what_fr = "Vulkan pour la partie graphique des Mac à puce M."
+why_fr = "Seulement dans l’image pour ces Mac."
+words_fr = "graphique mac apple silicon vulkan"
+
+[nvidia-utils]
+kind = "driver"
+what = "The graphics driver of NVIDIA."
+why = "Only in the image for NVIDIA cards."
+words = "nvidia graphics card geforce driver"
+what_fr = "Le pilote graphique de NVIDIA."
+why_fr = "Seulement dans l’image pour les cartes NVIDIA."
+words_fr = "nvidia carte graphique geforce pilote"
+
+[egl-wayland]
+kind = "driver"
+what = "Lets NVIDIA cards draw windows on Wayland."
+why = "Only in the image for NVIDIA cards."
+words = "nvidia wayland graphics"
+what_fr = "Permet aux cartes NVIDIA de dessiner des fenêtres sous Wayland."
+why_fr = "Seulement dans l’image pour les cartes NVIDIA."
+words_fr = "nvidia wayland graphique"
+
+[intel-media-driver]
+kind = "driver"
+what = "Lets Intel graphics chips play films."
+why = "A film uses less power and the computer stays cool."
+words = "video intel hardware film"
+what_fr = "Confie la lecture des films aux puces graphiques Intel."
+why_fr = "Un film consomme moins et l’ordinateur chauffe moins."
+words_fr = "vidéo intel matériel film"
+
+[linux-firmware-amd]
+kind = "firmware"
+what = "Firmware for AMD devices other than graphics."
+why = "These devices do not work without it."
+words = "firmware amd driver"
+what_fr = "Micrologiciel pour les appareils AMD autres que graphiques."
+why_fr = "Ces appareils ne fonctionnent pas sans lui."
+words_fr = "micrologiciel firmware amd pilote"
+
+[linux-firmware-amdgpu]
+kind = "firmware"
+what = "Firmware for AMD graphics chips."
+why = "The screen stays dark or slow without it."
+words = "firmware amd radeon graphics"
+what_fr = "Micrologiciel pour les puces graphiques AMD."
+why_fr = "Sans lui, l’écran reste noir ou lent."
+words_fr = "micrologiciel firmware amd radeon graphique"
+
+[linux-firmware-atheros]
+kind = "firmware"
+what = "Firmware for Wi-Fi and Bluetooth of Qualcomm."
+why = "Wi-Fi in many laptops does not work without it."
+words = "firmware wifi bluetooth qualcomm atheros"
+what_fr = "Micrologiciel pour le Wi-Fi et le Bluetooth de Qualcomm."
+why_fr = "Le Wi-Fi de nombreux portables ne fonctionne pas sans lui."
+words_fr = "micrologiciel firmware wifi bluetooth qualcomm atheros"
+
+[linux-firmware-broadcom]
+kind = "firmware"
+what = "Firmware for Wi-Fi and Bluetooth of Broadcom."
+why = "Wi-Fi in some laptops does not work without it."
+words = "firmware wifi bluetooth broadcom"
+what_fr = "Micrologiciel pour le Wi-Fi et le Bluetooth de Broadcom."
+why_fr = "Le Wi-Fi de certains portables ne fonctionne pas sans lui."
+words_fr = "micrologiciel firmware wifi bluetooth broadcom"
+
+[linux-firmware-cirrus]
+kind = "firmware"
+what = "Firmware for sound chips of Cirrus Logic."
+why = "The speakers of some laptops are silent without it."
+words = "firmware sound speaker cirrus"
+what_fr = "Micrologiciel pour les puces audio de Cirrus Logic."
+why_fr = "Sans lui, les haut-parleurs de certains portables restent muets."
+words_fr = "micrologiciel firmware son haut-parleur cirrus"
+
+[linux-firmware-intel]
+kind = "firmware"
+what = "Firmware for Intel graphics, Wi-Fi and Bluetooth."
+why = "Wi-Fi in most Intel laptops does not work without it."
+words = "firmware intel wifi bluetooth graphics"
+what_fr = "Micrologiciel pour la partie graphique, le Wi-Fi et le Bluetooth d’Intel."
+why_fr = "Le Wi-Fi de la plupart des portables Intel ne fonctionne pas sans lui."
+words_fr = "micrologiciel firmware intel wifi bluetooth graphique"
+
+[linux-firmware-mediatek]
+kind = "firmware"
+what = "Firmware for Wi-Fi and Bluetooth of MediaTek."
+why = "Wi-Fi in many new computers does not work without it."
+words = "firmware wifi bluetooth mediatek"
+what_fr = "Micrologiciel pour le Wi-Fi et le Bluetooth de MediaTek."
+why_fr = "Le Wi-Fi de nombreux ordinateurs récents ne fonctionne pas sans lui."
+words_fr = "micrologiciel firmware wifi bluetooth mediatek"
+
+[linux-firmware-nvidia]
+kind = "firmware"
+what = "Firmware for NVIDIA graphics cards."
+why = "Only in the image for NVIDIA cards."
+words = "firmware nvidia graphics"
+what_fr = "Micrologiciel pour les cartes graphiques NVIDIA."
+why_fr = "Seulement dans l’image pour les cartes NVIDIA."
+words_fr = "micrologiciel firmware nvidia graphique"
+
+[linux-firmware-realtek]
+kind = "firmware"
+what = "Firmware for network, Wi-Fi and Bluetooth of Realtek."
+why = "The network cable of many computers does not work without it."
+words = "firmware wifi network cable realtek"
+what_fr = "Micrologiciel pour le réseau, le Wi-Fi et le Bluetooth de Realtek."
+why_fr = "Le câble réseau de nombreux ordinateurs ne fonctionne pas sans lui."
+words_fr = "micrologiciel firmware wifi réseau câble realtek"
+
+[linux-firmware-whence]
+kind = "firmware"
+what = "Says where each file of firmware is from, and its licence."
+why = "The licences ask for it."
+words = "firmware licence"
+what_fr = "Indique d’où vient chaque micrologiciel, et sous quelle licence."
+why_fr = "Les licences l’exigent."
+words_fr = "micrologiciel firmware licence"
+
+[sof-firmware]
+kind = "firmware"
+what = "Firmware for the sound of recent Intel laptops."
+why = "Speakers and microphone do not work without it."
+words = "firmware sound speaker microphone intel"
+what_fr = "Micrologiciel pour le son des portables Intel récents."
+why_fr = "Haut-parleurs et micro ne fonctionnent pas sans lui."
+words_fr = "micrologiciel firmware son haut-parleur micro intel"
+
+[amd-ucode]
+kind = "firmware"
+what = "Repairs for AMD processors, loaded at each start."
+why = "It closes security faults of the processor."
+words = "microcode amd processor cpu security"
+what_fr = "Correctifs pour les processeurs AMD, chargés à chaque démarrage."
+why_fr = "Ils ferment des failles de sécurité du processeur."
+words_fr = "microcode amd processeur sécurité"
+
+[intel-ucode]
+kind = "firmware"
+what = "Repairs for Intel processors, loaded at each start."
+why = "It closes security faults of the processor."
+words = "microcode intel processor cpu security"
+what_fr = "Correctifs pour les processeurs Intel, chargés à chaque démarrage."
+why_fr = "Ils ferment des failles de sécurité du processeur."
+words_fr = "microcode intel processeur sécurité"
+
+# ---- The assistant ----
+
+[beonux-ai]
+name = "Beonux AI"
+kind = "app"
+language = "Python"
+what = "The assistant that works without the internet. It is off until you turn it on."
+why = "Your questions stay on your computer."
+words = "assistant ai chat question offline"
+name_fr = "Beonux AI"
+what_fr = "L’assistant qui fonctionne sans internet. Il est coupé tant que vous ne l’activez pas."
+why_fr = "Vos questions restent sur votre ordinateur."
+words_fr = "assistant ia question hors-ligne"
+
+[llama-cpp]
+name = "llama.cpp"
+kind = "system"
+what = "Runs a language model on this computer."
+why = "Beonux AI answers with it."
+words = "ai model language assistant"
+name_fr = "llama.cpp"
+what_fr = "Fait tourner un modèle de langage sur cet ordinateur."
+why_fr = "Beonux AI répond grâce à lui."
+words_fr = "ia modèle langage assistant"
+
+# ---- For people who write programs ----
+
+[beonux-dotfiles]
+name = "Beonux dotfiles"
+kind = "tool"
+what = "Gives the terminal its colours, short commands and keys in a new account."
+why = "The terminal is pleasant from the first line."
+words = "terminal colours aliases dot"
+name_fr = "Beonux dotfiles"
+what_fr = "Donne au terminal d’un nouveau compte ses couleurs, ses raccourcis et ses commandes courtes."
+why_fr = "Le terminal est agréable dès la première ligne."
+words_fr = "terminal couleurs alias raccourcis"
+
+[chezmoi]
+kind = "tool"
+language = "Go"
+what = "Carries your settings from one computer to another."
+why = "The dotfiles are built with it."
+words = "dotfiles settings sync"
+what_fr = "Emporte vos réglages d’un ordinateur à l’autre."
+why_fr = "Les dotfiles reposent dessus."
+words_fr = "réglages synchroniser"
+
+[mise]
+kind = "tool"
+language = "Rust"
+what = "Fetches the languages and tools that a project asks for."
+why = "Each project gets its own version, without touching the system."
+words = "developer python node version manager"
+what_fr = "Récupère les langages et les outils qu’un projet demande."
+why_fr = "Chaque projet a sa propre version, sans toucher au système."
+words_fr = "développeur python node versions"
+
+[git]
+kind = "tool"
+what = "Keeps every version of a project."
+why = "Nearly all programs are written with it."
+words = "version control github source code"
+what_fr = "Garde chaque version d’un projet."
+why_fr = "Presque tous les programmes s’écrivent avec lui."
+words_fr = "versions github code source"
+
+[podman]
+kind = "tool"
+language = "Go"
+what = "Runs programs in containers, without rights over the system."
+why = "Developers test and run servers in them."
+words = "container docker"
+what_fr = "Exécute des programmes dans des conteneurs, sans droits sur le système."
+why_fr = "On y teste et on y fait tourner des serveurs."
+words_fr = "conteneur docker"
+
+[distrobox]
+kind = "tool"
+what = "Opens another Linux inside the terminal."
+why = "A tool that Beonux does not have can be installed there."
+words = "container ubuntu fedora linux"
+what_fr = "Ouvre un autre Linux dans le terminal."
+why_fr = "Un outil absent de Beonux peut s’y installer."
+words_fr = "conteneur ubuntu fedora linux"
+
+[fuse2]
+kind = "library"
+what = "Lets an AppImage start."
+why = "Older AppImages ask for this version."
+words = "appimage portable app"
+what_fr = "Permet à une AppImage de démarrer."
+why_fr = "Les AppImages plus anciennes demandent cette version."
+words_fr = "appimage app portable"
+
+[fuse3]
+kind = "library"
+what = "Shows the inside of a file or a server as a folder."
+why = "Files, Flatpak and AppImages need it."
+words = "appimage folder mount"
+what_fr = "Montre le contenu d’un fichier ou d’un serveur comme un dossier."
+why_fr = "Fichiers, Flatpak et les AppImages en ont besoin."
+words_fr = "appimage dossier monter"
+
+[tmux]
+kind = "tool"
+what = "Keeps programs in the terminal running when its window closes."
+why = "Agents and long jobs run in it."
+words = "terminal session multiplexer"
+what_fr = "Garde les programmes du terminal en marche quand sa fenêtre se ferme."
+why_fr = "Les agents et les longues tâches y tournent."
+words_fr = "terminal session"
+
+[zsh]
+kind = "tool"
+what = "The command line that Beonux opens."
+why = "It completes what you type and remembers it."
+words = "shell command line"
+what_fr = "La ligne de commande que Beonux ouvre."
+why_fr = "Elle complète ce que vous tapez et s’en souvient."
+words_fr = "shell commande"
+
+[fish]
+kind = "tool"
+language = "Rust"
+what = "A command line that suggests while you type."
+why = "Some people know it and want it at hand."
+words = "shell command line"
+what_fr = "Une ligne de commande qui propose pendant que vous tapez."
+why_fr = "Certains la connaissent et veulent l’avoir sous la main."
+words_fr = "shell commande"
+
+[starship]
+kind = "tool"
+language = "Rust"
+what = "The line in the terminal that says where you are."
+why = "It shows the folder and the state of a project at a glance."
+words = "prompt terminal"
+what_fr = "La ligne du terminal qui dit où vous êtes."
+why_fr = "Elle montre d’un coup d’œil le dossier et l’état d’un projet."
+words_fr = "invite terminal"
+
+[fzf]
+kind = "tool"
+language = "Go"
+what = "Finds a line in any list while you type."
+why = "It finds commands that you typed before."
+words = "search find fuzzy"
+what_fr = "Trouve une ligne dans n’importe quelle liste pendant que vous tapez."
+why_fr = "Il retrouve les commandes déjà tapées."
+words_fr = "chercher trouver"
+
+[zoxide]
+kind = "tool"
+language = "Rust"
+what = "Jumps to a folder you were in before."
+why = "A few letters are enough."
+words = "folder jump cd"
+what_fr = "Saute vers un dossier où vous êtes déjà allé."
+why_fr = "Quelques lettres suffisent."
+words_fr = "dossier aller cd"
+
+[eza]
+kind = "tool"
+language = "Rust"
+what = "Lists files with colours and symbols."
+why = "Easier to read than ls."
+words = "list files ls"
+what_fr = "Liste les fichiers avec couleurs et symboles."
+why_fr = "Plus facile à lire que ls."
+words_fr = "liste fichiers ls"
+
+[bat]
+kind = "tool"
+language = "Rust"
+what = "Shows a file with colours and line numbers."
+why = "Easier to read than cat."
+words = "show file cat code"
+what_fr = "Affiche un fichier avec couleurs et numéros de ligne."
+why_fr = "Plus facile à lire que cat."
+words_fr = "afficher fichier cat code"
+
+[ripgrep]
+kind = "tool"
+language = "Rust"
+what = "Searches the text in thousands of files at once."
+why = "The dotfiles, editors and agents search with it."
+words = "search grep text"
+what_fr = "Cherche un texte dans des milliers de fichiers à la fois."
+why_fr = "Les dotfiles, les éditeurs et les agents cherchent avec lui."
+words_fr = "chercher grep texte"
+
+[fd]
+kind = "tool"
+language = "Rust"
+what = "Finds files by their name."
+why = "Simpler than find."
+words = "search find file"
+what_fr = "Trouve des fichiers par leur nom."
+why_fr = "Plus simple que find."
+words_fr = "chercher trouver fichier"
+
+[jq]
+kind = "tool"
+what = "Reads and changes JSON files."
+why = "Scripts ask for it."
+words = "json data"
+what_fr = "Lit et modifie des fichiers JSON."
+why_fr = "Les scripts le demandent."
+words_fr = "json données"
+
+[bandwhich]
+kind = "tool"
+language = "Rust"
+what = "Shows which program uses the network."
+why = "You see who is talking, and to whom."
+words = "network traffic bandwidth"
+what_fr = "Montre quel programme utilise le réseau."
+why_fr = "Vous voyez qui communique, et avec qui."
+words_fr = "réseau trafic débit"
+
+[bottom]
+kind = "tool"
+language = "Rust"
+what = "Shows processor, memory and programs as graphs."
+why = "You see what makes the computer slow."
+words = "task manager top processes memory cpu"
+what_fr = "Montre processeur, mémoire et programmes en graphiques."
+why_fr = "Vous voyez ce qui ralentit l’ordinateur."
+words_fr = "gestionnaire tâches processus mémoire processeur"
+
+[dust]
+kind = "tool"
+language = "Rust"
+what = "Shows what takes the space on the disk."
+why = "You find the large folders at once."
+words = "disk space size du"
+what_fr = "Montre ce qui prend de la place sur le disque."
+why_fr = "Vous trouvez tout de suite les gros dossiers."
+words_fr = "disque espace place taille"
+
+[git-delta]
+kind = "tool"
+language = "Rust"
+what = "Shows the changes of a project side by side, in colour."
+why = "Changes are easier to read."
+words = "diff git changes"
+what_fr = "Montre les changements d’un projet côte à côte, en couleur."
+why_fr = "Les changements se lisent mieux."
+words_fr = "différences git changements"
+
+[gitui]
+kind = "tool"
+language = "Rust"
+what = "Git with menus, in the terminal."
+why = "You need not know the commands of Git."
+words = "git version control"
+what_fr = "Git avec des menus, dans le terminal."
+why_fr = "Pas besoin de connaître les commandes de Git."
+words_fr = "git versions"
+
+[hyperfine]
+kind = "tool"
+language = "Rust"
+what = "Measures how long a command takes."
+why = "Speed is measured, not guessed."
+words = "benchmark time speed"
+what_fr = "Mesure le temps que prend une commande."
+why_fr = "La vitesse se mesure, elle ne se devine pas."
+words_fr = "mesure temps vitesse"
+
+[sd]
+kind = "tool"
+language = "Rust"
+what = "Finds and replaces words in files."
+why = "Simpler than sed."
+words = "replace text sed"
+what_fr = "Trouve et remplace des mots dans des fichiers."
+why_fr = "Plus simple que sed."
+words_fr = "remplacer texte sed"
+
+[tealdeer]
+name = "tldr"
+kind = "tool"
+language = "Rust"
+what = "Explains a command with short examples."
+why = "Help without a long manual."
+words = "help manual examples tldr"
+name_fr = "tldr"
+what_fr = "Explique une commande par de courts exemples."
+why_fr = "De l’aide sans long manuel."
+words_fr = "aide manuel exemples tldr"
+
+[xh]
+kind = "tool"
+language = "Rust"
+what = "Asks a web address and shows the answer."
+why = "Simpler than curl."
+words = "http web request api curl"
+what_fr = "Interroge une adresse web et montre la réponse."
+why_fr = "Plus simple que curl."
+words_fr = "http web requête api curl"
