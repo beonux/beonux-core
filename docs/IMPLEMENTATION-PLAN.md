@@ -57,7 +57,7 @@ Image 0.0.1-dev.245 was tried by hand in a virtual computer on the GEEKOM A9, an
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P1.53 Calculator, Calendar, Clock | Partial | the three windows run in our image tests; the sum in the panel under the clock never loaded before tonight and is repaired | a day of use by a person |
-| P1.54 Security key | Partial | signing in with a key worked on image 245 in a virtual computer | the repair of the field that lost its letters, seen on an image; the owner's own key |
+| P1.54 Security key | Partial | signing in with a key made in software works on image 250, and the password still works once the key is pulled out | the owner's own key |
 | D205, D260 Dotfiles for everybody | Partial | the general part is in the image; a test signs a new account in with three shells | release 0.2.582, which the owner makes; 0.0.1 waits for it |
 | P0.2 First release | Partial | building, two signatures, the signed boot file and the check of a download are rehearsed | the tag, and the owner's signature |
 | P1.39 Real computers | Next | a guide for the MacBook Air is ready | 31 December: the MacBook Air, then the GEEKOM's own screen for the speed test (D253) |
@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 485: 275 Done, 141 Partial, 62 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 488: 275 Done, 142 Partial, 64 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1129,6 +1129,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F483 | Medium | Verification and Reliability | Thirteen of our repositories had no check for how complex a function is. There are 553 lines over a limit, 226 of them in beonux-makiniri | measured with rust-code-analysis on 2026-12-31, this repository 55. Each has a list that may only shrink, checked in CI, except beonux-typography; the functions on the lists are still too complex | Verified | Partial | P1.25 |
 | F484 | Medium | Product, DX and Observability | In Terminal, Control and + made the lines higher and the letters no wider, so it looked as if nothing happened | the keys of a person, pressed on the image of run 52873920039: 91 columns before and after. A letter is a whole number of pixels wide, 8 at 13 and at 14 points. One press goes on until the width changes, in 5c19439. Waits for the next image | Verified | Partial | P1.41 |
 | F485 | Medium | Verification and Reliability | The tests of beonux-mac stood still for 18 minutes on GitHub's Macs, on both kinds, and said nothing | run 52877279049; the same tests take a minute on the owner's Mac. The script says after six minutes where they wait (94c301f); the cause is not known | Verified | Open | P1.51 |
+| F486 | Medium | Product, DX and Observability | On the sign-in screen the button of the keyboard for a finger kept the focus, and what a person then typed on the real keyboard was lost | beonux-a9 on image 250, who tried the repair in the running machine; a test runs the step. Waits for the next image | Verified | Partial | P1.54 |
+| F487 | Low | Product, DX and Observability | On the sign-in screen the symbol for a security key says nothing while no key is plugged in. The lock screen says "Insert your security key…" | beonux-a9 on image 250 | Verified | Open | P1.54 |
+| F488 | Low | Product, DX and Observability | The row of words that opens once on the first window lies over the search field of System Settings until a person clicks | beonux-a9 on image 250 | Verified | Open | P1.36 |
 
 ## 7. The Plan
 
@@ -2778,7 +2781,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F485, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F488, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
