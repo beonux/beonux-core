@@ -55,9 +55,9 @@ Press **Install Beonux** in the welcome window, or open it from the launcher. In
 1. **Your password.** The one that you chose on the key.
 2. **A check of the key.** It takes a minute or two.
 3. **The disk.** You are asked if there are several, or if the only one is on a USB cable. Each has a number, its size, its name and what is on it. Two disks of the same kind are told apart by their serial number.
-4. **The keyboard.** Type its short name, such as `us`, `gb`, `fr` or `de`. Then type some letters to see whether they come out right.
+4. **The keyboard.** Type its short name, such as `us`, `gb`, `fr` or `de`. Then type some letters. If they came out right, press Return at the next question; if not, type `no` and choose again.
 5. **A passphrase, twice.** It opens the disk at every start. It needs at least 8 characters. Letters without accents, digits, spaces and signs all work, but not `^`, `` ` `` or `~`.
-6. **The last question.** It names the disk again. Nothing is written before you type `ERASE`, or `EFFACER` in French.
+6. **The last question.** It names the disk again. Nothing is written before you type `ERASE` in capital letters, or `EFFACER` in French. Any other answer stops the installation, and nothing has changed.
 7. **The writing.** It takes some minutes and cannot be stopped. Keep the window open, because the recovery key comes at the end.
 8. **The recovery key.** Write it on paper, then type it to show that you have it. Capital letters, spaces and dashes do not matter. You have five tries.
 
@@ -67,7 +67,7 @@ If you close the window too early, the writing goes on, but you never see the re
 
 ## The first start from the disk
 
-1. Type the passphrase of the disk.
+1. Type the passphrase of the disk. The computer checks it for some seconds. If it was wrong, wait until the field is back before you type again.
 2. Sign in with the password `beonux`, and choose a new one again. The one from the key did not go along.
 
 The disk has the system of the key, checked against its signed hash, and the settings of a new computer. Your files and settings from the key stay on the key. Only the language, the keyboard and, on a Mac, the Wi-Fi files go along. The part for your files is always encrypted.

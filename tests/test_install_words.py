@@ -99,6 +99,8 @@ class InstallWordsTests(unittest.TestCase):
             seen = b""
             while b"fermer cette" not in seen and select.select([ours], [], [], 20)[0]:
                 seen += os.read(ours, 4096)
+            with self.assertRaises(subprocess.TimeoutExpired, msg="it closes before anybody has read it"):
+                shown.wait(0.3)
             os.write(ours, b"\n")  # the key that closes the window
             for _ in range(400):  # a terminal of macOS waits until all is read
                 if shown.poll() is None and select.select([ours], [], [], 0.05)[0]:
@@ -117,6 +119,12 @@ class InstallWordsTests(unittest.TestCase):
         lines = seen.split("\a", 1)[1].splitlines()
         self.assertTrue(all(len(line) <= 60 for line in lines), lines)
         self.assertIn("de ce disque sera effacé.", " ".join(lines))
+
+    def test_a_key_typed_too_early_does_not_close_the_window(self):
+        """Somebody who pressed Return once more never read that Beonux is installed."""
+        for typed in ("\n", "\n\n\n", "yes\n", "half a line"):
+            with self.subTest(typed):
+                self.assertIn("installs", self.window("echo installs", typed=typed))
 
     def test_the_window_says_that_it_was_stopped(self):
         """Control and C before the disk is written; the window stays open."""

@@ -82,4 +82,7 @@ if [[ -n "$early" ]] || ((code == 130)); then
   folded "$stopped"
 fi
 echo
+# Forget what was typed before, until half a second is quiet: a Return too many closed the window before anybody had
+# read the last words.
+while read -rsn 1 -t 0.5 _; do :; done
 read -rp "$close" _
