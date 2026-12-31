@@ -42,27 +42,39 @@ fn source<S: System>(sys: &mut S) -> Result<Source, String> {
     })
 }
 
-/// The disk of the options, or the one a person names.
-fn pick<S: System>(sys: &mut S, want: &Options) -> Result<Disk, String> {
+/// The disk of the options, or the one a person names, and how to describe it.
+fn pick<S: System>(sys: &mut S, want: &Options) -> Result<(Disk, String), String> {
     let all = disks(sys)?;
-    if let Some(path) = &want.disk {
-        return disk::choose(&all, path).cloned();
+    let found = match &want.disk {
+        Some(path) => disk::choose(&all, path)?.clone(),
+        None => one_of(sys, &all)?,
+    };
+    let about = [disk::marks(&all, &found), disk::size(found.bytes)].join(", ");
+    Ok((found, about.trim_start_matches(", ").into()))
+}
+
+/// The disk that a person names, or the only one. That one is asked about too
+/// when it hangs outside: the one inside may be missing, and this one may hold
+/// a backup.
+fn one_of<S: System>(sys: &mut S, all: &[Disk]) -> Result<Disk, String> {
+    let usable = disk::usable(all);
+    match usable[..] {
+        [] => {
+            return Err(
+                "No disk here can take Beonux. It needs 30 GB and must not be in use.".into(),
+            )
+        }
+        [only] if !only.is_outside() => return Ok(only.clone()),
+        _ => sys.say("These disks can take Beonux:"),
     }
-    let usable = disk::usable(&all);
-    if usable.is_empty() {
-        return Err("No disk here can take Beonux. It needs 30 GB and must not be in use.".into());
-    }
-    if let [only] = usable[..] {
-        return Ok(only.clone());
-    }
-    sys.say("These disks can take Beonux:");
-    for (number, d) in (1..).zip(&usable) {
-        let row = format!(
-            "  {number}  {}  {}  {}",
-            d.path,
-            disk::size(d.bytes),
-            d.model
-        );
+    chosen(sys, all, &usable)
+}
+
+/// The one of the `usable` disks that a person names by its number.
+fn chosen<S: System>(sys: &mut S, all: &[Disk], usable: &[&Disk]) -> Result<Disk, String> {
+    for (number, d) in (1..).zip(usable) {
+        let (size, marks) = (disk::size(d.bytes), disk::marks(all, d));
+        let row = format!("  {number}  {}  {size}  {marks}", d.path);
         sys.say(row.trim_end());
     }
     for _ in 0..TRIES {
@@ -70,7 +82,7 @@ fn pick<S: System>(sys: &mut S, want: &Options) -> Result<Disk, String> {
         let is = |number: usize, d: &Disk| {
             answer.trim() == number.to_string() || answer.trim() == d.path
         };
-        if let Some((_, found)) = (1..).zip(&usable).find(|(number, d)| is(*number, d)) {
+        if let Some((_, found)) = (1..).zip(usable).find(|(number, d)| is(*number, d)) {
             return Ok((*found).clone());
         }
         sys.say("There is no disk of that number.");
@@ -163,6 +175,9 @@ fn released<S: System>(sys: &mut S, path: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// A disk came, went or changed its place.
+const CHANGED: &str = "The disks have changed. Nothing was changed on them; please start again.";
+
 /// Copy the running system to the disk. Nothing writes to the start files of
 /// the key meanwhile. They can be written to again afterwards, if the key lets
 /// them: that is for its next start and does not matter to the disk.
@@ -213,8 +228,9 @@ fn change<S: System>(
     Ok(Secret::new(key.trim()))
 }
 
-/// The part of the unit: write the disk as `asked`, which is the disk, the
-/// keyboard and the passphrase, each on its line. It says the recovery key last.
+/// The part of the unit: write the disk as `asked`, which is the disk, what it
+/// is told by, the keyboard and the passphrase, each on its line. It says the
+/// recovery key last.
 ///
 /// # Errors
 ///
@@ -222,8 +238,13 @@ fn change<S: System>(
 pub fn write<S: System>(sys: &mut S, asked: &str) -> Result<(), String> {
     let mut lines = asked.lines();
     let mut next = || lines.next().unwrap_or_default();
-    let (target, keys, pass) = (next(), next(), Secret::new(next()));
+    let (target, identity) = (next(), next());
+    let (keys, pass) = (next(), Secret::new(next()));
     let keys = keyboard::named(keys).ok_or("There is nothing to write.")?;
+    // The last look before the first change, for a path can change its disk.
+    if disk::choose(&disks(sys)?, target)?.identity() != identity {
+        return Err(CHANGED.into());
+    }
     let done = change(sys, target, &keys, &pass);
     if done.is_err() {
         // What was never opened cannot be closed, and that is fine.
@@ -261,7 +282,6 @@ pub fn install<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
             "Beonux is still being written to a disk. Wait some minutes, then try again.".into(),
         );
     }
-    sys.run(&plan::mark(false))?;
     steps(sys, want)
 }
 
@@ -278,11 +298,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         return Err("Start the USB key in UEFI mode, then try again. Nothing was changed.".into());
     }
     let system = running(sys)?;
-    let target = pick(sys, want)?;
-    let size = disk::size(target.bytes);
-    let about = [target.model.as_str(), &size].map(str::trim);
-    let about = about.iter().filter(|word| !word.is_empty());
-    let about = about.copied().collect::<Vec<_>>().join(", ");
+    let (target, about) = pick(sys, want)?;
     sys.say(&format!(
         "{} is ready for {} ({about}).",
         system.name, target.path
@@ -294,7 +310,10 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     }
     let keys = keyboard(sys, want)?;
     let pass = passphrase(sys)?;
-    sys.say(&format!("Everything on {} will be erased.", target.path));
+    sys.say(&format!(
+        "Everything on {} ({about}) will be erased.",
+        target.path
+    ));
     // The word is understood in every language that the question has.
     let word = sys.ask("Type ERASE to go on:")?;
     if !["ERASE", "EFFACER"].contains(&word.trim()) {
@@ -303,13 +322,13 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     // A disk can come into use, or be another one, while a person reads.
     let again = disks(sys)?;
     if *disk::choose(&again, &target.path)? != target {
-        return Err(
-            "The disks have changed. Nothing was changed on them; please start again.".into(),
-        );
+        return Err(CHANGED.into());
     }
     released(sys, &target.path)?;
+    sys.run(&plan::mark(false))?;
     sys.say("Writing Beonux to the disk. This takes some minutes and cannot be stopped. Keep this window open: it shows the recovery key at the end.");
-    let asked = [target.path.as_str(), &keys.name, pass.reveal()];
+    let identity = target.identity();
+    let asked = [&target.path, &identity, &keys.name, pass.reveal()];
     let asked = Secret::new(&asked.join("\n"));
     let key = unstopped(sys, |sys| sys.watch(&plan::write(&asked), KEY)).map_err(half)?;
     keep(sys, &Secret::new(&key))?;

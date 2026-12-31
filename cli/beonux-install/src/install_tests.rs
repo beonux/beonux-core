@@ -452,10 +452,15 @@ fn a_disk_that_is_still_written_is_left_alone() {
         Err("There is nothing to write.".into())
     );
     assert!(!sys.written());
-    let mut sys = Fake::new(&[]);
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
     sys.fails = "rm --force /run/beonux-installed";
     assert!(install(&mut sys, &want(None)).is_err() && !sys.written());
     let mut sys = Fake::new(&[]);
     sys.unread = "/proc/cmdline";
-    assert!(write(&mut sys, "/dev/sda\nus\ntwo words").is_err() && !sys.written());
+    assert!(
+        write(&mut sys, "/dev/sda\n64000000000  Fast\nus\ntwo words").is_err() && !sys.written()
+    );
 }
+
+#[path = "disks_tests.rs"]
+mod disks_tests;

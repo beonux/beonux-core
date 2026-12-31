@@ -80,6 +80,18 @@ mod tests {
                 "beonux-v3_0.0.1 est prêt pour /dev/sda (Fast 1.5, 64\u{a0}Go).",
             ),
             (
+                "  1  /dev/sda  64 GB  Fast · USB · “Photos”",
+                "  1  /dev/sda  64\u{a0}Go  Fast · USB · “Photos”",
+            ),
+            (
+                "Everything on /dev/sda (Fast · SN 1, 64 GB) will be erased.",
+                "Tout le contenu de /dev/sda (Fast · SN 1, 64\u{a0}Go) sera effacé.",
+            ),
+            (
+                "Everything on /dev/vda (42 GB) will be erased.",
+                "Tout le contenu de /dev/vda (42\u{a0}Go) sera effacé.",
+            ),
+            (
                 "/dev/sda is in use now. Nothing was changed.",
                 "/dev/sda est en cours d’utilisation. Rien n’a été modifié.",
             ),

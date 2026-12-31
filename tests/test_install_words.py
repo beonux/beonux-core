@@ -30,7 +30,7 @@ JOINED = re.compile(r"(?<=\.) (?:Nothing was changed\.|Write the USB key again\.
 
 def texts():
     """The texts between quotes in the program, without its tests, and with {} for each gap."""
-    for file in sorted(set((CRATE / "src").glob("*.rs")) - {CRATE / "src/install_tests.rs"}):
+    for file in sorted(set((CRATE / "src").glob("*.rs")) - set((CRATE / "src").glob("*_tests.rs"))):
         source = file.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
         source = re.sub(r"^\s*//.*$", "", source, flags=re.MULTILINE).replace("'\"'", "")
         for found in re.findall(r'"((?:[^"\\]|\\.)*)"', source, re.DOTALL):
@@ -59,7 +59,7 @@ class InstallWordsTests(unittest.TestCase):
         said = {f"{{}} {text}" if text.startswith(("is ", "cannot ")) else text for text in said}
         # Rows of numbers, a sentence with one part or two, and two sentences that follow others.
         said -= {"{} {}."}
-        said |= {"{} GB", "  {}  {}  {} GB", "  {}  {}  {} GB  {}", "{} is ready for {} ({}, {})."}
+        said |= {"{} GB", "  {}  {}  {} GB", "  {}  {}  {} GB  {}", "{} is ready for {} ({}, {}).", "Everything on {} ({}, {}) will be erased."}
         said |= {"Write the USB key again.", "Nothing was changed."}
         self.assertEqual(sorted(said ^ set(table())), [])
 

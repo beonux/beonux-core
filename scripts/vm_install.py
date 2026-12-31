@@ -15,6 +15,8 @@ PASS, WRONG = "lazy blue river", "another word"
 GERMAN = str.maketrans("yz-", "zy/")
 # From these the start files make what only this computer knows, so a disk may not keep those of the key.
 OWN = 'cd "$(bootctl --print-esp-path)/loader" && sha256sum random-seed boot-secret-mixin'
+# What somebody could put beside the system of the key. The disk would give it to its own system at every start.
+EXTRA = ("loader/credentials", "loader/entries")
 DISK = 40 * 1024**3
 PART = 8 << 20
 # Types the answers of a person at a terminal, and prints the recovery key at the end.
@@ -80,6 +82,8 @@ def install(machine):
     machine.start()
     # What a person did on the key must not reach the disk.
     machine.run("touch /etc/only-on-the-key")
+    machine.run(f"ls /efi/EFI > /dev/null && mount -o remount,rw /efi && mkdir -p /efi/{EXTRA[0]} /efi/{EXTRA[1]} && "
+                f"touch /efi/{EXTRA[0]}/other.cred /efi/{EXTRA[1]}/other.conf")
     # Only the language does. This shell keeps the one it started with.
     machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
     # Nothing that happens to the window may leave half a system on the disk.
@@ -102,6 +106,7 @@ def expect_own_secrets(machine, of_key):
     """The disk made its own at its first start."""
     if set(machine.run(OWN).splitlines()) & set(of_key.splitlines()):
         raise Failure("The disk starts with a secret of the USB key")
+    machine.run(f"cd $(bootctl --print-esp-path) && test ! -e {EXTRA[0]}/other.cred && test ! -e {EXTRA[1]}/other.conf")
 
 
 def wait_for_question(machine, name, seconds=90):

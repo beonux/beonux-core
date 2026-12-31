@@ -7,7 +7,6 @@ cli/beonux-ctl/tests/cli_integration.rs::ask cyclomatic=15
 cli/beonux-install/src/disk.rs::choose cyclomatic=12
 cli/beonux-install/src/install.rs::change cyclomatic=14
 cli/beonux-install/src/install.rs::keyboard cyclomatic=11
-cli/beonux-install/src/install.rs::pick cyclomatic=12
 cli/beonux-install/src/install.rs::steps cyclomatic=18
 cli/beonux-install/src/install_tests.rs::run cyclomatic=16
 cli/beonux-install/src/options.rs::parse cyclomatic=12
@@ -31,9 +30,9 @@ scripts/sbom.py::list_tracked_files cyclomatic=14
 scripts/vm_machine.py::power_on cyclomatic=18
 scripts/vm_settings.py::expect_app cyclomatic=12
 tests/stand_in_guest.py::ask cyclomatic=16
-tests/stand_in_guest.py::model cognitive=18 cyclomatic=11 sloc=71
+tests/stand_in_guest.py::model cognitive=18 cyclomatic=11 sloc=66
 tests/test_collect_sources.py::git cyclomatic=11
-tests/test_vm_cases.py lines=536
+tests/test_vm_cases.py lines=535
 tests/test_vm_keys.py::ask cyclomatic=11
 tests/test_vm_screens.py::ask cyclomatic=11
 tools/kyber-judge/src/main.rs::answer cyclomatic=13

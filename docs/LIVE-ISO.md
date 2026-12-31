@@ -6,7 +6,7 @@ The key holds the normal image of Beonux. There is no separate live system: what
 2. Write the unpacked image to the key. This erases the key.
 3. Start the computer from the key and sign in.
 4. Open a terminal and run `sudo beonux-install --dry-run`. It checks the key, names the disk and changes nothing.
-5. Press **Install Beonux** in the welcome window, or run `sudo beonux-install`. It asks for the keyboard and a passphrase, shows the disk and waits for `ERASE`. It then shows a recovery key once. Write it down.
+5. Press **Install Beonux** in the welcome window, or run `sudo beonux-install`. It asks for the keyboard and a passphrase, shows the disk with its size, its name and what is on it, and waits for `ERASE`. Two disks of the same kind are told apart by their number. A disk on a USB cable is never taken without a question. It then shows a recovery key once. Write it down.
 
 The disk gets the system of the key, checked against its signed hash, and the settings of a new computer. Nothing that you did on the key goes along. The part for your files is always encrypted.
 

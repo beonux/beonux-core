@@ -25,6 +25,27 @@ pub struct Disk {
     pub mounted: bool,
     /// What its maker calls it.
     pub model: String,
+    /// The number that its maker gave this one. Two of a kind differ in it.
+    pub serial: String,
+    /// How it is connected, such as `usb` or `nvme`.
+    pub way: String,
+    /// The name that somebody gave to what lies on it.
+    pub label: String,
+}
+
+impl Disk {
+    /// It hangs on a cable outside, where backups are kept too.
+    #[must_use]
+    pub fn is_outside(&self) -> bool {
+        self.way == "usb"
+    }
+
+    /// What tells it from every other disk: its path is not enough, for that
+    /// can belong to another one after a cable was pulled.
+    #[must_use]
+    pub fn identity(&self) -> String {
+        format!("{} {} {}", self.bytes, self.serial, self.model)
+    }
 }
 
 /// The arguments for `lsblk` that [`parse`] reads the answer of.
@@ -33,7 +54,7 @@ pub const LIST: [&str; 5] = [
     "--bytes",
     "--paths",
     "--output",
-    "PATH,PKNAME,TYPE,SIZE,RO,MOUNTPOINTS,MODEL",
+    "PATH,PKNAME,TYPE,SIZE,RO,MOUNTPOINTS,MODEL,SERIAL,WWN,TRAN,LABEL",
 ];
 
 /// The value of `name` in a line such as `PATH="/dev/sda" SIZE="12"`.
@@ -60,6 +81,12 @@ pub fn parse(text: &str) -> Vec<Disk> {
         read_only: value(line, "RO") != "0",
         mounted: !value(line, "MOUNTPOINTS").is_empty(),
         model: value(line, "MODEL").trim().into(),
+        serial: match value(line, "SERIAL").trim() {
+            "" => value(line, "WWN").into(),
+            serial => serial.into(),
+        },
+        way: value(line, "TRAN").into(),
+        label: value(line, "LABEL").trim().into(),
     };
     text.lines()
         .map(read)
@@ -98,6 +125,29 @@ pub fn usable(all: &[Disk]) -> Vec<&Disk> {
         )
     };
     all.iter().filter(fits).collect()
+}
+
+/// The names that somebody gave to what lies on the disk, the first three.
+fn labels(all: &[Disk], disk: &Disk) -> Vec<String> {
+    let mine = |d: &&Disk| d.path == disk.path || d.parent == disk.path;
+    let labels = all.iter().filter(mine).map(|d| d.label.replace(',', " "));
+    let named = labels.filter(|label| !label.is_empty());
+    named.take(3).map(|label| format!("“{label}”")).collect()
+}
+
+/// By what else than its size a person can know the disk: its name, that it is
+/// outside, its number when another one looks the same, and what lies on it.
+/// These words are the same in every language.
+#[must_use]
+pub fn marks(all: &[Disk], disk: &Disk) -> String {
+    let like = |d: &&Disk| (d.bytes, &d.model, &d.kind) == (disk.bytes, &disk.model, &disk.kind);
+    let twins = all.iter().filter(like).count() > 1;
+    let mut words = vec![disk.model.clone()];
+    words.extend(disk.is_outside().then(|| "USB".into()));
+    words.extend((twins && !disk.serial.is_empty()).then(|| format!("SN {}", disk.serial)));
+    words.extend(labels(all, disk));
+    words.retain(|word| !word.is_empty());
+    words.join(" · ")
 }
 
 /// The disk at `path`, if it may be erased.
