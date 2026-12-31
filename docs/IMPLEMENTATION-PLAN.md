@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 472: 273 Done, 132 Partial, 60 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 483: 275 Done, 138 Partial, 63 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1100,6 +1100,17 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F470 | Low | Product, DX and Observability | A double click on the handle of a window chose the first word of its pill | a screen test of beonux-makiniri that failed before, three runs of three pass now. Waits for the next image | Verified | Partial | P1.41 |
 | F471 | Medium | Verification and Reliability | No test pressed the keys that the handbook names for windows and for Terminal | the image test presses them now; written by beonux-github-io, not yet run on an image. Waits for the next image | Verified | Partial | P1.41 |
 | F472 | Low | Product, DX and Observability | In a new account `wget` stopped because a file it was told to read is not there, and `cat` had colours for dark grounds only | tried in three shells; repaired in the dotfiles, commit `c1b3abb`. Waits for the next image | Verified | Partial | P1.49 |
+| F473 | High | Product, DX and Observability | The card for a sum under the clock was on no image. QML refuses a part that has a name of the language, here `escape`, and only a line of the journal said so | journal of runs 3 and 4 and picture `clock-panel`; a test looks for such names in every file, and the image test stops at a refused card. Waits for the next image | Verified | Partial | P1.53 |
+| F474 | Medium | Product, DX and Observability | The mark of an event had the colour of the day under it, so today never showed that it has one | picture `clock-panel`; drawn again on Linux in light and dark. Waits for the next image | Verified | Partial | P1.53 |
+| F475 | Medium | Product, DX and Observability | A click on the time showed neither the next events nor the time in other cities, against D231 | built in beonux-shell `7a86e7b`, five tests, drawn on Linux in light and dark. Waits for the next image | Verified | Partial | P1.53 |
+| F476 | Medium | Verification and Reliability | An image was not built because a recipe asked for all of `gcc-libs`: eight packages came along, one without its licence text | run 52870544489; the recipe names the two that it needs, and a test refuses the bundle | Verified | Done | P1.49 |
+| F477 | Medium | Product, DX and Observability | On a text console the colours were below 7 to 1 and the prompt had signs that its letters do not have. In a sign-in shell of zsh the prompt stayed green after a fault | seen by beonux-a9 on image 245; the colours measured again here, three tests. Waits for the next image | Verified | Partial | P1.49 |
+| F478 | Low | Product, DX and Observability | Light by day looked at the clock only once: after a start with a wrong clock the desktop stayed dark all morning | beonux-a9 on image 245; it looks every minute now. Waits for the next image | Verified | Partial | P1.49 |
+| F479 | Low | Product, DX and Observability | The temperature of the colours at night has one timer, which does not see that the clock was set | read in the source by beonux-a9; for 0.0.2 | Read | Open | P1.49 |
+| F480 | Low | Product, DX and Observability | A question of Terminal put a second symbol into the dock | beonux-a9 on image 245; a test that failed before. Waits for the next image | Verified | Partial | P1.41 |
+| F481 | Low | Product, DX and Observability | In the overview the empty workspace that follows stands half behind the dock | beonux-a9 on image 245. The workspaces are a strip that goes on to the right; a better end of it is for 0.0.2 | Verified | Open | P1.41 |
+| F482 | Low | Verification and Reliability | A test of Calendar failed on the last day of a month, because the next day is on another page | run 52873665640 on 31 December; the test begins in the middle of the month now. The app was right | Verified | Done | P1.53 |
+| F483 | Medium | Verification and Reliability | Thirteen of our repositories had no check for how complex a function is. There are 553 lines over a limit, 226 of them in beonux-makiniri | measured with rust-code-analysis on 2026-12-31, this repository 55. A list that may only shrink, checked in CI, is next | Verified | Open | P1.25 |
 
 ## 7. The Plan
 
@@ -2746,7 +2757,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F472, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F483, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
