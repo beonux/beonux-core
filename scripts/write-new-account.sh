@@ -21,9 +21,6 @@ tar --extract --no-same-owner --file "$root$work/account.tar" --directory "$root
 for file in .bashrc .config/zsh/.zshrc .config/fish/config.fish; do
     test -s "$root/etc/skel/$file" || { echo "A new account would have no $file" >&2; exit 1; }
 done
-# The profile leaves one file out that zsh compiles without looking, and says so in the terminal. The dotfiles know.
-extra="\"\${HOME}/.config/shell/51-logic-functions-extra.sh"
-sed -i "s|{ \[\[ ! -f $extra.zwc\"|{ [[ -f $extra\" ]] \&\& [[ ! -f $extra.zwc\"|" "$root/etc/skel/.config/zsh/.zshrc"
 # Nothing of a person: no name of theirs in git, no key, no address and no folder of theirs.
 for file in .gitconfig .ssh .netrc .npmrc .claude .codex; do
     test ! -e "$root/etc/skel/$file" || { echo "A new account would get $file" >&2; exit 1; }

@@ -68,14 +68,6 @@ class TestNewAccount(unittest.TestCase):
                 self.assertIn("A new account would get", done.stderr)
                 self.setUp()
 
-    def test_a_file_that_is_not_there_is_not_compiled(self):
-        """The profile leaves this file out, and zsh wrote into the terminal that it cannot be opened."""
-        extra = "${HOME}/.config/shell/51-logic-functions-extra.sh"
-        line = f'{{ [[ ! -f "{extra}.zwc" || "{extra}" -nt "{extra}.zwc" ]] && zcompile "{extra}" }} &!\n'
-        self.make(".config/zsh/.zshrc", line)
-        self.assertEqual(self.write().returncode, 0)
-        self.assertEqual((self.skel / ".config/zsh/.zshrc").read_text(encoding="utf-8"), line.replace("{ [[", f'{{ [[ -f "{extra}" ]] && [[', 1))
-
     def test_what_they_were_written_from_is_not_in_the_image(self):
         """Among it are templates for the owner's own computers."""
         removed = (ROOT / "mkosi.conf").read_text(encoding="utf-8").partition("RemoveFiles=")[2].partition("\n\n")[0].split()

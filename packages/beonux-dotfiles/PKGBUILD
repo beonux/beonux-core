@@ -12,7 +12,7 @@ license=('MIT OR Apache-2.0')
 depends=('bash' 'chezmoi' 'glibc' 'libgcc')
 makedepends=('cargo' 'git')
 options=('!debug' '!lto')
-_dotfiles=236b878d2036edbf1c77ac8578d83bcf52cce397
+_dotfiles=43dccccecafcfc72a3161f7e95c686eae9fb1ffd
 source=("dotfiles::git+https://github.com/sebastienrousseau/dotfiles.git#commit=${_dotfiles}")
 sha256sums=('SKIP')
 
