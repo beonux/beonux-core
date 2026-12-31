@@ -3,10 +3,13 @@ name: Draft a release
 # A signed tag builds and tests the image again and leaves a draft with every
 # file. Nothing is public after this: the owner signs the list of files with
 # scripts/sign-release.sh and publishes. No key of the owner ever comes here.
-# Started by hand, it does all of this except the draft.
+# Started by hand, or by a change of the files below on a night branch, it is a trial: it does all
+# of this except the draft, and keeps the list and the notes with the run.
 on:
   push:
     tags: ["v*"]
+    branches: ["night/*"]
+    paths: [".github/workflows/release.yml", "scripts/release.py"]
   workflow_dispatch:
 
 permissions:
@@ -76,13 +79,27 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: files/SHA256SUMS
+      - name: Write the notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.preflight.outputs.version }}
+        run: python3 scripts/release.py notes "$TAG" files > notes.md
+      - name: Keep the list and the notes of a trial
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trial-of-the-release
+          path: |
+            files/SHA256SUMS
+            notes.md
+          if-no-files-found: error
+          retention-days: 7
       - name: Make the draft
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: beonux-core ${{ needs.preflight.outputs.version }}
         run: |
-          python3 scripts/release.py notes "$GITHUB_REF_NAME" files > notes.md
           name=$(sed -n 's/^VERSION="[^(]*(\(.*\))"$/\1/p' mkosi.postinst)
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "$TITLE ($name)" --notes-file notes.md files/*
