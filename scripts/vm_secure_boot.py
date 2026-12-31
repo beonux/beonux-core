@@ -12,6 +12,7 @@ from pathlib import Path
 from sign_image import Refused, StartPartition, sign_all, tool
 from vm_install import DISK, GERMAN, PASS, answer_installer, wait_for_question
 from vm_machine import PATIENCE, Failure
+from vm_sign import expect_release_signing
 
 FIRMWARE = ("/usr/share/OVMF/OVMF_CODE_4M.secboot.fd", "/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd")
 # The firmware keeps its keys where only itself can write.
@@ -73,6 +74,8 @@ def expect_protection(machine):
     said = machine.run("bootctl status --no-pager 2>/dev/null | grep -m 1 'Secure Boot:'")
     if "enabled (user)" not in said:
         raise Failure(f"Secure Boot should be on: {said}")
+    # Nothing replaces the signed start menu with one that nobody signed.
+    machine.run("test \"$(systemctl is-enabled systemd-boot-update.service)\" != enabled")
 
 
 def install_and_start(machine):
@@ -107,6 +110,7 @@ def secure_boot(machine, _release):
     machine.code, machine.guard = code, GUARD
     partition = StartPartition(machine.disk)
     key, cert = make_keys(folder)
+    expect_release_signing(partition, folder, key, cert)
     try:
         system = sign_all(partition, folder, key, cert)
     except Refused as why:

@@ -17,6 +17,8 @@ All notable changes to this project will be documented in this file.
   and looks once more right before it writes. Nothing that somebody put beside the system on a USB key goes along.
 - Only `beonux-upgrade` installs an update, and only the owner can sign one. The image tests look at both.
 - A release is signed only when the owner signed its tag and the commit is on `main`. An upload that breaks off goes on.
+- An update no longer touches the signed start menu, so a computer with Secure Boot on still starts after it.
+- Signing refuses a program on the start partition that nobody expects, and is tried with the real programs on every image.
 - `beonux-ctl` lost the readers that no program used. Updates are read by beonux-upgrade.
 - `beonux-ctl` has recipes for packages on Debian, Ubuntu, Fedora and Arch Linux, and GitHub tries each of them.
 - A list names every package of others that our programs are built with. It can only get shorter.

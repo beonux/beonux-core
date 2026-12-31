@@ -346,8 +346,8 @@ class TestUpdates(WithGuest):
     def test_the_new_version_starts_and_stays_until_a_person_goes_back(self):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
-        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 7, b"trusted-again"))
-        for signer in ("a stranger", "a stranger the second time"):
+        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 7, b"trusted-at-last"))
+        for signer in ("a stranger", "a stranger the second time", "a stranger with an odd version"):
             self.assertIn(f"Refused an update signed by {signer}\n", self.said.getvalue())
         times = (guest.results / "times").read_text(encoding="utf-8")
         for what in ("an update", "a plain restart", "going back", "a choice in the start menu", "keeping the version chosen by hand",

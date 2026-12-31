@@ -30,7 +30,7 @@ Read [the kernel’s dm-verity guide](https://docs.kernel.org/admin-guide/device
 
 Anybody can check where a file came from: `gh attestation verify FILE --repo beonux/beonux-core`. That holds for all files but three: the image, the start file and the list change when the owner signs them. `/usr` inside the image is byte for byte the one that GitHub built, and its hash is in the start file.
 
-The image test `secureboot` does the same with a key of its own: the signed image starts with Secure Boot on, so does the disk that it was installed on, and one changed bit ends that. `scripts/make-secure-boot-key.sh` makes the owner's key.
+The image test `secureboot` first signs a small release with a key of its own and looks at every file of it. Then it does the same with the image: the signed image starts with Secure Boot on, so does the disk that it was installed on, and one changed bit ends that. `scripts/make-secure-boot-key.sh` makes the owner's key.
 
 Not solved yet: the signature of `/usr` still carries a throwaway key. Nothing relies on it, because the signed start file holds the hash.
 

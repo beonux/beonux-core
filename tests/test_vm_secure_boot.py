@@ -24,6 +24,8 @@ class SecureBootTests(unittest.TestCase):
         self.enterContext(mock.patch.object(trial, "tool", self.tools.run))
         self.enterContext(mock.patch.object(sys.modules["sign_image"], "tool", self.tools.run))
         self.enterContext(mock.patch.multiple(trial, time=Clock(), PATIENCE=1))
+        # test_vm_sign.py looks at this part.
+        self.signing = self.enterContext(mock.patch.object(trial, "expect_release_signing"))
         self.enterContext(mock.patch.object(vm_machine, "time", Clock()))
         self.enterContext(mock.patch.multiple(sys.modules["vm_install"], time=Clock(), PATIENCE=1))
         code = self.folder / "firmware.fd"
@@ -54,6 +56,14 @@ class SecureBootTests(unittest.TestCase):
         self.assertEqual([one ^ other for one, other in zip(signed, changed, strict=True) if one != other], [1])
         self.assertEqual(self.guest.guard, trial.GUARD)
         self.assertIn("changed-system", self.guest.shots)
+        self.signing.assert_called_once()
+        self.assertIn('test "$(systemctl is-enabled systemd-boot-update.service)" != enabled', self.guest.asked)
+
+    def test_a_service_that_replaces_the_signed_start_menu_fails_the_trial(self):
+        """The one of systemd brings a start menu that nobody signed, and the next start would be refused."""
+        self.guest.broken = {"is-enabled systemd-boot-update": (1, "")}
+        with self.assertRaisesRegex(Failure, "systemd-boot-update"):
+            trial.secure_boot(self.guest, None)
 
     def test_a_firmware_that_lets_the_changed_system_start_fails_the_trial(self):
         """Nothing on the serial line says no."""

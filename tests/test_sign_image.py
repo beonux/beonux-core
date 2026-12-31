@@ -96,6 +96,11 @@ class SignImageTests(unittest.TestCase):
         self.write_list({IMAGE: "1", "other.raw.zst": "2", START: "3"})
         self.refuses("found 2")
 
+    def test_a_program_in_a_strange_place_is_refused(self):
+        """Nobody looked at it, so nobody signs it."""
+        self.tools.files["::/tools/shell.efi"] = b"shell"
+        self.refuses("Nobody expects a program here: .*shell.efi")
+
     def test_a_signature_that_does_not_fit_the_certificate_stops_everything(self):
         """The key and the certificate are not a pair."""
         with mock.patch.object(self.tools, "sbsign", lambda words: Path(words[-2]).write_bytes(b"signed by another")):

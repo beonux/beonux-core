@@ -25,6 +25,8 @@ disable sshd.service
 # A person starts an update; nothing installs one by itself.
 disable systemd-sysupdate-update.timer
 disable systemd-sysupdate-reboot.timer
+# It would put the start menu of a newer systemd over ours, and only ours is signed: with Secure Boot on, nothing would start.
+disable systemd-boot-update.service
 # The socket starts the print service when something is printed.
 disable cups.service
 disable avahi-daemon.service

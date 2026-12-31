@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 553: 364 Done, 106 Partial, 75 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 555: 364 Done, 107 Partial, 76 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -656,10 +656,10 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `beonux-wallpapers` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-inventory` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `.github` | 7 | 6 | 8 | 8 | n/a | 7 | 8 | 7 | 7.3 | another session |
-| `beonux-press` | 7 | 7 | 8 | 8 | n/a | 7 | 8 | 7 | 7.4 | another session |
-| `beonux-wiki` | 7 | 7 | 8 | 8 | n/a | 7 | 8 | 7 | 7.4 | another session |
-| `beonux.github.io` | 8 | 8 | 8 | 7 | n/a | 6 | 8 | 7 | 7.4 | another session |
+| `.github` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
+| `beonux-press` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
+| `beonux-wiki` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
+| `beonux.github.io` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
 | `beonux-decisions` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-makiniri` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-typography` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
@@ -1292,6 +1292,8 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F551 | High | Security and Supply Chain | The check of an update had gaps beside beonux-upgrade. No version was released with them | the session beonux-qr, 2026-12-31, confirmed by beonux-core and beonux-terminal. Repaired here and in beonux-upgrade `cd2c68a`, with tests of the build and of the finished image. Done when an image has passed | Verified | Partial | P0.8 |
 | F552 | High | Security and Supply Chain | The installer could not tell two disks of the same kind apart, took the only disk without a question also when it was outside, and copied what somebody had put beside the system of the key | the session beonux-qr, 2026-12-31, with five tests that failed. Repaired, and the unit that writes looks once more. A disk with sectors of 4,096 bytes was not tried | Verified | Partial | P1.5 |
 | F553 | High | Security and Supply Chain | The script that signs a release believed the name of a tag. It left old sums in the notes, and an upload that broke off could not be repeated | the session beonux-qr, 2026-12-31, with three tests that failed. Repaired in two rounds, with 19 tests on real tags and signatures. A rule on GitHub that only the owner makes tags `v*` is the owner's to set | Verified | Partial | P0.7 |
+| F554 | High | Security and Supply Chain | With Secure Boot on, the first update with a newer systemd would have left a computer that does not start: a service of systemd puts its own start menu over ours, and that one carries no signature | the session beonux-qr, 2026-12-31, read in the source and in three build logs; no computer was started with it. The service is off, a test holds it, and the image test `secureboot` asks for it. Done when an image has passed | Verified | Partial | P0.7 |
+| F555 | Medium | Security and Supply Chain | An installed computer keeps the start menu that it was installed with, also when systemd repairs a fault in it | follows from the repair of F554. A later version has to bring a signed one as a file of the release, and beonux-upgrade has to put it in place | Verified | Open | P0.7 |
 
 ## 7. The Plan
 
@@ -2991,7 +2993,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F553, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F555, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

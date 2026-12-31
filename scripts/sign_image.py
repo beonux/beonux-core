@@ -17,6 +17,8 @@ from pathlib import Path
 
 ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 CERTIFICATE = "beonux.cer"
+# Where a program may lie. One in another place would be new to us, and nobody would have looked at it.
+PLACES = ("::/efi/boot/", "::/efi/systemd/", "::/efi/linux/")
 # Alone in a folder: in a list of files the one above it was chosen by mistake, and the firmware says nothing.
 FOLDER = "beonux-key"
 LEVEL = 19  # as CompressLevel in mkosi.conf
@@ -41,7 +43,7 @@ class StartPartition:
 
     def programs(self):
         """Every EFI program: the start menu, twice, and the system."""
-        said = tool("mdir", "-/", "-b", "-i", self.place, "::/EFI")
+        said = tool("mdir", "-/", "-b", "-i", self.place, "::/")
         return [line.strip() for line in said.splitlines() if line.strip().lower().endswith(".efi")]
 
     def make_folder(self, above, name):
@@ -67,6 +69,8 @@ def sign_all(partition, folder, key, cert):
     systems = [name for name in names if "/EFI/Linux/" in name]
     if len(systems) != 1 or len(names) < 2:
         raise Refused(f"One system and its start menu should be there: {names}")
+    if strange := [name for name in names if not name.lower().startswith(PLACES)]:
+        raise Refused(f"Nobody expects a program here: {strange}")
     for name in sorted(names, key=lambda name: name in systems):
         partition.take(name, folder / "plain.efi")
         tool("sbsign", "--key", key, "--cert", cert, "--output", folder / "signed.efi", folder / "plain.efi")
