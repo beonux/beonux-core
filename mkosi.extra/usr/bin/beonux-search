@@ -45,40 +45,66 @@ def db_path() -> Path:
     return data / "beonux" / "search.db"
 
 
+def is_list_of_words(value: object) -> bool:
+    """Whether this can be a list of rules."""
+    return isinstance(value, list) and all(isinstance(rule, str) for rule in value)
+
+
 def load_policy() -> dict:
-    """The permissions. A file that cannot be read may have said no, so search then leaves all files out."""
+    """The permissions. A file that cannot be read or understood may have said no, so search then leaves all files out."""
     try:
         saved = json.loads(policy_path().read_text(encoding="utf-8"))
     except FileNotFoundError:
         saved = {}
     except (OSError, ValueError, RecursionError):
         saved = None
-    if not isinstance(saved, dict):
-        saved = {"allow_file_read": False}
-    data = DEFAULT_POLICY | saved
-    data["allow_file_read"] = data["allow_file_read"] is True
+    data = DEFAULT_POLICY | (saved if isinstance(saved, dict) else {})
+    understood = isinstance(saved, dict) and all(is_list_of_words(data[key]) for key in ("excluded_paths", "excluded_extensions"))
+    data["allow_file_read"] = understood and data["allow_file_read"] is True
     return data
 
 
 def load_aiignore(root: Path) -> list[str]:
+    """The rules of a person, one on each line. A name keeps the bytes that are no text, as the names of files do."""
     ignore = root / ".aiignore"
     if not ignore.exists():
         return []
-    return [s for line in ignore.read_text(encoding="utf-8", errors="ignore").splitlines() if (s := line.strip()) and not s.startswith("#")]
+    lines = ignore.read_bytes().removeprefix(b"\xef\xbb\xbf").decode(errors="surrogateescape").splitlines()
+    return [s for line in lines if (s := line.strip()) and not s.startswith("#")]
+
+
+def understand(rule: str, home: str) -> tuple[set[str], set[str]]:
+    """The places that a rule means, and its patterns for the names and places in the home folder.
+
+    A person writes private, /private, ./private, ~/private or the whole path, and each has to count."""
+    text = os.path.expanduser(rule)
+    for start in (home, os.path.expanduser("~")):
+        if text == start or text.startswith(start + os.sep):
+            text = text[len(start):] or os.sep
+            break
+    inside = os.path.normpath(text).lstrip(os.sep)
+    places = {os.path.normpath(os.path.expanduser(rule)), os.path.normpath(f"{home}/{inside}")}
+    patterns = {inside}
+    if text.startswith((os.sep, "." + os.sep)) and not re.search(r"[*?\[]", inside):
+        patterns = set()  # this one folder, and not each of that name
+    while inside.startswith("**" + os.sep):  # at any depth, so also in the home folder itself
+        inside = inside[3:]
+        patterns.add(inside)
+    return places, patterns
 
 
 def left_out(home: Path, policy: dict, aiignore: list[str]) -> Callable[[str, str], bool]:
     """Whether search leaves a file or folder out, by its place and its name.
 
     The rules are put together once, because every search asks this of every file."""
-    raw = [rule.rstrip("/") for rule in policy.get("excluded_paths", [])]
-    ignored = [rule.rstrip("/") for rule in aiignore]
-    places = {str(Path(rule).expanduser()) for rule in raw} | {f"{home}/{rule}" for rule in ignored}
+    understood = [understand(rule, str(home)) for rule in policy["excluded_paths"] + aiignore]
+    places = {place for found, _ in understood for place in found if os.path.isabs(place)}
     # The files are named by their real place, and a rule may go through a link, as /home may be one.
     places |= {os.path.realpath(place) for place in places}
-    below = tuple(place + os.sep for place in places)
-    endings = {ending.lower() for ending in policy.get("excluded_extensions", [])}
-    pattern = re.compile("|".join(fnmatch.translate(rule) for rule in raw + ignored) or r"(?!)")
+    below = tuple(place.rstrip(os.sep) + os.sep for place in places)
+    endings = {"." + ending.lower().lstrip(".") for ending in policy["excluded_extensions"]}
+    patterns = sorted({pattern for _, found in understood for pattern in found})
+    pattern = re.compile("|".join(map(fnmatch.translate, patterns)) or r"(?!)")
     skip = len(str(home)) + 1
 
     def test(place: str, name: str) -> bool:
@@ -98,7 +124,10 @@ def allowed_files(root: Path, policy: dict) -> list[str]:
     """The files search may read: none until a person allows it, and never those left out."""
     if policy["allow_file_read"] is not True or not root.exists():
         return []
-    leave_out = left_out(root, policy, load_aiignore(root))
+    try:
+        leave_out = left_out(root, policy, load_aiignore(root))
+    except OSError:  # a list that cannot be read may have named the very file that would be read
+        return []
     found: list[str] = []
     for folder, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if not d.startswith(".") and not leave_out(f"{folder}/{d}", d)]
