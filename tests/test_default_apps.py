@@ -396,14 +396,15 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertEqual([rule for rule in rules if not rule.startswith("#")], ["owner /run/media/*/** rw,"])
 
     def test_software_update_opens_one_window(self):
-        """Its entry named a terminal and asked for another one, so two opened."""
+        """Its entry named a terminal and asked for another one, so two opened. The dock knows the window by its class."""
         postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
         command = postinst[postinst.index("sed -i -e", postinst.index("applications/arch-update.desktop")):]
         rules = command[:command.index('"${ROOT}/usr/share/applications/arch-update.desktop"')].removeprefix("sed -i ")
         entry = "[Desktop Entry]\nName=Arch-Update\nExec=arch-update\nTerminal=true\n"
         done = subprocess.run(["bash", "-c", "sed " + rules], input=entry, capture_output=True, text=True, check=True)
         self.assertEqual(done.stdout.splitlines(), ["[Desktop Entry]", "Name=Software Update", "Name[fr]=Mise à jour logicielle",
-                                                    "Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update", "Terminal=false"])
+                                                    "Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update",
+                                                    "StartupWMClass=org.beonux.Update", "Terminal=false"])
 
     def test_headings_of_a_table_can_be_read(self):
         """GTK gives them 40 per cent of the colour of text, 2.3 to 1 in light mode."""
