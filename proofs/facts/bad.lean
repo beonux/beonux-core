@@ -57,20 +57,20 @@ def spaces : List Size := [
   ⟨"spacingXL", 210⟩]
 def pairs : List Pair := [
   ⟨"dark: primary text on page", 0xF1F0F8, 0x0D0D18, 70⟩,
-  ⟨"dark: secondary text on page", 0xB4B4CE, 0x0D0D18, 70⟩,
-  ⟨"dark: tertiary text on page", 0xB4B4CE, 0x0D0D18, 70⟩,
+  ⟨"dark: secondary text on page", 0xB6B6CF, 0x0D0D18, 70⟩,
+  ⟨"dark: tertiary text on page", 0xB6B6CF, 0x0D0D18, 70⟩,
   ⟨"dark: success text on page", 0x5AD08F, 0x0D0D18, 70⟩,
   ⟨"dark: warning text on page", 0xF2B451, 0x0D0D18, 70⟩,
   ⟨"dark: danger text on page", 0xFF8D80, 0x0D0D18, 70⟩,
   ⟨"dark: primary text on card", 0xF1F0F8, 0x16172A, 70⟩,
-  ⟨"dark: secondary text on card", 0xB4B4CE, 0x16172A, 70⟩,
-  ⟨"dark: tertiary text on card", 0xB4B4CE, 0x16172A, 70⟩,
+  ⟨"dark: secondary text on card", 0xB6B6CF, 0x16172A, 70⟩,
+  ⟨"dark: tertiary text on card", 0xB6B6CF, 0x16172A, 70⟩,
   ⟨"dark: success text on card", 0x5AD08F, 0x16172A, 70⟩,
   ⟨"dark: warning text on card", 0xF2B451, 0x16172A, 70⟩,
   ⟨"dark: danger text on card", 0xFF8D80, 0x16172A, 70⟩,
   ⟨"dark: primary text on raised", 0xF1F0F8, 0x1D1E33, 70⟩,
-  ⟨"dark: secondary text on raised", 0xB4B4CE, 0x1D1E33, 70⟩,
-  ⟨"dark: tertiary text on raised", 0xB4B4CE, 0x1D1E33, 70⟩,
+  ⟨"dark: secondary text on raised", 0xB6B6CF, 0x1D1E33, 70⟩,
+  ⟨"dark: tertiary text on raised", 0xB6B6CF, 0x1D1E33, 70⟩,
   ⟨"dark: success text on raised", 0x5AD08F, 0x1D1E33, 70⟩,
   ⟨"dark: warning text on raised", 0xF2B451, 0x1D1E33, 70⟩,
   ⟨"dark: danger text on raised", 0xFF8D80, 0x1D1E33, 70⟩,
@@ -95,9 +95,9 @@ def pairs : List Pair := [
   ⟨"light: success text on raised", 0x175933, 0xFFFFFF, 70⟩,
   ⟨"light: warning text on raised", 0x724300, 0xFFFFFF, 70⟩,
   ⟨"light: danger text on raised", 0x961F17, 0xFFFFFF, 70⟩,
-  ⟨"light: accent text on page", 0x3E429A, 0xF2ECE3, 70⟩,
-  ⟨"light: accent text on card", 0x3E429A, 0xFBF8F3, 70⟩,
-  ⟨"light: white on the accent fill", 0xFFFFFF, 0x3E429A, 70⟩]
+  ⟨"light: accent text on page", 0x393D8F, 0xF2ECE3, 70⟩,
+  ⟨"light: accent text on card", 0x393D8F, 0xFBF8F3, 70⟩,
+  ⟨"light: white on the accent fill", 0xFFFFFF, 0x393D8F, 70⟩]
 def windows : List Window := [⟨"System Settings", 1100, 940⟩]
 /-- The pages that System Settings shows, in order; empty when it is not in the image. -/
 def order : List String := [

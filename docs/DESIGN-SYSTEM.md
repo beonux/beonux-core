@@ -95,8 +95,8 @@ The palette comes from layered sheets lit along their edges, at two times of day
 | Glass panel | `rgba(22, 21, 35, 0.70)` | `rgba(250, 246, 240, 0.72)` |
 | Rim (outline) | `rgba(168, 172, 230, 0.16)` | `rgba(74, 58, 46, 0.12)` |
 | Rim light (top edge) | `rgba(169, 174, 234, 0.45)` | `rgba(255, 251, 244, 0.95)` |
-| Text primary / secondary | `#F1F0F8` / `#B4B4CE` | `#2A2320` / `#4A403A` |
-| Accent / accent fill | `#ACB2FF` / `#4448C1` | `#3E429A` / `#3E429A` |
+| Text primary / secondary | `#F1F0F8` / `#B6B6CF` | `#2A2320` / `#4A403A` |
+| Accent / accent fill | `#ACB2FF` / `#4448C1` | `#393D8F` / `#393D8F` |
 | Success / warning / danger | `#5AD08F` / `#F2B451` / `#FF8D80` | `#175933` / `#724300` / `#961F17` |
 
 - **Light along the edge:** every raised surface (glass panels, tiles, headerbars) carries a 1px lit top edge (`rim_light`, CSS `inset 0 1px 0`) over its rim outline. Shadows are tinted: indigo-black in Dusk, warm umber in Porcelain.

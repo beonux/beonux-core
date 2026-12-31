@@ -58,7 +58,7 @@ class TestImageFacts(unittest.TestCase):
         self.assertEqual(FACTS.behind("rgba(22, 23, 42, 1)", 255), "#16172A")
         colours = {f"text_{name}": "#2A2320" for name in ("primary", "secondary", "tertiary")}
         glass = {"surface_elevated": "rgba(253, 251, 247, 1)", "surface_glass": "rgba(0, 0, 0, 0.5)"}
-        pairs = FACTS.glass_pairs("light", colours | glass | {"accent": "#3E429A"})
+        pairs = FACTS.glass_pairs("light", colours | glass | {"accent": "#393D8F"})
         self.assertEqual(len(pairs), 10)
         self.assertEqual([ground for name, _, ground in pairs if "bar" in name], ["#000000", "#808080"])
 

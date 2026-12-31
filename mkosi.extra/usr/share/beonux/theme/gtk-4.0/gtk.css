@@ -44,8 +44,8 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --accent-bg-color: #3E429A;
-    --accent-color: #3E429A;
+    --accent-bg-color: #393D8F;
+    --accent-color: #393D8F;
     --destructive-color: #961F17;
     --success-color: #175933;
     --warning-color: #724300;
@@ -72,7 +72,7 @@
     --dialog-fg-color: #2A2320;
     --popover-bg-color: #FFFFFF;
     --popover-fg-color: #2A2320;
-    --bx-chosen: #3E429A;
+    --bx-chosen: #393D8F;
     --bx-on-chosen: #FFFFFF;
     --bx-hover: #FFFFFF;
   }
