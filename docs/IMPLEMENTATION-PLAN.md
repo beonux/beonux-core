@@ -52,7 +52,7 @@ The night of 30 to 31 December made the parts look and behave as one system. One
 
 Complexity was measured for the first time. 553 lines in 13 repositories are over a limit. Each of them is written down in a list that may only get shorter, and a check in each repository refuses a new one (F483).
 
-Image 0.0.1-dev.245 was tried by hand in a virtual computer on the GEEKOM A9, and what was found there is in section 6. Four images that this night made before it could not be built or did not pass, each for a fault of ours that is named there too. Image 0.0.1-dev.259 (`be24512`, CI run 52907556123) passed all ten tests at 05:55 and is the one that the owner reviews. beonux-a9 used it and the two before it on a screen for two hours. It found that private things showed on a shared screen (F514) and that "Clear" left a copy of the clipboard (F521). Both are repaired in this image. Nothing is released, and nothing of tonight has been started on a real computer.
+Image 0.0.1-dev.245 was tried by hand in a virtual computer on the GEEKOM A9, and what was found there is in section 6. Four images that this night made before it could not be built or did not pass, each for a fault of ours that is named there too. Image 0.0.1-dev.259 (`be24512`, CI run 52907556123) passed all ten tests at 05:55 and is the one that the owner reviews. beonux-a9 went through all pages and apps on image 255, the protections on 258, and what is new on 259. It found that private things showed on a shared screen (F514) and that "Clear" left a copy of the clipboard (F521). Both are repaired in this image. Nothing is released, and nothing of tonight has been started on a real computer.
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
