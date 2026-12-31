@@ -67,6 +67,8 @@ class Desk(Guest):
 
     def enter(self, shell):
         """The shell runs what was typed."""
+        if shell.line.startswith("sleep"):
+            return
         line, shell.line = shell.line, ""
         if line in ("sh /home/beonux/say", "sh /home/beonux/say 3") and self.fault != "mute":
             self.told = f"{120 + self.more} {shell.folder} /dev/pts/{shell.number}"
@@ -90,7 +92,7 @@ class Desk(Guest):
             ("ctrl", "shift", "up"): lambda: setattr(self, "chosen", True),
             ("meta_l", "c"): lambda: setattr(self, "board", shell.answer if self.chosen else self.board),
             ("meta_l", "v"): lambda: setattr(shell, "line", shell.line + self.board),
-            ("ctrl", "0"): lambda: setattr(self, "more", 0),
+            ("ctrl", "0"): lambda: setattr(self, "more", 0), ("ctrl", "c"): lambda: setattr(shell, "line", ""),
         }
         if keys in deeds:
             deeds[keys]()
@@ -116,7 +118,7 @@ class TestKeys(WithGuest):
         """Only the window from before is left, and the search was kept as a picture."""
         desk = self.desk()
         vm_keys.expect_keys(desk)
-        self.assertEqual((list(desk.tabs), desk.shots), ([2], ["terminal-search", "terminal-failed"]))
+        self.assertEqual((list(desk.tabs), desk.shots), ([2], ["terminal-search", "terminal-failed", "terminal-stopped-light", "terminal-stopped-dark"]))
         self.assertIn("rm -f /home/beonux/say /home/beonux/said", desk.asked)
 
     def test_a_key_that_does_nothing_is_named(self):
@@ -130,6 +132,7 @@ class TestKeys(WithGuest):
                 (("ctrl", "shift", "equal"), r"With 120 columns, Control with [+], 0, - and 0 gave \[120, 120, 128, 120\]"),
                 (("ctrl", "0"), r"gave \[112, 112, 120, 120\]"),
                 (("meta_l", "f"), "Super and F opened no search: the shell heard the letters"),
+                (("ctrl", "c"), "After Control and C: the terminal does not answer"),
                 (("esc",), "After Escape in the search: the terminal does not answer"),
                 (("meta_l", "c"), "should copy the answer 'sh /home/beonux/say', not ''"),
                 (("meta_l", "v"), "After Super and V: the terminal does not answer")):

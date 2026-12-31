@@ -138,7 +138,20 @@ def picture_failure(machine, _):
     machine.screenshot("terminal-failed")
 
 
-CHECKS = expect_width, expect_tabs, expect_size, expect_search, expect_copy, picture_failure
+def picture_stopped(machine, _):
+    """A command that a person stops is not a fault, and what was written follows the colours of the desktop."""
+    machine.type("sleep 60")
+    time.sleep(2 * PATIENCE)
+    machine.press("ctrl", "c")
+    ask(machine, "After Control and C")
+    machine.type("ls -la /usr/share/beonux")
+    for colours in ("light", "dark"):
+        machine.run(f"{SESSION} dms ipc call theme {colours}")
+        time.sleep(3 * PATIENCE)
+        machine.screenshot(f"terminal-stopped-{colours}")
+
+
+CHECKS = expect_width, expect_tabs, expect_size, expect_search, expect_copy, picture_failure, picture_stopped
 
 
 def expect_keys(machine):
