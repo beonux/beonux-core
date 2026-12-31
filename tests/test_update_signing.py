@@ -84,7 +84,7 @@ class Signing(unittest.TestCase):
         self.assertEqual(self.sign().returncode, 0)
         page = (ROOT / "docs/VERIFYING.md").read_text(encoding="utf-8")
         command = next(line for line in page.splitlines() if line.startswith("openssl "))
-        command = command.replace("mkosi.extra/usr/share/beonux/keys/update-key.pem", str(self.folder / "stick/update-key.pem"))
+        command = command.replace(" update-key.pem", " " + str(self.folder / "stick/update-key.pem"))
         listed = self.folder / "bundle/SHA256SUMS"
         for text, wanted in ((listed.read_text(encoding="utf-8"), 0), ("another list", 1)):
             listed.write_text(text, encoding="utf-8")

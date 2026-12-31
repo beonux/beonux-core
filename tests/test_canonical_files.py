@@ -35,6 +35,15 @@ class CanonicalFilesTests(unittest.TestCase):
         """People check a download with this file, and the updater with the other one."""
         self.assertEqual(read("KEYS.asc"), read("mkosi.extra/usr/share/beonux/keys/beonux-release.pub"))
 
+    def test_the_guide_to_the_signatures_names_only_files_of_a_release(self):
+        """A person with nothing but the downloads could not check the second signature: its key was not among them."""
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("cp ../KEYS.asc beonux-release.pub\n", workflow)
+        self.assertIn("cp ../mkosi.extra/usr/share/beonux/keys/update-key.pem .\n", workflow)
+        guide = read("docs/VERIFYING.md")
+        used = set(re.findall(r"(?m)^(?:gpg --import|openssl .*-inkey) (\S+)", guide))
+        self.assertEqual(used, {"beonux-release.pub", "update-key.pem"})
+
     def test_every_decision_record_has_the_same_parts(self):
         """Somebody who doubts a decision finds the reason and the price in the same place each time."""
         plan = read("docs/IMPLEMENTATION-PLAN.md")
