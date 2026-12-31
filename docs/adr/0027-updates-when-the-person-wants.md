@@ -19,4 +19,4 @@ A clear message says when an update is ready, and the person starts it. A rollba
 
 ## Evidence
 
-`mkosi.extra/usr/local/bin/beonux-update`, `packages/beonux-system-tools/PKGBUILD`, and `is_fallback` and `may_offer` in [beonux-decisions](https://github.com/beonux/beonux-decisions).
+`bin/beonux-update` of beonux-upgrade, `packages/beonux-system-tools/PKGBUILD`, and `is_fallback` and `may_offer` in [beonux-decisions](https://github.com/beonux/beonux-decisions).

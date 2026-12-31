@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- `beonux-update` comes from the package of beonux-upgrade, so there is one copy of it. The old place leads to it.
+- The licences of the shell are complete on the computer: each sound, symbol and protocol that is not from Dux Shell.
 - Each part of Beonux has a plain sentence that says what it does and why it is here, in English and French. The list of
   all 932 parts is in the image, for a search.
 - Parts that nobody used are gone: a second updater, a service without rules, files for building programs, and texts in

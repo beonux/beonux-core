@@ -8,8 +8,8 @@ url="https://github.com/beonux/beonux-upgrade"
 license=('MIT OR Apache-2.0')
 depends=('bash' 'systemd' 'python')
 makedepends=('git' 'cargo')
-_upgrade=1645a19897f438d1c04799bf5ea49fdbd117bcc9
-_recovery=c7b4d4cd68f13c5f543a5e538258dacc26bcb409
+_upgrade=0c29ff29328a41bb81052ecb8e78451d1a9aaf8b
+_recovery=f78866bc6c655d59715db3b7fcfc6e68cdace612
 source=("upgrade::git+https://github.com/beonux/beonux-upgrade.git#commit=${_upgrade}"
         "recovery::git+https://github.com/beonux/beonux-recovery.git#commit=${_recovery}")
 sha256sums=('SKIP' 'SKIP')
@@ -29,7 +29,9 @@ build() {
 
 package() {
     install -Dm755 "$srcdir/upgrade/target/release/beonux-upgrade" "$pkgdir/usr/bin/beonux-upgrade"
+    install -Dm755 "$srcdir/upgrade/bin/beonux-update" "$pkgdir/usr/bin/beonux-update"
     install -Dm755 "$srcdir/recovery/bin/beonux-recovery" "$pkgdir/usr/bin/beonux-recovery"
+    install -Dm644 -t "$pkgdir/usr/share/man/man8" "$srcdir/upgrade/man/"beonux-{upgrade,update}.8 "$srcdir/recovery/man/beonux-recovery.8"
     for project in upgrade recovery; do
         install -Dm644 "$srcdir/$project/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$project/LICENSE"
         install -Dm644 "$srcdir/$project/LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/$project/"

@@ -399,7 +399,7 @@ class DefaultAppsTests(unittest.TestCase):
         """Its entry named a terminal and asked for another one, so two opened. The dock knows the window by its class."""
         entry = (SHARE / "applications/org.beonux.Update.desktop").read_text(encoding="utf-8").splitlines()
         for line in ("Name=Software Update", "Name[fr]=Mise à jour logicielle", "Terminal=false", "StartupWMClass=org.beonux.Update",
-                     "Exec=beonux-terminal --class org.beonux.Update -e /usr/local/bin/beonux-update"):
+                     "Exec=beonux-terminal --class org.beonux.Update -e /usr/bin/beonux-update"):
             self.assertIn(line, entry)
 
     def test_headings_of_a_table_can_be_read(self):

@@ -107,19 +107,10 @@ class TestObservabilityAndSupplyChain(unittest.TestCase):
             self.assertIn(words, done.stdout)
             self.assertIsInstance(json.loads(done.stdout), dict)
 
-    def test_core_ships_unified_updater_and_health_unit(self) -> None:
-        """Verify Core's shipped beonux-update supports read-only --about, --try-once, --keep, and --return-previous."""
-        upd = ROOT / "mkosi.extra/usr/local/bin/beonux-update"
-        for args, needle in (
-            (["--about"], "About this build"),
-            (["--try-once", "--dry-run"], "bootctl set-oneshot"),
-            (["--keep", "--dry-run"], "systemd-bless-boot good"),
-            (["--return-previous", "--dry-run"], "beonux-upgrade rollback"),
-        ):
-            res = subprocess.run(["bash", str(upd), *args], capture_output=True, text=True, check=False)
-            self.assertEqual(res.returncode, 0, f"{args}: {res.stderr}")
-            self.assertIn(needle, res.stdout)
-        self.assertNotIn("--no-reboot", upd.read_text(encoding="utf-8"))
+    def test_a_start_counts_as_good_only_after_the_health_check(self) -> None:
+        """The health check runs before the start is marked, and an account from before finds the updater at its old place."""
+        old = ROOT / "mkosi.extra/usr/local/bin/beonux-update"
+        self.assertEqual((old.parent / old.readlink()).resolve().relative_to(ROOT / "mkosi.extra"), Path("usr/bin/beonux-update"))
         health = (ROOT / "mkosi.extra/usr/lib/systemd/system/beonux-health.service").read_text(encoding="utf-8")
         self.assertIn("systemd-bless-boot.service", health)
         self.assertIn("boot-complete.target", health)

@@ -10,7 +10,7 @@ depends=('gtk4' 'pipewire-audio' 'systemd' 'tzdata')
 makedepends=('cargo' 'git' 'make')
 # The program is stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_clock=b62429181d243f254977d0fd0229b81b73e116b1
+_clock=347e6f851d1088a1bbe1faa3eca1b64882a166eb
 source=("clock::git+https://github.com/beonux/beonux-clock.git#commit=${_clock}")
 sha256sums=('SKIP')
 

@@ -10,7 +10,7 @@ depends=('gst-libav' 'gst-plugin-dav1d' 'gst-plugin-va' 'gst-plugins-base' 'gst-
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_music=7832ef790df4d836021be5e8d3391d5f56f0999b
+_music=8a851cb9a1d739ba6eadafb9be3d39a3cbf02d27
 source=("music::git+https://github.com/beonux/beonux-music.git#commit=${_music}")
 sha256sums=('SKIP')
 

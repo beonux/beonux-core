@@ -10,7 +10,7 @@
 # words  what somebody types who does not know its name
 # kind   app, desktop, system, driver, firmware, font, picture, library or tool
 # name   only where the name that people see is not the name of the package
-# French has the same fields with _fr at the end. Its words are a draft until the owner has read them.
+# French has the same fields with _fr at the end. The owner has read and approved the sentences in both languages.
 
 # ---- Apps of Beonux ----
 

@@ -17,7 +17,7 @@
   "notificationPopupPosition": 0,
   "osdPosition": 4,
   "updaterUseCustomCommand": true,
-  "updaterCustomCommand": "/usr/local/bin/beonux-update",
+  "updaterCustomCommand": "/usr/bin/beonux-update",
   "controlCenterColumns": 4,
   "controlCenterWidgets": [
     { "id": "wifi", "enabled": true, "w": 2, "h": 1 },

@@ -21,7 +21,7 @@ The image has 679 packages, and 247 libraries inside our own programs. A list wi
 
 - The search field in System Settings and the one on the website answer from the same file.
 - Adding a package now takes two sentences that a person can read.
-- The privacy text needs one more sentence, about the button, and the owner's yes for it.
+- The privacy text gets one more sentence, about the button. The owner approved it on 2026-12-31.
 
 ## Evidence
 

@@ -194,7 +194,7 @@ class TestBeonuxGenerators(unittest.TestCase):
             ["wifi", "bluetooth", "doNotDisturb", "darkMode", "screenshot", "edit", "lock", "power", "brightnessSlider", "volumeSlider"],
         )
         self.assertTrue(dms_settings["updaterUseCustomCommand"])
-        self.assertEqual(dms_settings["updaterCustomCommand"], "/usr/local/bin/beonux-update")
+        self.assertEqual(dms_settings["updaterCustomCommand"], "/usr/bin/beonux-update")
 
         with open(os.path.join(ROOT, "mkosi.extra/usr/libexec/beonux-first-login"), encoding="utf-8") as f:
             first_login = f.read()
