@@ -115,6 +115,10 @@ An agent cannot use a terminal, System Settings or a window that asks for a pass
 
 Open a film from Files and Video Player starts. Its window takes the shape of the film. The screen stays awake while the film plays, and the bar shows that; after the film it goes dark again as you have set it.
 
+## Use a USB stick
+
+Put the stick in, and Files shows it. Beonux reads and writes sticks with FAT and exFAT, the two that Windows and macOS also read, but it cannot format one yet: Disks shows both choices in grey. Format the stick on another computer. Press the eject symbol before you pull it out.
+
 ## When the desktop stops
 
 Your windows and files stay as they are. The desktop starts again by itself. If it stops several times in a row, a window says so and offers to start it again, to go back to the version before, if there is one, or to restart the computer.
