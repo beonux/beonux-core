@@ -25,7 +25,7 @@ source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=$
         "TouchKeyboard.js::https://raw.githubusercontent.com/beonux/beonux-shell/${_shell}/quickshell/Common/TouchKeyboard.js")
 sha256sums=('SKIP'
             '0b59b17a414d961e7692383b4d6a286e7967e0be26b7af835c40b4a45db85634'
-            '2323dc32911c4d8c429b240f30ddb605112d48ad3ea4888bc02f4ae2b542492b'
+            '0f658fdafdac596dc3846a0b365bc19a4f66b2cc56d669edfffc4ee5536e5eff'
             '425859e2f7779264bd61ab0b6cd1e9a2bb12f7c3d0f8ee8f7f462969ac93a167'
             'bc7828880b115049a7701bc8186c6124e3c48f74ff2ebca23ef0b7f5ed22ba77'
             'c02ab69f36e912125e5b7229da78714a6ab1eec00f71c688f0bffa21898518eb'
@@ -65,6 +65,11 @@ prepare() {
     local field=quickshell/Modules/Greetd/GreeterAuthWidget.qml
     grep -q 'root.contained ? Theme.outline :' "$field"
     sed -i 's/root.contained ? Theme.outline :/root.contained ? Theme.surfaceVariantText :/' "$field"
+    # The link back to the people stands on the bare picture, so it is ink with a line under it: the accent has 6 to 1 there.
+    grep -A1 'link to return from manual username entry' "$field" | grep -q 'color: Theme.primary$'
+    grep -q 'font.underline: accountSwitchMouse.containsMouse$' "$field"
+    sed -i -e '/link to return from manual username entry/{n;s/Theme.primary/root.plainColor/;}' \
+        -e 's/font.underline: accountSwitchMouse.containsMouse$/font.underline: true/' "$field"
     # The password field has the 13 px corner of our scale, as on the lock screen.
     grep -q 'radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)' "$field"
     sed -i 's/radius: root.morph ? Theme.cornerRadiusXL : Theme.fullRadius(width, LockMetrics.fieldHeight)/radius: 13/' "$field"

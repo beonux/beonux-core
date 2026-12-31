@@ -114,6 +114,16 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertIn('patch -p1 -i "${srcdir}/people.patch"', recipe)
         self.assertIn(hashlib.sha256(patch.encode()).hexdigest(), recipe)
 
+    def test_words_on_the_bare_picture_of_the_sign_in_screen_are_ink(self):
+        """On our dark picture red has 5.3 to 1 and the accent 6.0, white 11.8. Small text needs 7."""
+        folder = ROOT / "packages/dux-greeter"
+        patch = (folder / "sign-in.patch").read_text(encoding="utf-8")
+        self.assertIn("+        color: Theme.lockScreenContentColor\n", patch)
+        self.assertNotRegex(patch, r"\+ +color: .*Theme\.error")
+        recipe = (folder / "PKGBUILD").read_text(encoding="utf-8")
+        self.assertIn("manual username entry/{n;s/Theme.primary/root.plainColor/;}", recipe)
+        self.assertIn(hashlib.sha256(patch.encode()).hexdigest(), recipe)
+
     def test_the_sign_in_screen_has_the_keyboard_of_the_desktop(self):
         """Its own one had English letters only, so a password with an accent could not be typed by touch."""
         folder = ROOT / "packages/dux-greeter"

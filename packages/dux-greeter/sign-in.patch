@@ -7,7 +7,7 @@ index f94b79b..c54c878 100644
          anchors.right: parent.right
          text: root.host?.authDisplayMessage ?? ""
 -        color: GreeterState.authFeedbackMessage !== "" ? Theme.error : Theme.lockScreenContentColor
-+        color: GreeterState.pamState !== "" ? Theme.error : Theme.lockScreenContentColor
++        color: Theme.lockScreenContentColor
          font.pixelSize: Theme.fontSizeSmall
          horizontalAlignment: Text.AlignHCenter
          wrapMode: Text.WordWrap
