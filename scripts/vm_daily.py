@@ -49,10 +49,13 @@ def expect_calendar(machine):
         raise Failure(f"One lunch should be there: {said}")
     machine.run("test $(stat --format=%a /home/beonux/.local/share/beonux-calendar/calendar.ics) = 600")
     leave(machine, "beonux-calendar")
-    # The panel under the clock has that day with its event, and a line for a sum.
+    # The panel under the clock has that day with its event, what comes next, and a line for a sum. No card is refused.
     machine.run(f"{SESSION} dms ipc call dash open overview | grep -q SUCCESS")
     time.sleep(3 * PATIENCE)
     machine.picture("clock-panel")
+    refused = machine.run("journalctl --boot --output=cat | grep 'WARN scene' | grep 'Modules/' || true")
+    if refused.strip():
+        raise Failure(f"The desktop left out a part of itself: {refused}")
     machine.run(f"{SESSION} dms ipc call dash close | grep -q SUCCESS")
     machine.run("rm -r /home/beonux/.local/share/beonux-calendar")
 

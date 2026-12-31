@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A click on the time shows what comes next: events of Calendar, and the time in the cities of Clock. The test of the image
+  stops when the desktop leaves out one of its own parts.
+- The text console has the colours of Terminal, each 7 to 1 or more, and a prompt with signs that its letters have. A
+  sign-in shell of zsh shows a red sign after a command that failed, and how long a slow one took.
 - At sign-in, a person who pulls the security key out types the password at once, without a click into the field. The
   buttons in the field stand in the same order as on the lock screen.
 - Terminal is not see-through any more: over a bright or a dark picture its letters fell below 7 to 1.

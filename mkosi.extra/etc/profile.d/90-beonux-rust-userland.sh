@@ -52,8 +52,16 @@ _beonux_prefer() {
     alias "$2=$_beonux_new"
 }
 
-case "$-" in
+# A sign-in shell of zsh reads this twice: first through /etc/profile, where zsh plays sh and what a prompt hooks into
+# is lost, then as itself, through /etc/zsh/zshrc.
+_beonux_shell=$-
+[ -z "${ZSH_VERSION:-}" ] || [ "$(emulate)" = zsh ] || _beonux_shell=
+case "$_beonux_shell" in
     *i*)
+        # The letters of a text console have no sign for the prompt. Who changed the prompt keeps their own.
+        [ "$TERM" = linux ] && [ -z "${STARSHIP_CONFIG:-}" ] &&
+            cmp -s "$HOME/.config/starship.toml" /usr/share/beonux/theme/starship.toml &&
+            export STARSHIP_CONFIG=/usr/share/beonux/theme/starship-console.toml
         _beonux_prefer eza ls
         _beonux_prefer bat cat
         _beonux_prefer rg grep

@@ -68,12 +68,19 @@ class DailyTests(unittest.TestCase):
         with self.assertRaisesRegex(vm_machine.Failure, "One lunch"):
             vm_daily.expect_calendar(guest)
 
+    def test_a_card_that_the_desktop_refused_stops_the_test(self):
+        """The card for a sum was missing on every image, and only a line of the journal said so."""
+        guest = self.computer()
+        guest.answers.insert(0, (re.compile(r"WARN scene"), "WARN scene: @Modules/DDash/Overview/CalculatorCard.qml[100:21]: ID"))
+        with self.assertRaisesRegex(vm_machine.Failure, "left out a part"):
+            vm_daily.expect_calendar(guest)
+
     def test_the_panel_under_the_clock_has_no_card_upon_another(self):
         """Calendar and Calculator are both in it, in six columns and five rows."""
         cards = json.loads((ROOT / "mkosi.extra/usr/share/beonux/dms/settings.json").read_text(encoding="utf-8"))["dashCards"]
         places = [(card["col"] + x, card["row"] + y) for card in cards for x in range(card["w"]) for y in range(card["h"])]
         self.assertEqual(sorted(places), [(x, y) for x in range(6) for y in range(5)])
-        self.assertLessEqual({"calendar", "calculator", "clock"}, {card["id"] for card in cards})
+        self.assertLessEqual({"agenda", "calendar", "calculator", "clock"}, {card["id"] for card in cards})
 
     def test_the_image_brings_the_daily_apps_from_a_known_commit(self):
         """The list of packages and the recipes agree."""

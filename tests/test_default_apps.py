@@ -8,6 +8,8 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -343,9 +345,41 @@ class DefaultAppsTests(unittest.TestCase):
     def test_terminal_opens_ready(self):
         """A window of Terminal is no login shell, so it had no prompt of ours, and zsh asked a new person questions."""
         zshrc = (ROOT / "mkosi.extra/etc/zsh/zshrc").read_text(encoding="utf-8")
-        self.assertIn("[[ -o login ]] || source /etc/profile.d/90-beonux-rust-userland.sh", zshrc)
+        self.assertIn("\nsource /etc/profile.d/90-beonux-rust-userland.sh\n", zshrc)
         self.assertTrue((ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh").is_file())
         self.assertIn("| seed .zshrc", (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(shutil.which("zsh"), "zsh is not here")
+    def test_a_sign_in_shell_of_zsh_sets_its_prompt_as_itself(self):
+        """While zsh played sh, the prompt lost its hooks: its sign stayed green after a command that failed."""
+        names = ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh"
+        with tempfile.TemporaryDirectory() as folder:
+            program = Path(folder) / "starship"
+            program.write_text("#!/bin/sh\necho 'echo prompt'\n", encoding="utf-8")
+            program.chmod(0o755)
+            told = [subprocess.run(["zsh", "-fic", f"path=({folder} /usr/bin /bin); {how}"], capture_output=True, text=True, check=False,
+                                   stdin=subprocess.DEVNULL).stdout for how in (f"emulate sh -c 'source {names}'", f"source {names}")]
+        self.assertEqual(told, ["", "prompt\n"])
+
+    def test_the_text_console_can_be_read(self):
+        """Its colours are 7 to 1 or more on its ground, and its prompt uses signs that its letters have."""
+        text = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
+        parts = [re.search(rf"^    vt\.default_{part}=(\S+)$", text, re.MULTILINE)[1].split(",") for part in ("red", "grn", "blu")]
+        self.assertEqual([len(part) for part in parts], [16, 16, 16])
+
+        def light(colour):
+            """How bright a colour is, as WCAG counts it."""
+            red, green, blue = (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                                for value in (int(value) / 255 for value in colour))
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05
+        ground, *others = map(light, zip(*parts))
+        self.assertGreaterEqual(min(others) / ground, 7)
+        theme = ROOT / "mkosi.extra/usr/share/beonux/theme"
+        window, console = (tomllib.loads((theme / name).read_text(encoding="utf-8")) for name in ("starship.toml", "starship-console.toml"))
+        self.assertTrue((theme / "starship-console.toml").read_text(encoding="utf-8").isascii())
+        self.assertEqual(console["git_branch"].pop("symbol"), "")
+        console["character"] = {name: sign.replace(">", "❯") for name, sign in console["character"].items()}
+        self.assertEqual(console, window)
 
     @unittest.skipUnless(shutil.which("zsh"), "zsh is not here")
     def test_a_console_shows_a_prompt_and_asks_nothing(self):
