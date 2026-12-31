@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Disks formats a stick that Windows, a Mac or a camera also reads, with FAT or exFAT. The start partition is checked
+  before it is used.
 - What you delete from the clipboard's history is gone. A second program kept a copy of everything, and is out.
 - What you keep out of a shared screen stays out of it, and windows have the colours of light and dark again. Two files
   for the window manager had not been written. The image test reads them now.

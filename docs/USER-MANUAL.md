@@ -117,7 +117,7 @@ Open a film from Files and Video Player starts. Its window takes the shape of th
 
 ## Use a USB stick
 
-Put the stick in, and Files shows it. Beonux reads and writes sticks with FAT and exFAT, the two that Windows and macOS also read, but it cannot format one yet: Disks shows both choices in grey. Format the stick on another computer. Press the eject symbol before you pull it out.
+Put the stick in, and Files shows it. Beonux reads and writes sticks with FAT and exFAT, the two that Windows and macOS also read. To format one, open Disks, choose the stick, and then Format Partition in its menu. This erases everything on the stick. Press the eject symbol before you pull it out.
 
 ## When the desktop stops
 

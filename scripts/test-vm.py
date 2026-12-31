@@ -53,6 +53,7 @@ from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
 from vm_shells import expect_shells
 from vm_starts import five_starts
+from vm_sticks import expect_sticks
 from vm_store import store
 from vm_versions import expect_choices
 
@@ -246,6 +247,7 @@ def case_signin(machine, _release):
     machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)
     expect_drivers(machine)
+    expect_sticks(machine)
     expect_quantum_safe(machine)
     expect_fair_count(machine)
     expect_hidden_system(machine)

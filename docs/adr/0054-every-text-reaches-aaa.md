@@ -19,8 +19,8 @@ The design guide asks for a contrast of 7 to 1 ([0016](0016-design-from-one-guid
 
 - Terminal no longer shows the picture behind it. A look that is see-through needs a ground on which 7 to 1 still holds.
 - The rule covers what Beonux draws. Apps of others, such as Chrome, Files and the store, draw their own colours.
-- The start screen and the update window were not measured on that day.
+- Read from the screen on that day: the pages of System Settings, the start screen and the menu of the update window. The launcher, the control centre, the notifications and the apps looked right and were not measured.
 
 ## Evidence
 
-`panel-contrast.test.mjs` in [beonux-shell](https://github.com/beonux/beonux-shell), and `test_words_on_the_bare_picture_of_the_sign_in_screen_are_ink` in this repository. The values are calculated from the colours, not read from a screen.
+`panel-contrast.test.mjs` in [beonux-shell](https://github.com/beonux/beonux-shell), and `test_words_on_the_bare_picture_of_the_sign_in_screen_are_ink` in this repository. Their values are calculated from the colours. F467 names what was read from a screen.
