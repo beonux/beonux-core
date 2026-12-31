@@ -55,12 +55,27 @@ name=$(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" veri
 echo "The owner signed $tag, and its commit is on main."
 
 echo "== The draft"
+fresh="take $signed away if it is there, delete the draft on GitHub, let the job \"draft\" of release.yml run again for $tag, and start anew."
 draft='select(.isDraft) | .assets[] | select(.name | test("^SHA256SUMS(\\.(asc|gpg|mldsa))?$") | not) | "\(.digest | ltrimstr("sha256:"))  \(.name)"'
 gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$draft" | sort > "$stage/there"
 [[ -s "$stage/there" ]] || stop "There is no draft of $tag. A public release is not signed again."
 # The lines of a list for the files that the owner signs (1), or for all others (0). The image for a USB key and the file
 # for updates hold what a computer starts.
 lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.(raw\.zst|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }
+
+# Every file of the draft is the signed one, or the one that was tested. The upload takes long, and GitHub needs a moment
+# to tell the digest of a file.
+arrived() {
+    local all='select(.isDraft) | .assets[] | "\(.digest | ltrimstr("sha256:"))  \(.name)"'
+    (cd "$signed" && cat SHA256SUMS && sha256sum SHA256SUMS SHA256SUMS.{asc,gpg,mldsa}) | sort > "$stage/wanted"
+    for _ in 1 2 3 4 5 6; do
+        gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$all" | sort > "$stage/arrived"
+        if cmp -s "$stage/wanted" "$stage/arrived"; then return; fi
+        sleep "${BEONUX_WAIT:-10}"
+    done
+    diff "$stage/wanted" "$stage/arrived" >&2 || true
+    stop "The draft does not hold what was signed. Run this again to send the files once more. If that changes nothing: $fresh"
+}
 
 # Send the folder of signed files to the draft, and write the notes with their sums.
 into_draft() {
@@ -72,6 +87,7 @@ into_draft() {
         "$signed/SHA256SUMS" "$signed/SHA256SUMS."{asc,gpg,mldsa} ||
         stop "The upload broke off. The signed files are in $signed: run this again to send them."
     gh release edit "$tag" --repo "$repository" --notes-file "$stage/notes.md" > /dev/null
+    arrived
     rm -rf "${signed:?}"
     echo "Done. The draft of $tag starts with Secure Boot on, and its list carries both signatures. It is not public: look at it, then publish it on GitHub."
 }
@@ -79,12 +95,12 @@ into_draft() {
 if [[ -e "$signed" ]]; then
     # An earlier run signed these. Nobody else may have made or changed them, and the rest of the draft is still theirs.
     [[ -d "$signed" && ! -L "$signed" && -O "$signed" ]] || stop "$signed is not from this script. Look at it, and take it away."
-    changed="The files in $signed are not the ones that were signed. Take that folder away and start again."
+    changed="The files in $signed are not the ones that were signed: $fresh"
     openssl pkeyutl -verify -pubin -inkey "$keys/update-key.pem" -rawin -in "$signed/SHA256SUMS" \
         -pkeyopt context-string:beonux-update -sigfile "$signed/SHA256SUMS.mldsa" > /dev/null || stop "$changed"
     (cd "$signed" && sha256sum --check --quiet --ignore-missing SHA256SUMS) || stop "$changed"
     diff <(lines "$stage/there" 0) <(lines "$signed/SHA256SUMS" 0) ||
-        stop "The draft has other files than the ones that were signed. Take $signed away and start again."
+        stop "The draft has other files than the ones that were signed: $fresh"
     into_draft
     exit
 fi
@@ -92,7 +108,7 @@ gh release download "$tag" --repo "$repository" --pattern SHA256SUMS --dir "$fil
 gh attestation verify "$files/SHA256SUMS" --repo "$repository" --signer-workflow "$repository/.github/workflows/release.yml" \
     --source-ref "refs/tags/$tag" --source-digest "$commit" --deny-self-hosted-runners > /dev/null
 echo "The list was made by release.yml from the tag $tag."
-sort "$files/SHA256SUMS" | diff "$stage/there" - || stop "The files of the draft are not the ones in its list."
+sort "$files/SHA256SUMS" | diff "$stage/there" - || stop "The files of the draft are not the ones in its list: $fresh"
 echo "All $(wc -l < "$stage/there" | tr -d ' ') files of the draft are the ones in the list."
 
 echo "== The keys"

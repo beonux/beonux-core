@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KNOWN = subprocess.run(["openssl", "list", "-signature-algorithms"], capture_output=True, text=True, check=False).stdout
 PASSWORD = "a long password for the test"
 # GitHub and KeePassXC, as far as the script talks to them. Both write down what they were asked.
-GH = """#!/bin/bash
+GH = r"""#!/bin/bash
 echo "gh $*" >> "$TRIAL/asked"
 case "$1 $2" in
 "release download")
@@ -21,14 +21,21 @@ case "$1 $2" in
         case "$word" in SHA256SUMS | --pattern=*) cp "$TRIAL/draft/${word#--pattern=}" "${@: -1}/" ;; esac
     done ;;
 "attestation verify") [[ ! -e "$TRIAL/forged" ]] || { echo "no attestation" >&2; exit 1; } ;;
-"release view") jq -r "${@: -1}" "$TRIAL/view.json" ;;
+"release view")
+    # GitHub tells the digests of the files that are there now. A test can say another one.
+    (cd "$TRIAL/draft" && sha256sum -- *) | jq -R 'split("  ") | {name: .[1], digest: "sha256:\(.[0])"}' |
+        jq -s --slurpfile says "$TRIAL/view.json" '$says[0] as $says | {isDraft: $says.isDraft, assets: map(
+            if $says.digest and (.name | startswith("SHA256SUMS") | not) then .digest = "sha256:\($says.digest)" else . end)}' |
+        jq -r "${@: -1}" ;;
 "release upload")
     shift 5
     for file in "$@"; do
         [[ $file == --clobber ]] || cp "$file" "$TRIAL/draft/"
         [[ $file == --clobber || ! -e "$TRIAL/breaks-off" ]] || exit 1
     done ;;
-"release edit") cp "${@: -1}" "$TRIAL/notes" ;;
+"release edit")
+    cp "${@: -1}" "$TRIAL/notes"
+    [[ ! -e "$TRIAL/exchanged" ]] || echo another > "$TRIAL/draft/image.usr.0a1b.raw.zst" ;;
 *) exit 9 ;;
 esac
 """
@@ -134,15 +141,12 @@ class SignReleaseTests(unittest.TestCase):
 
     def view(self, draft=True, digest=None):
         """What GitHub says of the release: the digests of the files that are there, or the one given."""
-        there = {name: hashlib.sha256((self.trial / "draft" / name).read_bytes()).hexdigest() for name in self.names}
-        assets = [{"name": name, "digest": f"sha256:{digest or there[name]}"} for name in self.names]
-        assets.append({"name": "SHA256SUMS", "digest": "sha256:0"})
-        (self.trial / "view.json").write_text(json.dumps({"isDraft": draft, "assets": assets}), encoding="utf-8")
+        (self.trial / "view.json").write_text(json.dumps({"isDraft": draft, "digest": digest}), encoding="utf-8")
 
     def sign(self, password="opens"):
         """Run it as the owner does. Its folders in /tmp from before and after must be the same."""
         env = {**os.environ, "TRIAL": str(self.trial), "PATH": f"{self.trial}/bin:{os.environ['PATH']}"}
-        env.update(QUIET, BEONUX_WORK=str(self.trial))
+        env.update(QUIET, BEONUX_WORK=str(self.trial), BEONUX_WAIT="0")
         before = set(Path("/tmp").glob("beonux-sign.*"))
         done = subprocess.run(["bash", self.trial / "root/scripts/sign-release.sh", "v0.0.1", self.trial / "my.kdbx"], env=env,
                               input=f"{password}\n", capture_output=True, text=True, check=False)
@@ -176,13 +180,29 @@ class SignReleaseTests(unittest.TestCase):
         """Half of the draft is new then, so it no longer fits the list that GitHub made."""
         (self.trial / "breaks-off").touch()
         self.assertIn("run this again", self.sign().stderr)
-        self.view()
         (self.trial / "breaks-off").unlink()
         done = self.sign("no password is asked")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.signatures(), ["SHA256SUMS.asc", "SHA256SUMS.gpg", "SHA256SUMS.mldsa"])
         subprocess.run(["sha256sum", "--check", "--quiet", "SHA256SUMS"], cwd=self.trial / "draft", check=True)
         self.assertEqual(list(self.trial.glob("beonux-signed-*")), [])
+
+    def test_a_file_that_is_exchanged_during_the_upload_is_seen(self):
+        """The image takes long to go up. The signed files stay here, so another run can send them."""
+        (self.trial / "exchanged").touch()
+        done = self.sign()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn("Done", done.stdout)
+        self.assertIn("The draft does not hold what was signed", done.stderr)
+        self.assertEqual(len(list(self.trial.glob("beonux-signed-*"))), 1)
+
+    def test_half_an_upload_without_the_signed_files_names_a_way_out(self):
+        """The old list no longer fits then, so only a fresh draft helps."""
+        (self.trial / "breaks-off").touch()
+        self.sign()
+        (self.trial / "breaks-off").unlink()
+        shutil.rmtree(self.trial / "beonux-signed-v0.0.1")
+        self.assertIn("delete the draft on GitHub", self.sign().stderr)
 
     def test_signed_files_that_changed_before_the_second_run_stay_here(self):
         """Neither they nor the other files of the draft may be others by then."""

@@ -154,11 +154,11 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
         call(&format!("mount {start} {at}")),
         // Another version on the key has no system on this disk.
         call(&format!(
-            "find {at}/EFI/Linux -name *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
+            "find {at}/EFI/Linux -iname *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
         )),
         // What somebody put beside the system of the key stays on the key: it
         // would be given to the system of this disk at every start.
-        call(&format!("find {at}/EFI/Linux -path *.extra.d* -delete")),
+        call(&format!("find {at}/EFI/Linux -ipath *.extra.d* -delete")),
         call(&format!(
             "rm --recursive --force {at}/loader/credentials {at}/loader/addons {at}/loader/entries {at}/EFI/systemd/drivers"
         )),
