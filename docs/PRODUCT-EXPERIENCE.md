@@ -1,50 +1,37 @@
-# Product Experience Specification: Try, Install Offline, Update with a Visible Way Back
+# Try, Install, Update and Go Back
 
-Beonux unites an immutable `/usr` core (`beonux-core`), a USB key that
-starts the same image, atomic A/B updates (`beonux-upgrade`), offline recovery
-(`beonux-recovery`), and the Wayland desktop (`beonux-shell`) around one
-promise a first-time user can verify directly.
+What a person can do with Beonux from the first start, and which test holds it.
 
-## 1. Try It on This Mac / Try It on This PC (`beonux-hwcheck`)
+## 1. Try It from a USB Key
 
-- Offered directly from the live session before touching any internal drive.
-- Probes CPU tier (`x86-64-v3` minimum), audio output, microphone capture,
-  Wi-Fi hardware, display backlight control, and suspend readiness.
-- Explicitly distinguishes `passed`, `failed`, and `untested` for every probe.
-- Results remain 100% local with zero network upload and zero internal drive
-  mounts (`beonux.hwcheck.v1`).
+- The key holds the same image that is installed later. There is no separate live system.
+- The disks inside the computer are not touched until somebody starts the installer.
+- What is saved on the key is not encrypted. The [USB guide](LIVE-ISO.md) says so.
 
-## 2. Install the System I Just Tried (`beonux-install --offline-dir`)
+## 2. Install What You Just Tried (`beonux-install`)
 
-- The live USB carries the verified image and `SHA256SUMS` for its CPU tier
-  under `/run/archiso/bootmnt/beonux-images` (or explicit `--offline-dir`).
-- Works completely offline in airplane mode without contacting GitHub.
-- Rejects unsupported CPUs below `x86-64-v3` and rejects any partition,
-  undersized disk (< 30 GB), mounted disk, or live USB medium before writing.
+- It copies the system of the key and needs no network. `--dry-run` checks the key, names the disk and changes nothing.
+- It refuses a disk that is in use, one that cannot be written to, and one below 30 GB. A disk on a USB cable is never
+  taken without a question.
+- What was typed before a question came does not answer it. The word `ERASE` stands before the first write.
+- The disk is encrypted. A passphrase opens it, and so does a recovery key that is shown once and typed back.
 
-## 3. Try This Update Once (`beonux-update --try-once` / `--return-previous`)
+The image test `install` does all of it on an empty disk, then starts the computer from that disk alone.
 
-- Stages a verified `/usr` EROFS + dm-verity slot with 3 systemd-boot tries.
-- If the desktop fails to start, `beonux-health.service` and systemd-boot
-  automatically revert without requiring the desktop shell.
-- Users can also return explicitly via `beonux-update --return-previous` or
-  `beonux-recovery rollback`.
-- Personal files under `/home` remain intact; application data format
-  compatibility is explicitly documented for separate verification.
+## 3. Try an Update Once (`beonux-update --try-once`)
 
-## 4. First-Minute Workspace Introduction and Visible Trust
+- The new version goes beside the running one and gets one start. System Settings, General, Software update, does the same with a button.
+- If that start does not end well, the next one brings the version before back, without the desktop.
+- `beonux-update --keep` keeps a version that works. `beonux-update --return-previous` goes back by hand, and
+  `beonux-recovery rollback` does when the desktop is gone.
+- The files in `/home` stay as they are. An app may have changed the form of its own files: that is not undone.
 
-- After boot and the Dusk greeter, a skippable, keyboard-accessible tour lets
-  first-time users open Files and Terminal side-by-side, switch focus, toggle
-  Dusk and Porcelain, and keep their chosen theme.
-- **About this build (`beonux-update --about` / `beonux-ctl status`):** exposes
-  build ID, CPU tier, verified `/usr` dm-verity state, and available recovery
-  version wherever a user makes an install or update decision.
-- **Privacy by Default:** Bazaar, the app store, is in the image and contacts
-  Flathub only when it is opened. Installing `com.google.Chrome` at first login is
-  strictly opt-in via
-  `BEONUX_INSTALL_DEFAULT_FLATPAKS=1` or `~/.config/beonux/enable-flathub-apps`,
-  ensuring zero unsolicited outbound traffic on first sign-in.
-- **Precise SSH Post-Quantum Policy:** OpenSSH client configuration prefers
-  `mlkem768x25519-sha256` with standard fallback when negotiating with peers
-  that do not yet support hybrid post-quantum key exchange.
+`beonux-upgrade apply` is for people who work in a terminal. It gives a new version three starts. The image tests
+`update`, `trial` and `rollback` hold both ways, and `tamper` a system that somebody changed.
+
+## 4. See What Runs
+
+- `beonux-update --about` names the version, the state of `/usr` and the version to go back to.
+- The app store asks Flathub only when it is opened. No app is installed at the first sign-in unless the person asked
+  for it with `BEONUX_INSTALL_DEFAULT_FLATPAKS=1` or the file `~/.config/beonux/enable-flathub-apps`.
+- SSH prefers `mlkem768x25519-sha256` and takes an older method with a computer that does not know it yet.

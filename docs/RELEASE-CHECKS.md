@@ -1,6 +1,6 @@
 # What to verify before recommending an install
 
-Version 0.0.1 is a source preview. These checks distinguish settings visible in the source from observations on a running image. Record the commit, profile, image digest, firmware, hardware and date with every result.
+These checks tell what can be read in the source from what was seen on a running image. Record the commit, profile, image digest, firmware, hardware and date with every result.
 
 | User question | Evidence in this branch | Test still required |
 | --- | --- | --- |

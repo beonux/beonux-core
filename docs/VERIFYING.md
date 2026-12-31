@@ -1,6 +1,6 @@
 # Check who signed it
 
-No version has been released yet. The part on commits works today, the others from 0.0.1 on.
+The parts on an image and on its builder are for the files of a version on the [releases page](https://github.com/beonux/beonux-core/releases). The part on commits works for every commit.
 
 ## An image
 

@@ -123,12 +123,18 @@ fn show(text: &str) {
 impl Host<'_> {
     /// Throw away what was typed before a question is on the screen: nobody can have meant it as the answer.
     fn forget_early_keys(&mut self) -> Result<(), String> {
-        let before = self.run(&terminal("-g"))?;
-        // Now also half a line can be read, and a read ends when nothing is left.
-        self.run(&terminal("-icanon min 0 time 0"))?;
-        let gone = File::open("/dev/tty").and_then(|mut keys| io::copy(&mut keys, &mut io::sink()));
-        self.run(&terminal(before.trim()))?;
-        gone.map(drop).map_err(in_words)
+        self.run(&terminal("-g")).and_then(|before| {
+            // Now also half a line can be read, and a read ends when nothing is left.
+            let ready = self.run(&terminal("-icanon min 0 time 0"));
+            let gone = ready.and_then(|_| {
+                let keys = File::open("/dev/tty");
+                keys.and_then(|mut keys| io::copy(&mut keys, &mut io::sink()))
+                    .map_err(in_words)
+            });
+            // The terminal gets its ways back, whatever happened.
+            let back = self.run(&terminal(before.trim()));
+            gone.and(back).map(drop)
+        })
     }
 
     /// Watch a program, with a dot for each time that it was `silent` so long.
@@ -197,11 +203,15 @@ impl System for Host<'_> {
     }
 
     fn ask(&mut self, question: &str) -> Result<String, String> {
-        if self.typed {
-            self.forget_early_keys()?;
-        }
-        show(&(folded(&said(self.words, question), self.width) + " "));
-        line(self.answers)
+        let forgotten = if self.typed {
+            self.forget_early_keys()
+        } else {
+            Ok(())
+        };
+        forgotten.and_then(|()| {
+            show(&(folded(&said(self.words, question), self.width) + " "));
+            line(self.answers)
+        })
     }
 }
 
