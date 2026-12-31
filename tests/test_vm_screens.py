@@ -114,10 +114,12 @@ class TestScreens(WithGuest):
         """It signs in, opens four windows and comes to the end."""
         desk = self.desk()
         with mock.patch.object(test_vm, "close_welcome"), mock.patch.object(vm_screens, "expect_agent") as agent, \
+                mock.patch.object(vm_screens, "expect_guard") as guard, \
                 mock.patch.object(vm_screens, "expect_video") as video, mock.patch.object(vm_screens, "expect_daily_apps") as daily, mock.patch.object(test_vm, "expect_keys") as keys, \
                 mock.patch.object(test_vm, "expect_dot_ai") as talk:
             test_vm.case_screens(desk, None)
         agent.assert_called_once_with(desk)
+        guard.assert_called_once_with(desk)
         video.assert_called_once_with(desk)
         daily.assert_called_once_with(desk)
         keys.assert_called_once_with(desk)
@@ -144,6 +146,7 @@ class TestScreens(WithGuest):
 
     @mock.patch.object(vm_screens, "expect_daily_apps")
     @mock.patch.object(vm_screens, "expect_video")
+    @mock.patch.object(vm_screens, "expect_guard")
     @mock.patch.object(vm_screens, "expect_agent")
     def test_no_command_fails_unnoticed(self, *_):
         """Each one stops the case."""

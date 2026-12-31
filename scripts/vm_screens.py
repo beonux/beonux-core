@@ -4,6 +4,7 @@ import time
 
 from vm_agent import expect_agent
 from vm_daily import expect_daily_apps
+from vm_guard import expect_guard
 from vm_machine import PATIENCE, Failure, silent_on
 from vm_music import expect_music
 from vm_preview import rows
@@ -198,6 +199,7 @@ def expect_screens(machine):
     # The pictures of an agent and of a film are taken on the first screen, so their windows have to open there.
     tell(machine, "action focus-monitor", FIRST)
     expect_agent(machine)
+    expect_guard(machine)
     expect_video(machine)
     expect_music(machine)
     expect_daily_apps(machine)

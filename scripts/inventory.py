@@ -112,11 +112,17 @@ def of_library(library, about):
     return part
 
 
+# The picture behind the quote in The Wiser One is no wallpaper. Its name is the one in licences.py.
+QUOTED = "Coniferous forest treetops in thick fog"
+QUOTE = {"en": "The picture of the quote, by {}", "fr": "L’image de la citation, par {}"}
+
+
 def of_picture(fields):
     """One wallpaper, from its line in attributions.tsv."""
     _, name, _, licence, address, by, texts = fields
+    what = QUOTE if name == QUOTED else {"en": "A wallpaper by {}", "fr": "Un fond d’écran de {}"}
     return {"id": f"picture/{name}", "name": name, "version": "", "kind": "picture",
-            "what": {"en": f"A wallpaper by {by}", "fr": f"Un fond d’écran de {by}"}, "licence": licence, "licence_known": plain(licence),
+            "what": {language: words.format(by) for language, words in what.items()}, "licence": licence, "licence_known": plain(licence),
             "source": address, "maker": by, "ours": False, "direct": True, "needed_by": [], "texts": texts.split()}
 
 

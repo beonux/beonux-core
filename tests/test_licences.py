@@ -257,6 +257,18 @@ class Licences(unittest.TestCase):
         }
         self.assertEqual([package["name"] for package in licences.crates(metadata)], ["below", "used"])
 
+    def test_one_program_of_many_is_counted_alone(self):
+        """The guard comes from a workspace with a gateway that Beonux does not have."""
+        metadata = {
+            "packages": [crate("guard", None), crate("gateway", None), crate("used"), crate("other")],
+            "workspace_members": ["guard", "gateway"],
+            "resolve": {"nodes": [{"id": "guard", "deps": [need("used")]}, {"id": "gateway", "deps": [need("other")]},
+                                  {"id": "used", "deps": []}, {"id": "other", "deps": []}]},
+        }
+        self.assertEqual([package["name"] for package in licences.crates(metadata, "guard")], ["used"])
+        with self.assertRaisesRegex(licences.Missing, "nobody: there is no such program"):
+            licences.crates(metadata, "nobody")
+
     def test_the_list_of_a_rust_program_has_each_text_once(self):
         """Two libraries with the same words share one file."""
         for name in ("left", "right"):

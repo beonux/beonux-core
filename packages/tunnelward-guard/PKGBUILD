@@ -1,0 +1,33 @@
+# Maintainer: Beonux
+pkgname=tunnelward-guard
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Stands between an AI agent and the tools that others offer it"
+arch=('x86_64' 'aarch64')
+url="https://github.com/sebastienrousseau/tunnelward"
+license=('GPL-3.0-only')
+depends=('bubblewrap' 'glibc')
+makedepends=('cargo' 'git')
+# The program is stripped here, and a second package of symbols would only take room.
+options=('!debug' '!lto')
+_guard=108ee72942a0b53671d3a3ecdec44b0e1845ac3b
+source=("tunnelward::git+https://github.com/sebastienrousseau/tunnelward.git#commit=${_guard}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/tunnelward" rev-parse HEAD)" = "$_guard"
+}
+
+# Only the guard: the gateway and the connector of Tunnelward are not in Beonux.
+build() {
+    cd "$srcdir/tunnelward"
+    cargo build --release --locked --package tunnelward-guard --target-dir target
+}
+
+package() {
+    cd "$srcdir/tunnelward"
+    install -Dm755 target/release/tunnelward-guard -t "$pkgdir/usr/bin/"
+    install -Dm644 crates/tw-guard/man/tunnelward-guard.1 -t "$pkgdir/usr/share/man/man1/"
+    install -Dm644 LICENSE-GPL -t "$pkgdir/usr/share/licenses/$pkgname/"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/tunnelward" "$pkgdir/usr/share/licenses/$pkgname" --only tunnelward-guard
+}

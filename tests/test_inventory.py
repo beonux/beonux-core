@@ -124,6 +124,14 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual((part["id"], part["maker"], part["what"]["fr"]),
                          ("picture/Boat", "Teddy Kelley", "Un fond d’écran de Teddy Kelley"))
 
+    def test_the_picture_of_the_quote_is_no_wallpaper(self):
+        """Its words say where a person sees it, and its name is the one that licences.py writes."""
+        row = f"picture\t{inventory.QUOTED}\t\tUnsplash License\thttps://example.org/fog\tVitalis Hirschmann\tfog.txt"
+        part = self.made([], rows=[row])["parts"][0]
+        self.assertEqual(part["what"], {"en": "The picture of the quote, by Vitalis Hirschmann",
+                                        "fr": "L’image de la citation, par Vitalis Hirschmann"})
+        self.assertIn(f'QUOTED = "{inventory.QUOTED}"\n', (ROOT / "scripts/licences.py").read_text(encoding="utf-8"))
+
     def test_a_part_without_words_stops_the_build(self):
         """All gaps are named at once."""
         with self.assertRaisesRegex(SystemExit, "beonux-new: ours, and not in parts.toml"):

@@ -539,6 +539,18 @@ what_fr = "Garde vos clés d’accès sur cet ordinateur, scellées par sa puce 
 why_fr = "Vous vous connectez aux sites sans mot de passe."
 words_fr = "passkey clé accès webauthn fido connexion tpm"
 
+[tunnelward-guard]
+name = "Tunnelward guard"
+kind = "system"
+language = "Rust"
+what = "Stands between an AI agent and the tools that others offer it."
+why = "You see each tool before an agent can use it, and you are asked before it does."
+words = "mcp agent tools guard permission security ai"
+name_fr = "Garde Tunnelward"
+what_fr = "Se place entre un agent IA et les outils que d’autres lui proposent."
+why_fr = "Vous voyez chaque outil avant qu’un agent ne puisse s’en servir, et votre accord est demandé avant."
+words_fr = "mcp agent outils garde autorisation sécurité ia"
+
 [pam-u2f]
 kind = "system"
 what = "Signs you in with a security key."

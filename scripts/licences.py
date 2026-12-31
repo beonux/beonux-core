@@ -33,6 +33,8 @@ SAME_EVERYWHERE = re.compile(r"(A?GPL|LGPL|GFDL|Apache|MPL|EPL)-\d")
 # An offer that Beonux does not take: it uses Qt under the LGPL.
 # The photograph behind The Wiser One, with its licence.
 PHOTO = "beonux-shell/LicenseRef-Unsplash.txt"
+# The name of that picture. It is behind the quote in The Wiser One, and no wallpaper.
+QUOTED = "Coniferous forest treetops in thick fog"
 NOT_TAKEN = {"LicenseRef-Qt-Commercial"}
 # Names that tell a reader nothing. The text beside them does.
 NAMELESS = re.compile(r"custom\b.*|LicenseRef-(custom|None)")
@@ -89,25 +91,37 @@ def said_by(texts):
     return ""
 
 
-def crates(metadata):
-    """The packages of other people that end up in our Rust programs, not those that only build or test them."""
+def reached(start, needs):
+    """Everything that `start` needs, and what that needs in turn."""
+    found, new = set(), list(start)
+    while new:
+        one = new.pop()
+        if one not in found:
+            found.add(one)
+            new.extend(needs[one])
+    return found
+
+
+def is_of_others(package):
+    """Not in the folder itself, and not from one of our repositories."""
+    return bool(package["source"]) and "github.com/beonux/" not in package["source"]
+
+
+def crates(metadata, only=None):
+    """The packages of other people that end up in our Rust programs, or in the one named, not those that only build or test them."""
     packages = {package["id"]: package for package in metadata["packages"]}
     needs = {
         node["id"]: [need["pkg"] for need in node["deps"] if any(kind["kind"] is None for kind in need["dep_kinds"])]
         for node in metadata["resolve"]["nodes"]
     }
-    found, new = set(), list(metadata["workspace_members"])
-    while new:
-        package = new.pop()
-        if package not in found:
-            found.add(package)
-            new.extend(needs[package])
-    outside = [packages[package] for package in found
-               if packages[package]["source"] and "github.com/beonux/" not in packages[package]["source"]]
+    programs = [member for member in metadata["workspace_members"] if only in (None, packages[member]["name"])]
+    if not programs:
+        raise Missing(f"{only}: there is no such program")
+    outside = [packages[one] for one in reached(programs, needs) if is_of_others(packages[one])]
     return sorted(outside, key=lambda package: (package["name"], package["version"]))
 
 
-def rust(folder, out):
+def rust(folder, out, only=None):
     """The list of the Rust libraries in the programs of a folder, with those of the language itself."""
     about = subprocess.run(["rustc", "-vV"], cwd=folder, check=True, capture_output=True, text=True).stdout
     version, computer = (re.search(rf"(?m)^{name}: (\S+)$", about)[1] for name in ("release", "host"))
@@ -115,7 +129,7 @@ def rust(folder, out):
     yield row("Rust", version, "MIT OR Apache-2.0", "https://www.rust-lang.org", "", own)
     command = ["cargo", "metadata", "--format-version=1", "--locked", f"--filter-platform={computer}"]
     metadata = json.loads(subprocess.run(command, cwd=folder, check=True, capture_output=True).stdout)
-    for package in crates(metadata):
+    for package in crates(metadata, only):
         texts = texts_beside(Path(package["manifest_path"]).parent, package["name"])
         licence = (package["license"] or said_by(texts)).replace("/", " OR ")
         address = package["repository"] or f"https://crates.io/crates/{package['name']}"
@@ -284,7 +298,7 @@ def pictures(root, lost):
         address = picture.get("address", "https://github.com/beonux/beonux-wallpapers")
         yield row("picture", picture["title"], "", picture.get("licence", about["our_licence"]), address, by, "spdx/CC0-1.0.txt")
     if (root / LICENCES / PHOTO).exists():
-        yield row("picture", "Coniferous forest treetops in thick fog", "", "Unsplash License",
+        yield row("picture", QUOTED, "", "Unsplash License",
                   "https://unsplash.com/photos/4ErRQkRiOv4", "Vitalis Hirschmann", PHOTO)
 
 
@@ -305,6 +319,7 @@ def main(words):
     parser.add_argument("what", choices=("rust", "go", "image"))
     parser.add_argument("folder", type=Path)
     parser.add_argument("out", type=Path, nargs="?")
+    parser.add_argument("--only", help="of a Rust workspace, just this program")
     asked = parser.parse_args(words)
     if asked.what == "image":
         to = asked.folder / "usr/share/beonux/attributions.tsv"
@@ -315,7 +330,7 @@ def main(words):
             asked.out.with_name("libraries.json").write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     else:
         to = asked.out / "parts.tsv"
-        lines = list({"rust": rust, "go": go}[asked.what](asked.folder, asked.out))
+        lines = list(rust(asked.folder, asked.out, asked.only) if asked.what == "rust" else go(asked.folder, asked.out))
         # Seen here, a gap costs the packaging of one program; image() would see it at the end of the whole build.
         without = [line.split("\t")[0] for line in lines if not line.split("\t")[5]]
         if without:
