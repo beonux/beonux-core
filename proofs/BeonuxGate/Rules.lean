@@ -91,7 +91,7 @@ def App.icon (a : App) : Bool := a.ownLight && a.ownDark && a.tileLight && a.til
 def pageOrder : List String := [
   "wifi", "bluetooth", "network", "power",
   "general", "about", "accessibility", "appearance", "bar", "launcher", "dock", "displays", "wallpaper",
-  "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users", "passkeys",
+  "notifications", "sound", "focus", "screen-time", "lock", "privacy", "users", "passkeys", "tools",
   "keyboard", "mouse", "printers", "ai", "apps", "plugins", "windows"]
 
 structure Box where
