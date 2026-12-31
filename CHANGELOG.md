@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A person who signs out can sign in again at once. A helper for Bluetooth headphones now and then never ended, and held
+  the old session open.
 - Notepad keeps words that were not saved, also after a restart, and notes that had lost their tab are back.
 - Each check in CI asks whether a crate has a known fault. 744 of 754 files say under which licence they are.
 - A click on the time shows what comes next: events of Calendar, and the time in the cities of Clock. The test of the image

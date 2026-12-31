@@ -22,11 +22,13 @@ from pathlib import Path
 import vm_times
 from vm_ai import expect_dot_ai
 from vm_desktop import (
+    HELPER,
     close_welcome,
     expect_closed_files,
     expect_hidden_system,
     expect_open_store,
     expect_signed_out,
+    leave_a_deaf_helper,
     show_a_window,
     version,
 )
@@ -204,7 +206,9 @@ def keep_the_store(machine):
                 "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
     machine.run("printf '%s\\n' correcthorse batterystaple batterystaple | "
                 "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host passwd")
+    leave_a_deaf_helper(machine)
     sign_in_again(machine, "batterystaple")
+    machine.run(f"rm -r {HELPER}")
 
 
 def case_signin(machine, _release):

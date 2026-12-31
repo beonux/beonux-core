@@ -1,6 +1,7 @@
 """What the image test says when a program of the person outlives the sign-out."""
 import contextlib
 import io
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,3 +36,18 @@ class SignedOutTests(unittest.TestCase):
         guest = self.guest(**{"! pgrep -u beonux": (1, ""), "loginctl list-sessions": (0, "42 1 late-program")})
         with self.assertRaisesRegex(vm_machine.Failure, "in vain for the end of the session\n(.|\n)*late-program"):
             vm_desktop.expect_signed_out(guest)
+
+    def test_the_deaf_helper_is_one_that_systemd_can_read(self):
+        """The words arrive in the file as three lines, whatever quotes they passed on the way."""
+        guest = self.guest()
+        vm_desktop.leave_a_deaf_helper(guest)
+        written = next(command for command in guest.asked if "printf" in command).partition(" | ")[0]
+        lines = subprocess.run(["bash", "-c", written], capture_output=True, text=True, check=True).stdout.splitlines()
+        self.assertEqual(lines[:2], ["[Service]", "ExecStart="])
+        self.assertRegex(lines[2], r'^ExecStart=/bin/sh -c "trap : TERM; .*done"$')
+
+    def test_a_deaf_helper_holds_nobody_up(self):
+        """Without the limit a person who signs out waits up to 90 seconds before they can sign in again."""
+        folder = Path(__file__).parents[1] / "mkosi.extra/usr/lib/systemd/user"
+        limit = (folder / "mpris-proxy.service.d/10-beonux.conf").read_text(encoding="utf-8")
+        self.assertIn("[Service]\nTimeoutStopSec=2s\n", limit)

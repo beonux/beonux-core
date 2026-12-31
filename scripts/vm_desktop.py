@@ -5,6 +5,9 @@ import time
 
 from vm_machine import PATIENCE, Failure, silent_on
 
+# Where a person may change the helper that passes the buttons of Bluetooth headphones to the players.
+HELPER = "/home/beonux/.config/systemd/user/mpris-proxy.service.d"
+
 
 def version(machine):
     """Return the version that is running."""
@@ -92,3 +95,13 @@ def expect_signed_out(machine):
         held = machine.try_run("loginctl list-sessions --no-legend; loginctl user-status beonux --no-pager -n 0; "
                                "ps -u beonux -o pid,ppid,lstart,args")[1]
         raise Failure(f"{open_still}\n{held}") from None
+
+
+def leave_a_deaf_helper(machine):
+    """The helper for the buttons of headphones does not end when it is told to, as the real one does now and then."""
+    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
+    deaf = '[Service]\\nExecStart=\\nExecStart=/bin/sh -c "trap : TERM; while :; do sleep 1; done"\\n'
+    machine.run(f"{ask} mkdir -p {HELPER}")
+    machine.run(f"printf '{deaf}' | {ask} tee {HELPER}/deaf.conf >/dev/null")
+    machine.run(f"{ask} systemctl --user daemon-reload && {ask} systemctl --user restart mpris-proxy.service")
+    machine.run(f"{ask} systemctl --user is-active mpris-proxy.service")
