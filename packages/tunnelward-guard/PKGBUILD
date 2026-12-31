@@ -10,7 +10,7 @@ depends=('bubblewrap' 'glibc')
 makedepends=('cargo' 'git')
 # The program is stripped here, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_guard=fd136934eeb12b87cdb8394100844b85e2523847
+_guard=e5294a4c2d977f67546bec16ea791689d1124585
 source=("tunnelward::git+https://github.com/sebastienrousseau/tunnelward.git#commit=${_guard}")
 sha256sums=('SKIP')
 
