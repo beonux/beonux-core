@@ -7,6 +7,8 @@ SHELLS = ("zsh", "bash", "fish")
 LIMIT_MS = 1000
 # Bash says these two things whenever it has no terminal, as in this test.
 NO_TERMINAL = "terminal process group|no job control"
+# No "exit" behind it: bash repeats that word to whoever types it.
+LINE = "ll / >/dev/null"
 
 
 def expect_shells(machine):
@@ -17,7 +19,7 @@ def expect_shells(machine):
         times.append(f"{shell}: {first} ms, then {second} ms\n")
         if second > LIMIT_MS:
             raise Failure(f"{shell} needs {second} ms to start")
-        said = machine.run(f"{ASK} {shell} -ic 'll / >/dev/null; exit' 2>&1 | grep -vE '{NO_TERMINAL}' || true").strip()
+        said = machine.run(f"{ASK} {shell} -ic '{LINE}' 2>&1 | grep -vE '{NO_TERMINAL}' || true").strip()
         if said:
             raise Failure(f"{shell} says to a new person: {said}")
     machine.run(f"{ASK} dot --version")
