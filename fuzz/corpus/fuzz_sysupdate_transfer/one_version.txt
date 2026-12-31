@@ -1,7 +1,0 @@
-[Transfer]
-[Source]
-Type=url-file
-[Target]
-Type=partition
-MatchPartitionType=usr
-InstancesMax=1

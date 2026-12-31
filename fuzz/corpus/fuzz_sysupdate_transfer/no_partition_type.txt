@@ -1,3 +1,0 @@
-[Target]
-Type=partition
-InstancesMax=2

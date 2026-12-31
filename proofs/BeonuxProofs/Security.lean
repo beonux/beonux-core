@@ -4,8 +4,7 @@
 
   Formal security proofs for beonux:
   1. Fail-safe A/B boot slot blessing & automatic rollback (`beonux-health.service`)
-  2. SHA256SUMS manifest digest & path-traversal safety (`parse_sha256sums`)
-  3. First-boot POSIX account validation preventing `/etc/passwd` injection
+  2. SHA256SUMS manifest digest & path-traversal safety (`parse_sha256sums` of beonux-upgrade)
 -/
 
 namespace BeonuxProofs
@@ -203,54 +202,5 @@ theorem safe_filename_no_dotdot (cs : List Char) (h : isSafeFilename cs = true) 
   unfold isSafeFilename at h
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   exact h.2
-
-/-! ### 3. POSIX Account Name Validation Safety -/
-
-/-- Lower-case ASCII letter predicate (`a`..`z`). -/
-def isAsciiLower (c : Char) : Bool :=
-  'a' ≤ c && c ≤ 'z'
-
-/-- Allowed subsequent account-name character (`[a-z0-9_-]`). -/
-def isAccountTailChar (c : Char) : Bool :=
-  isAsciiLower c || ('0' ≤ c && c ≤ '9') || c == '_' || c == '-'
-
-/-- Recursive check over tail characters of an account name. -/
-def allAccountTail : List Char → Bool
-  | [] => true
-  | c :: rest => isAccountTailChar c && allAccountTail rest
-
-/-- Valid POSIX account name (`^[a-z][a-z0-9_-]{0,31}$`). -/
-def isValidAccountName : List Char → Bool
-  | [] => false
-  | first :: rest => isAsciiLower first && (rest.length ≤ 31) && allAccountTail rest
-
-/-- Structural soundness of `allAccountTail`. -/
-theorem allAccountTail_sound : ∀ (cs : List Char) (c : Char),
-    allAccountTail cs = true → c ∈ cs → isAccountTailChar c = true
-  | [], _, _, hmem => nomatch hmem
-  | _ :: rest, c, h, hmem => by
-    simp only [allAccountTail, Bool.and_eq_true] at h
-    cases hmem with
-    | head => exact h.1
-    | tail _ htail => exact allAccountTail_sound rest c h.2 htail
-
-/-- No valid account name can contain `:` (preventing `/etc/passwd` field injection). -/
-theorem valid_account_no_colon (cs : List Char) (h : isValidAccountName cs = true) :
-    ':' ∉ cs := by
-  intro hmem
-  cases cs with
-  | nil => simp [isValidAccountName] at h
-  | cons first rest =>
-    simp only [isValidAccountName, Bool.and_eq_true] at h
-    cases hmem with
-    | head =>
-      have hbad : isAsciiLower ':' = false := by decide
-      rw [hbad] at h
-      exact Bool.false_ne_true h.1.1
-    | tail _ htail =>
-      have ht := allAccountTail_sound rest ':' h.2 htail
-      have hbad : isAccountTailChar ':' = false := by decide
-      rw [hbad] at ht
-      exact Bool.false_ne_true ht
 
 end BeonuxProofs

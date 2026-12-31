@@ -5,10 +5,7 @@
 
 use beonux_ctl::cli::{Doctor, Options, State, Status};
 use beonux_ctl::i18n::{fill, Locale};
-use beonux_ctl::{
-    compare_versions, escape_json, parse_os_release, parse_sha256sums, parse_sysupdate_transfer,
-    valid_account_name, BootHealth, BootSlot, BootState,
-};
+use beonux_ctl::{escape_json, parse_os_release};
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -29,42 +26,8 @@ fn bench(name: &str, mut work: impl FnMut()) {
 }
 
 fn readers(release: &str) {
-    let sums = format!("{}  beonux_0.0.1.efi\n", "0123456789abcdef".repeat(4)).repeat(5);
-    let transfer = "[Source]\nMatchPattern=%M_@v.raw.zst\n[Target]\nType=partition\nMatchPartitionType=usr\nInstancesMax=2\n";
     bench("read os-release", || {
         drop(black_box(parse_os_release(black_box(release))))
-    });
-    bench("read SHA256SUMS", || {
-        drop(black_box(parse_sha256sums(black_box(&sums))))
-    });
-    bench("read a transfer", || {
-        drop(black_box(parse_sysupdate_transfer(black_box(transfer))))
-    });
-    bench("compare two versions", || {
-        let _ = black_box(compare_versions(black_box("0.0.999"), black_box("0.1.0")));
-    });
-    bench("check an account name", || {
-        black_box(valid_account_name(black_box("jean-luc_01")));
-    });
-    let start = BootState {
-        active: BootSlot::SlotA,
-        blessed: BootSlot::SlotA,
-        tries_left: 0,
-    };
-    let ill = BootHealth {
-        failures_known: true,
-        failed_services: 1,
-        login_running: true,
-        login_seconds: 60,
-    };
-    bench("three failed starts", || {
-        black_box(
-            start
-                .stage_update(3)
-                .step_boot(ill)
-                .step_boot(ill)
-                .step_boot(ill),
-        );
     });
 }
 

@@ -25,7 +25,7 @@ Two more, `starts` and `store`, depend on the speed of GitHub's computers and on
 
 | Proof | What it says |
 | :--- | :--- |
-| [Security.lean](../proofs/BeonuxProofs/Security.lean) | A system that did not pass its trial never becomes the one to go back to. When the tries run out, the computer returns to the last good one. An accepted file name in a list of checksums holds no folder, and an accepted account name holds no colon |
+| [Security.lean](../proofs/BeonuxProofs/Security.lean) | A system that did not pass its trial never becomes the one to go back to. When the tries run out, the computer returns to the last good one. An accepted file name in a list of checksums holds no folder; the program that reads the list is in beonux-upgrade |
 | [Version.lean](../proofs/BeonuxProofs/Version.lean) | Version numbers compare as people expect, also from 0.0.999 to 0.1.0 |
 | [Pin.lean](../proofs/BeonuxProofs/Pin.lean) | A window that stays at one side never covers the others |
 | [Gtk3Colours.lean](../proofs/BeonuxProofs/Gtk3Colours.lean) | Every text in the older apps stands out from its ground by at least 7 to 1 |
@@ -37,7 +37,7 @@ Where a wrong answer could lose data, the rule itself lives in [beonux-decisions
 
 ## Tried on the source
 
-Every line of our Rust and Python has to run in a test, and GitHub refuses a change that leaves one out. A line that ran is not a line that was tested for everything. Eight fuzz targets feed damaged input to the parsers: versions, lists of checksums, account names, disks. Each input that found a fault stays in `fuzz/corpus` and runs again with every change.
+Every line of our Rust and Python has to run in a test, and GitHub refuses a change that leaves one out. A line that ran is not a line that was tested for everything. Four fuzz targets feed damaged input to the parsers of this repository: what a person types, what the system says about itself, and the disks and the source of the installer. The files of an update are read by [beonux-upgrade](https://github.com/beonux/beonux-upgrade), which has fuzz targets of its own. Each input that found a fault stays in `fuzz/corpus` and runs again with every change.
 
 ## What is not covered
 

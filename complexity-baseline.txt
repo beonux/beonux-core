@@ -3,8 +3,6 @@ cli/beonux-ctl/src/cli.rs::command cyclomatic=12
 cli/beonux-ctl/src/cli.rs::execute cyclomatic=13
 cli/beonux-ctl/src/cli.rs::parse cyclomatic=13
 cli/beonux-ctl/src/i18n.rs::all halstead=32.5
-cli/beonux-ctl/src/lib.rs::parse_sha256sums cyclomatic=14
-cli/beonux-ctl/src/lib.rs::parse_sysupdate_transfer cyclomatic=23 halstead=33.7125
 cli/beonux-ctl/tests/cli_integration.rs::ask cyclomatic=15
 cli/beonux-install/src/disk.rs::choose cyclomatic=12
 cli/beonux-install/src/install.rs::change cyclomatic=14

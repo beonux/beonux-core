@@ -1,4 +1,0 @@
-[Target]
-Type=partition
-MatchPartitionType=usr
-InstancesMax=two

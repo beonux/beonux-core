@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- `beonux-ctl` lost the readers that no program used. Updates are read by beonux-upgrade.
 - A guard stands between an AI agent and the tools that others offer it. You see each tool before an agent can use it, and
   Beonux asks you before a call. A tool that changed, or that hides an order in its answer, does not get through.
 - `beonux-ctl` has recipes for packages on Debian, Ubuntu, Fedora and Arch Linux, and GitHub tries each of them.

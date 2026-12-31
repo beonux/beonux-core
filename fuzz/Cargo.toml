@@ -22,29 +22,8 @@ doc = false
 bench = false
 
 [[bin]]
-name = "fuzz_sha256sums"
-path = "fuzz_targets/fuzz_sha256sums.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "fuzz_compare_versions"
-path = "fuzz_targets/fuzz_compare_versions.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
 name = "fuzz_cli_args"
 path = "fuzz_targets/fuzz_cli_args.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "fuzz_account_name"
-path = "fuzz_targets/fuzz_account_name.rs"
 test = false
 doc = false
 bench = false
@@ -59,13 +38,6 @@ bench = false
 [[bin]]
 name = "fuzz_installer_disks"
 path = "fuzz_targets/fuzz_installer_disks.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "fuzz_sysupdate_transfer"
-path = "fuzz_targets/fuzz_sysupdate_transfer.rs"
 test = false
 doc = false
 bench = false
