@@ -14,7 +14,7 @@ Every crate root begins with `#![forbid(unsafe_code)]` and `#![warn(missing_docs
 
 The owner approved these exceptions by name. Each is a small file, gives its reason at each place, and a check in CI fails when unsafe code stands anywhere else:
 
-- the calls to the kernel in `core/` of beonux-common;
+- the calls to the kernel in `core/` of beonux-common, for the Mac also `core/src/lock/mac.rs` and its test `core/tests/support/lock_mac.rs`;
 - the start of the graphics card in beonux-makiniri;
 - the interface for C in beonux-terminal;
 - the hand-over of pictures in beonux-video (`app/src/texture.rs`, `decoder/src/picture.rs` and one test);
