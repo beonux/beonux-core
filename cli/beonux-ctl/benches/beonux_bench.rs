@@ -6,8 +6,8 @@
 use beonux_ctl::cli::{Doctor, Options, State, Status};
 use beonux_ctl::i18n::{fill, Locale};
 use beonux_ctl::{
-    compare_versions, derive_account_name, escape_json, parse_os_release, parse_sha256sums,
-    parse_sysupdate_transfer, valid_account_name, BootHealth, BootSlot, BootState,
+    compare_versions, escape_json, parse_os_release, parse_sha256sums, parse_sysupdate_transfer,
+    valid_account_name, BootHealth, BootSlot, BootState,
 };
 use std::hint::black_box;
 use std::time::Instant;
@@ -43,10 +43,8 @@ fn readers(release: &str) {
     bench("compare two versions", || {
         let _ = black_box(compare_versions(black_box("0.0.999"), black_box("0.1.0")));
     });
-    bench("make an account name", || {
-        black_box(valid_account_name(&derive_account_name(black_box(
-            "Zoë Ångström",
-        ))));
+    bench("check an account name", || {
+        black_box(valid_account_name(black_box("jean-luc_01")));
     });
     let start = BootState {
         active: BootSlot::SlotA,

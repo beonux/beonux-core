@@ -83,20 +83,7 @@ fn a_version_comes_before_the_one_after_it() {
 }
 
 #[test]
-fn an_account_name_is_made_from_a_full_name() {
-    assert_eq!(derive_account_name("Ana Moreno"), "ana");
-    assert_eq!(derive_account_name("  Zoë Ångström"), "zoe");
-    assert_eq!(derive_account_name("Ångström"), "angstrom");
-    assert_eq!(
-        derive_account_name("Çédric Île Ñoño Øresund Ülrich Ý"),
-        "cedric"
-    );
-    assert_eq!(derive_account_name("Ñoño"), "nono");
-    assert_eq!(derive_account_name("Île"), "ile");
-    assert_eq!(derive_account_name("Øresund"), "oresund");
-    assert_eq!(derive_account_name("Ülrich"), "ulrich");
-    assert_eq!(derive_account_name("Ýmir"), "ymir");
-
+fn an_account_name_is_safe_in_commands_and_files() {
     for good in ["ana", "a1", "jean-luc", "user_01"] {
         assert!(valid_account_name(good), "{good}");
     }

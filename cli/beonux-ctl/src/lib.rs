@@ -141,36 +141,6 @@ pub fn compare_versions(a: &str, b: &str) -> Result<Ordering, String> {
     Ok(Ordering::Equal)
 }
 
-/// Derive a default POSIX account name from a person's display name:
-/// lower-case first word, basic Latin accents folded, ASCII alphanumerics only.
-pub fn derive_account_name(full_name: &str) -> String {
-    let mut word = String::new();
-    for ch in full_name.chars() {
-        let folded = fold_latin_char(ch);
-        if folded.is_ascii_alphanumeric() {
-            word.push(folded.to_ascii_lowercase());
-        } else if ch.is_whitespace() && !word.is_empty() {
-            break;
-        }
-    }
-    word.truncate(32);
-    word
-}
-
-fn fold_latin_char(ch: char) -> char {
-    match ch {
-        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'À' | 'Á' | 'Â' | 'Ã' | 'Ä' | 'Å' => 'a',
-        'ç' | 'Ç' => 'c',
-        'è' | 'é' | 'ê' | 'ë' | 'È' | 'É' | 'Ê' | 'Ë' => 'e',
-        'ì' | 'í' | 'î' | 'ï' | 'Ì' | 'Í' | 'Î' | 'Ï' => 'i',
-        'ñ' | 'Ñ' => 'n',
-        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'Ò' | 'Ó' | 'Ô' | 'Õ' | 'Ö' | 'Ø' => 'o',
-        'ù' | 'ú' | 'û' | 'ü' | 'Ù' | 'Ú' | 'Û' | 'Ü' => 'u',
-        'ý' | 'ÿ' | 'Ý' => 'y',
-        other => other,
-    }
-}
-
 /// Validate a POSIX account name (`^[a-z][a-z0-9_-]{0,31}$`), preventing
 /// `/etc/passwd` delimiter injection and invalid characters.
 pub fn valid_account_name(name: &str) -> bool {
