@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 495: 275 Done, 147 Partial, 66 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 497: 275 Done, 148 Partial, 67 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -622,6 +622,7 @@ The same eight categories, scored in the night to 2026-12-31. No member has a 9 
 | `beonux-recovery` | 8 | 7 | 7 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
 | `beonux-upgrade` | 8 | 7 | 7 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
 | `beonux-decisions` | 8 | 8 | 7 | 4 | 2 | 9 | 8 | 8 | 6.8 | its builder |
+| `beonux-terminal` | 8 | 8 | 8 | 6 | 7 | 8 | 7 | 8 | 7.5 | its builder |
 
 What lifts the lowest ones: a release for each (C4), a recipe or `docs/packaging.md` (C5), advisories asked for in CI and a second reviewer (C7). Since the scoring, the wrong lines that beonux-a9 named in the READMEs of shell, calculator, calendar, preview and icons are corrected, 13 members say when a security report is answered, and settings, preview, calculator and calendar have a release workflow with a trial run. The numbers stay until somebody scores again.
 
@@ -1171,6 +1172,8 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F493 | Low | Product, DX and Observability | "Keep in view" makes a window narrower, and taking it back leaves it narrow | beonux-a9 on image 250 | Verified | Open | P1.36 |
 | F494 | Medium | Product, DX and Observability | In the panel under the clock the button for today looked broken: it was switched off while today was chosen, with 2.2 to 1 in light | beonux-a9 on image 251; since beonux-shell d215ae0 it is only there when it does something | Verified | Partial | P1.53 |
 | F495 | High | Product, DX and Observability | With no newer version the update window showed twenty lines of a program's own words | beonux-a9 on image 251; `systemd-sysupdate check-new` ends with 1 for nothing new and for a failure. beonux-upgrade 1645a19 tells them apart, with a test | Verified | Partial | P0.10 |
+| F496 | High | Product, DX and Observability | Notepad lost words. What a person had typed into an opened file and not saved was only in memory, and gone after a restart; a tab in the background closed with such words and did not ask | beonux-a9 on image 251. beonux-shell 6c1b4a6 keeps them on the disk and asks; its functions are tested, a run on a screen follows | Verified | Partial | P1.53 |
+| F497 | Low | Product, DX and Observability | In the window of Notepad the handle touches the title | beonux-a9 on image 251; System Settings leaves more room | Verified | Open | P1.36 |
 
 ## 7. The Plan
 
@@ -2820,7 +2823,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F495, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F497, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
