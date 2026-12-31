@@ -16,7 +16,7 @@ This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/
 | Owner | Sebastien Rousseau |
 | Next review | 2027-01-28 |
 | Plan version | 4 (history in section 14) |
-| View | https://claude.ai/artifact/M2oS1ZRR8dDEC4hP1sWNFZ |
+| View | https://claude.ai/artifact/NxtAh6Lg3tDHNZsb7Wk42t |
 
 **Key Figures:**
 
@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 506: 285 Done, 140 Partial, 74 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 509: 288 Done, 141 Partial, 73 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1117,7 +1117,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F437 | Medium | Product, DX and Observability | A tap on old text of a terminal opened the keyboard on the screen | A9 session; repaired in beonux-makiniri on 2026-12-30 | Verified | Partial | P1.42 |
 | F438 | Low | Product, DX and Observability | Our apps showed the foot of GNOME beside the name of the person | the owner, 2026-12-30: "Still seeing the gnome logo on top left?"; our symbol is drawn by the apps now | Verified | Done | P1.46 |
 | F439 | Medium | Verification and Reliability | A test of the passkeys in System Settings failed now and then: a program that another test started held the socket for a moment | one of eight runs on this Mac; repaired in beonux-settings `af3d06f`, twelve runs green | Verified | Done | P1.18 |
-| F440 | High | Architecture and Features | After Beonux was removed from a Mac, the space did not come back to macOS, and our program did not notice: `diskutil` said that all was well | beonux-mac `637ded8` on macOS with Intel at GitHub, 2026-12-30: 141.5 of 214.5 GB | Verified | Open | P1.51 |
+| F440 | High | Architecture and Features | After Beonux was removed from a Mac, the space did not come back to macOS, and our program did not notice: `diskutil` said that all was well | beonux-mac `637ded8` on macOS with Intel at GitHub, 2026-12-30: 141.5 of 214.5 GB. Since `dacc57c` it reads the size itself and asks again. The removal from a real disk image passes on the same kind of Mac, run of `53e4f8a` | Verified | Done | P1.51 |
 | F441 | High | Product, DX and Observability | With a security key plugged in and not touched, the login screen took no password. It ended only when the key was pulled out, 104 s in the trial. On the lock screen a typed password did nothing for 30 s | a trial of the A9 session on image dev.241 with a key made in software, and the source of greetd. The key is now asked for only after a press on its button; the rule passed 14 cases through PAM. Seen right on image 245: three of three by password with the key plugged in | Verified | Done | P1.54 |
 | F442 | Low | Product, DX and Observability | The night light followed the sun of London when the place was left to the time zone | `LiveSettings.qml` of beonux-shell; repaired in `5eab97a`, with a test that fails without it | Read | Done | P1.49 |
 | F443 | High | Security and Supply Chain | An agent that was allowed to look saw what every open terminal showed. It could not click or type there, but it could read | `linux/src/draw.rs` of beonux-makiniri left out only the windows that a rule keeps private; repaired in `9600e47`, with tests on a virtual screen that fail without it | Verified | Done | P1.48 |
@@ -1184,6 +1184,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F504 | Low | Verification and Reliability | Two image tests failed for reasons of their own: `store` typed the password before the field took keys, and the check of `dot ai` waited for a window that stays open | run 52886036565; the journal shows the first key about 0.4 s after the screen read its settings. That letters were lost is concluded from it, not seen | Inferred | Partial | P0.11 |
 | F505 | Low | Product, DX and Observability | In the panel under the clock the cards on the right stand at uneven distances, and the button below them stands alone | the picture `clock-panel` of image e8d4f98 | Verified | Open | P1.53 |
 | F506 | Low | Product, DX and Observability | In our GTK apps and in Files some capitals lose their top row of pixels at 200 %: the upper stroke of an R is one pixel high, and the others two or three | the pictures `songs`, `music`, `settings` and `files` of image e8d4f98, enlarged. The font is right: Pango and GTK's slow renderer draw the letter whole. GTK 4.24.1 with its fast renderer leaves out a row that is 90 % full, also outside Beonux. With `gtk-font-rendering` manual, `gtk-hint-font-metrics` off and no hinting the row is there. This changes the text of every GTK app, so it comes after 0.0.1 and is looked at in each of them | Verified | Open | P1.53 |
+| F507 | Medium | Architecture and Features | The installer refused disks that are sold as 32 GB: makers count in thousands, and some hold a little less than our limit | a test with the sizes of such disks failed before `bee3187` and passes since; not tried on a real one | Verified | Done | P1.5 |
+| F508 | High | Architecture and Features | The computer could go to sleep while the disk was written, also when its lid was closed | the plan of the installer keeps it awake since `bee3187`, with a test of the command; no lid was closed in a trial yet | Read | Partial | P1.5 |
+| F509 | Medium | Architecture and Features | A full disk or a power cut at the first sign-in could leave a settings file cut short, and it was never written again | `beonux-first-login` since `bee3187` writes each file beside its place and gives it its name when it is whole; tests | Verified | Done | P1.6 |
 
 ## 7. The Plan
 
@@ -2833,7 +2836,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F506, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F509, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
