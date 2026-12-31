@@ -1,6 +1,8 @@
 """The keys that the handbook and the website name for windows and for Terminal, pressed on the running image."""
 import json
+import re
 import time
+from pathlib import Path
 
 from vm_machine import PATIENCE, Failure
 from vm_screens import GO, places, tell
@@ -8,6 +10,7 @@ from vm_times import SESSION
 
 # A program for the terminal under test: how wide it is, in which folder, and which tab.
 SAY, SAID = "/home/beonux/say", "/home/beonux/said"
+CONFIG = Path(__file__).resolve().parent.parent / "mkosi.extra/usr/share/beonux/niri/config.kdl"
 SCRIPT = f"echo $(stty size | cut -d\" \" -f2) $PWD $(tty) > {SAID}.new && mv {SAID}.new {SAID}; exit $1"
 
 
@@ -53,15 +56,23 @@ def ask(machine, why, *keys):
     return int(columns), *place
 
 
+def shares():
+    """The widths that Super, Alt and F go through, each as a part of the screen, as the settings that ship name them."""
+    presets = re.search(r"preset-column-widths \{(.*?)\}", CONFIG.read_text(encoding="utf-8"), re.S).group(1)
+    return sorted(float(share) for share in re.findall(r"proportion ([\d.]+)", presets))
+
+
 def expect_width(machine, window):
-    """Half of the screen, comfortable to read, the whole screen, and round again."""
+    """Each width of the settings once, and round again. The widest is the whole screen, but for its edges."""
+    wanted = shares()
     seen = [places(machine)[window][2]]
-    for _ in range(3):
+    for _ in wanted:
         machine.press(*GO, "f")
         time.sleep(2 * PATIENCE)
         seen.append(places(machine)[window][2])
-    if len(set(seen)) != 3 or seen[0] != seen[3]:
-        raise Failure(f"Super, Alt and F should go through three widths and back, not {seen}")
+    parts = [width / max(seen) for width in sorted(seen[1:])]
+    if seen[0] != seen[-1] or any(abs(part - share) > 0.03 for part, share in zip(parts, wanted, strict=True)):
+        raise Failure(f"Super, Alt and F should go through {len(wanted)} widths, {wanted} of the screen, and back, not {seen}")
 
 
 def expect_tabs(machine, window):

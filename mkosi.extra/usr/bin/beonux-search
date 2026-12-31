@@ -21,7 +21,6 @@ SECRET = re.compile(r"passw|secret|credential|token|api[-_]?key|recovery[-_ ]?ke
 DEFAULT_POLICY = {
     # As in beonux-assist: no file is read before a person allows it.
     "allow_file_read": False,
-    "allow_settings_write": False,
     "allow_command_suggest": True,
     "excluded_paths": [
         "~/.ssh",

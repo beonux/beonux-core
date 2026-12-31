@@ -19,7 +19,7 @@ class Desk(Guest):
         """The welcome is the only window at first, and no other row has any."""
         super().__init__(*given)
         self.rows, self.on, self.used, self.now, self.home, self.wide = {ONE: [], TWO: []}, [ONE], None, ONE, {}, 0
-        self.left = ONE
+        self.left, self.apart = ONE, []
 
     def plug_in(self, which):
         """The second screen is there from now on."""
@@ -31,6 +31,7 @@ class Desk(Guest):
     def model(self):
         """The commands of this case, before those of the others."""
         return (
+            (r"displays.kdl$", self.choose),
             (r"--json outputs$", self.outputs),
             (r"output Virtual-2 position set -5000 0$", lambda _: setattr(self, "left", TWO)),
             (r"--json workspaces$", lambda _: json.dumps([{"id": n, "output": name.strip()} for n, name in enumerate(self.rows)])),
@@ -41,6 +42,12 @@ class Desk(Guest):
             (r"--json windows$", lambda _: json.dumps(self.told())),
             *super().model())
 
+    def choose(self, command):
+        """One row across both screens, or one for each. The second time that they part is after the one row."""
+        self.apart.append("false" in command)
+        if self.fault == "swallowed" and self.apart.count(True) == 2:
+            self.rows[TWO].pop()
+
     def outputs(self, _):
         """Where each screen is: 1280 wide, side by side."""
         gap = 100 if self.fault == "gap" else 0
@@ -49,8 +56,10 @@ class Desk(Guest):
 
     def told(self):
         """Every window as niri describes it."""
-        return [{"id": window, "workspace_id": n, "is_focused": window == self.used, "layout": {
-            "pos_in_scrolling_layout": [at, 1], "tile_size": [600.4 + self.wide, 700]}}
+        one = self.apart[-1:] == [False]
+        wide = 600.4 + self.wide - (one and self.fault == "narrow")
+        return [{"id": window, "workspace_id": 0 if one and self.fault == "short" else n, "is_focused": window == self.used, "layout": {
+            "pos_in_scrolling_layout": [at, 1], "tile_size": [wide, 700]}}
                 for n, row in enumerate(self.rows.values()) for at, window in enumerate(row, 1)]
 
     def go_to(self, command):
@@ -114,7 +123,8 @@ class TestScreens(WithGuest):
         keys.assert_called_once_with(desk)
         talk.assert_called_once_with(desk, "correcthorse")
         self.assertEqual((desk.screens, desk.rows), (2, {ONE: [2, 3], TWO: [4, 5]}))
-        self.assertLessEqual({"greeter", "displays-one", "displays-two", "screen-1", "screen-2", "one-screen", "left"}, set(desk.shots))
+        self.assertLessEqual({"greeter", "displays-one", "displays-two", "screen-1", "screen-2", "one-screen", "one-row", "one-row-beside", "left"}, set(desk.shots))
+        self.assertEqual(desk.apart, [True, False, True])
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
 
@@ -123,6 +133,8 @@ class TestScreens(WithGuest):
         for fault, words in (("first", "opens on the screen in use"), ("deaf", "Two screens: from window 2 the keys"),
                              ("wide", "Two screens: the windows were at"), ("alone", "With Control, window 3 should be in use"),
                              ("off", "One screen is off, and the windows"), ("lost", "second screen is back, but"),
+                             ("short", "The row should end on Virtual-2 and begin on Virtual-1"),
+                             ("narrow", "The row changed a window"), ("swallowed", "With a row for each screen again"),
                              ("gap", "should end where the first one starts"),
                              ("still", "did not notice the second screen: 0 of 120 rows changed")):
             with self.subTest(fault), self.assertRaisesRegex(Failure, words):

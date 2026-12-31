@@ -13,6 +13,8 @@ from vm_video import expect_video
 GO, TAKE = ("meta_l", "alt"), ("meta_l", "ctrl", "alt")
 FIRST, SECOND = "Virtual-1", "Virtual-2"
 NOTE = "/home/beonux/note.txt"
+# Where System Settings keeps what a person chose for the displays.
+CHOICE = "/home/beonux/.config/niri/beonux/displays.kdl"
 
 
 def tell(machine, *words):
@@ -122,6 +124,33 @@ def expect_left(machine):
     machine.screenshot("left", 1)
 
 
+def rows_apart(machine, apart):
+    """Turn "One row across both screens" off or on, as System Settings does. It counts at once."""
+    line = "layout { row-across-screens false; }" if apart else ""
+    machine.run(f"runuser -u beonux -- mkdir -p {CHOICE.rpartition('/')[0]}; echo '{line}' | runuser -u beonux -- tee {CHOICE}")
+    time.sleep(2 * PATIENCE)
+
+
+def expect_one_row(machine):
+    """What a new account has: the arrows bring one row along through both screens, and no window is lost or resized."""
+    before = places(machine)
+    a, b, c, d = row(before)
+    rows_apart(machine, False)
+    walk(machine, ["right"] * 4, a, [b, c, d, d], "One row")
+    last = places(machine)
+    machine.screenshot("one-row", 0)
+    machine.screenshot("one-row-beside", 1)
+    walk(machine, ["left"] * 4, d, [c, b, a, a], "One row")
+    first = places(machine)
+    if last[d][0] != SECOND or first[a][0] != FIRST:
+        raise Failure(f"The row should end on {SECOND} and begin on {FIRST}: {last}, then {first}")
+    if any({key: place[2] for key, place in now.items()} != {key: place[2] for key, place in before.items()} for now in (last, first)):
+        raise Failure(f"The row changed a window: {before}, then {last} and {first}")
+    rows_apart(machine, True)
+    if places(machine).keys() != before.keys():
+        raise Failure(f"With a row for each screen again, the windows are {places(machine)}, not {before}")
+
+
 def expect_noticed(machine):
     """Plug in the second screen while the page Displays is open. The page shows it, and where it stands, without being opened again."""
     window = f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings"
@@ -147,6 +176,7 @@ def expect_screens(machine):
     found = json.loads(tell(machine, "--json outputs"))
     if sorted(found) != [FIRST, SECOND]:
         raise Failure(f"The computer has two screens, and the window manager {sorted(found)}")
+    rows_apart(machine, True)
     for number, screen in enumerate((FIRST, FIRST, SECOND, SECOND), 1):
         tell(machine, "action focus-monitor", screen)
         machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host beonux-terminal --class org.beonux.Terminal.Screen{number}")
@@ -159,6 +189,7 @@ def expect_screens(machine):
     expect_way(machine, "Two screens")
     expect_taken(machine)
     expect_one_screen(machine)
+    expect_one_row(machine)
     for wish in ("mode 1024x768", "scale 1.5"):
         tell(machine, "output", SECOND, wish)
         time.sleep(2 * PATIENCE)

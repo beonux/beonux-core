@@ -12,7 +12,8 @@ from test_vm_cases import RUN, WithGuest, vm_keys, vm_screens
 
 Failure = vm_machine.Failure
 SIZES = {("ctrl", "shift", "equal"): -8, ("ctrl", "minus"): 8}
-WIDTHS = 791, 1280, 640
+# What an image of 1280 points gave on 31 December 2026.
+WIDTHS = 770, 1254, 304, 620
 
 
 class Shell:
@@ -39,7 +40,7 @@ class Desk(Guest):
         return (
             (r"--json workspaces$", json.dumps([{"id": 1, "output": vm_screens.FIRST}])),
             (r"--json windows$", lambda _: json.dumps([{"id": window, "workspace_id": 1, "is_focused": window == self.used, "layout": {
-                "pos_in_scrolling_layout": [1, 1], "tile_size": [WIDTHS[self.wide % 3], 700]}} for window in self.tabs])),
+                "pos_in_scrolling_layout": [1, 1], "tile_size": [WIDTHS[self.wide % len(WIDTHS)], 700]}} for window in self.tabs])),
             (r"action close-window --id (\d+)$", lambda command: self.shut(int(command.rsplit(" ", 1)[1]))),
             (r"^rm -f /home/beonux/said$", lambda _: setattr(self, "told", "")),
             (r"^cat /home/beonux/said ", lambda _: self.told),
@@ -130,11 +131,17 @@ class TestKeys(WithGuest):
             vm_keys.expect_keys(desk)
         self.assertIn(("sh /home/beonux/say 3", ""), told)
 
+    def test_the_widths_are_those_of_the_settings_that_ship(self):
+        """One more there is one more here, and a width that is not there is found."""
+        self.assertEqual(vm_keys.shares(), [0.25, 0.5, 0.61803, 1.0])
+        with mock.patch.object(vm_keys, "shares", return_value=[0.33, 0.5, 0.61803, 1.0]), self.assertRaisesRegex(Failure, "4 widths"):
+            vm_keys.expect_width(self.desk(), 2)
+
     def test_a_key_that_does_nothing_is_named(self):
         """With what was seen instead."""
         for keys, words in (
                 (("meta_l", "ret"), "meta_l [+] ret opened no window"),
-                (("meta_l", "alt", "f"), r"three widths and back, not \[791, 791, 791, 791\]"),
+                (("meta_l", "alt", "f"), r"4 widths, .* and back, not \[770, 770, 770, 770, 770\]"),
                 (("meta_l", "t"), "Super and T should open a tab in /tmp, not /dev/pts/2 in /tmp beside /dev/pts/2"),
                 (("meta_l", "w"), "Super and W should close /dev/pts/3 and show /dev/pts/2, not /dev/pts/3"),
                 (("meta_l", "n"), "meta_l [+] n opened no window"),
@@ -158,7 +165,7 @@ class TestKeys(WithGuest):
     def test_one_broken_key_hides_no_other(self):
         """Both are told, each with a picture, and the terminals are closed all the same."""
         desk = self.desk(None, ("meta_l", "alt", "f"), ("meta_l", "c"))
-        with self.assertRaisesRegex(Failure, r"(?s)three widths.*copy the answer"):
+        with self.assertRaisesRegex(Failure, r"(?s)4 widths.*copy the answer"):
             vm_keys.expect_keys(desk)
         self.assertLessEqual({"keys-width", "keys-copy"}, set(desk.shots))
         self.assertEqual(list(desk.tabs), [2])

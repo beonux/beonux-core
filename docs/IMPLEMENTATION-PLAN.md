@@ -77,7 +77,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 526: 306 Done, 133 Partial, 80 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 529: 307 Done, 135 Partial, 80 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -442,6 +442,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D277 | Podman and Distrobox stay for now, and leave the image once Beonux can add them with one click. The two pictures without a known maker are out | 2026-12-31 | P1.24 ([docs/adr/0059](adr/0059-the-scores-come-before-the-date.md)) |
 | D278 | Two files of the public font Inter 4.1, fixed by their checksums, are read when Beonux Sans is built and tested | 2026-12-31 | P1.24 ([docs/adr/0059](adr/0059-the-scores-come-before-the-date.md)) |
 | D279 | The dotfiles for everybody come with 0.0.1 in version 0.2.585. Told by the session that owns them | 2026-12-31 | P0.2 ([docs/adr/0059](adr/0059-the-scores-come-before-the-date.md)) |
+| D280 | The manuals go online at docs.beonux.com together with 0.0.1. Until then one that is built and tested can count as 8 for documents | 2026-12-31 | P1.24 ([docs/adr/0060](adr/0060-manuals-come-with-the-release.md)) |
+| D281 | `make uninstall` of beonux-shell, -plymouth, -icons and -ai deletes the files that `make install` put there, each by its exact name | 2026-12-31 | P1.54 ([docs/adr/0060](adr/0060-manuals-come-with-the-release.md)) |
+| D282 | Lighthouse, axe-core, picosvg, reuse and chardet stay as tools for checks and builds | 2026-12-31 | P1.24 ([docs/adr/0060](adr/0060-manuals-come-with-the-release.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1228,6 +1231,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F524 | High | Security and Supply Chain | The licence record of beonux-shell named only Sebastien Rousseau and MIT or Apache-2.0 for every file, while 2166 of its 3342 files are unchanged files of Dux Shell, under MIT, and some sounds and pictures have other licences again. The licence file of Dux Shell was there all the time | found by beonux-a9 at 08121f5, by comparing the files with the revision in `upstream.lock`. `REUSE.toml` is made from the comparison with Dux Shell, and CI fails when it is old (ac449b5) | Verified | Done | P1.54 |
 | F525 | Medium | Verification and Reliability | `make DESTDIR=... install` of beonux-shell wrote its service into the home of whoever builds a package, over their own one, and gave no error. The package of Beonux does not use it | tried by beonux-a9 at 08121f5. The service goes below `DESTDIR`, and CI installs into an empty folder and looks at each file (ac449b5) | Verified | Done | P1.54 |
 | F526 | Medium | Performance and Resources | The image held parts that nothing uses: a second updater with its four helpers, a service for priorities without any rule, the tools that build a start file, files for building programs, and the texts of languages that cannot be chosen. A timer asked the network for the keys of Arch's packagers | read from a running image 0.0.1-dev.259 by beonux-a9. Taken out of 0.0.1-dev.263: its two image files together are 181 MB smaller than those of dev.261 (3,472 instead of 3,654 MB), and the limit for a test build went from 1,900 to 1,800 MB. podman and distrobox are still there without a user, and wait for the owner | Verified | Partial | P1.24 |
+| F527 | Medium | Product, DX and Observability | Beonux AI offered a permission to change system settings, in the launcher and in System Settings. The choice was saved and nothing read it: the assistant cannot change a setting | read in `beonux-assist` on 2026-12-31. The switch, the option and its words are out of beonux-ai (ae17dd4), and a test compares the permissions that are offered with those that are asked for. System Settings follows | Verified | Partial | P1.48 |
+| F528 | Low | Product, DX and Observability | `makiniri validate` took a misspelt section of the settings without a word, and words on the command line that mean nothing ended with the status 0 | tried on 2026-12-31 with `layoot {}`. Both are told now, on beonux-makiniri b37261d, which no image has yet | Verified | Partial | P1.54 |
+| F529 | Low | Verification and Reliability | The pages and packages of beonux-shell said that the finished program is under the GPL-3.0 because of the library go-udev, which left on 29 December | compared with `go.mod` on 2026-12-31. Corrected in ee19610; a test fails when a page names a library that is gone | Verified | Done | P1.54 |
 
 ## 7. The Plan
 
@@ -2877,7 +2883,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F526, P0.24, P1.35 to P1.54 and D58 to D279; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F529, P0.24, P1.35 to P1.54 and D58 to D282; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
