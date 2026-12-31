@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 488: 275 Done, 142 Partial, 64 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 493: 275 Done, 144 Partial, 67 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1132,6 +1132,11 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F486 | Medium | Product, DX and Observability | On the sign-in screen the button of the keyboard for a finger kept the focus, and what a person then typed on the real keyboard was lost | beonux-a9 on image 250, who tried the repair in the running machine; a test runs the step. Waits for the next image | Verified | Partial | P1.54 |
 | F487 | Low | Product, DX and Observability | On the sign-in screen the symbol for a security key says nothing while no key is plugged in. The lock screen says "Insert your security key…" | beonux-a9 on image 250 | Verified | Open | P1.54 |
 | F488 | Low | Product, DX and Observability | The row of words that opens once on the first window lies over the search field of System Settings until a person clicks | beonux-a9 on image 250 | Verified | Open | P1.36 |
+| F489 | High | Product, DX and Observability | The window of Software Update closed the moment it was finished. Nobody could read "Version … is ready", or why an update was refused | beonux-a9, who updated image 250 to 251 on the screen. Repaired and seen in the running machine; a test drives it on a real terminal. Waits for the next image | Verified | Partial | P0.10 |
+| F490 | Medium | Product, DX and Observability | That window said nothing during the whole download, and the dock showed it as a letter B with the name Terminal | beonux-a9 on image 250. It now says that it works, and has its name and icon. Waits for the next image | Verified | Partial | P0.10 |
+| F491 | Medium | Product, DX and Observability | Nothing on the desktop says that a new version runs on trial. Whoever does nothing is back on the old one after the next restart, without a word | beonux-a9 on image 251. The update window says it before the restart. A notice after sign-in follows after 0.0.1 | Verified | Open | P0.10 |
+| F492 | Medium | Product, DX and Observability | Searching in Files also finds what lies in hidden folders, such as `~/.cache`, although hidden files are not shown | beonux-a9 on image 250, twice. It comes from GNOME Files 51.2; no setting is known | Verified | Open | P1.36 |
+| F493 | Low | Product, DX and Observability | "Keep in view" makes a window narrower, and taking it back leaves it narrow | beonux-a9 on image 250 | Verified | Open | P1.36 |
 
 ## 7. The Plan
 
@@ -2781,7 +2786,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F488, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F493, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
