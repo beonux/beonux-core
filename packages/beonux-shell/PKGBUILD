@@ -5,12 +5,11 @@ pkgrel=1
 pkgdesc="Beonux desktop shell, session service and icon themes"
 arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-shell"
-# The library go-udev inside is GPL-3.0-only, so the finished program is too. Some sounds, symbols and protocols have
-# licences of their own: REUSE.toml of the shell names them file by file.
-license=('MIT' 'Apache-2.0' 'Apache-2.0 OR MIT' 'GPL-3.0-only' 'GPL-2.0-only' 'GPL-2.0-or-later' 'BSD-2-Clause' 'HPND-sell-variant' 'CC-BY-SA-4.0' 'OFL-1.1' 'LicenseRef-CC-BY-SA' 'LicenseRef-Beonux-Icons')
+# Some sounds, symbols and protocols have licences of their own: REUSE.toml of the shell names them file by file.
+license=('MIT' 'Apache-2.0' 'Apache-2.0 OR MIT' 'GPL-2.0-only' 'GPL-2.0-or-later' 'BSD-2-Clause' 'HPND-sell-variant' 'CC-BY-SA-4.0' 'OFL-1.1' 'LicenseRef-CC-BY-SA' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=96683acc815084cc8ebaa021b2125ca14ed031e4
+_shell=ee19610c5d4d7f10c6454ca92ce97ef651f00d02
 _icons=9869f4e2062f5cc9485ba446a40cfa9a64a4dfe3
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")

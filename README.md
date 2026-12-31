@@ -67,7 +67,7 @@
 **Building your own image?** Start with a clean checkout.
 
 ```sh
-git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-core.git
+git clone https://github.com/beonux/beonux-core.git
 cd beonux-core
 ```
 

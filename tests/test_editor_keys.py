@@ -86,7 +86,9 @@ class TestEditorKeys(unittest.TestCase):
         """Look until this is what there is. The editor needs a moment, and a busy computer needs more of them."""
         end, found = time.monotonic() + 60, None
         while time.monotonic() < end:
-            found = look() if callable(look) else look.exists() and look.read_text(encoding="utf-8")
+            # The editor puts a new file in the place of the old one, and between the two there is none.
+            with contextlib.suppress(FileNotFoundError):
+                found = look() if callable(look) else look.read_text(encoding="utf-8")
             if found == wanted:
                 return
             time.sleep(0.02)
