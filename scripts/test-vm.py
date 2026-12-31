@@ -46,6 +46,7 @@ from vm_password import expect_fair_count
 from vm_pictures import SIZE, expect_pictures
 from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
+from vm_refusals import expect_named_block, expect_stop_without_disk
 from vm_repair import repair
 from vm_screens import expect_editor, expect_screens
 from vm_second import expect_owner_keys, expect_two_signatures, offer_signed
@@ -374,7 +375,7 @@ def case_rollback(machine, release):
 
 
 def case_tamper(machine, _release):
-    """One changed block in the system is refused when it is read."""
+    """One changed block in the system is refused when it is read. Without its disk the system stops."""
     machine.start()
     table = json.loads(machine.run("sfdisk --json /dev/vda"))["partitiontable"]
     part = next(p for p in table["partitions"]
@@ -384,6 +385,7 @@ def case_tamper(machine, _release):
     read = f"dd if=/dev/mapper/usr of=/dev/null bs=4096 skip={block} count=1 iflag=direct"
     machine.run(read)
     machine.power_off()
+    expect_stop_without_disk(machine)
     offset = part["start"] * table["sectorsize"] + block * 4096
     with machine.disk.open("r+b") as disk:
         disk.seek(offset)
@@ -401,16 +403,6 @@ def case_tamper(machine, _release):
         raise Failure("A changed block was read as if nothing had happened")
     expect_named_block(machine, block, output)
     print(f"The changed block was refused: {output}")
-
-
-def expect_named_block(machine, block, output):
-    """The kernel itself named the changed block. A computer that fails for another reason proves nothing."""
-    journal = machine.results / f"journal-{machine.starts}.log"
-    for _ in range(10):
-        if journal.is_file() and re.search(rf"verity: .*data block {block} is corrupted", journal.read_text(encoding="utf-8", errors="replace")):
-            return
-        time.sleep(1)
-    raise Failure(f"The kernel refused no changed block, but this happened: {output}")
 
 
 def case_install(machine, _release):

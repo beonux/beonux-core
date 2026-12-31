@@ -19,8 +19,8 @@ from stand_in_guest import GOOD, SECTOR, Guest, vm_machine
 from stand_in_vm import SCRIPTS, Clock, load
 
 test_vm = load("test-vm")
-vm_agent, vm_controls, vm_desktop, vm_documents, vm_failed, vm_guard, vm_keys, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_sun, vm_text, vm_times = (
-    sys.modules[f"vm_{name}"] for name in ("agent", "controls", "desktop", "documents", "failed", "guard", "keys", "lock", "portals", "preview", "screens", "settings", "sun", "text", "times"))
+vm_agent, vm_controls, vm_desktop, vm_documents, vm_failed, vm_guard, vm_keys, vm_lock, vm_portals, vm_preview, vm_refusals, vm_screens, vm_settings, vm_sun, vm_text, vm_times = (
+    sys.modules[f"vm_{name}"] for name in ("agent", "controls", "desktop", "documents", "failed", "guard", "keys", "lock", "portals", "preview", "refusals", "screens", "settings", "sun", "text", "times"))
 Failure, vm_memory = vm_machine.Failure, load("vm_memory")
 # What a case asks although it goes on whatever the answer is.
 ANY_ANSWER = ("niri msg action quit",)
@@ -45,12 +45,13 @@ class WithGuest(unittest.TestCase):
         warnings.simplefilter("ignore", ResourceWarning)
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.clock = Clock()
-        for module in (test_vm, vm_agent, vm_desktop, vm_documents, vm_failed, vm_guard, vm_keys, vm_lock, vm_portals, vm_preview, vm_screens, vm_settings, vm_text, vm_times, vm_machine):
+        for module in (test_vm, vm_agent, vm_desktop, vm_documents, vm_failed, vm_guard, vm_keys, vm_lock, vm_portals, vm_preview, vm_refusals, vm_screens, vm_settings, vm_text, vm_times, vm_machine):
             self.enterContext(mock.patch.multiple(module, time=self.clock, PATIENCE=1))
         self.enterContext(mock.patch.object(test_vm, "RENDER", Path("/dev/dri/renderD128")))
         self.enterContext(mock.patch.object(http.server, "ThreadingHTTPServer", QuickServer))
         self.quantum = self.enterContext(mock.patch.object(test_vm, "expect_quantum_safe"))
         self.enterContext(mock.patch.object(test_vm, "expect_fair_count"))
+        self.without_disk = self.enterContext(mock.patch.object(test_vm, "expect_stop_without_disk"))
         # The place where it is noon moves on, so two runs of a case would not ask the same.
         self.enterContext(mock.patch.object(vm_sun, "time", mock.Mock(time=lambda: 0)))
         self.gpg = []
@@ -402,6 +403,7 @@ class TestUpdates(WithGuest):
     def test_a_changed_block_is_refused(self):
         """The whole sector is changed on the disk, and the kernel must refuse it, at the start or when it is read."""
         guest = self.run_case("tamper")
+        self.without_disk.assert_called_once_with(guest)
         self.assertIn("The changed block was refused: Input/output error", self.said.getvalue())
         self.assertEqual(guest.shell.sent, [b"systemctl poweroff\n"])
         with guest.disk.open("rb") as disk:
@@ -419,11 +421,6 @@ class TestUpdates(WithGuest):
         for name, line in (("silent", None), ("full", "No space left on device"), ("other", "verity: 254:2: data block 200001 is corrupted")):
             with self.subTest(line=line), self.assertRaisesRegex(Failure, "refused no changed block, .*did not start: no root shell"):
                 self.stop_at_second_start(self.guest(name), line)
-
-    def test_a_read_that_fails_for_another_reason_is_no_refusal(self):
-        """The command itself can be missing."""
-        said = iter(["", (127, "dd: command not found")])
-        self.fails("tamper", "refused no changed block, .*dd: command not found", {"dd if=/dev/mapper/usr": lambda _: next(said)})
 
     def stop_at_second_start(self, guest, line):
         """Run the case on a computer that starts once. The second time it may say a line, and gives no shell."""

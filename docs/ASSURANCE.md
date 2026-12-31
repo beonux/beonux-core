@@ -12,7 +12,7 @@ GitHub builds the image and starts it in a virtual computer, for every change. T
 | The desktop runs on two screens, with its keys and windows | `screens` |
 | An update arrives, starts, and is kept | `update` |
 | An update that does not work goes back to the version before | `rollback` |
-| A changed system or a changed update is refused | `tamper` |
+| A changed system or a changed update is refused, and without its disk the system stops | `tamper` |
 | The installer writes an encrypted disk, and the disk opens with the password and with the recovery key | `install` |
 | The person can try an update and refuse it | `trial` |
 | The signed image starts with Secure Boot on, and one changed bit stops it | `secureboot` |
