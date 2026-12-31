@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+name: Packages of beonux-ctl
+
+# Builds the package for each distribution in its own container, installs it, asks the program, and takes it away.
+on:
+  push:
+    branches: [main, "feat/*", "night/*"]
+    paths:
+      - "pkg/**"
+      - "cli/beonux-ctl/**"
+      - "GNUmakefile"
+      - "scripts/command-files.py"
+      - "scripts/try_package.sh"
+      - ".github/workflows/packages.yml"
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Debian
+            image: debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+          - system: Ubuntu
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+          - system: Fedora
+            image: fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e
+          - system: Arch Linux
+            image: archlinux:base-devel@sha256:b24d40a3edadc14246e3a45f250e92e4f3b64a2ba56d0ba9af91e22e3f5f9dd8
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, install, ask and take away
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          version=$(python3 -I scripts/check_versions.py --print)
+          # The same archive as GitHub makes from a tag.
+          git archive --prefix="beonux-core-$version/" --output=source.tar.gz HEAD
+          docker run --rm -v "$PWD/source.tar.gz:/source.tar.gz:ro" -v "$PWD/scripts:/scripts:ro" "$IMAGE" \
+            /scripts/try_package.sh /source.tar.gz "$version"

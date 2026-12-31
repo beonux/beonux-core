@@ -354,9 +354,11 @@ class DefaultAppsTests(unittest.TestCase):
         """While zsh played sh, the prompt lost its hooks: its sign stayed green after a command that failed."""
         names = ROOT / "mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh"
         with tempfile.TemporaryDirectory() as folder:
-            program = Path(folder) / "starship"
-            program.write_text("#!/bin/sh\necho 'echo prompt'\n", encoding="utf-8")
-            program.chmod(0o755)
+            # A mise of this computer would put its own starship before this one.
+            for name, says in (("starship", "echo 'echo prompt'"), ("atuin", ":"), ("mise", ":"), ("zoxide", ":")):
+                program = Path(folder) / name
+                program.write_text(f"#!/bin/sh\n{says}\n", encoding="utf-8")
+                program.chmod(0o755)
             told = [subprocess.run(["zsh", "-fic", f"path=({folder} /usr/bin /bin); {how}"], capture_output=True, text=True, check=False,
                                    stdin=subprocess.DEVNULL).stdout for how in (f"emulate sh -c 'source {names}'", f"source {names}")]
         self.assertEqual(told, ["", "prompt\n"])

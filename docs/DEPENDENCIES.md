@@ -29,9 +29,14 @@ Our own programs come by exact commit, from the recipes in [packages](../package
 | `rust-code-analysis-cli` | 0.0.25 | Measures how hard a function is to read |
 | `cargo-deny` | 0.20.2 | Refuses a crate with a known fault or another licence |
 | `beonux-i18n` | by commit | Checks the French words. It is ours |
-| `ubuntu` | 26.04, by digest | The development container |
+| `ubuntu` | 26.04, by digest | The development container, and the test of the package of `beonux-ctl` |
+| `debian` | trixie, by digest | The test of that package on Debian |
+| `fedora` | 44, by digest | The test of that package on Fedora |
+| `archlinux` | base-devel, by digest | The test of that package on Arch Linux |
 
 NumPy and Pillow, in [requirements-checks.txt](../.github/requirements-checks.txt), draw and measure wallpapers in tests. `ruff`, in [ruff.txt](../.github/ruff.txt), checks our Python. All three come with their checksums.
+
+`reuse` 6.3.0, with `chardet` 7.8.0, checks that every file names its licence. Both run on GitHub only.
 
 ## For building and releases
 

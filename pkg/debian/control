@@ -1,0 +1,15 @@
+Source: beonux-ctl
+Section: admin
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Build-Depends: cargo (>= 1.85) | rustup, python3
+Standards-Version: 4.7.2
+Homepage: https://github.com/beonux/beonux-core
+Rules-Requires-Root: no
+
+Package: beonux-ctl
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, iproute2, systemd, util-linux
+Description: say how a Beonux computer stands
+ The program tells which version of Beonux runs, whether the system is
+ protected, which ports are open, and whether there is a new version.

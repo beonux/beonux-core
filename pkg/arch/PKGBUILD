@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+# For Arch Linux itself. The image of Beonux uses packages/beonux-ctl.
+pkgname=beonux-ctl
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='Say how a Beonux computer stands'
+arch=('x86_64' 'aarch64')
+url='https://github.com/beonux/beonux-core'
+license=('MIT OR Apache-2.0')
+depends=('gcc-libs' 'glibc' 'iproute2' 'systemd' 'util-linux')
+makedepends=('cargo' 'python')
+# Cargo strips the program.
+options=('!debug' '!lto')
+source=("beonux-core-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# GitHub makes this archive from the tag. Whoever packages a release writes its checksum here, after checking the tag.
+sha256sums=('SKIP')
+
+export CARGO_NET_OFFLINE=true
+
+# No folder of the computer that builds stays in the program.
+_enter() {
+    cd "$srcdir/beonux-core-$pkgver"
+    export RUSTFLAGS="--remap-path-prefix=$srcdir=/usr/src"
+}
+
+build() {
+    _enter
+    cargo build --release --locked --manifest-path cli/beonux-ctl/Cargo.toml
+}
+
+check() {
+    _enter
+    cargo test --locked --manifest-path cli/beonux-ctl/Cargo.toml
+}
+
+package() {
+    _enter
+    make install PREFIX=/usr DESTDIR="$pkgdir"
+    install -Dm644 LICENSES/{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

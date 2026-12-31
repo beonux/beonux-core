@@ -85,7 +85,9 @@ class InstallWordsTests(unittest.TestCase):
             env = dict(
                 os.environ,
                 PATH=f"{folder}:{os.environ['PATH']}",
-                LC_ALL="fr_FR.UTF-8",
+                LANG="fr_FR.UTF-8",  # bash warns about LC_ALL on a computer without French
+                LC_ALL="",
+                LC_MESSAGES="",
                 BEONUX_INSTALLED=str(mark),
                 BEONUX_ASK=str(ASK),
                 TMPDIR=folder,

@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Cargo strips the program, so there is nothing for a package of symbols.
+%global debug_package %{nil}
+
+Name:           beonux-ctl
+Version:        0.0.1
+Release:        1%{?dist}
+Summary:        Say how a Beonux computer stands
+License:        MIT OR Apache-2.0
+URL:            https://github.com/beonux/beonux-core
+Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz#/beonux-core-%{version}.tar.gz
+ExclusiveArch:  x86_64 aarch64
+
+BuildRequires:  cargo >= 1.85
+BuildRequires:  gcc
+BuildRequires:  make
+BuildRequires:  python3
+Requires:       iproute
+Requires:       systemd
+Requires:       util-linux
+
+%description
+The program tells which version of Beonux runs, whether the system is
+protected, which ports are open, and whether there is a new version.
+
+%prep
+%setup -q -n beonux-core-%{version}
+
+%build
+export CARGO_NET_OFFLINE=true RUSTFLAGS="--remap-path-prefix=$PWD=/usr/src/%{name}"
+cargo build --release --locked --manifest-path cli/beonux-ctl/Cargo.toml
+
+%check
+export CARGO_NET_OFFLINE=true RUSTFLAGS="--remap-path-prefix=$PWD=/usr/src/%{name}"
+cargo test --locked --manifest-path cli/beonux-ctl/Cargo.toml
+
+%install
+make install PREFIX=%{_prefix} DESTDIR=%{buildroot}
+
+%files
+%license LICENSES/Apache-2.0.txt LICENSES/MIT.txt
+%{_bindir}/beonux-ctl
+%{_datadir}/bash-completion/completions/beonux-ctl
+%{_datadir}/fish/vendor_completions.d/beonux-ctl.fish
+%{_mandir}/man1/beonux-ctl.1*
+%{_datadir}/zsh/site-functions/_beonux-ctl
+
+%changelog
+* Thu Dec 31 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.1-1
+- First package. It is not released yet.

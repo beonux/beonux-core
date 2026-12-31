@@ -27,7 +27,17 @@ make install DESTDIR=/the/folder/of/your/package PREFIX=/usr
 | `share/zsh/site-functions/_beonux-ctl` | The same for Zsh |
 | `share/fish/vendor_completions.d/beonux-ctl.fish` | The same for Fish |
 
-[packages/beonux-ctl](../packages/beonux-ctl/PKGBUILD) is a recipe for Arch Linux, and the one that the image uses. `beonux-ctl update` needs [beonux-upgrade](https://github.com/beonux/beonux-upgrade). The other commands work without it, and say what they cannot find.
+## Recipes to begin with
+
+| System | Recipe |
+| :--- | :--- |
+| Debian and Ubuntu | [pkg/debian](../pkg/debian/control) |
+| Fedora | [pkg/fedora](../pkg/fedora/beonux-ctl.spec) |
+| Arch Linux | [pkg/arch](../pkg/arch/PKGBUILD) |
+
+They take the archive that GitHub makes from the tag. GitHub builds each package in a container of its system with every change to it, installs it, asks the program for its version, and takes it away. The image of Beonux has [a recipe of its own](../packages/beonux-ctl/PKGBUILD).
+
+`beonux-ctl update` needs [beonux-upgrade](https://github.com/beonux/beonux-upgrade). The other commands work without it, and say what they cannot find.
 
 ## Licence
 
