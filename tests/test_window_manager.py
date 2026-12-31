@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """The image signs in to our own window manager, and niri is not in it."""
 
-import re
 import unittest
 from pathlib import Path
 
@@ -21,10 +20,12 @@ class WindowManagerTests(unittest.TestCase):
         self.assertIn("provides=('niri')\nconflicts=('niri')\n", RECIPE)
 
     def test_a_session_has_all_its_parts(self):
-        """The entry on the login screen, what it starts, and the words that other programs know."""
-        for part in ("release/makiniri", "makiniri-session,niri", "makiniri.service", "beonux.desktop",
-                     "beonux-portals.conf", "LICENSE"):
-            self.assertRegex(RECIPE, rf"install -Dm\d+ \S*{re.escape(part)}")
+        """The window manager installs its own files, and the image looks for those that a session needs."""
+        self.assertIn('NIRI_NAME=1 make install-linux PREFIX=/usr DESTDIR="$pkgdir"\n', RECIPE)
+        looked_for = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
+        for part in ("lib/systemd/user/makiniri.service", "share/wayland-sessions/beonux.desktop",
+                     "share/xdg-desktop-portal/beonux-portals.conf"):
+            self.assertIn(f"usr/{part}", looked_for)
         self.assertIn("libseat-dev", (ROOT / ".github/workflows/build-release.yml").read_text(encoding="utf-8"))
 
     def test_the_source_is_one_commit(self):

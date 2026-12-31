@@ -10,7 +10,7 @@ license=('MIT OR Apache-2.0')
 depends=('glibc' 'libgcc')
 makedepends=('cargo' 'git' 'make')
 options=('!debug' '!lto')
-_inventory=214a211b79ef7da3a3cf9533f266405202c0fe1b
+_inventory=091d055ea90ecdfaf8d3b318aac9e69b5f9cae83
 source=("inventory::git+https://github.com/beonux/beonux-inventory.git#commit=${_inventory}")
 sha256sums=('SKIP')
 

@@ -7,13 +7,13 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-makiniri"
 license=('GPL-3.0-or-later')
 depends=('dbus' 'libinput' 'libxkbcommon' 'mesa' 'seatd' 'systemd' 'wayland')
-makedepends=('cargo' 'git')
+makedepends=('cargo' 'git' 'make')
 # Programs that need niri talk to its socket, and ours answers the same messages.
 provides=('niri')
 conflicts=('niri')
 # The program is stripped by Cargo's own profile, and its optimiser joins the crates.
 options=('!debug' '!lto')
-_makiniri=a3960c09c41531bb86ee4ad52942908d3835a296
+_makiniri=f558cdf717dbbea3df8e301844bc7778fbcf1230
 source=("makiniri::git+https://github.com/beonux/beonux-makiniri.git#commit=${_makiniri}")
 sha256sums=('SKIP')
 
@@ -30,11 +30,8 @@ build() {
 
 package() {
     cd "$srcdir/makiniri"
-    install -Dm755 linux/target/release/makiniri -t "$pkgdir/usr/bin/"
-    install -Dm755 linux/session/{makiniri-session,niri} -t "$pkgdir/usr/bin/"
-    install -Dm644 linux/session/makiniri.service -t "$pkgdir/usr/lib/systemd/user/"
-    install -Dm644 linux/session/beonux.desktop -t "$pkgdir/usr/share/wayland-sessions/"
-    install -Dm644 linux/session/beonux-portals.conf -t "$pkgdir/usr/share/xdg-desktop-portal/"
+    # NIRI_NAME: programs that start `niri` find ours.
+    NIRI_NAME=1 make install-linux PREFIX=/usr DESTDIR="$pkgdir"
     install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
     python3 "$startdir/../../scripts/licences.py" rust "$srcdir/makiniri/linux" "$pkgdir/usr/share/licenses/$pkgname"
 }

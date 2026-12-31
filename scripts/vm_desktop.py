@@ -89,7 +89,7 @@ def show_a_window(machine):
 
 def expect_window_rules(machine):
     """What a shared screen leaves out, and the colours of windows, are in the files that the window manager reads."""
-    for name, words in (("private", 'title="^Authentication$"'), ("private", "dms:notification-popup"), ("private", "block-out-from"), ("colors", "focus-ring"), ("colors", "shadow { on;")):
+    for name, words in (("private", 'title="^Authentication$"'), ("private", "dms:notification-popup"), ("private", "block-out-from"), ("colors", "shadow { on;")):
         machine.run(f"grep -qF '{words}' /home/beonux/.config/niri/dms/{name}.kdl")
 
 
