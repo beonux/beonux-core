@@ -5,6 +5,7 @@ version = 1
 # rules and entries that began as a file of another package (P1.8).
 path = [
     ".clusterfuzzlite/**",
+    ".devcontainer/**",
     ".compliance.yml",
     ".editorconfig",
     ".gitattributes",

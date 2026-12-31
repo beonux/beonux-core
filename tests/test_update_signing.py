@@ -79,6 +79,18 @@ class Signing(unittest.TestCase):
         """Sign both builds together."""
         return self.script("sign-release-bundle.sh", VERSION, self.folder / "v3", self.folder / "zen", self.folder / "bundle")
 
+    def test_the_command_on_the_page_accepts_a_good_signature_only(self):
+        """docs/VERIFYING.md tells a person the very command that fits the second signature."""
+        self.assertEqual(self.sign().returncode, 0)
+        page = (ROOT / "docs/VERIFYING.md").read_text(encoding="utf-8")
+        command = next(line for line in page.splitlines() if line.startswith("openssl "))
+        command = command.replace("mkosi.extra/usr/share/beonux/keys/update-key.pem", str(self.folder / "stick/update-key.pem"))
+        listed = self.folder / "bundle/SHA256SUMS"
+        for text, wanted in ((listed.read_text(encoding="utf-8"), 0), ("another list", 1)):
+            listed.write_text(text, encoding="utf-8")
+            with self.subTest(text[:12]):
+                self.assertEqual(subprocess.run(command.split(), cwd=listed.parent, capture_output=True, check=False).returncode, wanted)
+
     def test_the_list_carries_both_signatures(self):
         """The second one fits the list and the public key in the images, and only for an update."""
         done = self.sign()

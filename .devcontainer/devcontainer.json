@@ -1,0 +1,6 @@
+// The packages that CI installs for its checks. See DEVELOPMENT.md.
+{
+  "name": "beonux-core",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "ubuntu"
+}

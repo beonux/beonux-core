@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- New pages say how to check who signed a download, what we take from others and why, and how to package `beonux-ctl`. A development container has everything that the tests need.
 - The Wiser One stands in the bar: a quote for each day, and a timer that calls for a break. A break shows a watch
   whose hands are the x of Beonux.
 - System Settings names the photographer of its background under Attributions.

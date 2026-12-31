@@ -4,7 +4,7 @@ Clone the release branch using the [README](README.md#install). The image workfl
 
 ## Run the source checks
 
-Use Python 3 with NumPy and Pillow, Bash, Zsh, Make, Rust and Clippy. From the repository root run
+The folder `.devcontainer` describes a container with everything that these checks need. GitHub builds it from nothing every week and runs `make test` in it. Without it, use Python 3 with NumPy and Pillow, Bash, Zsh, Make, Rust and Clippy. From the repository root run
 
 ```sh
 make test
