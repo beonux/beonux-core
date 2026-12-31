@@ -5,7 +5,7 @@
 
 **The image installs with an encrypted disk, signs a person in, updates itself and undoes a broken update, all proved in a virtual machine on every build; what is missing for 0.0.1 is proof on real computers, Secure Boot switched on, and a release that a person can download.**
 
-This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/v0.0.1`. The lead repository averages 6.6 on Engineering and 7.0 on the Repository Standard, as scored on 2026-12-30. The way to 0.0.1 has five parts: Secure Boot and the release key (P0.7), real computers (P1.39, P1.51, P1.52), the apps and pages that a first day needs (P1.37, P1.46, P1.49, P1.53, P1.54), memory and speed (P1.47), and agents that ask first (P1.48). 0.0.1 has no date (D137): it goes out when the owner says that it is ready.
+This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/v0.0.1`. The lead repository averages 6.6 on Engineering, as scored on 2026-12-30, and 5.8 on the Repository Standard, as scored on 2026-12-31. The way to 0.0.1 has five parts: Secure Boot and the release key (P0.7), real computers (P1.39, P1.51, P1.52), the apps and pages that a first day needs (P1.37, P1.46, P1.49, P1.53, P1.54), memory and speed (P1.47), and agents that ask first (P1.48). 0.0.1 has no date (D137): it goes out when the owner says that it is ready.
 
 | Field | Value |
 | --- | --- |
@@ -23,7 +23,7 @@ This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/
 | Figure | Value | Source |
 | --- | --- | --- |
 | Engineering average (lead) | 6.6 / 10, up from 6.2 on the morning of that day | section 5, scored 2026-12-30 |
-| Repository Standard average (lead) | 7.0 / 10, up from 6.0 on the morning of that day | section 5, scored 2026-12-30 |
+| Repository Standard average (lead) | 5.8 / 10. It was 7.0 the day before: a session that builds none of it scored it this time | section 5, scored 2026-12-31 |
 | Packages in the image | 666, with 245 libraries inside our own programs, each with its licence text | `attributions.tsv` of image 210 |
 | Download, x86-64-v3 | 1.8 GB (`raw.zst`) | CI run 52662630309 (image 206) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
@@ -582,17 +582,48 @@ Adoption was not measured.
 
 | # | Category | Score | Evidence | Path to 10 | Gate That Holds It |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Identity and README | 8 | one form for every member, held by `check-readme.py` and the family list | run the install snippets in CI | `make check` |
-| C2 | Documentation | 8 | 47 decision records, architecture, threat model and 18 more documents; keys and theorem names in them are tested against the code | P1.30: the manual in the image | link check, `test_text_keys.py`, `test_canonical_files.py` |
-| C3 | Build and Install UX | 7 | `make check`, `make test` and `make install` pass, with a man page; a test names every target | P1.25, P1.17 | `test_command_files.py` |
-| C4 | Releases and Pre-built Binaries | 6 | a workflow from a signed tag to a draft, provenance, and signing rehearsed in CI; no release yet | P0.2, P0.7 | signing tests in CI |
-| C5 | Packaging and Distribution | 4 | 16 local packages, each at a pinned commit; Arch packages are not frozen; the build is not reproducible | P0.3, P1.21 | none |
-| C6 | Quality Gates in CI | 8 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, ten tests of each built image, and a limit on complexity that may only get stricter; required on main since 2026-12-30 | P0.11, P0.15 | none required |
-| C7 | Supply Chain and Security | 7 | scanners on in every member; licences and hashes in the SBOM; provenance; badge entries at 94 to 99 %; 7 Scorecard alerts open, all of them on the empty `main` | P0.19, P1.8, P1.23 | Scorecard, not required |
-| C8 | Community and Governance | 8 | governance files, templates, CITATION.cff, KEYS.asc, `.compliance.yml`; no devcontainer | P1.25 | `test_canonical_files.py` |
-| | **Average** | **7.0** | | | |
+| C1 | Identity and README | 6 | one form for every member, held by `check-readme.py`; every link resolves. The Scorecard badge reads "invalid repo path" while `main` is empty | run the install snippets in CI; `main` filled | `make check` |
+| C2 | Documentation | 7 | 54 decision records, 574 links and none broken; keys and theorem names are tested against the code | P1.30: the manual in the image and on the web | `test_text_keys.py`, `test_canonical_files.py` |
+| C3 | Build and Install UX | 7 | `make check`, `make test`, `make install` and `make uninstall` tried in an empty folder: nothing is left behind | P1.25, P1.17 | `test_command_files.py` |
+| C4 | Releases and Pre-built Binaries | 5 | a workflow from a signed tag to a draft, provenance, signing rehearsed in CI; it has never run as a whole | P0.2, P0.7 | signing tests in CI |
+| C5 | Packaging and Distribution | 4 | 25 local packages, each at a pinned commit, for this image alone; Arch packages are not frozen | P0.3, P1.21, `docs/packaging.md` | none |
+| C6 | Quality Gates in CI | 6 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, complexity, ten tests of each image. On the image that was scored two of the ten were red | an image with ten green tests; P0.11, P0.15 | required on main since 2026-12-30 |
+| C7 | Supply Chain and Security | 5 | licences and hashes in the SBOM, provenance. Only 84 of 755 files say their licence (F94), and nothing asks CI for advisories of the crates | P0.19, P1.8, P1.23 | Scorecard, not required |
+| C8 | Community and Governance | 6 | governance files, templates, CITATION.cff, KEYS.asc, `.compliance.yml`; no check of the prose, no devcontainer | P1.25 | `test_canonical_files.py` |
+| | **Average** | **5.8** | | | |
 
-The other members were checked for dependencies, duplication, proofs, fuzzing and settings (section 12). They were not re-scored in all thirteen categories, so version 2's member scores are withdrawn, not repeated.
+Scored by the session beonux-a9 on 2026-12-31 at commit 5f5ccde, with one line of evidence for each number. It builds none of this repository. My own numbers of the day before were higher (7.0).
+
+### Repository Standard of Every Member
+
+The same eight categories, scored in the night to 2026-12-31. No member has a 9 in every category, and two categories cannot reach it by work alone: Releases needs a release, and Packaging needs recipes that others use.
+
+| Repository | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | Average | Scored By |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `beonux-shell` | 4 | 5 | 5 | 2 | 3 | 6 | 5 | 4 | 4.2 | beonux-a9 |
+| `beonux-settings` | 6 | 4 | 4 | 2 | 3 | 7 | 6 | 4 | 4.5 | beonux-a9 |
+| `beonux-calculator` | 4 | 6 | 6 | 2 | 3 | 7 | 5 | 6 | 4.9 | beonux-a9 |
+| `beonux-calendar` | 4 | 6 | 6 | 2 | 3 | 7 | 5 | 6 | 4.9 | beonux-a9 |
+| `beonux-preview` | 5 | 6 | 6 | 2 | 3 | 7 | 5 | 6 | 5.0 | beonux-a9 |
+| `beonux-mac` | 7 | 6 | 6 | 3 | 1 | 6 | 6 | 7 | 5.2 | its builder |
+| `beonux-makiniri` | 7 | 7 | 5 | 5 | 3 | 6 | 6 | 5 | 5.5 | beonux-a9 |
+| `beonux-typography` | 8 | 5 | 6 | 4 | 2 | 7 | 6 | 6 | 5.5 | its builder |
+| `beonux-core` | 6 | 7 | 7 | 5 | 4 | 6 | 5 | 6 | 5.8 | beonux-a9 |
+| `beonux-common` | 8 | 7 | 6 | 4 | 2 | 8 | 7 | 7 | 6.1 | its builder |
+| `beonux-icons` | 5 | 7 | 6 | 6 | 3 | 8 | 7 | 7 | 6.1 | beonux-a9 |
+| `beonux-i18n` | 8 | 7 | 7 | 4 | 2 | 9 | 8 | 6 | 6.4 | its builder |
+| `beonux-passkey` | 8 | 6 | 6 | 4 | 2 | 9 | 8 | 8 | 6.4 | its builder |
+| `beonux-ai` | 8 | 7 | 7 | 4 | 3 | 7 | 8 | 8 | 6.5 | its builder |
+| `beonux-music` | 8 | 6 | 7 | 4 | 2 | 9 | 8 | 8 | 6.5 | its builder |
+| `beonux-plymouth` | 8 | 7 | 7 | 4 | 3 | 7 | 8 | 8 | 6.5 | its builder |
+| `beonux-video` | 8 | 6 | 7 | 4 | 2 | 9 | 8 | 8 | 6.5 | its builder |
+| `beonux-fonts` | 8 | 6 | 8 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
+| `beonux-qr` | 8 | 7 | 6 | 6 | 2 | 9 | 8 | 7 | 6.6 | its builder |
+| `beonux-recovery` | 8 | 7 | 7 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
+| `beonux-upgrade` | 8 | 7 | 7 | 4 | 3 | 8 | 8 | 8 | 6.6 | its builder |
+| `beonux-decisions` | 8 | 8 | 7 | 4 | 2 | 9 | 8 | 8 | 6.8 | its builder |
+
+What lifts the lowest ones: a release for each (C4), a recipe or `docs/packaging.md` (C5), advisories asked for in CI and a second reviewer (C7). Since the scoring, the wrong lines that beonux-a9 named in the READMEs of shell, calculator, calendar, preview and icons are corrected, 13 members say when a security report is answered, and settings, preview, calculator and calendar have a release workflow with a trial run. The numbers stay until somebody scores again.
 
 ### What Each Score Needs for 9
 
@@ -605,19 +636,20 @@ The owner asked on 2026-12-30 for 9 or more everywhere. This is what stands betw
 | Security and Supply Chain | 6 | Secure Boot on with the owner's key (P0.7); Arch packages frozen (P0.3); one release signed | the owner's key and yes; the sessions |
 | Verification and Reliability | 7 | the image tests on two real computers (P1.39); checks required on `main` (P0.15) | the owner |
 | Product, DX and Observability | 7 | a release, a day of use by a stranger, P1.53 and P1.54 | the owner; the sessions |
-| C1 Identity and README | 8 | the install lines run in CI, which needs a release to install | after the release |
-| C2 Documentation | 8 | the manual in the image, in English and French (P1.30) | the sessions |
+| C1 Identity and README | 6 | the install lines run in CI, which needs a release to install | after the release |
+| C2 Documentation | 7 | the manual in the image, in English and French (P1.30) | the sessions |
 | C3 Build and Install UX | 7 | the build scripts under the ceiling, a devcontainer (P1.25) | the owner's yes to a base image |
-| C4 Releases and Pre-built Binaries | 6 | one whole release (P0.2) | the owner |
+| C4 Releases and Pre-built Binaries | 5 | one whole release (P0.2) | the owner |
 | C5 Packaging and Distribution | 4 | frozen inputs, one lock file, two builds with the same result (P0.3, P1.21) | the sessions |
-| C6 Quality Gates in CI | 8 | checks required on `main` (P0.15) | the owner's script |
-| C7 Supply Chain and Security | 7 | `main` filled and protected, so that Scorecard sees it; a second reviewer lifts the rest | the owner |
-| C8 Community and Governance | 8 | the devcontainer (P1.25) | the owner's yes to a base image |
+| C6 Quality Gates in CI | 6 | an image with ten green tests; checks required on `main` (P0.15) | the owner's script |
+| C7 Supply Chain and Security | 5 | a licence in every file (P1.8), advisories in CI; `main` filled and protected, so that Scorecard sees it; a second reviewer lifts the rest | the owner |
+| C8 Community and Governance | 6 | a check of the prose; the devcontainer (P1.25) | the owner's yes to a base image |
 
 ### Score History
 
 | Date | Engineering | Repository | Change and Reason |
 | --- | --- | --- | --- |
+| 2026-12-31 | 6.6, not scored again | 5.8 | the eight categories were scored by a session that does not build this repository, with evidence for each |
 | 2026-12-30 (day) | 6.6 | 7.0 | limits stop the build; a record for each decision; release pipeline with provenance and rehearsed signing; hashes in the SBOM; fuzz inputs replayed; badge entries for 25 repositories; the players and the page Apps |
 | 2026-12-30 | 6.2 | 6.0 | encrypted installation, trial and rollback on every image; one `beonux-ctl` in Rust; our own window manager; memory and starts measured on each image; still no release and no real computer |
 | 2026-12-26 (evening) | 4.4 | 5.2 | the built image signs in, updates, rolls back and refuses a changed `/usr` in CI run 52018691105 |
