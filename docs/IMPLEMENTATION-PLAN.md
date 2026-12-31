@@ -658,7 +658,7 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | `beonux-wiki` | 7 | 7 | 7 | 2 | n/a | 8 | 6 | 5 | 6.0 | its builder, the night before |
 | `beonux.github.io` | 7 | 8 | 8 | 2 | n/a | 8 | 7 | 5 | 6.4 | its builder, the night before |
 | `beonux-decisions` | 8 | 8 | 7 | 4 | 2 | 9 | 8 | 8 | 6.8 | its builder, the night before |
-| `beonux-makiniri` | 8 | 7 | 8 | 8 | 8 | 7 | 7 | 8 | 7.6 | another session |
+| `beonux-makiniri` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-typography` | 8 | 7 | 8 | 8 | n/a | 8 | 8 | 8 | 7.9 | another session |
 | `beonux-ai` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
 | `beonux-common` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
@@ -682,7 +682,7 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | `beonux-terminal` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 | `beonux-video` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 
-What is still below 8: Documentation of typography, common, passkey, AI, settings and makiniri, which had no page in the handbook when they were scored (they have one since, and are scored again); Gates and Supply Chain of makiniri, scored again when its checks are green; Supply Chain of this repository, for rows of section 6 that are right since. The sites, the wallpapers and `.github` are scored again tonight.
+What is still below 8: Documentation of typography, common, passkey, AI and settings, which had no page in the handbook when they were scored (they have one since, and are scored again); Supply Chain of this repository, for rows of section 6 that are right since. The sites, the wallpapers and `.github` are scored again tonight.
 
 ### What Each Score Needs for 9
 
