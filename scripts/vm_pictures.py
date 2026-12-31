@@ -263,6 +263,15 @@ def take(machine, scene, words, name):
     return None
 
 
+def take_twice(machine, *scene):
+    """A window can be late once. The second try is no secret: the file `again` names it, and why."""
+    if not (first := take(machine, *scene)):
+        return None
+    with (machine.results / "again").open("a", encoding="utf-8") as file:
+        file.write(f"{first}\n")
+    return take(machine, *scene)
+
+
 def take_all(machine, language):
     """Every scene in this language, in the dark and in the light look."""
     words = LANGUAGES[language]
@@ -273,7 +282,7 @@ def take_all(machine, language):
     for look in ("dark", "light"):
         set_size(machine, SIZE)
         machine.run(f"{CALL} theme {look}")
-        lost += [take(machine, scene, words, f"{scene.__name__}-{look}-{language}") for scene in SCENES]
+        lost += [take_twice(machine, scene, words, f"{scene.__name__}-{look}-{language}") for scene in SCENES]
     machine.run(f"rm -r {HOME}/{words.list_name} {HOME}/{words.plan_name} {HOME}/{words.folder}")
     return [reason for reason in lost if reason]
 

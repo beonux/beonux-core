@@ -71,6 +71,20 @@ class PicturesTests(unittest.TestCase):
         told = (studio.results / "missing").read_text(encoding="utf-8").splitlines()
         self.assertEqual({line.partition(":")[0] for line in told}, lost)
 
+    def test_a_scene_that_is_late_once_is_taken_again_and_written_down(self):
+        """A window came too late once in sixty pictures. Whoever reads the results still learns of it."""
+        studio, tries = self.studio(), []
+
+        def late(_machine, _words):
+            tries.append(1)
+            if len(tries) == 1:
+                raise Failure("there are 2 windows and not 3")
+
+        words = vm_pictures.LANGUAGES["en"]
+        self.assertIsNone(vm_pictures.take_twice(studio, late, words, "trip-dark-en"))
+        self.assertEqual((studio.results / "again").read_text(encoding="utf-8"), "trip-dark-en: there are 2 windows and not 3\n")
+        self.assertEqual(len(tries), 2)
+
     def test_a_screen_that_cannot_be_read_loses_only_its_scene(self):
         """The viewer raises errors of its own."""
         studio = self.studio()
