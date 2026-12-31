@@ -48,7 +48,7 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2026-12-31
 
-At 19:25 this repository has 8 in every category, as beonux-decisions has; the six repositories without programs are being repaired (section 5). beonux-a9 tested image 0.0.1-dev.273 and found no new fault of high or medium weight; F419, F455, F489, F542 and F545 are closed. The guard was attacked five times by the session beonux-qr: no call passes without a yes, what the last attack found is closed, and a Python server that uv or pipx installed starts now without a folder being opened by hand. Six repositories wait on main for a check whose name has changed, so no pull request could be merged there; a script for the owner corrects it.
+At 20:25 this repository and 23 others have 8 or more in every category. Six do not: beonux-passkey and beonux-settings wait for a page in the handbook, and beonux-press, beonux-wiki, beonux.github.io and .github among other things for a private contact for reports about behaviour and for the rules of main, which only the owner can settle (section 5). Image 0.0.1-dev.275 passed all ten tests, and beonux-a9 found one fault of medium weight in it, which is repaired (F549). The question about a tool was pressed there with the pointer, a finger and the keyboard, in English and French. The session beonux-qr then attacked that question and the program that asks it; what it found is repaired (F548). Six repositories wait on main for a check whose name has changed, so no pull request could be merged there; a script for the owner puts that right. No version, update or start from a USB key has been tried on a real computer yet.
 
 At 17:25 the last night before the new year has begun. The guard between agents and their tools is built and has been a part of the image since `01032f7`; five attacks on it came to nothing in a virtual machine, and the image test repeats them (D301). Image `96bdd56` passed every test, and beonux-a9 found no fault of high or medium weight in it so far. Audio Player opens and plays on GitHub's Mac; nobody has heard it there. The findings of section 6 were compared with that image: 23 are closed and one is dropped. A new version, an update and the start from a USB key have not been tried on a real computer.
 
@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 547: 363 Done, 101 Partial, 75 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 550: 363 Done, 103 Partial, 76 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -654,17 +654,17 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 
 | Repository | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | Average | Scored By |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `beonux-wallpapers` | 7 | 7 | 8 | 8 | 6 | 7 | 7 | 8 | 7.2 | another session |
-| `beonux-inventory` | 7 | 7 | 7 | 8 | 6 | 7 | 6 | 6 | 6.8 | another session |
-| `.github` | 7 | 6 | 8 | 5 | n/a | 7 | 7 | 7 | 6.7 | another session |
-| `beonux-press` | 6 | 6 | 8 | 5 | n/a | 7 | 6 | 7 | 6.4 | another session |
-| `beonux-wiki` | 7 | 7 | 8 | 5 | n/a | 6 | 6 | 7 | 6.6 | another session |
-| `beonux.github.io` | 7 | 8 | 8 | 5 | n/a | 7 | 6 | 7 | 6.9 | another session |
+| `beonux-wallpapers` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
+| `beonux-inventory` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
+| `.github` | 7 | 6 | 8 | 8 | n/a | 7 | 8 | 7 | 7.3 | another session |
+| `beonux-press` | 7 | 7 | 8 | 8 | n/a | 7 | 8 | 7 | 7.4 | another session |
+| `beonux-wiki` | 7 | 7 | 8 | 8 | n/a | 7 | 8 | 7 | 7.4 | another session |
+| `beonux.github.io` | 8 | 8 | 8 | 7 | n/a | 6 | 8 | 7 | 7.4 | another session |
 | `beonux-decisions` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-makiniri` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-typography` | 8 | 7 | 8 | 8 | n/a | 8 | 8 | 8 | 7.9 | another session |
-| `beonux-ai` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
-| `beonux-common` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
+| `beonux-typography` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
+| `beonux-ai` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
+| `beonux-common` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-core` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-settings` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
 | `beonux-calculator` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
@@ -685,7 +685,7 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | `beonux-terminal` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 | `beonux-video` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 
-What is still below 8: Documentation of typography and common, which have a page in the handbook since and are scored again, and of passkey, AI and settings, whose pages are being taken in; and the wallpapers, the inventory, `.github`, the press kit, the handbook and the website, scored for the first time by a session that did not build them. Those six are being repaired tonight. Their 5 for Releases stands because nothing of theirs has been tagged; what only a tag can prove will be named.
+What is still below 8: Documentation of passkey, which has no page in the handbook until the security key has been tried, and of settings, whose page is being taken in; and `.github`, the press kit, the handbook and the website. Those four are being repaired tonight. Two things of theirs need the owner: a private contact in the code of conduct, and rules for main that name the right checks.
 
 ### What Each Score Needs for 9
 
@@ -1285,7 +1285,10 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F544 | Medium | Security and Supply Chain | The guard handed on every member of what a tool server says about itself and its tools, except the instructions it knew. An order to the model under another name would have reached the agent | found by a new fuzz target in its first minute, 2026-12-31; repaired in the guard at 656d126 with two tests that failed before, and 350,000 conversations after it broke no promise. The next image has to have it | Verified | Partial | P1.57 |
 | F545 | Medium | Product, DX and Observability | After "Stop" on the lock screen the button kept the keyboard, so the next letters of the password were lost | beonux-a9 on image 96bdd56, 2026-12-31; its repair is in beonux-shell, with a test, and worked in the running machine. Seen right on image `0.0.1-dev.273` by beonux-a9, 2026-12-31 | Verified | Done | P1.54 |
 | F546 | Low | Product, DX and Observability | A tap on empty space above a short text in a terminal opens the keyboard on the screen, though nobody wants to write there | beonux-a9 on image 96bdd56, 2026-12-31, twice of two | Verified | Open | P1.42 |
-| F547 | Medium | Product, DX and Observability | On a screen of 1280 by 800 a window at half or a quarter of it was cut at the right, and buttons were lost: in Clock, Calendar, Preview and System Settings at a quarter, in Clock also at half. In Notepad the state of the file was cut in French | beonux-a9 on image `96bdd56`, 2026-12-31. Repaired and held by tests: Notepad in beonux-shell `6103aec`, Clock `3619a64`, Calendar `60c4d69`, Preview `caec43a`. System Settings `64db55c`, Terminal `c8172bc`. Video Player and Audio Player at a quarter are being repaired. To be seen on the next image | Verified | Partial | P1.55 |
+| F547 | Medium | Product, DX and Observability | On a screen of 1280 by 800 a window at half or a quarter of it was cut at the right, and buttons were lost: in Clock, Calendar, Preview and System Settings at a quarter, in Clock also at half. In Notepad the state of the file was cut in French | beonux-a9 on image `96bdd56`, 2026-12-31. Repaired and held by tests: Notepad in beonux-shell `6103aec`, Clock `3619a64`, Calendar `60c4d69`, Preview `caec43a`. System Settings `64db55c`, Terminal `c8172bc`, Video Player `77ede27`, Audio Player `dbe2e0a`. Clock, Calendar, Preview, System Settings and Notepad were seen in French at a quarter on image 0.0.1-dev.275 and nothing was cut; the two players and Terminal are to be seen on the next one | Verified | Partial | P1.55 |
+| F548 | Medium | Security and Supply Chain | A second look by the session beonux-qr at the questions about an agent and its tools found that a press could count which the person had not meant for them, and that a part of what a tool is given could be missing on the card | tests in beonux-makiniri and beonux-ai that failed before, 2026-12-31. Repaired in beonux-makiniri `b6c294c` and beonux-ai `cda2adf`. To be seen on the next image | Verified | Partial | P1.57 |
+| F549 | Medium | Product, DX and Observability | The guard counted an agent that had ended abruptly as one that still runs | beonux-a9 on image 0.0.1-dev.275, 2026-12-31. Repaired at `e5294a4` with a test that kills a real guard; beonux-terminal saw it right with System Settings `8cf6fe1` | Verified | Partial | P1.57 |
+| F550 | Low | Performance and Resources | The lock screen stayed black for more than three seconds while a program loaded one gigabyte. Without such a load it needs a tenth of a second | beonux-a9 on image 0.0.1-dev.273, 2026-12-31 | Verified | Open | P1.14 |
 
 ## 7. The Plan
 
@@ -2985,7 +2988,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F547, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F550, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
