@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 500: 275 Done, 149 Partial, 69 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 502: 275 Done, 149 Partial, 71 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1178,6 +1178,8 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F498 | Medium | Product, DX and Observability | The chosen row of the launcher, the one that Return opens, differed from the ground by 1.7 to 1 in dark and 1.4 in light | measured by beonux-a9 on image 251; with a line in the accent, beonux-shell a7fa6be, 7.3 and more | Verified | Partial | P1.53 |
 | F499 | Low | Product, DX and Observability | The symbols on the blue folders have 1.9 to 2.5 to 1, and the chosen "All" in the launcher differs by its fill only. Each folder has its name in words below | measured by beonux-a9 on image 251; 08265A for the symbols gives 3.03 or more on every blue | Verified | Open | P1.3 |
 | F500 | Medium | Product, DX and Observability | Beonux reads and writes sticks with FAT and exFAT but cannot format one: Disks shows both choices in grey and gives no reason. The start partition is never checked after a power cut either | seen by beonux-a9 on image 251; udisks answers that `mkfs.vfat` and `mkfs.exfat` are missing; the manual says it now | Verified | Open | P1.11 |
+| F501 | Low | Product, DX and Observability | On the page of the security keys, Remove of a new key stands exactly where Add was. The question that follows catches a second press | seen by beonux-a9 on image 251 with a key made in software; adding, removing and the lock screen were right | Verified | Open | P1.53 |
+| F502 | Low | Architecture and Features | An app that is closed and started again within about 0.1 s does not open, because the old one still holds its name | seen by beonux-a9 on image 251, by script only | Verified | Open | P1.53 |
 
 ## 7. The Plan
 
@@ -2827,7 +2829,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F500, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F502, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
