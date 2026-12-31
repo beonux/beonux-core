@@ -76,6 +76,7 @@ class PicturesTests(unittest.TestCase):
         studio, tries = self.studio(), []
 
         def late(_machine, _words):
+            """The third window is missing the first time."""
             tries.append(1)
             if len(tries) == 1:
                 raise Failure("there are 2 windows and not 3")
