@@ -13,6 +13,11 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- `dot ai install` knows its versions again. The image had left out the file that holds them, so nothing was installed.
+- Terminal and System Settings open after a second at most when another part of the desktop does not answer.
+- The installer throws away what was typed before it asked, so no early key answers a question that nobody has read.
+  Disks inside the computer come first in its list.
+- The code of conduct names an address for a private report.
 - The installer tells two disks of the same kind apart by their number, says what is on a disk and that it is outside,
   and looks once more right before it writes. Nothing that somebody put beside the system on a USB key goes along.
 - Only `beonux-upgrade` installs an update, and only the owner can sign one. The image tests look at both.

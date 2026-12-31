@@ -1,6 +1,7 @@
 """What a new account finds in its terminal, as scripts/write-new-account.sh writes it into the image."""
 
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -69,10 +70,19 @@ class TestNewAccount(unittest.TestCase):
                 self.setUp()
 
     def test_what_they_were_written_from_is_not_in_the_image(self):
-        """Among it are templates for the owner's own computers."""
+        """Among it are templates for the owner's own computers. The versions for "dot ai install" stay."""
         removed = (ROOT / "mkosi.conf").read_text(encoding="utf-8").partition("RemoveFiles=")[2].partition("\n\n")[0].split()
-        for folder in ("defaults", "work"):
-            self.assertIn(f"/usr/share/beonux/dotfiles/{folder}", removed)
+        self.assertIn("/usr/share/beonux/dotfiles/work", removed)
+        image = self.folder / "image"
+        folder = image / "usr/share/beonux/dotfiles/defaults"
+        for name in (".chezmoidata.toml", ".chezmoidata", ".chezmoi.toml.tmpl", ".chezmoiexternal.toml.tmpl",
+                     ".chezmoiignore.tmpl", ".chezmoiremove", ".chezmoitemplates", ".theme-manifest", "dot_zshrc",
+                     "private_dot_ssh", "README.md"):
+            (folder / name).mkdir(parents=True)
+        for pattern in removed:
+            for found in list(image.glob(pattern.lstrip("/"))) if pattern.startswith("/") else ():
+                shutil.rmtree(found)
+        self.assertEqual([left.name for left in folder.iterdir()], [".chezmoidata.toml"])
 
 
 if __name__ == "__main__":

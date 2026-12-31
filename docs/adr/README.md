@@ -72,5 +72,6 @@ One page for each decision that somebody may question later: why it was made, wh
 | [One even movement, and a small pop](0066-one-even-movement-and-a-small-pop.md) | Accepted | 2026-12-31 |
 | [A guard between agents and their tools](0067-a-guard-between-agents-and-their-tools.md) | Accepted, not built yet | 2026-12-31 |
 | [What the last night before the release decides](0068-what-the-last-night-decides.md) | Accepted | 2026-12-31 |
+| [What the owner answered on the last evening](0069-what-the-owner-answered-on-the-last-evening.md) | Accepted | 2026-12-31 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

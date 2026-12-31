@@ -100,12 +100,12 @@ def expect_two_signatures(machine, release, slots):
     release.offer(machine, release.sign("trusted-again"))
     sign_again(machine, release.site, "stranger")
     expect_refused(machine, slots, "a stranger the second time", "the second signature is not right: ")
-    # The same files once more under a version that no release has. It must not be a way around the second signature.
+    # The same files once more under a version that no release has: beonux-upgrade stops before any signature.
     names = (release.site / "SHA256SUMS").read_text(encoding="utf-8")
     odd = add_odd_version(release.site, release.version)
     release.offer(machine, release.sign("trusted-odd"))
     sign_again(machine, release.site, "stranger")
-    expect_refused(machine, slots, "a stranger with an odd version", "the second signature is not right: ")
+    expect_refused(machine, slots, "a stranger with an odd version", 'gave an unknown answer: {"available":"9.0.0-rc1"}')
     for path in odd:
         path.unlink()
     (release.site / "SHA256SUMS").write_text(names, encoding="utf-8")

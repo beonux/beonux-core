@@ -41,6 +41,7 @@ def wait(what):
 def tell(text):
     time.sleep(0.3)
     os.write(fd, (text + "\n").encode())
+os.write(fd, b"typed too early\n")  # before the first question, so it answers none
 for question in ("Passphrase:", "Again:"):
     wait(question)
     tell(sys.argv[1])
@@ -82,8 +83,10 @@ def install(machine):
     machine.start()
     # What a person did on the key must not reach the disk.
     machine.run("touch /etc/only-on-the-key")
-    machine.run(f"ls /efi/EFI > /dev/null && mount -o remount,rw /efi && mkdir -p /efi/{EXTRA[0]} /efi/{EXTRA[1]} && "
-                f"touch /efi/{EXTRA[0]}/other.cred /efi/{EXTRA[1]}/other.conf")
+    # The start partition comes with the first question for it, and its other name a little later than the first shell.
+    machine.wait_for("the start partition", "ls \"$(bootctl --print-esp-path)/EFI\"")
+    machine.run(f"cd \"$(bootctl --print-esp-path)\" && mount -o remount,rw . && mkdir -p {EXTRA[0]} {EXTRA[1]} && "
+                f"touch {EXTRA[0]}/other.cred {EXTRA[1]}/other.conf")
     # Only the language does. This shell keeps the one it started with.
     machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
     # Nothing that happens to the window may leave half a system on the disk.

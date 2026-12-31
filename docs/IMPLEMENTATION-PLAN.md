@@ -48,7 +48,7 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2026-12-31
 
-At 20:25 this repository and 23 others have 8 or more in every category. Six do not: beonux-passkey and beonux-settings wait for a page in the handbook, and beonux-press, beonux-wiki, beonux.github.io and .github among other things for a private contact for reports about behaviour and for the rules of main, which only the owner can settle (section 5). Image 0.0.1-dev.275 passed all ten tests, and beonux-a9 found one fault of medium weight in it, which is repaired (F549). The question about a tool was pressed there with the pointer, a finger and the keyboard, in English and French. The session beonux-qr then attacked that question and the program that asks it; what it found is repaired (F548). Six repositories wait on main for a check whose name has changed, so no pull request could be merged there; a script for the owner puts that right. No version, update or start from a USB key has been tried on a real computer yet.
+At 21:55 this repository and 28 others have 8 or more in every category. One does not: beonux-passkey has no page in the handbook until a real security key has been tried. The owner set the rules of main and of release tags in the evening, and chose the contact for reports about behaviour (D308; section 5). Image 0.0.1-dev.275 passed all ten tests, and beonux-a9 found one fault of medium weight in it, which is repaired (F549). The question about a tool was pressed there with the pointer, a finger and the keyboard, in English and French. The session beonux-qr then attacked that question and the program that asks it; what it found is repaired (F548). Image 0.0.1-dev.278 passed all ten tests too. The two images after it, with the repair of the signed start menu, did not: the test of the installer looked for a folder too early, and the test of an update waited for other words than the right refusal gave. Both tests are repaired. No version, update or start from a USB key has been tried on a real computer yet.
 
 At 17:25 the last night before the new year has begun. The guard between agents and their tools is built and has been a part of the image since `01032f7`; five attacks on it came to nothing in a virtual machine, and the image test repeats them (D301). Image `96bdd56` passed every test, and beonux-a9 found no fault of high or medium weight in it so far. Audio Player opens and plays on GitHub's Mac; nobody has heard it there. The findings of section 6 were compared with that image: 23 are closed and one is dropped. A new version, an update and the start from a USB key have not been tried on a real computer.
 
@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 555: 364 Done, 107 Partial, 76 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 560: 364 Done, 110 Partial, 78 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -476,6 +476,10 @@ The critical findings of plan version 2 (default root password, default user, au
 | D305 | Beonux Passkey leaves 0.0.1 if nobody can try it with a real security key before the release | 2026-12-31 | P1.54 ([docs/adr/0068](adr/0068-what-the-last-night-decides.md)) |
 | D306 | `objc2-app-kit` and `objc2-core-foundation` are approved, for Audio Player on the Mac only | 2026-12-31 | P1.37 ([docs/adr/0068](adr/0068-what-the-last-night-decides.md)) |
 | D307 | A page about one app may have 100 words instead of 150 | 2026-12-31 | P1.46 ([docs/adr/0068](adr/0068-what-the-last-night-decides.md)) |
+| D308 | Whoever reports bad behaviour writes to contact@beonux.com or finds the other addresses on beonux.com/contact, in every repository | 2026-12-31 | P1.46 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
+| D309 | Beonux Icons starts at 0.0.1 as every other member does. No version of it was released before | 2026-12-31 | P0.7 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
+| D310 | A day in Beonux Calendar may be 43 points wide instead of 44 when its window takes a quarter of a screen that is 1280 wide, and nothing else may | 2026-12-31 | P1.54 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
+| D311 | In 0.0.1 no notice says that the list of updates is old. Later Beonux tells a person after some months without a new version | 2026-12-31 | P0.8 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -656,17 +660,17 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `beonux-wallpapers` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-inventory` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `.github` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
-| `beonux-press` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
-| `beonux-wiki` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
-| `beonux.github.io` | 8 | 8 | 8 | 8 | n/a | 7 | 8 | 8 | 7.9 | another session |
+| `.github` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
+| `beonux-press` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
+| `beonux-wiki` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
+| `beonux.github.io` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-decisions` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-makiniri` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-typography` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-ai` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-common` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-core` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-settings` | 8 | 7 | 8 | 8 | 8 | 8 | 8 | 8 | 7.9 | another session |
+| `beonux-settings` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-calculator` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-calendar` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
 | `beonux-clock` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
@@ -685,7 +689,7 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | `beonux-terminal` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 | `beonux-video` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 
-What is still below 8: Documentation of passkey, which has no page in the handbook until the security key has been tried, and of settings, whose page is being taken in; and `.github`, the press kit, the handbook and the website. Those four are being repaired tonight. Two things of theirs need the owner: a private contact in the code of conduct, and rules for main that name the right checks.
+What is still below 8: only Documentation of passkey, which has no page in the handbook until the security key has been tried.
 
 ### What Each Score Needs for 9
 
@@ -1294,6 +1298,11 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F553 | High | Security and Supply Chain | The script that signs a release believed the name of a tag. It left old sums in the notes, and an upload that broke off could not be repeated | the session beonux-qr, 2026-12-31, with three tests that failed. Repaired in two rounds, with 19 tests on real tags and signatures. A rule on GitHub that only the owner makes tags `v*` is the owner's to set | Verified | Partial | P0.7 |
 | F554 | High | Security and Supply Chain | With Secure Boot on, the first update with a newer systemd would have left a computer that does not start: a service of systemd puts its own start menu over ours, and that one carries no signature | the session beonux-qr, 2026-12-31, read in the source and in three build logs; no computer was started with it. The service is off, a test holds it, and the image test `secureboot` asks for it. Done when an image has passed | Verified | Partial | P0.7 |
 | F555 | Medium | Security and Supply Chain | An installed computer keeps the start menu that it was installed with, also when systemd repairs a fault in it | follows from the repair of F554. A later version has to bring a signed one as a file of the release, and beonux-upgrade has to put it in place | Verified | Open | P0.7 |
+| F556 | Medium | Verification and Reliability | Keys that somebody typed before the installer asked counted as the answer: a 2 chose the second disk before the list could be read | beonux-a9 on image 0.0.1-dev.279, 2026-12-31. Repaired: before each question the installer throws away what was typed, held by a test on a terminal that failed without it. Done when an image has passed | Verified | Partial | P1.5 |
+| F557 | Medium | Verification and Reliability | An app shows no window for up to half a minute, and says nothing, while the desktop portal does not answer | beonux-terminal, 2026-12-31: with the portal stopped System Settings had no window after 23 seconds, otherwise after 0.3. It fits a window that did not come in one test of image 0.0.1-dev.279, which is not proved. System Settings and Terminal now wait one second for it and then go on without it (settings `2cad2b5`, terminal `1f5291e`); the other apps still wait. The test asks the portal when a window is missing | Verified | Partial | P1.14 |
+| F558 | Low | Performance and Resources | The first film or song of a new person begins after 3.5 to 4 seconds, because GStreamer lists its parts then, and it writes that list again at most starts | beonux-a9 on image 0.0.1-dev.279, 2026-12-31. A list that comes with the image would close it | Verified | Open | P1.14 |
+| F559 | Low | Product, DX and Observability | In French the names of what lies on a disk stand in English quotes in the installer | beonux-a9 on image 0.0.1-dev.279, 2026-12-31 | Verified | Open | P1.5 |
+| F560 | Medium | Product, DX and Observability | `dot ai install` ended with "install failed" and no reason for every tool that mise brings: the image had left out the file with their versions | beonux-a9 on image 0.0.1-dev.279, 2026-12-31. With the file laid back OpenCode was there after 14 seconds. Repaired, with a test that failed before. Done when an image has passed | Verified | Partial | P1.14 |
 
 ## 7. The Plan
 
@@ -2993,7 +3002,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F555, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F560, P0.24, P1.35 to P1.57 and D58 to D311; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

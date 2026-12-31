@@ -22,6 +22,7 @@ quiet = termios.tcgetattr(0)
 quiet[3] &= ~termios.ECHO
 termios.tcsetattr(0, termios.TCSANOW, quiet)
 def ask(question):
+    termios.tcflush(0, termios.TCIFLUSH)
     print(question, end=" ", flush=True)
     return input()
 first, again = ask("Passphrase:"), ask("Again:")

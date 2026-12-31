@@ -8,6 +8,7 @@ use beonux_install::options::{parse, USAGE};
 use beonux_install::system::{width, Host};
 use beonux_install::words;
 use beonux_settings_core::texts::chosen;
+use std::io::IsTerminal;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -22,6 +23,7 @@ fn main() -> ExitCode {
             answers: &mut std::io::stdin().lock(),
             words: &words,
             width,
+            typed: std::io::stdin().is_terminal(),
         };
         if want.write {
             // Read before the first word: whoever asked may be gone soon. What

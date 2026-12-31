@@ -3,10 +3,10 @@
 use crate::disk::{self, Disk};
 use crate::keyboard::{self, Keyboard};
 use crate::options::Options;
-use crate::plan::{self, call, Call};
+use crate::plan::{self, call};
 use crate::secret::{self, Secret};
 use crate::source::{self, Source};
-use crate::system::System;
+use crate::system::{terminal, System};
 use crate::words;
 
 /// What stands before the recovery key when the unit says it.
@@ -115,11 +115,6 @@ fn keyboard<S: System>(sys: &mut S, want: &Options) -> Result<Keyboard, String> 
         sys.say("Then choose another keyboard.");
     }
     Err("No keyboard was chosen. Nothing was changed.".into())
-}
-
-/// Change how the terminal treats what is typed.
-fn terminal(how: &str) -> Call {
-    call(&format!("stty --file=/dev/tty {how}"))
 }
 
 /// Ask without showing what is typed.

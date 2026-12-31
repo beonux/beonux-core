@@ -263,6 +263,8 @@ class Guest(vm_machine.Machine):
         signed = (self.site / "SHA256SUMS.gpg").read_bytes()
         if signed != b"signed by " + self.key:
             return 1, "gpg: Can't check signature: No public key"
+        if "9.0.0-rc1" in (self.site / "SHA256SUMS").read_text(encoding="utf-8"):
+            return 4, 'beonux-upgrade check: systemd-sysupdate gave an unknown answer: {"available":"9.0.0-rc1"}'
         if self.second and (self.site / "SHA256SUMS.mldsa").read_bytes() != self.second:
             return 3, "beonux-upgrade apply: the second signature is not right: Signature Verification Failure"
         self.next, self.tries = "0.0.2", 1 if once else 3

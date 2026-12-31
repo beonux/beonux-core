@@ -1,6 +1,7 @@
 //! Disks that a person or the program could take for each other.
 
 use super::*;
+use crate::plan::Call;
 
 const TWINS: &str = "PATH=\"/dev/sda\" TYPE=\"disk\" SIZE=\"64000000000\" RO=\"0\" MODEL=\"Fast\" SERIAL=\"A\" TRAN=\"sata\"\n\
     PATH=\"/dev/sdb\" TYPE=\"disk\" SIZE=\"64000000000\" RO=\"0\" MODEL=\"Fast\" SERIAL=\"B\" TRAN=\"sata\"";

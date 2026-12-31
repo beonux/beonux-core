@@ -1,8 +1,9 @@
 //! The computer this runs on: its programs, its disks and the person.
 
-use crate::plan::Call;
+use crate::plan::{call, Call};
 use crate::words::{folded, said};
 use beonux_settings_core::texts::Language;
+use std::fs::File;
 use std::io::{self, BufRead, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{channel, RecvTimeoutError};
@@ -54,6 +55,8 @@ pub struct Host<'a> {
     pub words: &'a Language,
     /// How many letters a line of the terminal has; 0 when there is none.
     pub width: usize,
+    /// Whether a person types the answers, and no file or program gives them.
+    pub typed: bool,
 }
 
 /// How many letters a line of this terminal has; 0 when there is none.
@@ -118,6 +121,16 @@ fn show(text: &str) {
 }
 
 impl Host<'_> {
+    /// Throw away what was typed before a question is on the screen: nobody can have meant it as the answer.
+    fn forget_early_keys(&mut self) -> Result<(), String> {
+        let before = self.run(&terminal("-g"))?;
+        // Now also half a line can be read, and a read ends when nothing is left.
+        self.run(&terminal("-icanon min 0 time 0"))?;
+        let gone = File::open("/dev/tty").and_then(|mut keys| io::copy(&mut keys, &mut io::sink()));
+        self.run(&terminal(before.trim()))?;
+        gone.map(drop).map_err(in_words)
+    }
+
     /// Watch a program, with a dot for each time that it was `silent` so long.
     fn follow(&mut self, call: &Call, secret: &str, silent: Duration) -> Result<String, String> {
         let mut child = begin(call).map_err(|e| format!("{}: {e}", call.words[0]))?;
@@ -150,6 +163,11 @@ impl Host<'_> {
     }
 }
 
+/// Change how the terminal treats what is typed, or ask how it does.
+pub(crate) fn terminal(how: &str) -> Call {
+    call(&format!("stty --file=/dev/tty {how}"))
+}
+
 /// The next line of `input`, without its end.
 fn line(input: &mut dyn BufRead) -> Result<String, String> {
     let mut text = String::new();
@@ -179,6 +197,9 @@ impl System for Host<'_> {
     }
 
     fn ask(&mut self, question: &str) -> Result<String, String> {
+        if self.typed {
+            self.forget_early_keys()?;
+        }
         show(&(folded(&said(self.words, question), self.width) + " "));
         line(self.answers)
     }
@@ -197,6 +218,7 @@ mod tests {
             answers: &mut nobody,
             words: &Language::default(),
             width: 80,
+            typed: false,
         };
         assert_eq!(
             host.run(&call("cat").reads(&Secret::new("two words"))),
@@ -223,6 +245,7 @@ mod tests {
             answers: &mut nobody,
             words: &Language::default(),
             width: 80,
+            typed: false,
         };
         let shell = |script: &str| Call {
             words: ["sh", "-c", script].map(String::from).into(),
@@ -254,6 +277,7 @@ mod tests {
             answers: &mut "yes\n".as_bytes(),
             words: &Language::default(),
             width: 80,
+            typed: false,
         };
         host.say("A question comes.");
         assert_eq!(host.ask("Well?"), Ok("yes".into()));
@@ -263,6 +287,59 @@ mod tests {
         assert!(line(&mut "".as_bytes()).is_err());
     }
 
+    /// The other half of the next test, which starts it on a terminal of its own.
+    #[test]
+    #[ignore = "needs a terminal"]
+    fn asks_twice_on_a_terminal() {
+        let mut host = Host {
+            answers: &mut io::stdin().lock(),
+            words: &Language::default(),
+            width: 80,
+            typed: true,
+        };
+        // What the first question left in the program must not answer the second one.
+        for number in ["first", "second"] {
+            host.say("Ready");
+            std::thread::sleep(Duration::from_secs(1));
+            let answer = host.ask(&format!("The {number} question:")).unwrap();
+            host.say(&format!("{number}={answer}."));
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn keys_typed_before_a_question_do_not_answer_it() {
+        let own = std::env::current_exe().unwrap();
+        let test = "system::tests::asks_twice_on_a_terminal";
+        let line = format!("{} --exact {test} --ignored --nocapture", own.display());
+        let mut child = Command::new("script")
+            .args(["--quiet", "--return", "--command", &line, "/dev/null"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut keys = child.stdin.take().unwrap();
+        let mut shown = io::BufReader::new(child.stdout.take().unwrap());
+        let mut seen = String::new();
+        let mut wait = |what: &str| {
+            seen.clear();
+            while !seen.ends_with(what) {
+                let mut one = [0];
+                io::Read::read_exact(&mut shown, &mut one).expect(what);
+                seen.push(one[0].into());
+            }
+        };
+        // A whole line and half of one, both too early.
+        for (question, answer) in [("first question: ", "Ada"), ("second question: ", "Grace")] {
+            wait("Ready");
+            keys.write_all(b"too early\nand hal").unwrap();
+            wait(question);
+            keys.write_all(format!("{answer}\n").as_bytes()).unwrap();
+            wait(&format!("={answer}."));
+        }
+        assert!(child.wait().unwrap().success());
+    }
+
     #[test]
     fn a_file_is_read_or_named() {
         let mut nobody = io::empty();
@@ -270,6 +347,7 @@ mod tests {
             answers: &mut nobody,
             words: &Language::default(),
             width: 80,
+            typed: false,
         };
         assert!(host.read("/etc/hosts").is_ok());
         assert!(host.read("/no/such").unwrap_err().starts_with("/no/such: "));

@@ -10,6 +10,11 @@ from vm_sun import expect_sun
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
+# Why no window came: whether the app runs, whether it has its name, and whether the portal answers. Every GTK app
+# waits for that answer before it shows a window.
+WHY = (f"pgrep -af {APP}; {SESSION} busctl --user list | grep -E 'Settings|portal'; {SESSION} timeout 5 busctl --user call "
+       "org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadAll "
+       "as 1 org.gnome.desktop.interface | head -c 200; echo; echo 'No answer above within 5 seconds: it is the portal.'")
 HELPER = "/usr/libexec/beonux-settings-helper"
 SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
 # Less than this part of the screen is a cursor that blinks, and nothing that a person was shown.
@@ -163,6 +168,15 @@ def expect_help(machine):
             raise Failure(f"{question} {answer}")
 
 
+def open_page(machine, page):
+    """The desktop opens the app on a page. Without a window, the failure says who did not answer."""
+    told = machine.run(f"{SESSION} dms ipc call settings openWith {page}")
+    try:
+        machine.wait_for("System Settings", f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings", 30)
+    except Failure as missing:
+        raise Failure(f"{missing}\nThe desktop answered: {told!r}\n{machine.try_run(WHY)[1]}") from None
+
+
 def expect_app(machine):
     """Every setting has a control, the launcher gets the list, and a place in the shell opens its page."""
     for word in ("pages", "size"):
@@ -180,8 +194,7 @@ def expect_app(machine):
                          f"{SESSION} gsettings get org.gnome.desktop.interface text-scaling-factor | grep -qE '^{size}([.]0)?$'", 15)
     machine.run(f"{SESSION} {APP} check", 60)
     before = len(windows(machine))
-    machine.run(f"{SESSION} dms ipc call settings openWith wallpaper_folders")
-    machine.wait_for("System Settings", f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings", 30)
+    open_page(machine, "wallpaper_folders")
     machine.picture("settings")
     photos(machine)
     # It keeps one window, also when it is asked for another page.

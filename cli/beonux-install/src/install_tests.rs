@@ -1,6 +1,7 @@
 //! The whole installation on a computer that is not there.
 
 use super::*;
+use crate::plan::Call;
 use std::collections::VecDeque;
 
 const KEY: &str = "vlhkbvtu-cdefghij";

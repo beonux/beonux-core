@@ -435,10 +435,15 @@ def case_install(machine, _release):
     machine.run("test $(grep -cx mended /home/beonux/mended) = 2")
 
 
+# The questions of the test write ten lines a second. Without them, 800 lines go back some minutes.
+LOG = ("journalctl -b -o short-monotonic --no-pager | grep -vE 'audit(\\[[0-9]+\\])?: |systemd-stdio-bridge|session-?[ 0-9c]|Session [0-9c]|"
+       "run-[pu][0-9]' | tail -n 800; echo; ps -eo pid,ppid,user,etimes,stat,args --sort=pid | grep -v ' \\['")
+
+
 def log_of(machine):
     """What the system itself says about a failure, or why it does not answer."""
     try:
-        return machine.try_run("journalctl -b -o short-monotonic --no-pager | tail -n 400")[1]
+        return machine.try_run(LOG)[1]
     except (Failure, OSError) as silent:
         return f"No answer: {silent}\n"
 

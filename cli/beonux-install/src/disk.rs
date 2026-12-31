@@ -112,7 +112,7 @@ fn in_use(all: &[Disk], path: &str) -> bool {
         .any(|d| d.mounted && held.contains(&d.path.as_str()))
 }
 
-/// The disks that may be erased.
+/// The disks that may be erased, those inside the computer first.
 #[must_use]
 pub fn usable(all: &[Disk]) -> Vec<&Disk> {
     let fits = |d: &&Disk| {
@@ -124,7 +124,9 @@ pub fn usable(all: &[Disk]) -> Vec<&Disk> {
             LEAST,
         )
     };
-    all.iter().filter(fits).collect()
+    let mut usable: Vec<_> = all.iter().filter(fits).collect();
+    usable.sort_by_key(|disk| disk.is_outside());
+    usable
 }
 
 /// The names that somebody gave to what lies on the disk, the first three.
