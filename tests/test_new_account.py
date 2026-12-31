@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = "usr/share/beonux/dotfiles/work"
 # In place of the image's chezmoi: pack a folder, and note what it was asked.
 CHROOT = """#!/usr/bin/env bash
-root=$1; echo "$*" > "$ASKED"; tar --create --file "$root/${@: -1}" --directory "$MADE" .
+echo "$*" > "$ASKED"; tar --create --file "$IMAGE${@: -1}" --directory "$MADE" .
 """
 
 
@@ -25,7 +25,7 @@ class TestNewAccount(unittest.TestCase):
         (self.skel / ".bashrc").write_text("of the package bash\n", encoding="utf-8")
         for file in (".bashrc", ".config/zsh/.zshrc", ".config/fish/config.fish"):
             self.make(file, "alias ll='ls -l'\n")
-        chroot = self.folder / "bin/chroot"
+        chroot = self.folder / "bin/mkosi-chroot"
         chroot.parent.mkdir()
         chroot.write_text(CHROOT, encoding="utf-8")
         chroot.chmod(0o755)
@@ -37,7 +37,7 @@ class TestNewAccount(unittest.TestCase):
 
     def write(self):
         """Run the script on the image."""
-        env = {"PATH": f"{self.folder / 'bin'}:{os.environ['PATH']}", "MADE": str(self.made), "ASKED": str(self.folder / "asked")}
+        env = {"PATH": f"{self.folder / 'bin'}:{os.environ['PATH']}", "MADE": str(self.made), "IMAGE": str(self.folder / "image"), "ASKED": str(self.folder / "asked")}
         return subprocess.run(["bash", ROOT / "scripts/write-new-account.sh", self.folder / "image"], env=env, capture_output=True, text=True, check=False)
 
     def test_a_new_account_gets_the_files_of_the_beonux_profile(self):
