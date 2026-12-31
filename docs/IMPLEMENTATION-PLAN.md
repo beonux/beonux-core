@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 521: 303 Done, 129 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 522: 303 Done, 129 Partial, 83 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1199,6 +1199,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F519 | Low | Product, DX and Observability | A second click on "Private lookups" while the password window is open asks for the password once more, although the switch is already right | seen by beonux-a9 on the image of e4597cb | Verified | Open | P1.54 |
 | F520 | Medium | Security and Supply Chain | Whoever presses the eye beside a password while the screen is shared shows the password to the others, on the lock screen and on the page Users of System Settings. Without the eye they see dots, and the password window of the system is left out whole | seen by beonux-a9 in a live shared picture of the image of e4597cb. Idea for 0.0.2: no eye while the screen is shared | Verified | Open | P1.54 |
 | F521 | High | Security and Supply Chain | "Clear" in the clipboard's history promises to delete everything for good, but a second program, cliphist, kept a copy of every word and picture in the person's own folder. Its package switched itself on, and nobody had chosen it. Words that a password manager marks as secret were in neither store | measured by beonux-a9 on the image of e4597cb: nothing left in the desktop's store, all of it in the second. With that service off, copying, pasting, the history and "Clear" worked. The package is out, and `beonux-search` asks the desktop's store, with a test that failed before; the image test looks for a second store. Waits for the next image | Verified | Partial | P1.54 |
+| F522 | High | Architecture and Features | After sleep the test machine showed no picture. It had locked 0.1 s after sleep was asked for, before it slept, and stayed locked until the password. Whether a real computer shows its picture again is not known | beonux-a9 on the image of e4597cb: errors of the virtual graphics card virtio_gpu in the kernel's journal, and no screen for the desktop. That the virtual card is the cause is assumed, not proved. Step 7 of the MacBook Air test asks for it | Inferred | Open | P1.39 |
 
 ## 7. The Plan
 
@@ -2848,7 +2849,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F521, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F522, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
