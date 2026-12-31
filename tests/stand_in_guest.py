@@ -83,6 +83,18 @@ class Guest(vm_machine.Machine):
         """A window as niri describes it."""
         return {"id": number, "app_id": app, "layout": {"window_size": [1165, 720]}}
 
+    def updates(self):
+        """The same for what installs a version, and for who may."""
+        return (
+            (r"base64 -d > /etc/systemd/import-pubring", self.trust),
+            (r"-out second-(\w+) .*update-key.pem", self.trust_again),
+            (r"pkeyutl -sign", lambda command: base64.b64encode(re.search(r"-inkey second-(\w+)", command)[1].encode()).decode()),
+            (r"^beonux-(update --try-once|upgrade apply)|settings-helper version try",
+             lambda command: self.update(once="apply" not in command)),
+            (r"settings-helper version back|^beonux-recovery rollback", lambda _: self.go_back()),
+            (r"sysupdate1.Target Acquire", "Call failed: Access denied"),
+        )
+
     def model(self):
         """What a command looks like, and what this system answers: a text, or a function of the command."""
         return (
@@ -114,12 +126,7 @@ class Guest(vm_machine.Machine):
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),
-            (r"base64 -d > /etc/systemd/import-pubring", self.trust),
-            (r"-out second-(\w+) .*update-key.pem", self.trust_again),
-            (r"pkeyutl -sign", lambda command: base64.b64encode(re.search(r"-inkey second-(\w+)", command)[1].encode()).decode()),
-            (r"^beonux-(update --try-once|upgrade apply)|settings-helper version try",
-             lambda command: self.update(once="apply" not in command)),
-            (r"settings-helper version back|^beonux-recovery rollback", lambda _: self.go_back()),
+            *self.updates(),
             (r"^bootctl set-oneshot .*0\.0\.2", lambda _: self.blessed.add(self.next)),
             (r"^dd if=/dev/mapper/usr", lambda _: self.read_block()),
             (r"python3 /run/person.py", lambda command: self.install(command)),

@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 550: 363 Done, 103 Partial, 76 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 553: 363 Done, 106 Partial, 76 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1289,6 +1289,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F548 | Medium | Security and Supply Chain | A second look by the session beonux-qr at the questions about an agent and its tools found that a press could count which the person had not meant for them, and that a part of what a tool is given could be missing on the card | tests in beonux-makiniri and beonux-ai that failed before, 2026-12-31. Repaired in two rounds, the last in beonux-makiniri `dc00cfa` and beonux-ai `fc3bd41`. To be seen on the next image | Verified | Partial | P1.57 |
 | F549 | Medium | Product, DX and Observability | The guard counted an agent that had ended abruptly as one that still runs | beonux-a9 on image 0.0.1-dev.275, 2026-12-31. Repaired at `e5294a4` with a test that kills a real guard; beonux-terminal saw it right with System Settings `8cf6fe1` | Verified | Partial | P1.57 |
 | F550 | Low | Performance and Resources | The lock screen stayed black for more than three seconds while a program loaded one gigabyte. Without such a load it needs a tenth of a second | beonux-a9 on image 0.0.1-dev.273, 2026-12-31 | Verified | Open | P1.14 |
+| F551 | High | Security and Supply Chain | The check of an update had gaps beside beonux-upgrade. No version was released with them | the session beonux-qr, 2026-12-31, confirmed by beonux-core and beonux-terminal. Repaired here and in beonux-upgrade `ded1024`, with tests of the build and of the finished image. Done when an image has passed | Verified | Partial | P0.8 |
+| F552 | High | Security and Supply Chain | The installer could not tell two disks of the same kind apart, took the only disk without a question also when it was outside, and copied what somebody had put beside the system of the key | the session beonux-qr, 2026-12-31, with five tests that failed. Repaired, and the unit that writes looks once more. A disk with sectors of 4,096 bytes was not tried | Verified | Partial | P1.5 |
+| F553 | High | Security and Supply Chain | The script that signs a release believed the name of a tag. It left old sums in the notes, and an upload that broke off could not be repeated | the session beonux-qr, 2026-12-31, with three tests that failed. Repaired with 17 tests on real tags and signatures. A rule on GitHub that only the owner makes tags `v*` is the owner's to set | Verified | Partial | P0.7 |
 
 ## 7. The Plan
 
@@ -2988,7 +2991,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F550, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F553, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

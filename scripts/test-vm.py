@@ -49,7 +49,7 @@ from vm_quantum import expect_quantum_safe
 from vm_refusals import expect_named_block, expect_stop_without_disk
 from vm_repair import repair
 from vm_screens import expect_editor, expect_screens
-from vm_second import expect_owner_keys, expect_two_signatures, offer_signed
+from vm_second import expect_only_our_updater, expect_owner_keys, expect_two_signatures, offer_signed
 from vm_secure_boot import secure_boot
 from vm_settings import expect_settings
 from vm_shells import expect_shells
@@ -233,13 +233,7 @@ def case_signin(machine, _release):
     report_memory(machine)
     # It reads the name of every file, and the kernel remembers them: 66 MB. So it comes after the measurement.
     expect_closed_files(machine)
-    # Whoever is signed in may look for updates. Ask from the account's own services, where the shell runs: a plain
-    # runuser belongs to no session and is refused. Nothing is released yet, so other errors are fine.
-    answer = machine.run("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host "
-                         "busctl call org.freedesktop.sysupdate1 /org/freedesktop/sysupdate1/target/host "
-                         "org.freedesktop.sysupdate1.Target CheckNew 2>&1 || true")
-    if re.search("denied|authentication", answer, re.IGNORECASE):
-        raise Failure(f"Looking for updates needs a password: {answer}")
+    expect_only_our_updater(machine)
     # Nothing installs a new version by itself.
     machine.run(silent_on("systemctl list-timers --all --no-legend", "sysupdate"))
     # The shell sees the first app that a person installs.

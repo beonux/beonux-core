@@ -1,0 +1,8 @@
+// beonux-upgrade installs updates, and it checks both signatures. Nothing else does, whoever asks.
+// Looking for an update stays allowed.
+polkit.addRule(function (action, subject) {
+    if (["org.freedesktop.sysupdate1.update", "org.freedesktop.sysupdate1.update-to-version",
+         "org.freedesktop.sysupdate1.vacuum", "org.freedesktop.sysupdate1.manage-features"].indexOf(action.id) !== -1) {
+        return polkit.Result.NO;
+    }
+});

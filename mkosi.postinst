@@ -157,10 +157,12 @@ python3 "${SRCDIR}/scripts/inventory.py" "${OUTPUTDIR}" "${IMAGE_VERSION:-0.0.1}
     "${ROOT}/usr/share/beonux/inventory.json" "${OUTPUTDIR}/inventory.json"
 
 # 7f. systemd takes the public half of our OpenPGP key only in its binary form. Everybody may read it, as the check of a
-# newer list of parts runs without root.
-sed -e '/^-/d' -e '/^$/d' -e '/^=/d' "${ROOT:?}/usr/share/beonux/keys/beonux-release.pub" |
-    base64 -d > "${ROOT:?}/etc/systemd/import-pubring.gpg"
-chmod 0644 "${ROOT:?}/etc/systemd/import-pubring.gpg"
+# newer list of parts runs without root. systemd reads two places, and only the owner signs an update of Beonux.
+rm -f "${ROOT:?}/usr/lib/systemd/"import-pubring.*
+for ring in "${ROOT:?}/etc/systemd/import-pubring.gpg" "${ROOT:?}/usr/lib/systemd/import-pubring.pgp"; do
+    sed -e '/^-/d' -e '/^$/d' -e '/^=/d' "${ROOT:?}/usr/share/beonux/keys/beonux-release.pub" | base64 -d > "$ring"
+    chmod 0644 "$ring"
+done
 
 # 8. Look names up through systemd-resolved. The filesystem package ships an
 # empty /etc/resolv.conf, and tmpfiles does not replace a file that exists.

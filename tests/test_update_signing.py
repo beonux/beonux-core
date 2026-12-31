@@ -200,26 +200,41 @@ class Trusted(unittest.TestCase):
         for path in KEYS.iterdir():
             self.assertNotIn("PRIVATE", path.read_text(encoding="utf-8"))
 
-    def test_the_build_gives_systemd_the_key_of_the_owner(self):
+    def test_the_build_gives_systemd_the_key_of_the_owner_and_no_other(self):
         """The step of the build runs here as it is, and the key has the fingerprint that the owner read."""
         text = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
-        start = text.index("sed -e", text.index("# 7f."))
+        start = text.index("rm -f", text.index("# 7f."))
         step = "set -euo pipefail\n" + text[start:text.index("\n\n", start)]
         with tempfile.TemporaryDirectory(dir="/tmp") as folder:
             root = Path(folder)
             shutil.copytree(KEYS, root / "usr/share/beonux/keys")
             (root / "etc/systemd").mkdir(parents=True)
+            # What the package of systemd brings.
+            shipped = root / "usr/lib/systemd"
+            shipped.mkdir(parents=True)
+            for name in ("import-pubring.pgp", "import-pubring.gpg"):
+                (shipped / name).write_bytes(b"the keys of others")
             subprocess.run(["bash", "-c", f"umask 077\n{step}"], check=True, env={**os.environ, "ROOT": folder})
             made = root / "etc/systemd/import-pubring.gpg"
             key = made.read_bytes()
             # Who looks for a newer list of parts is not root.
             self.assertEqual(made.stat().st_mode & 0o777, 0o644)
+            self.assertEqual([(path.name, path.read_bytes()) for path in shipped.iterdir()], [("import-pubring.pgp", key)])
+            self.assertEqual((shipped / "import-pubring.pgp").stat().st_mode & 0o777, 0o644)
         # OpenPGP version 4: the fingerprint is the SHA-1 of the first packet, behind 0x99 and its length.
         self.assertEqual(key[0], 0x98)
         body = key[2:2 + key[1]]
         found = hashlib.sha1(b"\x99" + len(body).to_bytes(2, "big") + body, usedforsecurity=False).hexdigest().upper()
         self.assertEqual(found, OWNER)
         self.assertIn(OWNER, (ROOT / "docs/RELEASE-CHECKS.md").read_text(encoding="utf-8"))
+
+    def test_no_other_program_installs_an_update(self):
+        """Looking for one stays allowed. What systemd answers is tried in the image."""
+        rule = (ROOT / "mkosi.extra/usr/share/polkit-1/rules.d/40-beonux-updates.rules").read_text(encoding="utf-8")
+        self.assertIn("polkit.Result.NO", rule)
+        for name in ("update", "update-to-version", "vacuum", "manage-features"):
+            self.assertIn(f'"org.freedesktop.sysupdate1.{name}"', rule)
+        self.assertNotIn("sysupdate1.check", rule)
 
 
 if __name__ == "__main__":

@@ -198,6 +198,8 @@ class TestSignIn(WithGuest):
             ("Looking for updates needs a password: Access denied", {"CheckNew": "Access denied"}),
             (r"Files would show partitions of the system: \['/dev/vda3='\]", {"UDISKS_IGNORE": "/dev/vda2=1\n/dev/vda3="}),
             (r"Files would show partitions of the system: \['/dev/vda2=1'\]", {"UDISKS_IGNORE": "/dev/vda2=1"}),
+            ("import-pubring", {"-name 'import-pubring": (1, "")}),
+            ("Another program than beonux-upgrade may install", {"Acquire": "sto"}),
             ("Return did not open the list of everybody", {"about Attributions": ""}),
             ("Nobody heard which names", {"cat /run/beonux-names-asked": ""}),
             ("The boot check ended with status 1:\ngreetd failed", {

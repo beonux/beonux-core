@@ -5,11 +5,14 @@ it, so the image itself makes the throwaway keys and signs.
 """
 import base64
 import hashlib
+import re
 from pathlib import Path
 
 from vm_machine import Failure
 
 KEYS = Path(__file__).resolve().parents[1] / "mkosi.extra/usr/share/beonux/keys"
+
+RINGS = ("/etc/systemd/import-pubring.gpg", "/usr/lib/systemd/import-pubring.pgp")
 
 TRUST = ("cd /run && umask 077 && openssl genpkey -algorithm ML-DSA-87 -out second-{0} 2>/dev/null && mkdir -p /etc/beonux && "
          "openssl pkey -in second-{0} -pubout -out /etc/beonux/update-key.pem")
@@ -18,12 +21,31 @@ SIGN = ("cd /run && echo {1} | base64 -d > second-list && openssl pkeyutl -sign 
 
 
 def expect_owner_keys(machine):
-    """The image trusts the two keys of the owner, and says so in the form that each updater reads."""
+    """The image trusts the two keys of the owner and no other, and says so in the form that each updater reads."""
     lines = (KEYS / "beonux-release.pub").read_text(encoding="utf-8").splitlines()
     ring = base64.b64decode("".join(line for line in lines if line and line[0] not in "-="))
     second = (KEYS / "update-key.pem").read_bytes()
-    for data, path in ((ring, "/etc/systemd/import-pubring.gpg"), (second, "/usr/share/beonux/keys/update-key.pem")):
+    for data, path in ((ring, RINGS[0]), (ring, RINGS[1]), (second, "/usr/share/beonux/keys/update-key.pem")):
         machine.run(f"echo '{hashlib.sha256(data).hexdigest()}  {path}' | sha256sum --check --quiet")
+    found = "find /etc/systemd /run/systemd /usr/lib/systemd /usr/local/lib/systemd -name 'import-pubring*' 2>/dev/null"
+    machine.run(f"test \"$({found} | sort | xargs)\" = '{' '.join(RINGS)}'")
+
+
+def expect_only_our_updater(machine):
+    """Whoever is signed in may look for updates, and only beonux-upgrade installs one.
+
+    The question comes from the account's own services, where the shell runs: a plain runuser belongs to no session and
+    is refused. Nothing is released yet, so other errors are fine.
+    """
+    ask = ("systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host busctl call org.freedesktop.sysupdate1 "
+           "/org/freedesktop/sysupdate1/target/host org.freedesktop.sysupdate1.Target {} 2>&1 || true")
+    refused = re.compile("denied|authentication", re.IGNORECASE)
+    answer = machine.run(ask.format("CheckNew"))
+    if refused.search(answer):
+        raise Failure(f"Looking for updates needs a password: {answer}")
+    answer = machine.run(ask.format("Acquire st '' 0"))
+    if not refused.search(answer):
+        raise Failure(f"Another program than beonux-upgrade may install an update: {answer}")
 
 
 def sign_again(machine, site, name):
