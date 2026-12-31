@@ -68,7 +68,7 @@ class Desk(Guest):
     def enter(self, shell):
         """The shell runs what was typed."""
         line, shell.line = shell.line, ""
-        if line == "sh /home/beonux/say" and self.fault != "mute":
+        if line in ("sh /home/beonux/say", "sh /home/beonux/say 3") and self.fault != "mute":
             self.told = f"{120 + self.more} {shell.folder} /dev/pts/{shell.number}"
         elif line.startswith("cd "):
             shell.folder = line[3:]
@@ -116,7 +116,7 @@ class TestKeys(WithGuest):
         """Only the window from before is left, and the search was kept as a picture."""
         desk = self.desk()
         vm_keys.expect_keys(desk)
-        self.assertEqual((list(desk.tabs), desk.shots), ([2], ["terminal-search"]))
+        self.assertEqual((list(desk.tabs), desk.shots), ([2], ["terminal-search", "terminal-failed"]))
         self.assertIn("rm -f /home/beonux/say /home/beonux/said", desk.asked)
 
     def test_a_key_that_does_nothing_is_named(self):

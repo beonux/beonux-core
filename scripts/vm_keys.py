@@ -8,7 +8,7 @@ from vm_times import SESSION
 
 # A program for the terminal under test: how wide it is, in which folder, and which tab.
 SAY, SAID = "/home/beonux/say", "/home/beonux/said"
-SCRIPT = f"echo $(stty size | cut -d\" \" -f2) $PWD $(tty) > {SAID}.new && mv {SAID}.new {SAID}"
+SCRIPT = f"echo $(stty size | cut -d\" \" -f2) $PWD $(tty) > {SAID}.new && mv {SAID}.new {SAID}; exit $1"
 
 
 def until(machine, found, what):
@@ -130,7 +130,15 @@ def expect_copy(machine, _):
     ask(machine, "After Super and V", "meta_l", "v")
 
 
-CHECKS = expect_width, expect_tabs, expect_size, expect_search, expect_copy
+def picture_failure(machine, _):
+    """A command that ends with 3, for the eye: Terminal says beside it that it failed."""
+    machine.type(f"sh {SAY} 3")
+    until(machine, said, "A command that fails: the terminal does not answer")
+    time.sleep(PATIENCE)
+    machine.screenshot("terminal-failed")
+
+
+CHECKS = expect_width, expect_tabs, expect_size, expect_search, expect_copy, picture_failure
 
 
 def expect_keys(machine):
@@ -142,7 +150,7 @@ def expect_keys(machine):
         try:
             check(machine, open_with(machine, "meta_l", "ret"))
         except Failure as fault:
-            machine.screenshot(f"keys-{check.__name__.removeprefix('expect_')}")
+            machine.screenshot(f"keys-{check.__name__.split('_')[1]}")
             faults.append(str(fault))
         for window in windows(machine):
             if window not in before:

@@ -10,7 +10,7 @@ depends=('gtk4')
 makedepends=('cargo' 'git' 'make')
 # The program is stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_calendar=fd946ea3c8fd58e4a8c80b75f46ffb6afa3c2217
+_calendar=0763759a7fe5c200d4e558f2981d1de234e804c6
 source=("calendar::git+https://github.com/beonux/beonux-calendar.git#commit=${_calendar}")
 sha256sums=('SKIP')
 
