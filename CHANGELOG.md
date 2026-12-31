@@ -25,6 +25,9 @@ All notable changes to this project will be documented in this file.
 - A release is signed only when the owner signed its tag and the commit is on `main`. An upload that breaks off goes on.
 - An update no longer touches the signed start menu, so a computer with Secure Boot on still starts after it.
 - Signing refuses a program on the start partition that nobody expects, and is tried with the real programs on every image.
+- A guard stands between an AI agent and the tools that others offer it. You see each tool before an agent can use it, and
+  Beonux asks you before a call. A tool that changed, or that hides an order in its answer, does not get through. An
+  agent that can run commands of its own can go around the guard.
 - `beonux-ctl` lost the readers that no program used. Updates are read by beonux-upgrade.
 - `beonux-ctl` has recipes for packages on Debian, Ubuntu, Fedora and Arch Linux, and GitHub tries each of them.
 - A list names every package of others that our programs are built with. It can only get shorter.

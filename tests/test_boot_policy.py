@@ -119,6 +119,11 @@ class BootPolicyTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertRegex((ROOT / "proofs/BeonuxProofs" / file).read_text(encoding="utf-8"), rf"(?m)^theorem {name}\b")
 
+    def test_every_image_for_a_pc_brings_the_sound_of_newer_laptops(self):
+        """AMD's laptops need it as Intel's do, and two profiles had been built without it."""
+        shared = (ROOT / "mkosi.conf.d/x86-64.conf").read_text(encoding="utf-8")
+        self.assertIn("\n    sof-firmware\n", shared)
+
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.
 

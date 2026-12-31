@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 567: 372 Done, 106 Partial, 81 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 567: 373 Done, 106 Partial, 80 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1309,7 +1309,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F564 | Medium | Product, DX and Observability | The page for Macs did not say that "No Security" counts for macOS too, nor how to undo it, nor which Macs it is for | the same reading; the words are from Apple's pages and the handbook. Nobody has tried it on a Mac | Verified | Partial | P1.5 |
 | F565 | High | Architecture and Features | NVIDIA is not in 0.0.1, though D145 says that it is | beonux-terminal compared the decision with the image, 2026-12-31: the release builds x86-64-v3 without the driver, and nobody has such a card to try it. README and HARDWARE.md say now that it is missing. D150 wants the owner asked again before 0.0.1 | Verified | Open | P1.9 |
 | F566 | Medium | Product, DX and Observability | The packages bring manual pages, and the image takes them out and has no reader for them, so `man beonux-update` fails on Beonux itself | the same reading: `RemoveFiles` in mkosi.conf. A reader is a new package and needs the owner's yes by name. For 0.0.2 | Verified | Open | P1.5 |
-| F567 | Medium | Architecture and Features | The profiles znver4 and x86-64-v4 lack `sof-firmware`, so newer laptops could be silent with them | the same reading. No release holds these images; the package belongs into mkosi.conf.d/x86-64.conf before one does | Read | Open | P1.39 |
+| F567 | Medium | Architecture and Features | The profiles znver4 and x86-64-v4 lack `sof-firmware`, so newer laptops could be silent with them | the same reading. No release holds these images. Repaired: the package is in `mkosi.conf.d/x86-64.conf`, for every image for a PC, held by a test | Read | Done | P1.39 |
 
 ## 7. The Plan
 
