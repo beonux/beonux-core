@@ -10,7 +10,7 @@ depends=('cairo' 'gtk4' 'libheif' 'poppler-glib')
 makedepends=('cargo' 'git' 'make')
 # The programs are stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_preview=155cc928796a3a1267bd4d3fdda576a2cbcf6028
+_preview=62e883c01c0f4255927592ccb873f6d664af02a9
 source=("preview::git+https://github.com/beonux/beonux-preview.git#commit=${_preview}")
 sha256sums=('SKIP')
 

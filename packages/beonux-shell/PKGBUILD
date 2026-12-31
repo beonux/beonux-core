@@ -6,11 +6,11 @@ pkgdesc="Beonux desktop shell, session service and icon themes"
 arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-shell"
 # Some sounds, symbols and protocols have licences of their own: REUSE.toml of the shell names them file by file.
-license=('MIT' 'Apache-2.0' 'Apache-2.0 OR MIT' 'GPL-2.0-only' 'GPL-2.0-or-later' 'BSD-2-Clause' 'HPND-sell-variant' 'CC-BY-SA-4.0' 'OFL-1.1' 'LicenseRef-CC-BY-SA' 'LicenseRef-Beonux-Icons')
+license=('MIT' 'Apache-2.0' 'Apache-2.0 OR MIT' 'GPL-2.0-only' 'GPL-2.0-or-later' 'BSD-2-Clause' 'HPND-sell-variant' 'CC-BY-SA-4.0' 'OFL-1.1' 'LicenseRef-CC-BY-SA' 'LicenseRef-Unsplash' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=5f52bf77beeb8f2380714d361494118e54213ab3
-_icons=7dbafa774c2fa5ab52a6a3017cf896bc42fb5772
+_shell=64758780242d7f6437ee9cb49b3ffc0998a823c2
+_icons=da93d50bef255d25c26c1766b2e4f7f9a2d431a2
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")
 sha256sums=('SKIP' 'SKIP')

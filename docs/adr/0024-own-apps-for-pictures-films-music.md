@@ -10,7 +10,7 @@ The first decision named three programs of others. The owner then asked for thre
 
 ## Decision
 
-They are Preview, Audio Player and Video Player, in beonux-preview, beonux-music and beonux-video. What they share is in beonux-common, under MIT or Apache-2.0. All three are in 0.0.1. The music app is built on the owner's own player.
+They are Preview, Audio Player and Video Player, in beonux-preview, beonux-music and beonux-video. What they share is in beonux-common, under MIT or Apache-2.0. All three are in 0.0.1.
 
 ## Consequences
 

@@ -31,6 +31,8 @@ OLD = {
 # These are the same words in every project, so one text serves all. Others, such as MIT, name people in the text itself.
 SAME_EVERYWHERE = re.compile(r"(A?GPL|LGPL|GFDL|Apache|MPL|EPL)-\d")
 # An offer that Beonux does not take: it uses Qt under the LGPL.
+# The photograph behind The Wiser One, with its licence.
+PHOTO = "beonux-shell/LicenseRef-Unsplash.txt"
 NOT_TAKEN = {"LicenseRef-Qt-Commercial"}
 # Names that tell a reader nothing. The text beside them does.
 NAMELESS = re.compile(r"custom\b.*|LicenseRef-(custom|None)")
@@ -281,6 +283,9 @@ def pictures(root, lost):
             lost.append(f"{picture['title']} in beonux-wallpapers: nobody is named")
         address = picture.get("address", "https://github.com/beonux/beonux-wallpapers")
         yield row("picture", picture["title"], "", picture.get("licence", about["our_licence"]), address, by, "spdx/CC0-1.0.txt")
+    if (root / LICENCES / PHOTO).exists():
+        yield row("picture", "Coniferous forest treetops in thick fog", "", "Unsplash License",
+                  "https://unsplash.com/photos/4ErRQkRiOv4", "Vitalis Hirschmann", PHOTO)
 
 
 def image(root):

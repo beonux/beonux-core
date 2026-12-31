@@ -142,7 +142,7 @@ class TestMachine(WithMachine):
         with mock.patch.object(Qemu, "poll", return_value=1), self.assertRaisesRegex(Failure, "The system did not start"):
             self.machine.start()
         self.machine.close()
-        with (mock.patch.object(self.clock, "monotonic", side_effect=(0, 17, 18.1)),
+        with (mock.patch.object(self.clock, "monotonic", side_effect=(0, 0, 0, 17, 18.1)),
               self.assertRaisesRegex(Failure, "The system did not start")):
             self.machine.start()
         self.assertEqual(self.asked, ["true"] * 3)
@@ -156,6 +156,11 @@ class TestMachine(WithMachine):
         self.answers["false"] = [(3, "why\nnot")]
         with self.assertRaisesRegex(Failure, "Exit status 3 from: false\nwhy\nnot"):
             self.machine.run("false")
+
+    def test_a_computer_that_was_never_reached_is_told_and_no_crash(self):
+        """The report of a failure asks for the journal, and must not hide the failure itself."""
+        with self.assertRaisesRegex(Failure, "never reached"):
+            self.machine.try_run("true")
 
     def test_silence_and_an_end_are_not_the_same(self):
         """A slow system may still answer. One that ended will not."""
@@ -310,6 +315,7 @@ class TestConnect(unittest.TestCase):
         """A place for the socket."""
         self.path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "monitor"
         self.clock = self.enterContext(mock.patch.object(vm_machine, "time", Clock()))
+        self.running = mock.Mock(poll=lambda: None)
 
     def test_it_tries_until_the_socket_is_there(self):
         """The third time, here."""
@@ -320,14 +326,20 @@ class TestConnect(unittest.TestCase):
                 self.addCleanup(Monitor(self.path, lambda *_: None).end)
 
         with mock.patch.object(self.clock, "sleep", later):
-            vm_machine.connect(self.path).close()
+            vm_machine.connect(self.path, self.running).close()
         self.assertEqual(self.clock.slept, [0.1, 0.1])
 
-    def test_it_gives_up_after_ten_seconds(self):
-        """The reason is in QEMU's log."""
-        with self.assertRaisesRegex(Failure, "QEMU did not start. See qemu.log."):
-            vm_machine.connect(self.path)
-        self.assertAlmostEqual(sum(self.clock.slept), 10)
+    def test_a_busy_computer_gets_a_minute_to_start(self):
+        """On 31 December two tests ended after ten seconds, and nobody could say why."""
+        with self.assertRaisesRegex(Failure, "QEMU did not start, exit status None. See qemu.log."):
+            vm_machine.connect(self.path, self.running)
+        self.assertAlmostEqual(sum(self.clock.slept), 60, delta=0.2)
+
+    def test_a_computer_that_ended_is_told_at_once(self):
+        """With its exit status."""
+        with self.assertRaisesRegex(Failure, "exit status 1"):
+            vm_machine.connect(self.path, mock.Mock(poll=lambda: 1))
+        self.assertEqual(self.clock.slept, [])
 
 
 if __name__ == "__main__":

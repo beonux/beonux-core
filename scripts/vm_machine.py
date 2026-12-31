@@ -99,17 +99,19 @@ def credential(name, text):
     return ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={value}"]
 
 
-def connect(path):
-    """Connect to a socket that QEMU is about to create."""
-    for _ in range(100):
+def connect(path, process):
+    """Connect to a socket that QEMU is about to create. A busy computer may take a while; a QEMU that ended will not come."""
+    end = time.monotonic() + 60
+    while True:
         try:
             link = socket.socket(socket.AF_UNIX)
             link.connect(str(path))
             return link
         except OSError:
             link.close()
-            time.sleep(0.1)
-    raise Failure("QEMU did not start. See qemu.log.")
+        if process.poll() is not None or time.monotonic() > end:
+            raise Failure(f"QEMU did not start, exit status {process.poll()}. See qemu.log.")
+        time.sleep(0.1)
 
 
 def journal_to(path):
@@ -192,8 +194,8 @@ class Machine:
         ]
         with (self.results / "qemu.log").open("a") as errors:
             self.process = subprocess.Popen(qemu, stdin=subprocess.DEVNULL, stdout=errors, stderr=errors)
-        self.shell = connect(sockets["shell"])
-        self.monitor = connect(sockets["monitor"]).makefile("rw")
+        self.shell = connect(sockets["shell"], self.process)
+        self.monitor = connect(sockets["monitor"], self.process).makefile("rw")
         self.ask("qmp_capabilities")
 
     def ask(self, name, **arguments):
@@ -268,6 +270,8 @@ class Machine:
         """Run a command as root and return its exit status and output."""
         mark = hashlib.sha256(os.urandom(16)).hexdigest()[:16]
         line = f"bash -c {shlex.quote(command)} </dev/null; printf '\\n{mark} %d\\n' $?\n"
+        if self.shell is None:
+            raise Failure("The computer was never reached.")
         self.shell.settimeout(seconds * PATIENCE)
         text = b""
         try:

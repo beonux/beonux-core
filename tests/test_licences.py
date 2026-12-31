@@ -235,6 +235,14 @@ class Licences(unittest.TestCase):
         with self.assertRaisesRegex(licences.Missing, "Boat in beonux-wallpapers: nobody is named"):
             self.image()
 
+    def test_the_photograph_of_the_wiser_one_names_who_took_it(self):
+        """Only where the shell brings it."""
+        self.assertNotIn("Vitalis Hirschmann", str(list(licences.pictures(self.root, []))))
+        self.write(licences.PHOTO, "Unsplash License")
+        shown = str(list(licences.pictures(self.root, []))[-1])
+        for said in ("Vitalis Hirschmann", "Unsplash License", "4ErRQkRiOv4", licences.PHOTO):
+            self.assertIn(said, shown)
+
     def test_only_libraries_that_are_in_the_program_count(self):
         """Not ours, and not those that only build it or test it."""
         metadata = {

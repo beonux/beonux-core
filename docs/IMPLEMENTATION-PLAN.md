@@ -77,7 +77,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 529: 307 Done, 135 Partial, 80 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 533: 308 Done, 138 Partial, 80 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -260,7 +260,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D96 | The first image also needs, word for word: "Tests for everything ... All must be 100%", and "scorecards, golden ratio in all and translations" | 2026-12-28 | P0.11, P1.30, P1.32 ([docs/adr/0033](adr/0033-everything-is-tested.md)) |
 | D97 | Beonux makes its own apps for pictures, videos and music. The owner, word for word: "approved three new public repositories called beonux-preview, beonux-video and beonux-music, all fully done for v0.0.1", "all must share and reuse code as much as possible and be ultra optimised for beonux as well as ready to be decoupled for other distros". What they share is in beonux-common, under `MIT OR Apache-2.0` | 2026-12-28 | P1.37; supersedes D88. The four repositories were created on this day and are empty. New packages (`gstreamer`, `rusqlite`, a PDF library) still need the owner's approval by name ([docs/adr/0024](adr/0024-own-apps-for-pictures-films-music.md)) |
 | D98 | Preview has an information button that shows what a PDF or a picture says about itself. In style it is close to GNOME's Image Viewer and Apple's Preview | 2026-12-28 | P1.37 ([docs/adr/0024](adr/0024-own-apps-for-pictures-films-music.md)) |
-| D99 | The music app is built on the owner's own player, reamp, which works on Linux, Windows and macOS. It becomes public as `beonux-reamp`, from one signed commit, only once it meets the standards; the present repository stays private as an archive | 2026-12-28 | P1.37 ([docs/adr/0024](adr/0024-own-apps-for-pictures-films-music.md)) |
+| D99 | Replaced by D288. The music app was to be built on another player of the owner, once that one was public | 2026-12-28 | P1.37 ([docs/adr/0024](adr/0024-own-apps-for-pictures-films-music.md)) |
 | D100 | The website waits for the signed image. The launch has no date | 2026-12-28 | P1.33; follows D84 ([docs/adr/0037](adr/0037-release-when-everything-is-ready.md)) |
 | D101 | Beonux is free. No support period is set, and the website says so and advises nobody to rely on Beonux as their only computer. The owner to the website's session | 2026-12-28 | P1.33, section 8 ([docs/adr/0040](adr/0040-money.md)) |
 | D102 | The drivers that are missing must be in the image, above all for the keyboard, trackpad and sound, and every missing test belongs in this plan. The owner to the website's session | 2026-12-28 | P1.38, P1.39; each package from outside still needs the owner's yes to its name ([docs/adr/0028](adr/0028-computers-beonux-is-for.md)) |
@@ -445,6 +445,18 @@ The critical findings of plan version 2 (default root password, default user, au
 | D280 | The manuals go online at docs.beonux.com together with 0.0.1. Until then one that is built and tested can count as 8 for documents | 2026-12-31 | P1.24 ([docs/adr/0060](adr/0060-manuals-come-with-the-release.md)) |
 | D281 | `make uninstall` of beonux-shell, -plymouth, -icons and -ai deletes the files that `make install` put there, each by its exact name | 2026-12-31 | P1.54 ([docs/adr/0060](adr/0060-manuals-come-with-the-release.md)) |
 | D282 | Lighthouse, axe-core, picosvg, reuse and chardet stay as tools for checks and builds | 2026-12-31 | P1.24 ([docs/adr/0060](adr/0060-manuals-come-with-the-release.md)) |
+| D283 | The Wiser One is in 0.0.1: a small tree in the bar opens a card with the quote of the day beside the clock and the month. The owner: "if no break timer user can just click on the tray icon and see the quote of the day in the card of the clock, without a timer" | 2026-12-31 | P1.55 ([docs/adr/0061](adr/0061-the-wiser-one-and-breaks.md)) |
+| D284 | The break timer has the usual rhythm: 25 minutes of work, 5 of break, 15 after the fourth round. It is off at first, and replaces three plans of the shell | 2026-12-31 | P1.55 ([docs/adr/0061](adr/0061-the-wiser-one-and-breaks.md)) |
+| D285 | No quote in Beonux speaks of death. Nine of 228 places stay empty. The owner, by form: "Remove them no mention of death" | 2026-12-31 | P1.55 ([docs/adr/0061](adr/0061-the-wiser-one-and-breaks.md)) |
+| D286 | The photograph by Vitalis Hirschmann, under the Unsplash License, stands behind the quote and nowhere else, with credit | 2026-12-31 | P1.55 ([docs/adr/0061](adr/0061-the-wiser-one-and-breaks.md)) |
+| D287 | The French of the quotes goes into a release only after the owner has read it | 2026-12-31 | P1.55 ([docs/adr/0061](adr/0061-the-wiser-one-and-breaks.md)) |
+| D288 | Nothing in Beonux comes from a private repository. The owner: "Do not use any private repos by the way in beonux" | 2026-12-31 | P1.37 ([docs/adr/0062](adr/0062-only-public-work-goes-in.md)) |
+| D289 | Audio Player keeps its ten looks, and no page names the private player that they follow | 2026-12-31 | P1.37 ([docs/adr/0062](adr/0062-only-public-work-goes-in.md)) |
+| D290 | draft and the password generator are not in 0.0.1. Twoofy comes in 0.0.2, once the rights to its pictures, fonts and music are proved | 2026-12-31 | P1.37 ([docs/adr/0062](adr/0062-only-public-work-goes-in.md)) |
+| D291 | Every public repository shows its website and its topics on GitHub | 2026-12-31 | P1.24 ([docs/adr/0062](adr/0062-only-public-work-goes-in.md)) |
+| D292 | The manuals of Beonux AI, the window manager and the Mac app are in the handbook too, so it has sixteen | 2026-12-31 | P1.24 ([docs/adr/0062](adr/0062-only-public-work-goes-in.md)) |
+| D293 | Audio Player works on Linux and macOS, and 0.0.1 waits for the Mac. The owner: "the beonux version must become the official audio player that MUST work on macOS and Linux" | 2026-12-31 | P1.56 ([docs/adr/0063](adr/0063-the-release-waits-for-the-mac-player.md)) |
+| D294 | 0.0.1 waits until the owner has read the French quotes of The Wiser One | 2026-12-31 | P1.55 ([docs/adr/0063](adr/0063-the-release-waits-for-the-mac-player.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1097,8 +1109,8 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F390 | Low | Security and Supply Chain | A question of an agent stayed on the screen when the agent took it back before the desktop had said that it shows it | CI met it by chance (beonux-ai run 52704927270); two tests make it happen every time. Repaired in `4e98103` | Verified | Done | P1.48 |
 | F391 | Medium | Product, DX and Observability | 202 texts of the desktop that came new from Dux Shell were in English on a French computer | the check of beonux-i18n; repaired in beonux-shell, which now has 4,263 texts and none without French | Verified | Done | P1.50 |
 | F392 | Medium | Verification and Reliability | Some checks did not run on night branches, so work was called green before every check had run | the workflows of 13 repositories list `night/*` since 2026-12-30 | Verified | Done | P1.18 |
-| F393 | Medium | Product, DX and Observability | Audio Player lacks the ten looks of the music that the owner built for Reamp. The owner: "vizualization make sure to use all the ones I build for reamp" | relayed by the A9 session, 2026-12-30. 2026-12-30: the looks are in beonux-music, in the A9 session's hands | Claimed | Partial | P1.37 |
-| F394 | Medium | Product, DX and Observability | Audio Player cannot wear a skin. The owner: "MUST implement skinning the same way I did for reamp so this audio player can look like reamp as well". Classic `.wsz` files are files of strangers and need limits and fuzzing; no skin of somebody else is shipped without a licence | relayed by the A9 session, 2026-12-30. 2026-12-30: replaced by colours of our own (D200) | Claimed | Dropped | P1.37 |
+| F393 | Medium | Product, DX and Observability | Audio Player lacks the ten looks of the music that the owner had asked for | relayed by the A9 session, 2026-12-30. 2026-12-30: the looks are in beonux-music, in the A9 session's hands | Claimed | Partial | P1.37 |
+| F394 | Medium | Product, DX and Observability | Audio Player cannot wear a skin. The owner had asked for it. Classic `.wsz` files are files of strangers and need limits and fuzzing; no skin of somebody else is shipped without a licence | relayed by the A9 session, 2026-12-30. 2026-12-30: replaced by colours of our own (D200) | Claimed | Dropped | P1.37 |
 | F395 | High | Product, DX and Observability | A person with an Intel Mac needs a USB key, a program that writes it, a script in Terminal for Wi-Fi and the Option key before Beonux starts once | `docs/MAC.md`, `docs/LIVE-ISO.md`. 2026-12-30: the app moves in and out on a disk that is a file | Read | Open | P1.51 |
 | F396 | High | Architecture and Features | Beonux does not run on a Mac with an M chip: the image is built for `x86-64` only. Of 117 packages in the image 91 exist for ARM, 17 are our own, 7 belong to CachyOS or Intel, and `mise` and `llama-cpp` are missing | the package lists of Arch Linux ARM, 2026-12-30. 2026-12-30: an image for ARM is built and reached the desktop in a virtual machine on a Mac, with a borrowed kernel | Verified | Partial | P1.52 |
 | F397 | High | Security and Supply Chain | The kernel of Asahi Linux has no lockdown, which on a PC keeps even an administrator from changing the running kernel, and cannot check the signature of `/usr` itself. systemd still checks that signature at the start | the configuration in `linux-asahi-headers` 7.3.9, 2026-12-30: `SECURITY_LOCKDOWN_LSM` and `DM_VERITY_VERIFY_ROOTHASH_SIG` are not set | Verified | Open | P1.52 |
@@ -1234,6 +1246,10 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F527 | Medium | Product, DX and Observability | Beonux AI offered a permission to change system settings, in the launcher and in System Settings. The choice was saved and nothing read it: the assistant cannot change a setting | read in `beonux-assist` on 2026-12-31. The switch, the option and its words are out of beonux-ai (ae17dd4), and a test compares the permissions that are offered with those that are asked for. System Settings follows | Verified | Partial | P1.48 |
 | F528 | Low | Product, DX and Observability | `makiniri validate` took a misspelt section of the settings without a word, and words on the command line that mean nothing ended with the status 0 | tried on 2026-12-31 with `layoot {}`. Both are told now, on beonux-makiniri b37261d, which no image has yet | Verified | Partial | P1.54 |
 | F529 | Low | Verification and Reliability | The pages and packages of beonux-shell said that the finished program is under the GPL-3.0 because of the library go-udev, which left on 29 December | compared with `go.mod` on 2026-12-31. Corrected in ee19610; a test fails when a page names a library that is gone | Verified | Done | P1.54 |
+| F530 | Medium | Verification and Reliability | The shell wrote a colour for the ring of windows that the window manager never read. Since the window manager names such lines, the sign-in test of a whole image stopped there | image c0bfc00, 2026-12-31. The line is gone in beonux-shell 5f52bf7, whose own test now refuses it; image b80d6e5 passed the sign-in test | Verified | Done | P1.54 |
+| F531 | Medium | Product, DX and Observability | With two screens and a row for each, the second screen shows the shadows of windows that wait outside the edge of the first one | beonux-a9 on image b80d6e5, 2026-12-31, twice, light and dark. All shadows are drawn on every screen. The repair is beonux-makiniri c48e8a8, with tests on virtual screens; the next image has to show it | Verified | Partial | P1.55 |
+| F532 | Low | Product, DX and Observability | The strip with Width, Keep in view, Hide and Close, which shows itself once at the first start, stays when its window has scrolled away, and covers the tabs of another one | beonux-a9 on image b80d6e5, 2026-12-31. The repair is beonux-makiniri c48e8a8, with tests on virtual screens; the next image has to show it | Verified | Partial | P1.55 |
+| F533 | Medium | Verification and Reliability | The tests of an image gave their virtual computer ten seconds to start, and its report crashed when it did not. Nobody could say whether Beonux or the test was at fault | image b80d6e5, 2026-12-31: `store` once and `screens` twice. It gets a minute now, and the exit status is named; the next image has to show it | Verified | Partial | P1.54 |
 
 ## 7. The Plan
 
@@ -1325,6 +1341,8 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.52 Beonux on M1 and M2 | Added | Partial | a second image, for ARM (D184) | a MacBook Air with M1 starts Beonux beside macOS, with graphics, sound, Wi-Fi and sleep |
 | P1.53 Clock, Calculator and Calendar | Added | Partial | three apps of our own that work like those of macOS, each also in the top bar (D220, D225) | an alarm rings while the screen is locked, a calendar file opens and is saved, and all three open from the bar |
 | P1.54 Sign in with a key or a finger | Added | Partial | a security key in place of the password; the fingerprint, hidden (D221, D222) | the owner's YubiKey signs in and unlocks, and the password works without it |
+| P1.55 The Wiser One | Added | Next | a thought of the day, and a timer for breaks (D283, D284) | the card and a whole break were seen on an image, in both languages and looks |
+| P1.56 Audio Player on the Mac | Added | Next | the same player on macOS, with the same promise about damaged songs (D293) | a song plays on a real Mac, and the hostile files reach neither a file nor the network |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -2241,9 +2259,9 @@ petitcarnets = "=0.0.12"
 #### P1.37. Preview, Video Player and Audio Player
 
 - **Problem:** The image has no app of ours for pictures, videos or music. F400.
-- **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer, and Music is built on reamp. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
+- **Change:** D97 to D99. beonux-common has two crates. The first holds logic without a window: which file comes next, what a file says about itself, and settings. The second holds the shared GTK 4 parts, taken from beonux-settings, which then uses them too and must look the same. Preview shows pictures and PDFs, with a button for their information; the place of a photo is text, never a map or a request. Video and Music play through GStreamer. The apps talk to the desktop only through portals and MPRIS, so that they work on other distributions. What decodes a file runs apart from the window.
 - **State:** Partial. Preview opens photos of phones (HEIC) and PDF files, says what they are and prints them, on image 199; the window and the locked process that reads the file take 65 MB there. A file from a stranger is read by a process that can reach nothing else. The whole test set, pages of three sizes, a turned page, a locked file and 1,000 pages, is shown right in image 206. Papers stays all the same, as it fills in forms and Preview does not. Video Player plays, keeps the computer awake and takes the shape of the film, and image 204 proves it with an MP4 and a WebM film; on image 206 the WebM stayed black once (F384). Audio Player has been a program since image 206: it opens songs, and the A9 session heard it play in a virtual machine; its image test runs first on 207. Media keys and playlists are missing. Installed, Preview has 1.4 MB and Papers 20.0. beonux-common holds the lock, the colours, the buttons and the French words for all three. The packages are approved by name (D139, D149, D162).
-- **Files:** beonux-common, beonux-preview, beonux-video, beonux-music, beonux-reamp; `packages/` here.
+- **Files:** beonux-common, beonux-preview, beonux-video, beonux-music; `packages/` here.
 - **Interface:** each app opens the files given on its command line; MPRIS for what plays.
 - **Test first:** a picture, a PDF, a video and a song opened from Files start no app of ours today.
 - **Done when:** each app opens its files from Files in the image; memory and start are measured against a written limit; every decision has a test, a benchmark and a proof; Papers leaves when Preview shows every PDF of the test set.
@@ -2550,6 +2568,38 @@ petitcarnets = "=0.0.12"
 - **Rollback:** leave the package out of the image.
 - **Effort:** M · **Depends on:** P1.39, P2.10 · **Owner:** Sebastien Rousseau
 
+#### P1.55. The Wiser One
+
+- **For the person:** you press the small tree in the bar and read one good sentence. If you like, it also tells you when to rest, and then your screen becomes a quiet morning in the fog.
+- **Problem:** D283, D284, D285, D286, D287.
+- **Change:** a file with the quotes, the choice for each day, a symbol in the bar, a card and the full screen of a break. The timer waits while the microphone is on, a window fills the screen or others see the screen.
+- **State:** Next. The card, the timer and the full screen are built in beonux-shell b54ba28, and were seen in a virtual computer in both looks and languages. An image has not shown them yet. The owner still reads the French quotes.
+- **Files:** beonux-shell `quickshell/Modules/Wiser/`, `quickshell/Services/DailyQuoteService.qml`, `quickshell/Services/BreakReminderService.qml`; `mkosi.extra/usr/share/beonux/dms/settings.json`.
+- **Interface:** one symbol in the bar, one switch in its card, and the page Break timer in Settings.
+- **Test first:** the quote of a day equals the one on wiserone.com; a round of four ends with the long break; a paused timer keeps its time.
+- **States tested:** none on an image yet.
+- **Done when:** the card and a whole break were seen on an image, in both languages, light and dark, on one screen and on two.
+- **Gate:** the tests of beonux-shell and the image test `screens`.
+- **Breaking:** none.
+- **Rollback:** take the entry out of the bar.
+- **Effort:** M · **Depends on:** none · **Owner:** Sebastien Rousseau
+
+#### P1.56. Audio Player on the Mac
+
+- **For the person:** the player you know from Beonux also opens your music on a Mac.
+- **Problem:** D293.
+- **Change:** the shared libraries and the player compile for macOS; the two readers of songs become helpers in Apple's App Sandbox; media keys; an app bundle that the owner signs.
+- **State:** Next. beonux-common compiles for Apple chips. beonux-music stops at the handover of sound, which exists only for Linux. Nothing has run on a Mac.
+- **Files:** beonux-music, beonux-common.
+- **Interface:** one app to download; the menus and Command keys of a Mac.
+- **Test first:** the hostile songs of the Linux tests reach no file, no network and no new program.
+- **States tested:** none.
+- **Done when:** a song plays on a real Mac with Apple chip and on one with Intel, and every hostile test passes on both.
+- **Gate:** a job on GitHub's Macs, and the trial release.
+- **Breaking:** none.
+- **Rollback:** the release carries only the Linux packages.
+- **Effort:** L · **Depends on:** the Apple Developer membership of the owner · **Owner:** Sebastien Rousseau
+
 #### P1.26. Tune and Measure
 
 - **Problem:** No tuning choice has a measurement.
@@ -2705,7 +2755,7 @@ The owner decided on 2026-12-28 that nothing goes out before the image is ready 
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.53, P1.54 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
+| 0.0.1, the preview | P0 | P0.24, P1.31, P0.11, P0.6, P0.7, P0.8, P0.9, P0.10, P0.13, P0.15, P0.16, P0.18, P0.19, P0.21, P0.20, P0.22, P1.5, P1.9, P1.14, P1.24, P1.25, P1.32, P1.33, P1.34, P1.35, P1.36, P1.37, P1.38, P1.39, P1.55, P1.56, P1.40, P1.41, P1.42, P1.43, P1.44, P1.45, P1.46, P1.47, P1.48, P1.49, P1.50, P1.53, P1.54 | No | Security and Supply Chain; Verification and Reliability | when everything below is ready (D84); no date |
 | 0.0.1 done | P0 | P0.1 | No | C2; C8 | done |
 | 0.0.2 | P0 | P0.12, P0.23, P1.15, P1.51, P1.52 | No | Verification and Reliability; C6; C8 | 2027-01 |
 | 0.0.3 | P0 | P0.3, P1.12, P1.20, P1.21, P1.23 | No | Architecture and Features; C5 | 2027-02 |
@@ -2843,7 +2893,6 @@ Budgets. "Today" is images 199 and 200 in a virtual computer with 4 processors a
 | `beonux-calculator` | Calculator, in Rust | package, by commit | a day of use by a person | P1.53 |
 | `beonux-calendar` | Calendar, in Rust | package, by commit | a day of use by a person | P1.53 |
 | `beonux-clock` | alarms, timers, stopwatch and world times, in Rust | package, by commit | a day of use by a person | P1.53 |
-| `beonux-reamp` | an older player of the owner's | not used | its updates, after 0.0.1 | none |
 | `beonux-mac` | the app that puts Beonux beside macOS | none | unpacking and starting | P1.51 |
 | `beonux-wiki` | documentation | none | template proofs | P1.18, P1.19 |
 | `beonux-press` | press kit | none | template proofs | P1.18, P1.19 |
@@ -2883,7 +2932,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F529, P0.24, P1.35 to P1.54 and D58 to D282; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F533, P0.24, P1.35 to P1.56 and D58 to D294; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

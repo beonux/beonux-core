@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The Wiser One stands in the bar: a quote for each day, and a timer that calls for a break. A break shows a watch
+  whose hands are the x of Beonux.
+- System Settings names the photographer of its background under Attributions.
+- A test gives its virtual computer a minute to start, and says with which exit status it ended.
 - One row of windows runs through all screens that stand side by side. A window at the edge continues on the next screen.
   A switch in System Settings, Displays, gives each screen its own row again.
 - A text keeps its lines when its font changes from Inter to Beonux Sans.

@@ -64,5 +64,8 @@ One page for each decision that somebody may question later: why it was made, wh
 | [One row of windows across the screens](0058-one-row-across-the-screens.md) | Accepted | 2026-12-31 |
 | [The scores come before the date](0059-the-scores-come-before-the-date.md) | Accepted | 2026-12-31 |
 | [The manuals come with the release](0060-manuals-come-with-the-release.md) | Accepted | 2026-12-31 |
+| [The Wiser One gives a thought and a break](0061-the-wiser-one-and-breaks.md) | Accepted | 2026-12-31 |
+| [Only public work goes into Beonux](0062-only-public-work-goes-in.md) | Accepted | 2026-12-31 |
+| [The release waits for Audio Player on the Mac](0063-the-release-waits-for-the-mac-player.md) | Accepted, not built yet | 2026-12-31 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.
