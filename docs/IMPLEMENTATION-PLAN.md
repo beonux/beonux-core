@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 510: 299 Done, 131 Partial, 73 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 511: 300 Done, 130 Partial, 74 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1175,7 +1175,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F495 | High | Product, DX and Observability | With no newer version the update window showed twenty lines of a program's own words | beonux-a9 on image 251; `systemd-sysupdate check-new` ends with 1 for nothing new and for a failure. beonux-upgrade 1645a19 tells them apart, with a test | Verified | Partial | P0.10 |
 | F496 | High | Product, DX and Observability | Notepad lost words. What a person had typed into an opened file and not saved was only in memory, and gone after a restart; a tab in the background closed with such words and did not ask | beonux-a9 on image 251. beonux-shell b9c30e7 keeps them on the disk and asks. A file opened first after a start also threw away the list of tabs, and with it every note; such notes get their tab back. beonux-a9 saw all six cases right on a screen | Verified | Partial | P1.53 |
 | F497 | Low | Product, DX and Observability | In the window of Notepad the handle touches the title | beonux-a9 on image 251; System Settings leaves more room | Verified | Open | P1.36 |
-| F498 | Medium | Product, DX and Observability | The chosen row of the launcher, the one that Return opens, differed from the ground by 1.7 to 1 in dark and 1.4 in light | measured by beonux-a9 on image 251; with a line in the accent, beonux-shell a7fa6be, 7.3 and more | Verified | Partial | P1.53 |
+| F498 | Medium | Product, DX and Observability | The chosen row of the launcher, the one that Return opens, differed from the ground by 1.7 to 1 in dark and 1.4 in light | measured by beonux-a9 on image 251; with a line in the accent, beonux-shell a7fa6be, 7.3 and more. Seen in the pictures `launcher` of image 413c43f | Verified | Done | P1.53 |
 | F499 | Low | Product, DX and Observability | The symbols on the blue folders have 1.9 to 2.5 to 1, and the chosen "All" in the launcher differs by its fill only. Each folder has its name in words below | measured by beonux-a9 on image 251; 08265A for the symbols gives 3.03 or more on every blue | Verified | Open | P1.3 |
 | F500 | Medium | Product, DX and Observability | Beonux reads and writes sticks with FAT and exFAT but cannot format one: Disks shows both choices in grey and gives no reason. The start partition is never checked after a power cut either | seen by beonux-a9 on image 251; udisks answers that `mkfs.vfat` and `mkfs.exfat` are missing; the manual says it now | Verified | Open | P1.11 |
 | F501 | Low | Product, DX and Observability | On the page of the security keys, Remove of a new key stands exactly where Add was. The question that follows catches a second press | seen by beonux-a9 on image 251 with a key made in software; adding, removing and the lock screen were right | Verified | Open | P1.54 |
@@ -1188,6 +1188,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F508 | High | Architecture and Features | The computer could go to sleep while the disk was written, also when its lid was closed | the plan of the installer keeps it awake since `bee3187`, with a test of the command; no lid was closed in a trial yet | Read | Partial | P1.5 |
 | F509 | Medium | Architecture and Features | A full disk or a power cut at the first sign-in could leave a settings file cut short, and it was never written again | `beonux-first-login` since `bee3187` writes each file beside its place and gives it its name when it is whole; tests | Verified | Done | P1.6 |
 | F510 | High | Architecture and Features | Now and then the old session of a person who signs out never ends: `mpris-proxy` of bluez, a helper for the buttons of headphones, waits for itself when it is told to end while it handles a message. A person who signed in again looked at a black screen for 87 s | beonux-a9 on the image of e8d4f98, 2026-12-31: the one program left after 50 s; and 5 of 1200 starts of bluez 5.88 on its own computer, four of them looked at. With a limit of 2 s and a helper that never ends, the old session was gone after 12.6 s, and a person who had signed in meanwhile had their desktop after 13.4 s. Within the first 10 s signing in was never held up. How often it happens at a real sign-out is not known. Switching off was not tried | Verified | Partial | P0.11 |
+| F511 | Low | Product, DX and Observability | Notepad keeps an empty tab "Untitled" beside the first file that a person opens, since it keeps all tabs. With three tabs the open one is cut off at the right edge | the pictures `trip` of image 413c43f; on e8d4f98 the file took the place of the empty tab | Verified | Open | P1.53 |
 
 ## 7. The Plan
 
@@ -2837,7 +2838,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F510, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F511, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
