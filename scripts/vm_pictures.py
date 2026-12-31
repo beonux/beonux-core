@@ -241,8 +241,13 @@ def trip(machine, words):
 
 
 def overview(machine, words):
-    """All windows at once."""
+    """All windows at once. The desktop below has one too: an empty one is a dark field that says nothing."""
     trip(machine, words)
+    machine.run(f"{MESSAGE} action focus-workspace-down && {OPEN} {HOME}/{words.plan_name}")
+    wait_for_windows(machine, 4, words.plan_name)
+    time.sleep(3 * PATIENCE)
+    machine.run(f"{MESSAGE} action focus-workspace-up")
+    time.sleep(PATIENCE)
     machine.press("meta_l", "tab")
 
 
