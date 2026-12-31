@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 483: 275 Done, 138 Partial, 63 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 485: 275 Done, 141 Partial, 62 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1090,7 +1090,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F444 | Low | Verification and Reliability | The image test measured the memory just after it had read the name of every system file, and the kernel kept those names: 66 MB that no person would see | the same test on images `20a3e58` and `f66c120`: 18 100 and 91 400 remembered files, 107 and 172 MB of kernel stores | Verified | Done | P1.47 |
 | F445 | High | Verification and Reliability | Once, the start partition was damaged after a good start: the first 512 bytes of its root folder held a piece of our start file. Thirteen more rounds stayed whole. The cause is not known | trial of the A9 session on image `20a3e58` with edk2-ovmf 202611-1, 2026-12-30; both copies of the partition are kept | Verified | Open | P0.7 |
 | F446 | Medium | Performance and Resources | The window manager took 61 MB in one image instead of 43. In the next one it takes 42.8 MB again, of which 23.5 MB are its own; the rest is its share of the drawing library, which depends on who else uses it. The limit of 50 MB stays | `memory-inside` of images `f66c120` and `fda8aec` | Verified | Partial | P1.47 |
-| F447 | Medium | Product, DX and Observability | Buttons, fields, choices and tabs look and work differently from app to app: corners of 5, 8, 13, 21, 22, 28 and 34 for similar things, three sizes of round buttons, several accent buttons on one page | the style sheets of our apps, read by the A9 session on 2026-12-30 | Read | Open | P1.53 |
+| F447 | Medium | Product, DX and Observability | Buttons, fields, choices and tabs look and work differently from app to app: corners of 5, 8, 13, 21, 22, 28 and 34 for similar things, three sizes of round buttons, several accent buttons on one page | the style sheets of our apps, read by the A9 session on 2026-12-30. One standard since that night (D255, `docs/CONTROLS.md` of beonux-common); our apps, the shell and System Settings follow it, the windows of other projects do not | Read | Partial | P1.53 |
 | F448 | Medium | Product, DX and Observability | Not every part of the interface was an SVG: two logos of other window managers and one symbol of a colour theme were pictures made of points. Pictures sent to the owner were made at 100 % and enlarged, and looked soft for that reason | the files of beonux-shell; repaired in `d3277bc`, whose build stops at a picture made of points. The other repositories have no such check yet | Verified | Partial | P1.49 |
 | F449 | High | Product, DX and Observability | Nothing on the screen showed how to move, hide or close a window. A person had to know that a pointer at rest on the top edge, or a key, shows it | beonux-makiniri before D258; the handle passes its tests on a virtual screen and waits for the next image | Verified | Partial | P1.41 |
 | F450 | Medium | Product, DX and Observability | Windows of the desktop itself, such as Welcome, still had buttons for closing and for their size, against D77 | pictures of image `fda8aec`; repaired in `d3277bc`, with a test. Three of them did not close with Escape either | Verified | Partial | P1.41 |
@@ -1126,7 +1126,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F480 | Low | Product, DX and Observability | A question of Terminal put a second symbol into the dock | beonux-a9 on image 245; a test that failed before. Waits for the next image | Verified | Partial | P1.41 |
 | F481 | Low | Product, DX and Observability | In the overview the empty workspace that follows stands half behind the dock | beonux-a9 on image 245. The workspaces are a strip that goes on to the right; a better end of it is for 0.0.2 | Verified | Open | P1.41 |
 | F482 | Low | Verification and Reliability | A test of Calendar failed on the last day of a month, because the next day is on another page | run 52873665640 on 31 December; the test begins in the middle of the month now. The app was right | Verified | Done | P1.53 |
-| F483 | Medium | Verification and Reliability | Thirteen of our repositories had no check for how complex a function is. There are 553 lines over a limit, 226 of them in beonux-makiniri | measured with rust-code-analysis on 2026-12-31, this repository 55. A list that may only shrink, checked in CI, is next | Verified | Open | P1.25 |
+| F483 | Medium | Verification and Reliability | Thirteen of our repositories had no check for how complex a function is. There are 553 lines over a limit, 226 of them in beonux-makiniri | measured with rust-code-analysis on 2026-12-31, this repository 55. Each has a list that may only shrink, checked in CI, except beonux-typography; the functions on the lists are still too complex | Verified | Partial | P1.25 |
+| F484 | Medium | Product, DX and Observability | In Terminal, Control and + made the lines higher and the letters no wider, so it looked as if nothing happened | the keys of a person, pressed on the image of run 52873920039: 91 columns before and after. A letter is a whole number of pixels wide, 8 at 13 and at 14 points. One press goes on until the width changes, in 5c19439. Waits for the next image | Verified | Partial | P1.41 |
+| F485 | Medium | Verification and Reliability | The tests of beonux-mac stood still for 18 minutes on GitHub's Macs, on both kinds, and said nothing | run 52877279049; the same tests take a minute on the owner's Mac. The script says after six minutes where they wait (94c301f); the cause is not known | Verified | Open | P1.51 |
 
 ## 7. The Plan
 
@@ -2776,7 +2778,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F483, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F485, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
