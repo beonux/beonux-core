@@ -28,6 +28,8 @@ All notable changes to this project will be documented in this file.
 - A guard stands between an AI agent and the tools that others offer it. You see each tool before an agent can use it, and
   Beonux asks you before a call. A tool that changed, or that hides an order in its answer, does not get through. An
   agent that can run commands of its own can go around the guard.
+- Every image has all the drivers it needs to start. The tool that builds it could leave one out by chance, and one image
+  in our tests could not open its encrypted disk. The tool is repaired, and an image with a gap is refused.
 - The window of the installer stays open until you have read its last words, also when you pressed Return too early.
 - What you leave out of the search stays out however you write it: `private`, `/private`, `~/private` or the whole path.
   A list of rules that cannot be read or understood leaves every file out.

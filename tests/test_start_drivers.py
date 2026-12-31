@@ -21,10 +21,11 @@ def packed(name, content=b""):
     return b"".join(part + bytes(-len(part) % 4) for part in (head, content))
 
 
-def start_with(names):
-    """A start file with these drivers in it. Its list names all of them, as the kernel's own does."""
+def start_with(names, needs=""):
+    """A start file with these drivers in it. Its list names all of them, as the kernel's own does, and what the disk
+    needs."""
     folder = "usr/lib/modules/7/"
-    everything = b"".join(f"kernel/drivers/x/{name}.ko.zst:\n".encode() for name in NAMES)
+    everything = b"".join(f"kernel/drivers/x/{name}.ko.zst:{needs if name == 'dm-crypt' else ''}\n".encode() for name in NAMES)
     drivers = [packed(f"{folder}kernel/drivers/x/{name}.ko.zst", b"driver") for name in names]
     return b"MZ" + packed(folder + "modules.dep", everything) + b"".join(drivers)
 
@@ -32,12 +33,12 @@ def start_with(names):
 class TestStartDrivers(unittest.TestCase):
     """A person must be able to type the passphrase."""
 
-    def run_on(self, content):
+    def run_on(self, content, *options):
         """Run the check on a file with this content."""
         with tempfile.NamedTemporaryFile(suffix=".efi") as file:
             file.write(content)
             file.flush()
-            with mock.patch("sys.argv", ["check", file.name]):
+            with mock.patch("sys.argv", ["check", *options, file.name]):
                 runpy.run_path(CHECK, run_name="__main__")
 
     def test_a_whole_start_system_passes(self):
@@ -50,6 +51,26 @@ class TestStartDrivers(unittest.TestCase):
             self.run_on(start_with([name for name in NAMES if name != "hid-apple"] + ["hid-appleir"]))
         self.assertEqual(str(gone.exception).splitlines()[1:], ["keyboards that Apple makes: hid-apple"])
 
+    def test_a_driver_without_what_it_needs_is_named(self):
+        """On 2026-12-31 an image had the driver that opens the disk, and not the two that this one needs."""
+        needs = " kernel/drivers/x/nvme.ko.zst kernel/drivers/tee/tee.ko.zst"
+        for processor in ("x86-64", "arm64"):
+            with self.subTest(processor), self.assertRaises(SystemExit) as gone:
+                self.run_on(start_with(NAMES, needs), "--processor", processor)
+            self.assertEqual(
+                str(gone.exception).splitlines()[1:],
+                ["usr/lib/modules/7/kernel/drivers/tee/tee.ko.zst, which kernel/drivers/x/dm-crypt.ko.zst needs"],
+            )
+        self.run_on(start_with([*NAMES, "tee"], " kernel/drivers/x/tee.ko.zst"))
+        # The list names what is not there as well, and nothing there needs it.
+        self.run_on(start_with([name for name in NAMES if name != "dm-crypt"], needs), "--processor", "arm64")
+
+    def test_a_start_file_without_the_list_does_not_pass(self):
+        """Nothing could be said about it."""
+        with self.assertRaises(SystemExit) as gone:
+            self.run_on(b"MZ" + packed("usr/lib/modules/7/kernel/x.ko.zst"), "--processor", "arm64")
+        self.assertIn("modules.dep", str(gone.exception))
+
     def test_the_image_asks_for_each_of_them(self):
         """mkosi reads each line as an expression and searches the paths of the modules with it."""
         block = re.search(r"(?m)^KernelModulesInitrdInclude=\n((?: +\S+\n)+)", (ROOT / "mkosi.conf").read_text())
@@ -61,8 +82,12 @@ class TestStartDrivers(unittest.TestCase):
                 self.assertRegex(path, wanted)
 
     def test_the_workflow_runs_it(self):
-        """On every image that it builds."""
-        self.assertIn("check-start-drivers.py", (ROOT / ".github/workflows/build-release.yml").read_text())
+        """On every image that it builds, with the mkosi that is repaired."""
+        for name in ("build-release.yml", "build-arm.yml"):
+            text = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+            self.assertIn("check-start-drivers.py", text)
+            self.assertIn("scripts/install-mkosi.sh", text)
+            self.assertNotIn("systemd/mkosi.git", text)
 
 
 if __name__ == "__main__":

@@ -65,13 +65,7 @@ jobs:
             libinput-dev libpoppler-glib-dev libseat-dev libudev-dev libwayland-dev libxkbcommon-dev makepkg meson mtools openssl ovmf pacman-package-manager \
             python3 qemu-system-x86 sbsigntool squashfs-tools systemd-boot \
             systemd-container systemd-repart systemd-ukify tpm2-tools zstd
-          # mkosi lives in its own venv and is called by absolute path:
-          # under sudo, root's python never sees the runner's ~/.local
-          # site-packages, which made `mkosi` fail to import itself.
-          # Pinned to the v27.1 tag's commit.
-          python3 -m venv "$RUNNER_TEMP/mkosi-venv"
-          "$RUNNER_TEMP/mkosi-venv/bin/pip" install \
-            "git+https://github.com/systemd/mkosi.git@ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b"
+          bash scripts/install-mkosi.sh "$RUNNER_TEMP/mkosi-venv"
 
       - name: Install CachyOS signing key
         run: |

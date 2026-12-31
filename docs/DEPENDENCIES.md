@@ -48,4 +48,4 @@ NumPy and Pillow, in [requirements-checks.txt](../.github/requirements-checks.tx
 | `github/codeql-action` | by commit | Looks for weaknesses, and takes the reports of the other scanners |
 | `ossf/scorecard-action` | by commit | Measures how this repository is kept |
 
-[mkosi](https://github.com/systemd/mkosi) puts the image together. It comes from its own repository, by commit. [build-release.yml](../.github/workflows/build-release.yml) lists the packages of Ubuntu that it needs.
+[mkosi](https://github.com/systemd/mkosi) puts the image together. It comes from its own repository, by commit, and [install-mkosi.sh](../scripts/install-mkosi.sh) repairs one fault in it: it could leave out a driver that another one needs. [build-release.yml](../.github/workflows/build-release.yml) lists the packages of Ubuntu that it needs.
