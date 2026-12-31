@@ -4,6 +4,8 @@
 import contextlib
 import importlib.util
 import io
+import runpy
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,6 +52,14 @@ class DependencyCountTests(unittest.TestCase):
     def test_the_committed_list_fits_the_lockfiles(self):
         """Read from this repository."""
         self.assertEqual(count.held(), set(count.BASELINE.read_text(encoding="utf-8").split()))
+
+    def test_the_program_ends_with_what_it_found(self):
+        """As the gate runs it, on this repository."""
+        said = io.StringIO()
+        with mock.patch.object(sys, "argv", ["dependency_count.py"]), contextlib.redirect_stdout(said), self.assertRaises(SystemExit) as end:
+            runpy.run_path(str(ROOT / "scripts/dependency_count.py"), run_name="__main__")
+        self.assertEqual(end.exception.code, 0)
+        self.assertIn("none new", said.getvalue())
 
 
 if __name__ == "__main__":
