@@ -1,1 +1,0 @@
-complete -W 'go version --fast' beonux-ctl

@@ -37,3 +37,7 @@ mkosi.extra/var/lib/pacman/sync/
 packages/beonux-shell/shell/
 packages/beonux-shell/icons/
 /proofs/.lake/
+/build/command/
+/build/test-vm/
+/llvm-cov
+/llvm-profdata
