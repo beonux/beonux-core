@@ -11,7 +11,7 @@
 ## Decision
 
 - The keys for play and pause work, and the song shows in the Mac's control centre. The crates `objc2-media-player`, `objc2`, `objc2-foundation`, `objc2-encode` and `block2` are approved by name for this, for the Mac only. One named file of ours may use unsafe code to call macOS.
-- We build GTK, GStreamer and what they need from source for the app. Homebrew serves only for trials. Each tool for that build needs a yes by name.
+- We build GTK, GStreamer and what they need from source for the app. Homebrew serves only for trials. Each tool for that build needs a yes by name. Meson has it, for building only.
 - The app is for macOS 26 and later, on Apple processors. There is no build for Intel Macs.
 
 ## Consequences
