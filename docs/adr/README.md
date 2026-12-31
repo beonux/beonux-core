@@ -16,7 +16,7 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Each new dependency is approved by name](0010-few-named-dependencies.md) | Accepted | 2026-12-29 |
 | [Macs with M1 and M2 get an image of their own](0011-macs-with-apple-chips.md) | Accepted, not built yet | 2026-12-30 |
 | [The window manager stands on Smithay and stays small](0012-window-manager-on-smithay.md) | Accepted | 2026-12-28 |
-| [Mesa stays the one of Arch for the launch](0013-mesa-without-llvm.md) | Open | 2026-12-27 |
+| [Mesa stays the one of Arch for the launch](0013-mesa-without-llvm.md) | Accepted | 2026-12-27 |
 | [The border of a window says how its work stands](0014-window-border-and-pill.md) | Accepted | 2026-12-28 |
 | [Super is for apps, Super and Alt is for the desktop](0015-keys-corners-and-touch.md) | Accepted | 2026-12-28 |
 | [One guide rules every picture and every size](0016-design-from-one-guide.md) | Accepted | 2026-12-28 |
@@ -24,7 +24,7 @@ One page for each decision that somebody may question later: why it was made, wh
 | [Wallpapers come from photographs that are free](0018-wallpapers-from-free-photographs.md) | Accepted | 2026-12-29 |
 | [System Settings is a program of its own](0019-system-settings-is-a-program.md) | Accepted | 2026-12-29 |
 | [The assistant works on the computer and is off at first](0020-offline-assistant-off-at-first.md) | Accepted | 2026-12-30 |
-| [Search looks at the files when it is asked](0021-search-without-an-index.md) | Open | 2026-12-26 |
+| [Search keeps an index in the home folder of the person](0021-search-without-an-index.md) | Accepted | 2026-12-31 |
 | [Nobody looks at the screen without a yes](0022-nothing-looks-without-a-yes.md) | Accepted | 2026-12-29 |
 | [An agent asks each time, and the person can always stop it](0023-agents-ask-every-time.md) | Accepted | 2026-12-30 |
 | [Beonux makes its own apps for pictures, films and music](0024-own-apps-for-pictures-films-music.md) | Accepted | 2026-12-30 |

@@ -13,6 +13,11 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- A guard stands between an AI agent and the tools that others offer it. You see each tool before an agent can use it, and
+  Beonux asks you before a call. A tool that changed, or that hides an order in its answer, does not get through.
+- `beonux-ctl` has recipes for packages on Debian, Ubuntu, Fedora and Arch Linux, and GitHub tries each of them.
+- A list names every package of others that our programs are built with. It can only get shorter.
+- The manual begins with signing in, and what only testers need stands at its end. The benchmarks show our own desktop.
 - Every text of the desktop has a contrast of 7 to 1 or more, also on a row under the pointer: the accent in light is a little darker, and quiet text in dark a little brighter.
 - Windows move in one even way, whose times are powers of the golden ratio, and a window that comes does so with a small pop. Less motion leaves both out.
 - The bar loads again. A name in the button of The Wiser One stopped it, so the first image with it showed only the wallpaper; a check now loads every file of the desktop before an image is made. A break shows its two buttons.

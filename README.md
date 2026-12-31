@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
 <p align="center">
   <img src="https://cloudcdn.pro/beonux-icons/v1/logos/beonux-icons.svg" alt="Beonux b logo" width="128" />
@@ -82,6 +82,8 @@ Use a Linux build host with Make, Bash, Zsh, Python, NumPy, Pillow, Rust, Clippy
 | `x86-64-v3` | Compatible Intel and AMD PCs, including some Intel Macs | Check the full v3 instruction set, UEFI, Wi-Fi, keyboard and storage support. Apple silicon uses a different architecture. |
 | `znver4` | AMD Zen 4 and Zen 5 | Check the processor model and firmware settings. |
 
+The command-line tools build with **Rust 1.85** or later, the version of Debian Stable, and CI tests them with it. It rises only when Debian Stable does, or for a feature that the code uses, and the changelog says so.
+
 These are the two starting points. The source also contains an x86-64-v4 profile and an optional NVIDIA configuration.
 
 ---
@@ -144,9 +146,9 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | :--- | :--- | :--- |
 | System image | Choose a CPU profile and inspect the protected system files | Build recipe |
 | Live USB | Try the desktop before choosing a disk | Preview |
-| Updates | Check the running version and the next boot | Integration testing |
+| Updates | Install a new version, try it once and go back if it fails | Tested in a virtual machine for each image |
 | First login | Start with familiar shortcuts and keep your own changes | Default files |
-| Desktop | Find an app or switch between Dusk and Porcelain | Recorded before our own window manager |
+| Desktop | Find an app or switch between Dusk and Porcelain | Works; the pictures show an older version |
 | Icons | Recognise the same controls in either palette | Separate artwork licence |
 
 ---
@@ -166,7 +168,9 @@ See [the comparison](docs/COMPARISON.md) for the evidence and limits.
 
 | Scenario | Result | Environment |
 | :--- | ---: | :--- |
-| USB boot to a usable launcher | 60-second target, unverified | Measure the live ISO on named hardware |
+| From the password to the desktop | 2.6 s | Median of five, virtual machine of GitHub, image of 31 December 2026 |
+| From Return in the launcher to the window of a terminal | 0.29 s | The same |
+| USB boot to a usable launcher | Not measured yet (target: 60 seconds) | None yet |
 
 See [how to measure it](docs/BENCHMARKS.md).
 
@@ -180,7 +184,7 @@ An editor, a browser and a terminal can change every day. Your system files have
 
 The CachyOS kernel and CPU-specific repositories give you a build for your processor. Compare the same workload on the same hardware before drawing conclusions about speed.
 
-A/B recovery is a design goal for this preview. The boot entry allows three tries. Before a boot is approved, the health service checks that the login screen has run for ten seconds without a restart and that no units have failed. A working desktop, two suitable slots and successful fallback still need a test on the target image. Keep a separate backup of your files.
+An update goes into a second slot, and the version you use stays. The boot entry of the new version has three tries. The health service approves it only when the login screen has run for ten seconds without a restart and no unit has failed. Otherwise the computer returns to the version before. Each image goes through an update and such a return in a virtual machine; a real computer has not done it yet. The check does not tell whether you can sign in, so keep a separate backup of your files.
 
 ### Give your windows room
 
@@ -204,9 +208,9 @@ When you connect to a compatible server, the SSH client prefers `mlkem768x25519-
 
 ## Configuration
 
-**Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. Review `.aiignore` and your policy before indexing personal documents. In a configured Zsh session, **Shift + Tab** suggests a command. Read it before pressing Enter. Suggestions and answers come from [beonux-ai](https://github.com/beonux/beonux-ai), which is off until you turn it on.
+**Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. It reads no file of yours before you allow it in System Settings, on the page of Beonux AI. To leave files out, write their names or folders into a file named `.aiignore` in your home folder, one on each line. In a configured Zsh session, **Shift + Tab** suggests a command. Read it before pressing Enter. Suggestions and answers come from [beonux-ai](https://github.com/beonux/beonux-ai), which is off until you turn it on.
 
-Start with [mkosi.conf](mkosi.conf) for the package list, [profiles](mkosi.profiles/) for CPU selection and [partition recipes](mkosi.repart/) for storage. Read the [release checks](docs/RELEASE-CHECKS.md) before building. The installer and update definitions still need matching assets and a recovery test.
+Start with [mkosi.conf](mkosi.conf) for the package list, [profiles](mkosi.profiles/) for CPU selection and [partition recipes](mkosi.repart/) for storage. Read the [release checks](docs/RELEASE-CHECKS.md) before building. The installer, an update and the way back are each tried in a virtual machine for every image that CI builds; no release has reached a real computer yet.
 
 ---
 
@@ -246,6 +250,8 @@ Inside the container, `pacman -Q` lists its packages. Type `exit` to return. Rev
 
 ## When not to use beonux-core
 
+Do not use beonux-core to try Beonux for the first time: the USB key does that and changes nothing on your disk. It is also not a base for another distribution, because its image format can still change.
+
 Keep a working system and an independent backup. The preview is unsuitable as your only recovery environment. Do not assume that encryption, a second bootable slot or a signed chain of trust is active on any particular build.
 
 ---
@@ -264,7 +270,7 @@ Use `make bench` to measure the developer tools. For startup, record firmware, C
 
 The optional AI service of [beonux-ai](https://github.com/beonux/beonux-ai) looks for a model at `~/.local/share/beonux/models/default.gguf`. When running, it listens on a socket that only you can open, and on no port.
 
-The default firewall drops unsolicited inbound traffic with explicit exceptions. Verify the live sockets and the trusted source of the verity root hash. The [first-login script](mkosi.extra/usr/libexec/beonux-first-login) may fetch Chrome and Bazaar if Flatpak and Flathub are available. See [the SSH preferences](mkosi.extra/etc/ssh/ssh_config.d/10-beonux-pqc.conf).
+The default firewall drops unsolicited inbound traffic with explicit exceptions. Verify the live sockets and the trusted source of the verity root hash. The [first-login script](mkosi.extra/usr/libexec/beonux-first-login) fetches Chrome from Flathub, and only after you have switched that on. See [the SSH preferences](mkosi.extra/etc/ssh/ssh_config.d/10-beonux-pqc.conf).
 
 Use [private security reporting](https://github.com/beonux/beonux-core/security) for vulnerability reports. Keep sensitive findings out of public issues.
 

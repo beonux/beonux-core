@@ -1,21 +1,25 @@
-# Search looks at the files when it is asked
+# Search keeps an index in the home folder of the person
 
-- Status: Open
-- Date: 2026-12-26
+- Status: Accepted
+- Date: 2026-12-31
 - Plan: D25
 
 ## Context
 
-Search needs either an index, which holds a copy of parts of the files, or time to look at them. The choices are no index, one of our own, and `rusqlite`, which is a new dependency with code in C.
+Search needs either an index, which holds a copy of parts of the files, or time to look at them. The choices were no index, one of our own with the SQLite that Python brings, and `rusqlite`, a new dependency with code in C. The first recommendation was to look on demand. What was built has an index, because the launcher shows results while a person types.
 
 ## Decision
 
-The recommendation is to look on demand, with `fd` and `ripgrep`, which are in the image. An index of our own is added only if the goal for the time of a search is missed. This is still open.
+`beonux-search` keeps an index with SQLite's FTS5, which comes with Python, so it adds no dependency.
+
+- It reads no file before the person allows it.
+- The index is `~/.local/share/beonux/search.db`. It holds names, places and the beginning of texts, and stays on the computer.
+- Keys, password databases, hidden folders and whatever `.aiignore` names are left out.
 
 ## Consequences
 
-- Nothing stores a copy of anybody's files.
-- A search in a very large folder may take longer than with an index.
+- There is a second copy of parts of a person's texts, in their own home folder and on the same encrypted disk.
+- After the permission is switched off, the next search writes the index anew without any file. Until then the old copy is still there.
 
 ## Evidence
 

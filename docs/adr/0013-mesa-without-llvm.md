@@ -1,6 +1,6 @@
 # Mesa stays the one of Arch for the launch
 
-- Status: Open
+- Status: Accepted
 - Date: 2026-12-27
 - Plan: D74
 
@@ -10,14 +10,13 @@ The Mesa of Arch loads LLVM into every program that draws with OpenGL. In the wi
 
 ## Decision
 
-The launch uses the Mesa of Arch. After it, our own build of the same release without LLVM is the recommendation, if a test on real cards confirms it. This is still open.
+The launch uses the Mesa of Arch. A build of our own without LLVM is not part of it. It would be a new decision, after a test on real cards.
 
 ## Consequences
 
-- The goal of 50 MB in total for the window manager is out of reach with the Mesa of Arch.
 - A build of our own would be one more package to keep up, and slow on a computer without a usable graphics card.
-- Nothing of it is built or tested yet.
+- The limits of the window manager, 50 MB in total, hold with the Mesa of Arch: 43.2 MB in the image test of 31 December 2026.
 
 ## Evidence
 
-The plan, D74 and D83.
+The plan, D74 and D83. `budgets.toml`, which the image test `signin` holds.

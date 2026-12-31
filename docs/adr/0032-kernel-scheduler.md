@@ -10,7 +10,7 @@ The kernel can share out the processor with BORE or with EEVDF. There is no evid
 
 ## Decision
 
-Both are measured on the computers that we test, and the better one is taken. This is still open.
+Both are measured on the computers that we test, and the better one is taken. This is still open: no computer has been measured yet. Until then the image has the kernel `linux-cachyos` with the scheduler that its makers chose, and this file stays open on purpose.
 
 ## Consequences
 
