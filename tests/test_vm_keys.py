@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from stand_in_guest import Guest, vm_machine
 from test_vm_cases import RUN, WithGuest, vm_keys, vm_screens
@@ -120,6 +121,14 @@ class TestKeys(WithGuest):
         vm_keys.expect_keys(desk)
         self.assertEqual((list(desk.tabs), desk.shots), ([2], ["terminal-search", "terminal-failed", "terminal-stopped-light", "terminal-stopped-dark"]))
         self.assertIn("rm -f /home/beonux/say /home/beonux/said", desk.asked)
+
+    def test_the_picture_of_a_failed_command_waits_for_its_answer(self):
+        """The answer of the command before was still there, and the picture showed half a line."""
+        desk, told = self.desk(), []
+        type_it = desk.type
+        with mock.patch.object(desk, "type", side_effect=lambda text, *more: (told.append((text, desk.told)), type_it(text, *more))):
+            vm_keys.expect_keys(desk)
+        self.assertIn(("sh /home/beonux/say 3", ""), told)
 
     def test_a_key_that_does_nothing_is_named(self):
         """With what was seen instead."""

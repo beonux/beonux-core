@@ -132,6 +132,7 @@ def expect_copy(machine, _):
 
 def picture_failure(machine, _):
     """A command that ends with 3, for the eye: Terminal says beside it that it failed."""
+    machine.run(f"rm -f {SAID}")
     machine.type(f"sh {SAY} 3")
     until(machine, said, "A command that fails: the terminal does not answer")
     time.sleep(PATIENCE)
