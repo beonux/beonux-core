@@ -2,6 +2,8 @@
 import importlib.util
 import io
 import json
+import os
+import runpy
 import sys
 import tempfile
 import unittest
@@ -89,6 +91,11 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(gate.said_by("echo", "yes"), "yes\n")
         with self.assertRaisesRegex(SystemExit, "cargo install"):
             gate.said_by("no-such-tool-of-ours")
+
+    def test_the_command_itself_ends_with_a_reason(self):
+        """Run as a program, on a computer with none of the tools."""
+        with mock.patch.dict(os.environ, {"PATH": ""}), self.assertRaisesRegex(SystemExit, "git not found"):
+            runpy.run_path(str(PLACE), run_name="__main__")
 
 
 if __name__ == "__main__":
