@@ -55,7 +55,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 461: 272 Done, 122 Partial, 60 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 472: 272 Done, 133 Partial, 60 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -400,6 +400,12 @@ The critical findings of plan version 2 (default root password, default user, au
 | D257 | The guide for the Secure Boot key is approved: "Add the Beonux key once" | 2026-12-30 | P0.7 ([docs/adr/0008](adr/0008-two-signatures-on-updates.md)) |
 | D258 | Each window has a handle in the middle of its top edge. A click, a tap or the key opens the pill, which has six dots to move the window by and plain words: Width, Keep in view, Hide, Close. This changes D141 for the pill, not for the bar. The owner: "there are still a too big assumptions that any users will know how to control Windows", and by form "Yes, build it" | 2026-12-30 | P1.41 ([docs/adr/0052](adr/0052-a-handle-on-every-window.md)) |
 | D259 | Every symbol and every control of the interface is an SVG, drawn at the size and scale of the screen. The owner: "all UI elements MUST be svg only". Photos and wallpapers are pictures. The start screen before the desktop reads only PNG | 2026-12-30 | P1.49 ([docs/adr/0053](adr/0053-the-interface-is-svg.md)) |
+| D260 | The dotfiles of D205 are in 0.0.1, from the owner's release 0.2.582, and 0.0.1 waits for it. The owner by form: "Yes, 0.0.1 waits for them" | 2026-12-30 | P1.49 ([docs/adr/0045](adr/0045-everyday-tools-and-one-click.md)) |
+| D261 | The library of our look goes to crates.io with the mark in it and a note that the mark is not free to use. System Settings does not go there: it works only on Beonux | 2026-12-30 | P1.49 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D262 | GitHub looks for secrets, and stops a push that holds one, in the four newest repositories too: Terminal, Calculator, Calendar and Clock | 2026-12-30 | P1.53 ([docs/adr/0035](adr/0035-one-repository-for-each-part.md)) |
+| D263 | Calendar says in new words that a change could not be saved, and that the old file is kept | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
+| D264 | Every text of Beonux has 7 to 1, light and dark, measured against the ground it stands on. Terminal has a solid ground for it. The owner: "You MUST ensure 100% AAA. and color ratio compliance everywhere!" | 2026-12-31 | P1.49 ([docs/adr/0054](adr/0054-every-text-reaches-aaa.md)) |
+| D265 | Video Player and Audio Player take the shared controls of D255 for 0.0.1, as shown to the owner | 2026-12-30 | P1.53 ([docs/adr/0046](adr/0046-our-apps-look-like-one.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1083,6 +1089,17 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F459 | Medium | Verification and Reliability | Calculator went on with 1−(5 as (1−(5)×3 and said −14 in place of −12 | three lines of a test that failed before | Verified | Partial | P1.53 |
 | F460 | Medium | Security and Supply Chain | One write of the settings helper that was cut off, as by a power cut, stopped every later write of that file: no security key could be added or removed, and the key of a removed person stayed | a test that failed before; a real write as root was not tried | Verified | Partial | P1.54 |
 | F461 | Low | Product, DX and Observability | On a text console zsh asked a new person questions, and its prompt was the text of a command. curl could not save on a USB stick | seen in a machine by beonux-a9; tests of both files | Verified | Partial | P1.49 |
+| F462 | Medium | Product, DX and Observability | The ring that stands for a wait in the weather never stopped when the service did not answer, and nothing said why | run 52860336445: the service answered 429. A test in beonux-shell that failed before. Waits for the next image | Verified | Partial | P1.49 |
+| F463 | High | Verification and Reliability | No image had the dotfiles that D205 gives to everybody: no package brought them | the files of image `1f6d426`; the package and the first test of three shells came on 2026-12-31. Waits for the next image | Verified | Partial | P1.49 |
+| F464 | High | Verification and Reliability | With the dotfiles no image was built: the plain chroot of a build script has no `/dev/null`, which chezmoi opens | run 52866351941; the same words in a small image on Linux, and gone with `mkosi-chroot`. Waits for the next image | Verified | Partial | P1.49 |
+| F465 | Medium | Product, DX and Observability | `dot ai` showed a list in place of its screen: the program of the screen was in no package | read in the recipe; it is built from the same commit now, and the image test talks with it. Waits for the next image | Verified | Partial | P1.49 |
+| F466 | Medium | Product, DX and Observability | The letters of Terminal fell below 7 to 1 over a picture, because its ground was 88 % solid | calculated over the six wallpapers: 5.57 dark, 5.81 light. The ground is solid now (D264). Waits for the next image | Verified | Partial | P1.49 |
+| F467 | Medium | Product, DX and Observability | About fifteen texts and marks of the desktop and the sign-in screen were below 7 to 1 or 3 to 1, down to 3.1 for a hint and 1.9 for the mark of a workspace | measured by beonux-github-io on 2026-12-31; five tests that failed before. Waits for the next image | Verified | Partial | P1.49 |
+| F468 | Medium | Product, DX and Observability | The dock had no small picture of some windows: the window manager refused memory whose rows are longer than the picture | beonux-a9 on image 245; two screen tests of beonux-makiniri that fail on the old program. Waits for the next image | Verified | Partial | P1.41 |
+| F469 | Medium | Product, DX and Observability | On the sign-in screen the button of the security key took the keyboard: after the key was pulled out a typed password was lost, or half of it was sent | beonux-a9 on image 245 with a real screen; a test of the patch. Waits for the next image | Verified | Partial | P1.54 |
+| F470 | Low | Product, DX and Observability | A double click on the handle of a window chose the first word of its pill | a screen test of beonux-makiniri that failed before, three runs of three pass now. Waits for the next image | Verified | Partial | P1.41 |
+| F471 | Medium | Verification and Reliability | No test pressed the keys that the handbook names for windows and for Terminal | the image test presses them now; written by beonux-github-io, not yet run on an image. Waits for the next image | Verified | Partial | P1.41 |
+| F472 | Low | Product, DX and Observability | In a new account `wget` stopped because a file it was told to read is not there, and `cat` had colours for dark grounds only | tried in three shells; repaired in the dotfiles, commit `c1b3abb`. Waits for the next image | Verified | Partial | P1.49 |
 
 ## 7. The Plan
 
@@ -2729,7 +2746,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F461, P0.24, P1.35 to P1.54 and D58 to D259; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F472, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
