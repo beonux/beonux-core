@@ -48,7 +48,7 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2026-12-31
 
-At 19:25 this repository has 8 in every category, as beonux-decisions has; the six repositories without programs are being repaired (section 5). beonux-a9 tested image 0.0.1-dev.273 and found no new fault of high or medium weight; F419, F455, F489, F542 and F545 are closed. The guard was attacked four times by the session beonux-qr: no call passes without a yes, and a Python server that uv or pipx installed starts now without a folder being opened by hand. Six repositories wait on main for a check whose name has changed, so no pull request could be merged there; a script for the owner corrects it.
+At 19:25 this repository has 8 in every category, as beonux-decisions has; the six repositories without programs are being repaired (section 5). beonux-a9 tested image 0.0.1-dev.273 and found no new fault of high or medium weight; F419, F455, F489, F542 and F545 are closed. The guard was attacked five times by the session beonux-qr: no call passes without a yes, what the last attack found is closed, and a Python server that uv or pipx installed starts now without a folder being opened by hand. Six repositories wait on main for a check whose name has changed, so no pull request could be merged there; a script for the owner corrects it.
 
 At 17:25 the last night before the new year has begun. The guard between agents and their tools is built and has been a part of the image since `01032f7`; five attacks on it came to nothing in a virtual machine, and the image test repeats them (D301). Image `96bdd56` passed every test, and beonux-a9 found no fault of high or medium weight in it so far. Audio Player opens and plays on GitHub's Mac; nobody has heard it there. The findings of section 6 were compared with that image: 23 are closed and one is dropped. A new version, an update and the start from a USB key have not been tried on a real computer.
 
@@ -685,7 +685,7 @@ The same eight categories, scored on 2026-12-31, except where the last column sa
 | `beonux-terminal` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 | `beonux-video` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
 
-What is still below 8: Documentation of typography, common, passkey, AI and settings, which had no page in the handbook when they were scored (they have one since, and are scored again); and the wallpapers, the inventory, `.github`, the press kit, the handbook and the website, scored for the first time by a session that did not build them. Those six are being repaired tonight. Their 5 for Releases stands because nothing of theirs has been tagged; what only a tag can prove will be named.
+What is still below 8: Documentation of typography and common, which have a page in the handbook since and are scored again, and of passkey, AI and settings, whose pages are being taken in; and the wallpapers, the inventory, `.github`, the press kit, the handbook and the website, scored for the first time by a session that did not build them. Those six are being repaired tonight. Their 5 for Releases stands because nothing of theirs has been tagged; what only a tag can prove will be named.
 
 ### What Each Score Needs for 9
 
