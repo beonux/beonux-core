@@ -1,22 +1,29 @@
 # Maintainer: Sebastien Rousseau <sebastien@beonux.org>
 # The short commands, colours and keys that every new account finds in its terminal (D205). While the image is built,
 # scripts/write-new-account.sh writes them to /etc/skel: nothing runs or is fetched for them on a person's computer.
+# The screen of "dot ai" is a program, and is built here for the same reason. Its one crate is ours (D33).
 pkgname=beonux-dotfiles
 pkgver=0.0.1
 pkgrel=1
 pkgdesc="What the shells know in a new account: short commands, colours and keys"
-arch=('any')
+arch=('x86_64' 'aarch64')
 url="https://github.com/sebastienrousseau/dotfiles"
 license=('MIT OR Apache-2.0')
-depends=('bash' 'chezmoi')
-makedepends=('git')
-options=('!strip')
+depends=('bash' 'chezmoi' 'gcc-libs')
+makedepends=('cargo' 'git')
+options=('!debug' '!lto')
 _dotfiles=a7537f289a42f0370db76e826a0c0668a95705e6
 source=("dotfiles::git+https://github.com/sebastienrousseau/dotfiles.git#commit=${_dotfiles}")
 sha256sums=('SKIP')
 
 prepare() {
     test "$(git -C "$srcdir/dotfiles" rev-parse HEAD)" = "$_dotfiles"
+}
+
+build() {
+    # What --version says is the release that this commit became.
+    cd "$srcdir/dotfiles/defaults/dot_local/share/dot-ai-tui"
+    DOT_VERSION=0.2.582 cargo build --release --locked
 }
 
 package() {
@@ -28,4 +35,7 @@ package() {
         cp -r --no-preserve=ownership "$srcdir/dotfiles/$part" "$home/$part"
     done
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir"/dotfiles/LICENSE-{MIT,APACHE}
+    local screen=dotfiles/defaults/dot_local/share/dot-ai-tui
+    install -Dm755 -t "$pkgdir/usr/bin" "$srcdir/$screen/target/release/dot-ai-tui"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/$screen" "$pkgdir/usr/share/licenses/$pkgname"
 }

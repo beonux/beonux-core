@@ -21,6 +21,7 @@ def expect_shells(machine):
         if said:
             raise Failure(f"{shell} says to a new person: {said}")
     machine.run(f"{ASK} dot --version")
+    machine.run(f"{ASK} dot-ai-tui --version")
     (machine.results / "shells").write_text("".join(times), encoding="utf-8")
     print("".join(times), end="")
 

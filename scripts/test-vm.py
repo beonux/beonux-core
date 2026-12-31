@@ -24,6 +24,7 @@ from vm_desktop import close_welcome, expect_closed_files, expect_hidden_system,
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
+from vm_keys import expect_keys
 from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
 from vm_memory import report as report_memory
@@ -267,6 +268,7 @@ def case_screens(machine, _release):
     machine.screens = 2
     first_desktop(machine)
     expect_screens(machine)
+    expect_keys(machine)
     expect_no_crash(machine)
 
 

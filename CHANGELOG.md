@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- At sign-in, a person who pulls the security key out types the password at once, without a click into the field. The
+  buttons in the field stand in the same order as on the lock screen.
+- Terminal is not see-through any more: over a bright or a dark picture its letters fell below 7 to 1.
+- `cat` takes the colours of Terminal, light and dark, and `wget` works in a new account.
+- `dot ai` has its screen: the package builds it, and nothing is built on the computer of a person.
+- The image test presses the keys that the handbook names for windows and for Terminal.
 - The build stops when a file of a new account names a folder of the build: a shell would run what somebody puts there.
 - A new account has short commands, colours and keys in zsh, bash and fish, from the owner's dotfiles. Nothing personal is in them, and the build stops if it is.
 - Beonux installs on a disk that is sold as 32 GB. The computer stays awake while it is written, also with its lid closed, and a disk that the system still holds is not erased.

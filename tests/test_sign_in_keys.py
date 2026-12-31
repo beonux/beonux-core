@@ -47,6 +47,14 @@ class SignInKeyTests(unittest.TestCase):
         self.assertIn(f'readonly property string path: "{wish}"', patch)
         self.assertIn('command = written ? ["touch", path] : ["rm", "-f", path];', patch)
 
+    def test_a_password_can_be_typed_once_the_key_is_pulled_out(self):
+        """The button of the key never takes the focus from the field, and half a password is not sent by itself."""
+        patch = (ROOT / "packages/dux-greeter/security-key.patch").read_text(encoding="utf-8")
+        button = patch.partition("id: externalAuthButton")[2].partition("onClicked")[0]
+        self.assertIn("+                    focusPolicy: Qt.NoFocus\n", button)
+        self.assertIn("!(root.host?.externalAuthInProgress ?? false)\n", button)
+        self.assertIn("-                    GreeterState.passwordSubmitRequested = true;\n", patch)
+
     def test_a_new_computer_knows_no_key(self):
         """The file is there, so that the lock screen sees the first key, and it holds nobody."""
         lines = (ROOT / "mkosi.extra/etc/beonux/security-keys").read_text(encoding="utf-8").splitlines()

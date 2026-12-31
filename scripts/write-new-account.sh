@@ -20,6 +20,17 @@ tar --extract --no-same-owner --file "$root$work/account.tar" --directory "$root
 for file in .bashrc .config/zsh/.zshrc .config/fish/config.fish; do
     test -s "$root/etc/skel/$file" || { echo "A new account would have no $file" >&2; exit 1; }
 done
+# The dotfiles are frozen, and two of their lines do not fit here. "cat" writes light grey letters on the light look
+# of Terminal, so it takes the colours of Terminal itself. And wget stops when the file that WGETRC names is missing.
+change() {
+    local file="$root/etc/skel/$1"
+    grep -q "$2" "$file" || { echo "$1 has no line $2 any more: look again at write-new-account.sh" >&2; exit 1; }
+    sed "s|$2|$3|" "$file" >"$file.new"
+    cat "$file.new" >"$file"
+    rm "$file.new"
+}
+change .config/bat/config '^--theme=.*' '--theme="ansi"'
+change .zshenv '^export WGETRC=.*' ''
 # Nothing of a person: no name of theirs in git, no key, no address and no folder of theirs.
 for file in .gitconfig .ssh .netrc .npmrc .claude .codex; do
     test ! -e "$root/etc/skel/$file" || { echo "A new account would get $file" >&2; exit 1; }

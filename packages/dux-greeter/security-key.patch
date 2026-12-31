@@ -1,6 +1,55 @@
+--- a/quickshell/Modules/Greetd/GreeterAuthWidget.qml
++++ b/quickshell/Modules/Greetd/GreeterAuthWidget.qml
+@@ -658,7 +658,7 @@
+ 
+                     anchors.left: lockIconContainer.right
+                     anchors.leftMargin: root.minimal || root.dots ? 0 : Theme.spacingM
+-                    anchors.right: (GreeterState.showPasswordInput && revealButton.visible ? revealButton.left : (externalAuthButton.visible ? externalAuthButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (enterButton.visible ? enterButton.left : parent.right))))
++                    anchors.right: (GreeterState.showPasswordInput && revealButton.visible ? revealButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (externalAuthButton.visible ? externalAuthButton.left : (enterButton.visible ? enterButton.left : parent.right))))
+                     anchors.rightMargin: Theme.spacingXXS
+                     anchors.verticalCenter: parent.verticalCenter
+                     visible: !root.dots
+@@ -722,7 +722,7 @@
+                     focusPolicy: Qt.NoFocus
+                     Accessible.name: passwordBox.showPassword ? I18n.tr("Hide password") : I18n.tr("Show password")
+ 
+-                    anchors.right: externalAuthButton.visible ? externalAuthButton.left : (virtualKeyboardButton.visible ? virtualKeyboardButton.left : (enterButton.visible ? enterButton.left : parent.right))
++                    anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (externalAuthButton.visible ? externalAuthButton.left : (enterButton.visible ? enterButton.left : parent.right))
+                     anchors.rightMargin: 0
+                     anchors.verticalCenter: parent.verticalCenter
+                     iconName: passwordBox.showPassword ? "visibility_off" : "visibility"
+@@ -735,15 +735,17 @@
+                 LockActionButton {
+                     id: externalAuthButton
+ 
++                    // A press leaves the keyboard in the field: when the key is pulled out, the password is typed there.
++                    focusPolicy: Qt.NoFocus
+                     activeFocusOnTab: false
+                     tooltipText: root.host?.greeterPamHasFprint ? I18n.tr("Fingerprint") : (root.host?.greeterPamHasFaceAuth ? I18n.tr("Face recognition") : I18n.tr("Security key"))
+ 
+-                    anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (enterButton.visible ? enterButton.left : parent.right)
++                    anchors.right: enterButton.visible ? enterButton.left : parent.right
+                     anchors.rightMargin: 0
+                     anchors.verticalCenter: parent.verticalCenter
+                     iconName: root.host?.greeterPamHasFprint ? "fingerprint" : (root.host?.greeterPamHasFaceAuth ? "face" : "key")
+                     buttonSize: Theme.buttonHeightXS
+-                    visible: GreeterState.showPasswordInput && (root.host?.greeterExternalAuthAvailable ?? false) && GreeterState.passwordBuffer.length === 0 && !root.authenticating && !GreeterState.unlocking
++                    visible: GreeterState.showPasswordInput && (root.host?.greeterExternalAuthAvailable ?? false) && GreeterState.passwordBuffer.length === 0 && !root.authenticating && !GreeterState.unlocking && !(root.host?.externalAuthInProgress ?? false)
+                     enabled: visible
+                     onClicked: root.host.startAuthSession(false)
+                 }
+@@ -759,7 +761,7 @@
+                         inputField.forceActiveFocus();
+                     }
+ 
+-                    anchors.right: enterButton.visible ? enterButton.left : parent.right
++                    anchors.right: externalAuthButton.visible ? externalAuthButton.left : (enterButton.visible ? enterButton.left : parent.right)
+                     anchors.rightMargin: enterButton.visible ? 0 : Theme.spacingS
+                     anchors.verticalCenter: parent.verticalCenter
+                     iconName: "keyboard"
 --- a/quickshell/Modules/Greetd/GreeterContent.qml
 +++ b/quickshell/Modules/Greetd/GreeterContent.qml
-@@ -118,10 +118,12 @@ Item {
+@@ -118,10 +118,12 @@
      readonly property bool greeterPamStackHasFprint: greeterPamStackHasModule("pam_fprintd")
      // Falls back to PAM-only detection until the fprintd D-Bus probe completes.
      readonly property bool greeterPamHasFprint: greeterPamStackHasFprint && (!fprintdProbeComplete || fprintdHasDevice)
@@ -15,7 +64,7 @@
      readonly property bool greeterPamHasExternalAuth: greeterPamHasFprint || greeterPamHasU2f || greeterPamHasFaceAuth
      readonly property bool externalAuthInProgress: GreeterState.awaitingExternalAuth || (Greetd.state !== GreetdState.Inactive && GreeterState.passwordSubmitRequested && greeterPamHasExternalAuth && !GreeterState.pendingPasswordResponse)
      readonly property string externalAuthStatusMessage: {
-@@ -133,7 +135,7 @@ Item {
+@@ -133,7 +135,7 @@
              return I18n.tr("Awaiting fingerprint authentication");
          if (greeterPamHasFaceAuth)
              return I18n.tr("Awaiting face authentication");
@@ -24,27 +73,27 @@
      }
      readonly property string authDisplayMessage: GreeterState.authFeedbackMessage || externalAuthStatusMessage
      // Nobody who only stands in front of the computer may choose that it opens without a password.
-@@ -506,6 +508,12 @@ Item {
+@@ -504,6 +506,12 @@
+             root.loginPamText = "";
+             root.refreshPasswordAttemptPolicyHint();
          }
-     }
- 
++    }
++
 +    FileView {
 +        path: "/etc/beonux/security-keys"
 +        printErrors: false
 +        onLoaded: root.securityKeysText = text()
-+    }
-+
+     }
+ 
      FileView {
-         id: faillockConfigWatcher
-         path: "/etc/security/faillock.conf"
-@@ -669,7 +677,36 @@ Item {
+@@ -669,9 +677,38 @@
          GreeterState.pendingPasswordResponse = false;
          GreeterState.passwordSubmitRequested = submitPassword;
          GreeterState.awaitingExternalAuth = !submitPassword && !hasPasswordBuffer && root.greeterExternalAuthAvailable;
 -        Greetd.createSession(GreeterState.username);
 +        keyWish.begin(GreeterState.awaitingExternalAuth && root.greeterPamHasU2f);
-+    }
-+
+     }
+ 
 +    // The rules in /etc/pam.d/greetd ask for a key only while this file is there. While they wait for a key,
 +    // greetd hears nothing, not even a password. So a key is asked for only when a person presses its button.
 +    Process {
@@ -72,10 +121,12 @@
 +            else if (GreeterState.username !== "" && Greetd.state === GreetdState.Inactive)
 +                Greetd.createSession(GreeterState.username);
 +        }
-     }
- 
++    }
++
      // PAM still holds the old password after a change, and would lock the store for saved passwords with it.
-@@ -701,7 +738,7 @@ Item {
+     // Starting again gives it the new one.
+     function signInAgain(password) {
+@@ -701,7 +738,7 @@
      function maybeAutoStartExternalAuth() {
          if (!GreeterState.showPasswordInput || !GreeterState.username)
              return;
@@ -84,6 +135,17 @@
              return;
          if (GreeterState.unlocking || Greetd.state !== GreetdState.Inactive)
              return;
+@@ -1170,9 +1207,7 @@
+             if (responseRequired) {
+                 GreeterState.awaitingExternalAuth = false;
+                 GreeterState.pendingPasswordResponse = true;
+-                const hasPasswordBuffer = GreeterState.passwordBuffer && GreeterState.passwordBuffer.length > 0;
+-                if (!GreeterState.passwordSubmitRequested && hasPasswordBuffer && !GreeterState.changingPassword)
+-                    GreeterState.passwordSubmitRequested = true;
++                // Half a password, typed while the key was pulled out, is sent only with Enter.
+                 if (GreeterState.passwordSubmitRequested && !root.submitBufferedPassword())
+                     GreeterState.passwordSubmitRequested = false;
+                 return;
 --- a/quickshell/translations/poexports/fr.json
 +++ b/quickshell/translations/poexports/fr.json
 @@ -83,8 +83,8 @@
