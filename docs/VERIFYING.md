@@ -24,10 +24,10 @@ Beonux itself asks for both before it installs an update. If one is missing or w
 
 ## Who built it
 
-GitHub records which commit and which run made each file:
+GitHub records which commit and which run made each file. Put the name of a file for `FILE`, such as one that ends in `.raw.zst` and has `.usr.` in its name:
 
 ```sh
-gh attestation verify SHA256SUMS --repo beonux/beonux-core
+gh attestation verify FILE --repo beonux/beonux-core
 ```
 
 This holds for every file except the image, the start file and the list. The owner signs those three after the build. [RELEASE-CHECKS.md](RELEASE-CHECKS.md) has each step from the tag to the release.

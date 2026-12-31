@@ -22,7 +22,13 @@ case "$1 $2" in
     done ;;
 "attestation verify") [[ ! -e "$TRIAL/forged" ]] || { echo "no attestation" >&2; exit 1; } ;;
 "release view") jq -r "${@: -1}" "$TRIAL/view.json" ;;
-"release upload") shift 5; for file in "$@"; do [[ $file == --clobber ]] || cp "$file" "$TRIAL/draft/"; done ;;
+"release upload")
+    shift 5
+    for file in "$@"; do
+        [[ $file == --clobber ]] || cp "$file" "$TRIAL/draft/"
+        [[ $file == --clobber || ! -e "$TRIAL/breaks-off" ]] || exit 1
+    done ;;
+"release edit") cp "${@: -1}" "$TRIAL/notes" ;;
 *) exit 9 ;;
 esac
 """
@@ -32,13 +38,22 @@ IFS= read -r given
 if [[ $1 == show ]]; then cat "$TRIAL/password"; else cp "$TRIAL/keys/${@: -2:1}" "${@: -1}"; fi
 """
 # What sign_image.py does is tried in its own test. Here it says which key it was given.
-SIGN_IMAGE = """import subprocess, sys
+SIGN_IMAGE = """import hashlib, pathlib, subprocess, sys
 folder, key, cert = sys.argv[1:]
 public = subprocess.run(["openssl", "pkey", "-in", key, "-pubout"], check=True, capture_output=True, text=True).stdout
 for name, text in (("image.raw.zst", "signed image"), ("image.efi", "signed start file"), ("beonux.cer", public)):
     open(f"{folder}/{name}", "w").write(text)
-open(f"{folder}/SHA256SUMS", "w").write("the new list\\n")
+old = [line.split()[1] for line in open(f"{folder}/SHA256SUMS")]
+files = {name: pathlib.Path(folder, name) for name in sorted({*old, "beonux.cer"})}
+sums = {name: hashlib.sha256(path.read_bytes() if path.exists() else b"image").hexdigest() for name, path in files.items()}
+open(f"{folder}/SHA256SUMS", "w").write("".join(f"{digest}  {name}\\n" for name, digest in sums.items()))
 """
+# The notes are tried with their own program. Here they are the sums that it was given.
+NOTES = """import pathlib, sys
+print(sys.argv[2], pathlib.Path(sys.argv[3], "SHA256SUMS").read_text())
+"""
+# Nothing of the person who runs the test, such as how they sign their commits.
+QUIET = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 
 
 @unittest.skipUnless("ML-DSA-87" in KNOWN and shutil.which("jq"), "this OpenSSL is older than 3.5, or jq is missing")
@@ -56,6 +71,8 @@ class SignReleaseTests(unittest.TestCase):
         subprocess.run(["bash", ROOT / "scripts/make-update-key.sh", cls.made / "keys"], stdin=subprocess.DEVNULL, check=True,
                        capture_output=True, env={**os.environ, "BEONUX_UPDATE_PASSWORD_FILE": str(cls.made / "password")})
         cls.make_start_key(cls.made / "keys")
+        for name in ("owner", "stranger"):
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", cls.made / f"ssh-{name}"], check=True)
 
     @classmethod
     def make_start_key(cls, folder):
@@ -77,6 +94,8 @@ class SignReleaseTests(unittest.TestCase):
         for name in ("sign-release.sh", "sign-list.sh"):
             shutil.copy(ROOT / "scripts" / name, self.trial / "root/scripts")
         (self.trial / "root/scripts/sign_image.py").write_text(SIGN_IMAGE, encoding="utf-8")
+        (self.trial / "root/scripts/release.py").write_text(NOTES, encoding="utf-8")
+        self.make_history()
         (self.trial / "bin").mkdir()
         for name, text in (("gh", GH), ("keepassxc-cli", KEEPASS), *((name, "") for name in ("mcopy", "sbsign", "sfdisk", "zstd"))):
             (self.trial / "bin" / name).write_text(text, encoding="utf-8")
@@ -88,16 +107,42 @@ class SignReleaseTests(unittest.TestCase):
         (self.trial / "draft/SHA256SUMS").write_text("".join(f"{self.digest}  {name}\n" for name in self.names), encoding="utf-8")
         self.view()
 
+    def git(self, *words, place="root", key="owner"):
+        """Run git in the checkout, or in the folder that stands for GitHub."""
+        own = ["-c", "user.name=T", "-c", "user.email=t@example.org", "-c", "gpg.format=ssh", "-c", f"user.signingKey={self.trial}/ssh-{key}"]
+        return subprocess.run(["git", "-C", self.trial / place, *own, *words], check=True, capture_output=True, text=True,
+                              env={**os.environ, **QUIET}).stdout.strip()
+
+    def make_history(self):
+        """A checkout at the signed tag, and the same on GitHub."""
+        (self.trial / "root/.github").mkdir()
+        public = (self.trial / "ssh-owner.pub").read_text(encoding="utf-8")
+        (self.trial / "root/.github/allowed_signers").write_text(f"t@example.org {public}", encoding="utf-8")
+        self.git("init", "--quiet", "--initial-branch=main")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "--message=all")
+        (self.trial / "github").mkdir()
+        self.git("init", "--quiet", "--bare", place="github")
+        self.git("config", f"url.{self.trial}/github.insteadOf", "https://github.com/beonux/beonux-core.git")
+        self.git("push", "--quiet", str(self.trial / "github"), "main")
+        self.tag("beonux-core v0.0.1")
+
+    def tag(self, says, key="owner"):
+        """Put the tag on this commit, here and on GitHub."""
+        self.git("tag", "--force", "--sign", f"--message={says}", "v0.0.1", key=key)
+        self.git("push", "--quiet", "--force", str(self.trial / "github"), "v0.0.1")
+
     def view(self, draft=True, digest=None):
-        """What GitHub says of the release."""
-        assets = [{"name": name, "digest": f"sha256:{digest or self.digest}"} for name in self.names]
+        """What GitHub says of the release: the digests of the files that are there, or the one given."""
+        there = {name: hashlib.sha256((self.trial / "draft" / name).read_bytes()).hexdigest() for name in self.names}
+        assets = [{"name": name, "digest": f"sha256:{digest or there[name]}"} for name in self.names]
         assets.append({"name": "SHA256SUMS", "digest": "sha256:0"})
         (self.trial / "view.json").write_text(json.dumps({"isDraft": draft, "assets": assets}), encoding="utf-8")
 
     def sign(self, password="opens"):
         """Run it as the owner does. Its folders in /tmp from before and after must be the same."""
         env = {**os.environ, "TRIAL": str(self.trial), "PATH": f"{self.trial}/bin:{os.environ['PATH']}"}
-        env["BEONUX_WORK"] = str(self.trial)
+        env.update(QUIET, BEONUX_WORK=str(self.trial))
         before = set(Path("/tmp").glob("beonux-sign.*"))
         done = subprocess.run(["bash", self.trial / "root/scripts/sign-release.sh", "v0.0.1", self.trial / "my.kdbx"], env=env,
                               input=f"{password}\n", capture_output=True, text=True, check=False)
@@ -116,8 +161,73 @@ class SignReleaseTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.signatures(), ["SHA256SUMS.asc", "SHA256SUMS.gpg", "SHA256SUMS.mldsa"])
         asked = (self.trial / "asked").read_text(encoding="utf-8")
-        self.assertIn("--signer-workflow beonux/beonux-core/.github/workflows/release.yml --source-ref refs/tags/v0.0.1", asked)
-        self.assertNotIn("release edit", asked)
+        self.assertIn("--signer-workflow beonux/beonux-core/.github/workflows/release.yml --source-ref refs/tags/v0.0.1 "
+                      f"--source-digest {self.git('rev-parse', 'HEAD')} --deny-self-hosted-runners", asked)
+        self.assertNotIn("--draft=false", asked)
+        self.assertEqual(list(self.trial.glob("beonux-signed-*")), [], "the signed files were left behind")
+
+    def test_the_notes_name_the_sums_of_the_signed_files(self):
+        """The draft was written before the image, its start file and the list changed."""
+        self.assertEqual(self.sign().returncode, 0)
+        signed = (self.trial / "draft/SHA256SUMS").read_text(encoding="utf-8")
+        self.assertEqual((self.trial / "notes").read_text(encoding="utf-8"), f"v0.0.1 {signed}\n")
+
+    def test_an_upload_that_broke_off_goes_on_without_the_keys(self):
+        """Half of the draft is new then, so it no longer fits the list that GitHub made."""
+        (self.trial / "breaks-off").touch()
+        self.assertIn("run this again", self.sign().stderr)
+        self.view()
+        (self.trial / "breaks-off").unlink()
+        done = self.sign("no password is asked")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.signatures(), ["SHA256SUMS.asc", "SHA256SUMS.gpg", "SHA256SUMS.mldsa"])
+        subprocess.run(["sha256sum", "--check", "--quiet", "SHA256SUMS"], cwd=self.trial / "draft", check=True)
+        self.assertEqual(list(self.trial.glob("beonux-signed-*")), [])
+
+    def test_signed_files_that_changed_before_the_second_run_stay_here(self):
+        """Neither they nor the other files of the draft may be others by then."""
+        (self.trial / "breaks-off").touch()
+        self.sign()
+        (self.trial / "breaks-off").unlink()
+        self.view(digest="0" * 64)
+        self.assertIn("The draft has other files", self.sign().stderr)
+        self.view()
+        (self.trial / "beonux-signed-v0.0.1/image.efi").write_text("another", encoding="utf-8")
+        self.assertIn("not the ones that were signed", self.sign().stderr)
+
+    def refused(self, why):
+        """Nothing is signed, and nobody was asked for a password."""
+        done = self.sign()
+        self.assertIn(why, done.stderr)
+        self.assertNotIn("Password of the database", done.stdout + done.stderr)
+        self.assertEqual(self.signatures(), [])
+
+    def test_a_tag_that_the_owner_did_not_sign_is_refused(self):
+        """Its release.yml can be of anybody who can push, and GitHub attests that one as well."""
+        self.tag("beonux-core v0.0.1", key="stranger")
+        self.refused("The owner did not sign v0.0.1")
+
+    def test_a_signed_tag_of_another_name_is_refused(self):
+        """The signature of the owner on something else is no yes to this release."""
+        self.tag("beonux-shell v0.0.1")
+        self.refused("The signed tag says")
+
+    def test_a_tag_that_differs_from_the_one_here_is_refused(self):
+        """Somebody moved it on GitHub."""
+        self.tag("beonux-core v0.0.1", key="stranger")
+        self.git("tag", "--force", "--sign", "--message=beonux-core v0.0.1", "v0.0.1")
+        self.refused("not the one in this checkout")
+
+    def test_a_tag_beside_main_is_refused(self):
+        """Nobody looked at that commit."""
+        self.git("commit", "--quiet", "--allow-empty", "--message=aside")
+        self.tag("beonux-core v0.0.1")
+        self.refused("is not on main")
+
+    def test_a_checkout_with_a_change_is_refused(self):
+        """The public keys and the programs that sign come from it."""
+        (self.trial / "root/scripts/sign_image.py").write_text("print()", encoding="utf-8")
+        self.refused("something in it was changed")
 
     def test_what_a_computer_starts_is_signed_and_goes_back_into_the_draft(self):
         """The image and its start file, with the key of the owner. The parts for updates stay as they were tested."""
@@ -125,7 +235,7 @@ class SignReleaseTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         draft = self.trial / "draft"
         self.assertEqual([(draft / name).read_text(encoding="utf-8") for name in self.names], ["signed start file", "signed image", "image"])
-        self.assertEqual((draft / "SHA256SUMS").read_text(encoding="utf-8"), "the new list\n")
+        subprocess.run(["sha256sum", "--check", "--quiet", "SHA256SUMS"], cwd=draft, check=True)
         public = subprocess.run(["openssl", "x509", "-in", self.trial / "keys/secure-boot.crt", "-noout", "-pubkey"], check=True,
                                 capture_output=True, text=True).stdout
         self.assertEqual((draft / "beonux.cer").read_text(encoding="utf-8"), public)
@@ -134,6 +244,9 @@ class SignReleaseTests(unittest.TestCase):
         """No computer would start what it signed."""
         self.make_start_key(self.trial / "other")
         shutil.copy(self.trial / "other/secure-boot.crt", self.trial / "root/mkosi.extra/usr/share/beonux/keys")
+        self.git("commit", "--quiet", "--all", "--message=another certificate")
+        self.git("push", "--quiet", str(self.trial / "github"), "main")
+        self.tag("beonux-core v0.0.1")
         self.assertIn("does not fit the certificate", self.sign().stderr)
         self.assertEqual(self.signatures(), [])
 

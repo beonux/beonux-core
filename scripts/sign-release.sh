@@ -4,9 +4,11 @@
 # usage: sign-release.sh TAG DATABASE.kdbx [KEY_FILE]
 #
 # The three private keys and their password come out of the entry "Beonux release keys" in KeePassXC into a folder that is
-# deleted at the end. Before anything is signed, the list of files must come from release.yml, and each file of the draft
-# must have the digest that the list gives. Then the start files get the signature for Secure Boot (sign_image.py, on
-# Linux with mtools, sbsigntool and zstd), and the new list gets the two for updates. The draft stays a draft.
+# deleted at the end. Before anything is signed, the tag must carry the owner's signature and lie on main, this checkout
+# must be that commit, the list of files must come from release.yml there, and each file of the draft must have the digest
+# that the list gives. Then the start files get the signature for Secure Boot (sign_image.py, on Linux with mtools,
+# sbsigntool and zstd), and the new list gets the two for updates. The draft stays a draft. When only the upload breaks
+# off, the signed files stay in a folder, and the next run sends them again.
 set -euo pipefail
 export LC_ALL=C
 tag=${1:?usage: sign-release.sh TAG DATABASE.kdbx [KEY_FILE]}
@@ -19,27 +21,78 @@ keepass=${BEONUX_KEEPASS:-$(command -v keepassxc-cli || echo /Applications/KeePa
 unlock=(-q)
 if [[ -n "${3:-}" ]]; then unlock+=(-k "$3"); fi
 
+stop() { echo "$1" >&2; exit 1; }
+
 umask 077
 # A short path: the socket of the OpenPGP agent does not fit into a long one.
 stage=$(mktemp -d /tmp/beonux-sign.XXXXXX)
 export GNUPGHOME="$stage/gpg"
 # The unpacked image is too large for a /tmp that lies in memory.
-files=$(mktemp -d "${BEONUX_WORK:-/var/tmp}/beonux-files.XXXXXX")
+work=${BEONUX_WORK:-/var/tmp}
+files=$(mktemp -d "$work/beonux-files.XXXXXX")
+signed="$work/beonux-signed-$tag"
 trap 'gpgconf --kill gpg-agent || true; rm -rf "${stage:?}" "${files:?}"' EXIT
 mkdir "$GNUPGHOME"
 for program in mcopy sbsign sfdisk zstd; do
-    command -v "$program" > /dev/null || { echo "$program is missing. The start files cannot be signed." >&2; exit 1; }
+    command -v "$program" > /dev/null || stop "$program is missing. The start files cannot be signed."
 done
 
+echo "== The tag"
+# Whoever can push a tag brings a release.yml of their own with it, so its name proves nothing. The signature does.
+[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || stop "$tag is no tag of a release."
+in_git() { git -C "$root" "$@"; }
+in_git fetch --quiet --no-tags "https://github.com/$repository.git" "refs/tags/$tag:refs/tags/$tag" ||
+    stop "The tag $tag on GitHub is missing, or not the one in this checkout."
+in_git fetch --quiet --no-tags "https://github.com/$repository.git" refs/heads/main
+commit=$(in_git rev-parse "$tag^{commit}")
+in_git merge-base --is-ancestor "$commit" FETCH_HEAD || stop "The commit of $tag is not on main."
+# The public keys and the programs that sign come from this checkout.
+[[ "$(in_git rev-parse HEAD)" == "$commit" && -z "$(in_git status --porcelain)" ]] ||
+    stop "This checkout is not the commit of $tag, or something in it was changed. Get it with: git switch --detach $tag"
+name=$(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag --format='%(tag) %(contents:subject)' "$tag") ||
+    stop "The owner did not sign $tag."
+[[ "$name" == "$tag beonux-core $tag" ]] || stop "The signed tag says '$name', not '$tag beonux-core $tag'."
+echo "The owner signed $tag, and its commit is on main."
+
 echo "== The draft"
+draft='select(.isDraft) | .assets[] | select(.name | test("^SHA256SUMS(\\.(asc|gpg|mldsa))?$") | not) | "\(.digest | ltrimstr("sha256:"))  \(.name)"'
+gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$draft" | sort > "$stage/there"
+[[ -s "$stage/there" ]] || stop "There is no draft of $tag. A public release is not signed again."
+# The lines of a list for the files that the owner signs (1), or for all others (0). The image for a USB key and the file
+# for updates hold what a computer starts.
+lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.(raw\.zst|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }
+
+# Send the folder of signed files to the draft, and write the notes with their sums.
+into_draft() {
+    echo "== Into the draft"
+    local start=()
+    while read -r _ name; do start+=("$signed/$name"); done < <(lines "$signed/SHA256SUMS" 1)
+    python3 "$root/scripts/release.py" notes "$tag" "$signed" > "$stage/notes.md"
+    gh release upload "$tag" --repo "$repository" --clobber "${start[@]}" "$signed/beonux.cer" \
+        "$signed/SHA256SUMS" "$signed/SHA256SUMS."{asc,gpg,mldsa} ||
+        stop "The upload broke off. The signed files are in $signed: run this again to send them."
+    gh release edit "$tag" --repo "$repository" --notes-file "$stage/notes.md" > /dev/null
+    rm -rf "${signed:?}"
+    echo "Done. The draft of $tag starts with Secure Boot on, and its list carries both signatures. It is not public: look at it, then publish it on GitHub."
+}
+
+if [[ -e "$signed" ]]; then
+    # An earlier run signed these. Nobody else may have made or changed them, and the rest of the draft is still theirs.
+    [[ -d "$signed" && ! -L "$signed" && -O "$signed" ]] || stop "$signed is not from this script. Look at it, and take it away."
+    changed="The files in $signed are not the ones that were signed. Take that folder away and start again."
+    openssl pkeyutl -verify -pubin -inkey "$keys/update-key.pem" -rawin -in "$signed/SHA256SUMS" \
+        -pkeyopt context-string:beonux-update -sigfile "$signed/SHA256SUMS.mldsa" > /dev/null || stop "$changed"
+    (cd "$signed" && sha256sum --check --quiet --ignore-missing SHA256SUMS) || stop "$changed"
+    diff <(lines "$stage/there" 0) <(lines "$signed/SHA256SUMS" 0) ||
+        stop "The draft has other files than the ones that were signed. Take $signed away and start again."
+    into_draft
+    exit
+fi
 gh release download "$tag" --repo "$repository" --pattern SHA256SUMS --dir "$files"
 gh attestation verify "$files/SHA256SUMS" --repo "$repository" --signer-workflow "$repository/.github/workflows/release.yml" \
-    --source-ref "refs/tags/$tag" > /dev/null
+    --source-ref "refs/tags/$tag" --source-digest "$commit" --deny-self-hosted-runners > /dev/null
 echo "The list was made by release.yml from the tag $tag."
-draft='select(.isDraft) | .assets[] | select(.name | startswith("SHA256SUMS") | not) | "\(.digest | ltrimstr("sha256:"))  \(.name)"'
-gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$draft" | sort > "$stage/there"
-[[ -s "$stage/there" ]] || { echo "There is no draft of $tag. A public release is not signed again." >&2; exit 1; }
-sort "$files/SHA256SUMS" | diff "$stage/there" - || { echo "The files of the draft are not the ones in its list." >&2; exit 1; }
+sort "$files/SHA256SUMS" | diff "$stage/there" - || stop "The files of the draft are not the ones in its list."
 echo "All $(wc -l < "$stage/there" | tr -d ' ') files of the draft are the ones in the list."
 
 echo "== The keys"
@@ -59,19 +112,14 @@ echo "== The start files"
 openssl pkey -in "$stage/secure-boot.private.pem" -passin "file:$stage/password" -out "$stage/secure-boot.pem" < /dev/null
 openssl pkey -in "$stage/secure-boot.pem" -pubout -out "$stage/secure-boot.pub"
 openssl x509 -in "$keys/secure-boot.crt" -noout -pubkey | cmp -s - "$stage/secure-boot.pub" ||
-    { echo "The key for Secure Boot does not fit the certificate in this repository." >&2; exit 1; }
-# These two hold what a computer starts: the image for a USB key, and the file for updates.
+    stop "The key for Secure Boot does not fit the certificate in this repository."
 start=()
-while read -r _ name; do
-    case "$name" in *.usr*) ;; *.raw.zst | *.efi) start+=("$name") ;; esac
-done < "$files/SHA256SUMS"
+while read -r _ name; do start+=("$name"); done < <(lines "$files/SHA256SUMS" 1)
 gh release download "$tag" --repo "$repository" "${start[@]/#/--pattern=}" --dir "$files"
 python3 "$root/scripts/sign_image.py" "$files" "$stage/secure-boot.pem" "$keys/secure-boot.crt"
 
 echo "== The list"
 bash "$root/scripts/sign-list.sh" "$files" "$keys/update-key.pem"
 
-echo "== Into the draft"
-gh release upload "$tag" --repo "$repository" --clobber "${start[@]/#/$files/}" "$files/beonux.cer" \
-    "$files/SHA256SUMS" "$files/SHA256SUMS."{asc,gpg,mldsa}
-echo "Done. The draft of $tag starts with Secure Boot on, and its list carries both signatures. It is not public: look at it, then publish it on GitHub."
+mv "$files" "$signed"
+into_draft
