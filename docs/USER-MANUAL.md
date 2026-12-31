@@ -1,6 +1,10 @@
 # Beonux Core user manual
 
+You do not have Beonux yet? [Start from a USB key](LIVE-ISO.md) takes you from the download to an installed computer.
+
 ## Sign in for the first time
+
+On an installed computer, the first thing to type is the passphrase of the disk, which you chose when you installed Beonux. After that comes the login screen.
 
 The computer starts at the login screen with one account, Beonux. Type the password `beonux`. The screen then asks for a new password, twice. The desktop opens once you have chosen one. It needs at least 8 characters, better 12 or more, and must not be a single common word: several words are easier to remember and harder to guess.
 
@@ -57,7 +61,7 @@ Super is the key with a logo beside Alt; on a Mac keyboard it is Command. Super 
 | Super + Alt + V | Clipboard |
 | Super + Alt + I | Notifications |
 | Super + Alt + Space | Control centre |
-| Super + Shift + 4 | Take a picture of a part of the screen |
+| Print Screen, or Super + Shift + 4 | Take a picture of a part of the screen |
 | Control + Print Screen, or Super + Shift + 3 | Take a picture of the screen |
 | Alt + Print Screen, or Super + Shift + 5 | Take a picture of the window |
 | Control + Alt + Delete, or Super + Shift + Q | Power menu |
@@ -97,6 +101,20 @@ Open a film from Files and Video Player starts. Its window takes the shape of th
 
 Put the stick in, and Files shows it. Beonux reads and writes sticks with FAT and exFAT, the two that Windows and macOS also read. To format one, open Disks, choose the stick, and then Format Partition in its menu. This erases everything on the stick. Press the eject symbol before you pull it out.
 
+## Update, and go back
+
+Beonux looks for updates by itself. System Settings, General, shows them under **Software update**. You can also type `beonux-update` in a terminal, which opens a small menu:
+
+1. Choose **Look for an update and try it once**. Getting it can take some minutes.
+2. Restart. The new version starts.
+3. If you like it, open the menu again and choose **Keep the version I am trying**. If you do not, restart: the version from before comes back. That also happens by itself when the new one does not start well.
+
+To go back later, choose **Go back to the version before** and restart. That version stays on the disk until the next update. Your files stay as they are, but an older app may not read a file that its newer version has changed. Keep a backup of what matters.
+
+## If you forgot the passphrase of the disk
+
+Type the recovery key in its place, at the same question. It is the one that you wrote on paper when you installed Beonux. If you have neither, nobody can open the disk: you can only install Beonux again, which erases it.
+
 ## When the desktop stops
 
 Your windows and files stay as they are. The desktop starts again by itself. If it stops several times in a row, a window says so and offers to start it again, to go back to the version before, if there is one, or to restart the computer.
@@ -107,7 +125,15 @@ The launcher remembers the last 50 things you typed, also questions to Beonux AI
 
 ## Get help
 
-Include the commit, image ID, CPU model, firmware version, observed behaviour and reproduction steps in an [issue](https://github.com/beonux/beonux-core/issues). Keep credentials and private keys out of logs. Use the [private reporting guidance](https://github.com/beonux/beonux-core/blob/main/SECURITY.md) for a security concern.
+Say what you did, what you expected and what happened, in an [issue](https://github.com/beonux/beonux-core/issues). Add what these three commands print: the version of Beonux, the processor and the firmware.
+
+```sh
+beonux-ctl status
+lscpu | grep 'Model name'
+cat /sys/class/dmi/id/bios_version
+```
+
+Keep credentials and private keys out of logs. Use the [private reporting guidance](https://github.com/beonux/beonux-core/blob/main/SECURITY.md) for a security concern.
 
 ## For testers
 

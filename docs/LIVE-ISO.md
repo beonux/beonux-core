@@ -2,16 +2,78 @@
 
 The key holds the normal image of Beonux. There is no separate live system: what you try is what you install.
 
-1. Verify the image as the [user manual](USER-MANUAL.md) says, and unpack it. A key of 16 GB or more has room for it.
-2. Write the unpacked image to the key. This erases the key.
-3. Start the computer from the key and sign in.
-4. Open a terminal and run `sudo beonux-install --dry-run`. It checks the key, names the disk and changes nothing.
-5. Press **Install Beonux** in the welcome window, or run `sudo beonux-install`. It asks for the keyboard and a passphrase, shows the disk with its size, its name and what is on it, and waits for `ERASE`. Two disks of the same kind are told apart by their number. A disk on a USB cable is never taken without a question. It then shows a recovery key once. Write it down.
+You need a computer with UEFI and a processor for `x86-64-v3`, which is Intel Haswell or newer, or a compatible one from AMD. You also need a USB key of 16 GB or more. To install, you need a disk of 30 GB or more.
 
-The disk gets the system of the key, checked against its signed hash, and the settings of a new computer. Nothing that you did on the key goes along. The part for your files is always encrypted.
+No real computer has been installed this way yet. The [release checks](RELEASE-CHECKS.md) say what must pass first.
+
+## Write the key
+
+1. Get the image `beonux-v3_0.0.1.raw.zst` from the [releases page](https://github.com/beonux/beonux-core/releases) and check it as [Check who signed it](VERIFYING.md) says.
+2. On Linux, find the name of your USB key by its size and model:
+
+   ```sh
+   lsblk -d -o NAME,SIZE,MODEL,TRAN
+   ```
+
+3. Write the image to it, with that name in the place of `sdX`. **This erases everything on the drive that you name, and nothing asks you again.**
+
+   ```sh
+   zstd -dc beonux-v3_0.0.1.raw.zst | sudo dd of=/dev/sdX bs=4M iflag=fullblock conv=fsync status=progress
+   ```
+
+## Add the Beonux key once
+
+Secure Boot lets a computer start only what it knows, and it does not know Beonux yet. You add our certificate to its list once. Secure Boot stays on.
+
+**On a computer with Windows, find your BitLocker recovery key first**, and keep it somewhere else. Windows can ask for it after this change.
+
+1. Put the USB key in, start the computer and open the settings of its firmware.
+2. Open Secure Boot, and there the list with the name **db** or **Authorized Signatures**. Some menus show it only after you choose **Custom**.
+3. Choose to add a certificate from a file. On the USB key, open the folder `beonux-key` and choose `beonux.cer`.
+4. Save, and restart.
+
+Add, and never replace: the certificates that are there already start Windows. Does the menu only offer to delete or replace them, or has it no such list? This computer cannot start Beonux 0.0.1 yet. Leave without saving; nothing has changed.
+
+Each maker names this menu in its own way. We tried these steps in a virtual computer and on no real one. A Mac with a T2 chip has another way: see [Beonux on a Mac](MAC.md).
+
+## Try it
+
+1. Start the computer from the USB key. Most computers show a menu for that when you hold a certain key of the keyboard at the start; which one depends on the maker.
+2. Type the password `beonux`. The screen then asks for a new password, twice. This one is for the USB key only.
+3. Look around. Your disk stays as it is until you install.
 
 **What you save on the key is not encrypted.** Use the key to try and to install, not to work.
 
-Do not copy a key onto a disk by hand. The computer could not tell the two apart (F239 in the [plan](IMPLEMENTATION-PLAN.md)).
+To see whether Beonux can be installed here, open a terminal and run `sudo beonux-install --dry-run`. It checks the key, asks which disk if there are several, names it and changes nothing.
 
-No real computer has been installed this way yet. The [release checks](RELEASE-CHECKS.md) say what must pass first.
+## Install it
+
+**The whole disk is erased, with every system and every file on it.** Make a backup first. Plug a laptop in, and have paper and a pen ready.
+
+Press **Install Beonux** in the welcome window, or open it from the launcher. In a terminal it is `sudo beonux-install`. It goes through these steps:
+
+1. **Your password.** The one that you chose on the key.
+2. **A check of the key.** It takes a minute or two.
+3. **The disk.** You are asked if there are several, or if the only one is on a USB cable. Each has a number, its size, its name and what is on it. Two disks of the same kind are told apart by their serial number.
+4. **The keyboard.** Type its short name, such as `us`, `gb`, `fr` or `de`. Then type some letters to see whether they come out right.
+5. **A passphrase, twice.** It opens the disk at every start. It needs at least 8 characters. Letters without accents, digits, spaces and signs all work, but not `^`, `` ` `` or `~`.
+6. **The last question.** It names the disk again. Nothing is written before you type `ERASE`, or `EFFACER` in French.
+7. **The writing.** It takes some minutes and cannot be stopped. Keep the window open, because the recovery key comes at the end.
+8. **The recovery key.** Write it on paper, then type it to show that you have it. Capital letters, spaces and dashes do not matter. You have five tries.
+
+When it says "Beonux is installed", take the USB key out and start the computer again.
+
+If you close the window too early, the writing goes on, but you never see the recovery key. Start the installer again once it is done: installing again gives a new one.
+
+## The first start from the disk
+
+1. Type the passphrase of the disk.
+2. Sign in with the password `beonux`, and choose a new one again. The one from the key did not go along.
+
+The disk has the system of the key, checked against its signed hash, and the settings of a new computer. Your files and settings from the key stay on the key. Only the language, the keyboard and, on a Mac, the Wi-Fi files go along. The part for your files is always encrypted.
+
+If you forget the passphrase, type the recovery key in its place. If you lose both, nobody can open the disk.
+
+## Do not copy the key by hand
+
+A disk that is an exact copy of the key has the same numbers everywhere, and the computer cannot tell the two apart. Use the installer: it gives each disk numbers of its own.
