@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
   buttons in the field stand in the same order as on the lock screen.
 - Terminal is not see-through any more: over a bright or a dark picture its letters fell below 7 to 1.
 - `cat` takes the colours of Terminal, light and dark, and `wget` works in a new account.
+- The image test talks with the computer's own AI in `dot ai`: it remembers a word, is stopped, and a restart in the
+  middle of an answer costs no conversation. A small program speaks in the place of the model.
 - `dot ai` has its screen: the package builds it, and nothing is built on the computer of a person.
 - The image test presses the keys that the handbook names for windows and for Terminal.
 - The build stops when a file of a new account names a folder of the build: a shell would run what somebody puts there.

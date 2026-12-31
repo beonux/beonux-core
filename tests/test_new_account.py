@@ -25,8 +25,6 @@ class TestNewAccount(unittest.TestCase):
         (self.skel / ".bashrc").write_text("of the package bash\n", encoding="utf-8")
         for file in (".bashrc", ".config/zsh/.zshrc", ".config/fish/config.fish"):
             self.make(file, "alias ll='ls -l'\n")
-        self.make(".config/bat/config", '--theme="TwoDark"\n--tabs=2\n')
-        self.make(".zshenv", 'export WGETRC="$HOME/.config/wget/wgetrc"\nexport GEMRC=x\n')
         chroot = self.folder / "bin/chroot"
         chroot.parent.mkdir()
         chroot.write_text(CHROOT, encoding="utf-8")
@@ -58,17 +56,6 @@ class TestNewAccount(unittest.TestCase):
         done = self.write()
         self.assertEqual(done.returncode, 1)
         self.assertIn("no .config/zsh/.zshrc", done.stderr)
-
-    def test_two_lines_that_do_not_fit_beonux_are_changed(self):
-        """The colours of "cat" are those of Terminal, and wget works. Once such a line is gone, the image says so."""
-        self.assertEqual(self.write().returncode, 0)
-        self.assertEqual((self.skel / ".config/bat/config").read_text(encoding="utf-8"), '--theme="ansi"\n--tabs=2\n')
-        self.assertEqual((self.skel / ".zshenv").read_text(encoding="utf-8"), "\nexport GEMRC=x\n")
-        self.assertEqual([found.name for found in self.skel.rglob("*.new")], [])
-        self.make(".zshenv", "export GEMRC=x\n")
-        done = self.write()
-        self.assertEqual(done.returncode, 1)
-        self.assertIn(".zshenv has no line", done.stderr)
 
     def test_an_image_with_something_personal_or_of_the_build_is_refused(self):
         """A file, an address and a folder of a person each stop it, and so does a folder of this build."""

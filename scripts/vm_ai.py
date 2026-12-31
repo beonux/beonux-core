@@ -1,0 +1,129 @@
+"""Talk with the computer's own AI in the screen of "dot ai": it remembers, can be stopped, and a restart costs no conversation.
+
+A model does not fit into the test's computer, so a small program speaks in its place on the same socket. What the
+real model says is therefore not tested here.
+"""
+import base64
+import time
+
+import vm_times
+from vm_machine import PATIENCE, Failure
+from vm_times import SESSION
+
+PLACE = "/home/beonux/ai-stand-in.py"
+WORD = "marmalade"
+FINE, KNOWN, BUSY = "All is well.", f"The word is {WORD}.", "Working on it"
+OFF = "Beonux AI is off. Turn it on with: beonux-assist setup"
+# It knows a word only from the talk that came with the question. To "wait" it begins an answer and never ends it.
+STAND_IN = f"""
+import http.server, json, os, socketserver, time
+way = os.environ["XDG_RUNTIME_DIR"] + "/beonux-ai/model.sock"
+os.makedirs(os.path.dirname(way), mode=0o700, exist_ok=True)
+if os.path.exists(way):
+    os.remove(way)
+class Model(http.server.BaseHTTPRequestHandler):
+    def address_string(self):
+        return "socket"
+    def begin(self, kind):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.end_headers()
+    def do_GET(self):
+        self.begin("application/json")
+        self.wfile.write(json.dumps({{"default_generation_settings": {{"n_ctx": 4096}}}}).encode() + b"\\n")
+    def say(self, text):
+        self.wfile.write(b"data: " + json.dumps({{"choices": [{{"delta": {{"content": text}}}}]}}).encode() + b"\\n\\n")
+        self.wfile.flush()
+    def do_POST(self):
+        talk = [m["content"] for m in json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"]]
+        print(json.dumps(talk[-1]), flush=True)
+        self.begin("text/event-stream")
+        # After a restart what was said before stands above the question.
+        asked = talk[-1].strip().splitlines()[-1]
+        if "wait" in asked:
+            self.say("{BUSY}")
+            time.sleep(600)
+        elif "which" in asked:
+            self.say("{KNOWN}" if any("remember {WORD}" in said for said in talk) else "I know no word.")
+        else:
+            self.say("{FINE}")
+class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+Server(way, Model).serve_forever()
+"""
+
+
+def tmux(words):
+    """What does something with the window of the test, as the person."""
+    return f"runuser -u beonux -- tmux -L test {words}"
+
+
+def open_window(machine, command):
+    """A terminal without a screen that shows this command, and stays when it ends."""
+    machine.run(f"{SESSION} --service-type=forking --unit=test-window tmux -L test -f /dev/null new-session -d -x 110 -y 36 "
+                f"'{command}; sleep 3600' >/dev/null 2>&1 || true")
+
+
+def close_window(machine):
+    """The window goes; the screen of dot ai stays where it is."""
+    machine.run(tmux("kill-server"))
+
+
+def expect_shown(machine, text, times=1, seconds=20):
+    """The window shows this text at least so many times."""
+    try:
+        machine.wait_for(f"“{text}” in dot ai", f"test \"$({tmux('capture-pane -p')} | grep -cF '{text}')\" -ge {times}", seconds)
+    except Failure as missing:
+        raise Failure(f"{missing}\n{machine.run(tmux('capture-pane -p'))}") from None
+
+
+def send(machine, text):
+    """Write a message and send it."""
+    machine.run(tmux(f"send-keys -l '{text}'"))
+    machine.run(tmux("send-keys Enter"))
+
+
+def start_model(machine):
+    """The program that speaks in the place of the model."""
+    machine.run(f"systemd-run --quiet --collect --user --machine=beonux@.host --unit=test-model python3 {PLACE}")
+    machine.wait_for("the socket of the AI", "test -S /run/user/$(id -u beonux)/beonux-ai/model.sock", 15)
+
+
+def expect_dot_ai(machine, password):
+    """Off it says how to turn it on. On, it remembers, stops, answers at once after a stop, and goes on after a restart."""
+    open_window(machine, "dot ai")
+    expect_shown(machine, OFF)
+    close_window(machine)
+    code = base64.b64encode(STAND_IN.encode()).decode()
+    machine.run(f"echo {code} | base64 -d | runuser -u beonux -- tee {PLACE} >/dev/null")
+    start_model(machine)
+    open_window(machine, "dot ai")
+    expect_shown(machine, "Beonux AI")
+    send(machine, f"please remember {WORD}")
+    expect_shown(machine, FINE)
+    send(machine, "wait for me")
+    expect_shown(machine, BUSY)
+    machine.run(tmux("send-keys Escape"))
+    # A message right behind the stop must not be lost.
+    time.sleep(PATIENCE)
+    send(machine, "which word was it")
+    expect_shown(machine, KNOWN)
+    keep(machine, "dot-ai-before")
+    send(machine, "wait again")
+    expect_shown(machine, BUSY, times=2)
+    # What is only in memory now is lost, and nothing else may be.
+    vm_times.restart(machine, "a restart in the middle of an answer")
+    vm_times.sign_in(machine, password)
+    start_model(machine)
+    open_window(machine, "dot ai -c")
+    expect_shown(machine, KNOWN)
+    keep(machine, "dot-ai-after")
+    send(machine, "which word was it again")
+    expect_shown(machine, KNOWN, times=2)
+    close_window(machine)
+    machine.run(f"{SESSION} systemctl --user stop test-model")
+
+
+def keep(machine, name):
+    """The text of the window, kept with the results."""
+    (machine.results / f"{name}.txt").write_text(machine.run(tmux("capture-pane -p")) + "\n", encoding="utf-8")

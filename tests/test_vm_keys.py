@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from stand_in_guest import Guest, vm_machine
-from test_vm_cases import WithGuest, vm_keys, vm_screens
+from test_vm_cases import RUN, WithGuest, vm_keys, vm_screens
 
 Failure = vm_machine.Failure
 SIZES = {("ctrl", "shift", "equal"): -8, ("ctrl", "minus"): 8}
@@ -156,7 +156,8 @@ class TestKeys(WithGuest):
         """Its columns, its folder and its tab, in a real terminal."""
         place = self.folder / "said"
         shell = vm_keys.SCRIPT.replace(vm_keys.SAID, str(place))
-        subprocess.run(["script", "--quiet", "--command", f"cd /tmp && {shell}", "/dev/null"], check=True, stdout=subprocess.DEVNULL)
+        # The other tests have a stand-in for gpg in the place of subprocess.run.
+        RUN(["script", "--quiet", "--command", f"cd /tmp && {shell}", "/dev/null"], check=True, stdout=subprocess.DEVNULL)
         self.assertRegex(place.read_text(encoding="utf-8"), r"^\d+ /tmp /dev/pts/\d+\n$")
 
 

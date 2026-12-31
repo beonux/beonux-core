@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 import vm_times
+from vm_ai import expect_dot_ai
 from vm_desktop import close_welcome, expect_closed_files, expect_hidden_system, expect_open_store, show_a_window, version
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
@@ -269,6 +270,8 @@ def case_screens(machine, _release):
     first_desktop(machine)
     expect_screens(machine)
     expect_keys(machine)
+    # It restarts the computer. The list of crashes outlives that.
+    expect_dot_ai(machine, "correcthorse")
     expect_no_crash(machine)
 
 
