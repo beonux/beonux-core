@@ -141,7 +141,7 @@ You need this part only to test an image before a release.
 
 ### Choose a build
 
-Start with x86-64-v3 on a compatible Intel or AMD PC. Choose znver4 for the AMD Zen 4 and Zen 5 reference tier. An Intel Mac also needs model-specific keyboard, graphics, storage and wireless testing. Apple silicon can emulate an x86 guest for development.
+Start with x86-64-v3 on a compatible Intel or AMD PC, Zen 4 and Zen 5 among them. A release holds no other image. An Intel Mac also needs model-specific keyboard, graphics, storage and wireless testing. Apple silicon can emulate an x86 guest for development.
 
 The file you download is a picture of a whole disk. Written to a USB key, it starts a desktop, and from there it can install Beonux on the disk of the computer. See [Start from a USB key](LIVE-ISO.md). Confirming installation erases the selected disk.
 

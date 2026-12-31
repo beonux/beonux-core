@@ -8,11 +8,17 @@ These parts are in the image. Whether they work is for the tests to say.
 
 | Part | In the image | Known gap |
 | :--- | :--- | :--- |
-| Processor | Images for `x86-64-v3` (Intel and AMD) and for AMD Zen 4 and Zen 5 | Apple silicon and older processors cannot start it |
+| Processor | `x86-64-v3`: Intel from Haswell on, and compatible ones from AMD | Apple silicon and older processors cannot start it |
+| Graphics | Drivers and firmware for AMD and Intel | The driver for NVIDIA cards is not in the image |
 | Keyboard at the disk passphrase | Drivers for USB, Apple, Logitech wireless and I2C keyboards | |
 | Sound | Firmware for Intel (`sof-firmware`), AMD and Cirrus | Macs with a T2 chip have no sound profile, so their speakers may sound wrong |
-| Wi-Fi and Bluetooth | Firmware for Intel (in the image for `x86-64-v3`), Atheros, Broadcom, MediaTek and Realtek, and the radio rules of each country | Macs with a Broadcom card need files that belong to Apple. The image does not have them |
+| Wi-Fi and Bluetooth | Firmware for Intel (in the image for `x86-64-v3`), Atheros, Broadcom, MediaTek and Realtek, and the radio rules of each country | No firmware for Marvell. Macs with a Broadcom card need files that belong to Apple. The image does not have them |
 | Trackpad of a Mac with a T2 chip | A driver in the kernel | |
+| Network cable | Drivers for Realtek and Intel | |
+| Camera | A driver for USB cameras, which most laptops have inside | Cameras that are connected another way |
+| Disks | NVMe, SATA, USB and Thunderbolt | |
+| Printers | On USB and in the network, without a driver of the maker | Printers that need one |
+| Finger readers and security keys | Programs for both | Which readers work is not tried |
 
 ## Tests
 

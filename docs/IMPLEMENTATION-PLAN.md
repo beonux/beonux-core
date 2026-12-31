@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 564: 365 Done, 113 Partial, 78 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 567: 365 Done, 113 Partial, 81 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1307,6 +1307,9 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F562 | Medium | Product, DX and Observability | Pages told of programs and options that do not exist, and called 0.0.1 a source preview | the same reading. PRODUCT-EXPERIENCE.md is written anew after the programs and the image tests; README, RELEASE-CHECKS and VERIFYING say what stays right after the release | Verified | Done | P1.5 |
 | F563 | High | Security and Supply Chain | The key for the second signature was not among the files of a release, so a person with only the downloads could not check it, and the page named a file that a release does not have | beonux-terminal read VERIFYING.md against release.yml, 2026-12-31; the list of two trial releases shows it. release.yml adds `update-key.pem`, the page names each file, and a test holds both together. A trial release with it is still to come | Verified | Partial | P1.5 |
 | F564 | Medium | Product, DX and Observability | The page for Macs did not say that "No Security" counts for macOS too, nor how to undo it, nor which Macs it is for | the same reading; the words are from Apple's pages and the handbook. Nobody has tried it on a Mac | Verified | Partial | P1.5 |
+| F565 | High | Architecture and Features | NVIDIA is not in 0.0.1, though D145 says that it is | beonux-terminal compared the decision with the image, 2026-12-31: the release builds x86-64-v3 without the driver, and nobody has such a card to try it. README and HARDWARE.md say now that it is missing. D150 wants the owner asked again before 0.0.1 | Verified | Open | P1.9 |
+| F566 | Medium | Product, DX and Observability | The packages bring manual pages, and the image takes them out and has no reader for them, so `man beonux-update` fails on Beonux itself | the same reading: `RemoveFiles` in mkosi.conf. A reader is a new package and needs the owner's yes by name. For 0.0.2 | Verified | Open | P1.5 |
+| F567 | Medium | Architecture and Features | The profiles znver4 and x86-64-v4 lack `sof-firmware`, so newer laptops could be silent with them | the same reading. No release holds these images; the package belongs into mkosi.conf.d/x86-64.conf before one does | Read | Open | P1.39 |
 
 ## 7. The Plan
 
@@ -3006,7 +3009,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F564, P0.24, P1.35 to P1.57 and D58 to D311; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F567, P0.24, P1.35 to P1.57 and D58 to D311; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

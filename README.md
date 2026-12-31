@@ -80,11 +80,11 @@ Use a Linux build host with Make, Bash, Zsh, Python, NumPy, Pillow, Rust, Clippy
 | Start with | Intended hardware | Check before booting |
 | :--- | :--- | :--- |
 | `x86-64-v3` | Compatible Intel and AMD PCs, including some Intel Macs | Check the full v3 instruction set, UEFI, Wi-Fi, keyboard and storage support. Apple silicon uses a different architecture. |
-| `znver4` | AMD Zen 4 and Zen 5 | Check the processor model and firmware settings. |
+| `znver4` | AMD Zen 4 and Zen 5, for people who build the image themselves | Check the processor model and firmware settings. |
 
 The command-line tools build with **Rust 1.85** or later, the version of Debian Stable, and CI tests them with it. It rises only when Debian Stable does, or for a feature that the code uses, and the changelog says so.
 
-These are the two starting points. The source also contains an x86-64-v4 profile and an optional NVIDIA configuration.
+The download is `x86-64-v3`, and it runs on Zen 4 and Zen 5 too. The source also has profiles for x86-64-v4 and for NVIDIA cards. No download holds the NVIDIA driver, and nobody has tried it on such a card.
 
 ---
 
@@ -158,7 +158,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Project | Start here for | What you get | What you need |
 | :--- | :---: | :---: | :---: |
 | x86-64-v3 | A compatible Intel or AMD PC | A broader CPU baseline | Full v3 support |
-| znver4 | A Zen 4 or Zen 5 PC | AMD-tuned packages | Compatible AMD hardware |
+| znver4 | A Zen 4 or Zen 5 PC | AMD-tuned packages | You build it yourself |
 
 See [the comparison](docs/COMPARISON.md) for the evidence and limits.
 
@@ -208,7 +208,7 @@ When you connect to a compatible server, the SSH client prefers `mlkem768x25519-
 
 ## Configuration
 
-**Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. It reads no file of yours before you allow it in System Settings, on the page of Beonux AI. To leave files out, write their names or folders into a file named `.aiignore` in your home folder, one on each line. In a configured Zsh session, **Shift + Tab** suggests a command. Read it before pressing Enter. Suggestions and answers come from [beonux-ai](https://github.com/beonux/beonux-ai), which is off until you turn it on.
+**Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. It reads no file of yours before you allow it in System Settings, on the page of Beonux AI. To leave files out, write their names or folders into a file named `.aiignore` in your home folder, one on each line. In Zsh, **Shift + Tab** suggests a command. Read it before pressing Enter. Suggestions and answers come from [beonux-ai](https://github.com/beonux/beonux-ai), which is off until you turn it on.
 
 Start with [mkosi.conf](mkosi.conf) for the package list, [profiles](mkosi.profiles/) for CPU selection and [partition recipes](mkosi.repart/) for storage. Read the [release checks](docs/RELEASE-CHECKS.md) before building. The installer, an update and the way back are each tried in a virtual machine for every image that CI builds; no release has reached a real computer yet.
 
@@ -250,9 +250,9 @@ Inside the container, `pacman -Q` lists its packages. Type `exit` to return. Rev
 
 ## When not to use beonux-core
 
-Do not use beonux-core to try Beonux for the first time: the USB key does that and changes nothing on your disk. It is also not a base for another distribution, because its image format can still change.
+Do not build beonux-core yourself to try Beonux for the first time: the download on a USB key does that and changes nothing on your disk. It is also not a base for another distribution, because its image format can still change.
 
-Keep a working system and an independent backup. The preview is unsuitable as your only recovery environment. Do not assume that encryption, a second bootable slot or a signed chain of trust is active on any particular build.
+Keep a working system and an independent backup. The preview is unsuitable as your only recovery environment. The installer always encrypts the part for your files. The USB key and an image that you start in a virtual machine are not encrypted.
 
 ---
 
