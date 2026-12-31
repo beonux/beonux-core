@@ -24,6 +24,12 @@ class TestPackageSources(unittest.TestCase):
                     self.assertIsNotNone(pin, "no commit is named")
                     self.assertRegex(text, rf"(?m)^{pin[1]}=[0-9a-f]{{40}}$")
 
+    def test_no_recipe_asks_for_the_whole_of_gcc(self) -> None:
+        """gcc-libs brings eight libraries for finding faults. A program needs libgcc, or libstdc++."""
+        for recipe in ROOT.glob("packages/*/PKGBUILD"):
+            with self.subTest(recipe=recipe.parent.name):
+                self.assertNotRegex(recipe.read_text(encoding="utf-8"), r"(?m)^depends=.*gcc-libs")
+
     def test_our_packages_win_over_outside_ones(self) -> None:
         """pacman takes a package from the first repository that has the name.
 

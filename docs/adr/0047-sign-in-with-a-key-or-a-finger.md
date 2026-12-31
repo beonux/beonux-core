@@ -1,6 +1,6 @@
 # A security key can sign a person in
 
-- Status: Accepted, the key is built
+- Status: Accepted
 - Date: 2026-12-30
 - Plan: D221, D222, D223
 
