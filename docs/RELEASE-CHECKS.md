@@ -36,6 +36,8 @@ Not solved yet: the signature of `/usr` still carries a throwaway key. Nothing r
 
 ## Produce an authenticated candidate
 
+This is the way by hand, on computers of your own, for more than one image. 0.0.1 does not come this way: GitHub builds it from the tag and the owner signs it, as above, and it holds the image for `x86-64-v3` alone.
+
 Run `make release-image PROFILE=x86-64-v3 VERSION=0.0.1 OUTPUT=/path/to/new-v3` on a compatible x86-64 Linux builder. Repeat with `PROFILE=znver4` on a Zen 4 or later builder. Both builders use the same approved boot certificate and verity certificate. Supply absolute credential paths in `BEONUX_BOOT_KEY`, `BEONUX_BOOT_CERT`, `BEONUX_VERITY_KEY` and `BEONUX_VERITY_CERT`. Every image holds the public halves of the two keys for updates, from `mkosi.extra/usr/share/beonux/keys`. The OpenPGP one has the fingerprint `E6A8C8FDEBD4A081C22C58F96BA711AF81E156AE`. The manifest signer holds the private halves. Keep private material outside the source tree and build artifacts.
 
 Each build emits a first-account boot capture, package SBOM and disk layout. On the signer, run `make release-bundle VERSION=0.0.1 V3_OUTPUT=/path/to/new-v3 ZEN_OUTPUT=/path/to/new-zen OUTPUT=/path/to/new-bundle`. The signer also sets `BEONUX_UPDATE_KEY` to the path of `update-key.private.pem`, and OpenSSL asks for its password. Publish SHA256SUMS.gpg for systemd-sysupdate and SHA256SUMS.asc for people who verify a download alongside the manifest. Publish SHA256SUMS.mldsa too: it is the second signature, made with ML-DSA-87 (FIPS 204), and the updater installs nothing without it. This creates one signed SHA256SUMS covering both tiers and their matching update payloads. The USB key holds the same image, so nothing else is built or signed for it.
