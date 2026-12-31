@@ -81,7 +81,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 543: 336 Done, 122 Partial, 77 Open, 7 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 544: 336 Done, 123 Partial, 77 Open, 7 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1277,6 +1277,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F541 | Critical | Verification and Reliability | The image from d8b9e65 showed only the wallpaper: no bar, no dock and no welcome. A property of the button of The Wiser One had a name that Qt keeps for itself, and one refused file took the whole desktop along. The drawings before had shown only the card and the break | run 52976977961, five test cases red; repaired in beonux-shell 9f319ce, and beonux-a9 saw the bar on an image dev.267 with it. New check: `make load-shell` loads every file in Qt, on each change | Verified | Done | P1.55 |
 | F542 | High | Product, DX and Observability | A break showed neither "Remind me in 5 min" nor "End break"; only Escape ended it. Their row and the buttons waited for each other to be seen | beonux-a9 on an image dev.267, 2026-12-31; repaired in beonux-shell a30f073, with a test that refuses such a pair in every file. To be seen on the next image | Verified | Partial | P1.55 |
 | F543 | Medium | Product, DX and Observability | Windows began to move at their highest speed, a new one came without a movement, and the seven springs of our settings file were never read | the source of beonux-makiniri c48e8a8; repaired in ebcc7b6 (D300). 34a3954 counts late pictures: ten windows and a held key gave 1 of 48 on a virtual screen. To be seen on a real screen, with the time for a picture measured | Verified | Partial | P1.37 |
+| F544 | Medium | Security and Supply Chain | The guard handed on every member of what a tool server says about itself and its tools, except the instructions it knew. An order to the model under another name would have reached the agent | found by a new fuzz target in its first minute, 2026-12-31; repaired in the guard at 656d126 with two tests that failed before, and 350,000 conversations after it broke no promise. The next image has to have it | Verified | Partial | P1.57 |
 
 ## 7. The Plan
 
@@ -1370,7 +1371,7 @@ Marks compare with plan version 2. Items that depend on an open decision say so.
 | P1.54 Sign in with a key or a finger | Added | Partial | a security key in place of the password; the fingerprint, hidden (D221, D222) | the owner's YubiKey signs in and unlocks, and the password works without it |
 | P1.55 The Wiser One | Added | Next | a thought of the day, and a timer for breaks (D283, D284) | the card and a whole break were seen on an image, in both languages and looks |
 | P1.56 Audio Player on the Mac | Added | Next | the same player on macOS, with the same promise about damaged songs (D293) | a song plays on a real Mac, and the hostile files reach neither a file nor the network |
-| P1.57 A guard for the tools of agents | Added | Next | Beonux asks before an agent uses a tool, locks the tool in and keeps a signed log (D301) | the five attacks fail on an image, and a real agent does a task with two tools |
+| P1.57 A guard for the tools of agents | Added | Partial | Beonux asks before an agent uses a tool, locks the tool in and keeps a signed log (D301) | the five attacks fail on an image, and a real agent does a task with two tools |
 | P1.26 Tune and measure | Added | Next | compression, initrd, services, Rust build profile | each change kept has a measured gain |
 
 ### P2: Differentiators
@@ -2976,7 +2977,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F543, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F544, P0.24, P1.35 to P1.57 and D58 to D307; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
