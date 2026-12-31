@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 519: 303 Done, 128 Partial, 81 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 520: 303 Done, 128 Partial, 82 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1197,6 +1197,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F517 | Low | Product, DX and Observability | Where the password window stands, the others see its soft shadow in a shared picture. It has no words in it | seen by beonux-a9 on the image of e4597cb | Verified | Open | P1.41 |
 | F518 | Medium | Architecture and Features | Now and then sharing the screen does not start: the others see black, and the person has to share again. Nothing is lost and nothing private is shown | beonux-a9 on the image of e4597cb with a test client: 1 of 20 starts on one portal process failed, 0 of 20 on a fresh one each. xdg-desktop-portal-wlr 0.8.4 ends with "create_frame sent before the previous frame was destroyed"; its authors closed issue 404 about it, and 0.9.0 was not tried | Verified | Open | P1.41 |
 | F519 | Low | Product, DX and Observability | A second click on "Private lookups" while the password window is open asks for the password once more, although the switch is already right | seen by beonux-a9 on the image of e4597cb | Verified | Open | P1.54 |
+| F520 | Medium | Security and Supply Chain | Whoever presses the eye beside a password while the screen is shared shows the password to the others, on the lock screen and on the page Users of System Settings. Without the eye they see dots, and the password window of the system is left out whole | seen by beonux-a9 in a live shared picture of the image of e4597cb. Idea for 0.0.2: no eye while the screen is shared | Verified | Open | P1.54 |
 
 ## 7. The Plan
 
@@ -2846,7 +2847,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F519, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F520, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
