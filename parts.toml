@@ -10,9 +10,22 @@
 # words  what somebody types who does not know its name
 # kind   app, desktop, system, driver, firmware, font, picture, library or tool
 # name   only where the name that people see is not the name of the package
-# French has the same fields with _fr at the end. The owner has read and approved the sentences in both languages.
+# French has the same fields with _fr at the end. The owner has read and approved the sentences in both languages, except those of
+# beonux-inventory, which came after.
 
 # ---- Apps of Beonux ----
+
+[beonux-inventory]
+name = "What Beonux Is Made Of"
+kind = "tool"
+language = "Rust"
+what = "Finds any part of this system, and says what it does, who made it and under which licence."
+why = "You can check for yourself what runs on your computer, also without a network."
+words = "attributions licences parts packages open source inventory"
+name_fr = "De quoi Beonux est fait"
+what_fr = "Trouve chaque composant de ce système, et dit ce qu’il fait, qui l’a créé et sous quelle licence."
+why_fr = "Vous pouvez vérifier vous-même ce qui tourne sur votre ordinateur, même sans réseau."
+words_fr = "attributions licences composants paquets logiciel libre inventaire"
 
 [beonux-calculator]
 name = "Calculator"

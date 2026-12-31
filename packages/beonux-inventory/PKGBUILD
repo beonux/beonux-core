@@ -1,0 +1,28 @@
+# Maintainer: Beonux
+# Answers "what is this, who made it, under which licence?" for each part of the image, from the list in the image itself.
+pkgname=beonux-inventory
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Search everything that Beonux is made of"
+arch=('x86_64' 'aarch64')
+url="https://github.com/beonux/beonux-inventory"
+license=('MIT OR Apache-2.0')
+depends=('glibc' 'libgcc')
+makedepends=('cargo' 'git' 'make')
+options=('!debug' '!lto')
+_inventory=8a5a7aa423888ae7ca541fb2b70de1a90f52ee35
+source=("inventory::git+https://github.com/beonux/beonux-inventory.git#commit=${_inventory}")
+sha256sums=('SKIP')
+
+prepare() {
+    test "$(git -C "$srcdir/inventory" rev-parse HEAD)" = "$_inventory"
+}
+
+build() {
+    make -C "$srcdir/inventory" build
+}
+
+package() {
+    make -C "$srcdir/inventory" install PREFIX=/usr DESTDIR="$pkgdir"
+    python3 "$startdir/../../scripts/licences.py" rust "$srcdir/inventory" "$pkgdir/usr/share/licenses/$pkgname"
+}
