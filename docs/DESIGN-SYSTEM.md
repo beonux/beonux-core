@@ -100,7 +100,7 @@ The palette comes from layered sheets lit along their edges, at two times of day
 | Success / warning / danger | `#5AD08F` / `#F2B451` / `#FF8D80` | `#175933` / `#724300` / `#961F17` |
 
 - **Light along the edge:** every raised surface (glass panels, tiles, headerbars) carries a 1px lit top edge (`rim_light`, CSS `inset 0 1px 0`) over its rim outline. Shadows are tinted: indigo-black in Dusk, warm umber in Porcelain.
-- **Contrast on cards (Dusk / Porcelain):** text primary 15.6:1 / 14.6:1, text secondary 8.7:1 / 8.0:1, accent 7.6:1 / 8.1:1, white on the accent fill 7.1:1 / 8.6:1, status colours 7.9:1 or more. The Lean gate (`proofs/BeonuxGate`) refuses any text below 7:1 on the page, cards and raised surfaces; accent text belongs on the page and cards.
+- **Contrast on cards (Dusk / Porcelain):** text primary 15.6:1 / 14.6:1, text secondary 8.9:1 / 9.5:1, accent 8.9:1 / 8.9:1, white on the accent fill 7.1:1 / 9.4:1, status colours 7.9:1 or more. The Lean gate (`proofs/BeonuxGate`) refuses any text below 7:1 on the page, cards and raised surfaces; accent text belongs on the page and cards.
 - **Our own values:** the first palette used another platform's system colours (`#0a84ff`, `#30d158`, `#ff9f0a`, `#ff453a`) and GitHub's Primer terminal and prompt colours. All are replaced.
 
 ## 6. Wallpaper contrast
