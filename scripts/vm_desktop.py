@@ -87,6 +87,12 @@ def show_a_window(machine):
     (machine.results / "window-size").write_text(f"{size[0]} {size[1]}\n", encoding="utf-8")
 
 
+def expect_window_rules(machine):
+    """What a shared screen leaves out, and the colours of windows, are in the files that the window manager reads."""
+    for name, words in (("private", 'title="^Authentication$"'), ("private", "dms:notification-popup"), ("private", "block-out-from"), ("colors", "focus-ring")):
+        machine.run(f"grep -qF '{words}' /home/beonux/.config/niri/dms/{name}.kdl")
+
+
 def expect_signed_out(machine):
     """No program of the person runs after signing out. The failure names those that do, and what holds them."""
     try:

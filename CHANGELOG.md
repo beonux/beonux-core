@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- What you keep out of a shared screen stays out of it, and windows have the colours of light and dark again. Two files
+  for the window manager had not been written. The image test reads them now.
 - A person who signs out can sign in again at once. A helper for Bluetooth headphones now and then never ended, and held
   the old session open.
 - Notepad keeps words that were not saved, also after a restart, and notes that had lost their tab are back.

@@ -37,6 +37,13 @@ class SignedOutTests(unittest.TestCase):
         with self.assertRaisesRegex(vm_machine.Failure, "in vain for the end of the session\n(.|\n)*late-program"):
             vm_desktop.expect_signed_out(guest)
 
+    def test_rules_that_never_reach_their_file_are_seen(self):
+        """The switch in the settings said On while the file was not there."""
+        vm_desktop.expect_window_rules(self.guest())
+        for name in ("private", "colors"):
+            with self.subTest(name=name), self.assertRaises(vm_machine.Failure):
+                vm_desktop.expect_window_rules(self.guest(**{f"dms/{name}.kdl": (1, "")}))
+
     def test_the_deaf_helper_is_one_that_systemd_can_read(self):
         """The words arrive in the file as three lines, whatever quotes they passed on the way."""
         guest = self.guest()

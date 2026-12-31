@@ -28,6 +28,7 @@ from vm_desktop import (
     expect_hidden_system,
     expect_open_store,
     expect_signed_out,
+    expect_window_rules,
     leave_a_deaf_helper,
     show_a_window,
     version,
@@ -250,6 +251,7 @@ def case_signin(machine, _release):
     expect_printing(machine)
     expect_owner_keys(machine)
     show_a_window(machine)
+    expect_window_rules(machine)
     expect_shells(machine)
     expect_settings(machine)
     expect_editor(machine)

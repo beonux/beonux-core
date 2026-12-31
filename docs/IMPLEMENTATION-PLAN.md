@@ -71,7 +71,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 513: 302 Done, 128 Partial, 76 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
+| Findings | 514: 302 Done, 129 Partial, 76 Open, 6 Dropped, 1 Blocked | section 6; the older ones were checked again on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard | `gh api`, 2026-12-29 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 551 Python tests; every line of the scripts runs in one | `python3 scripts/coverage.py 100` in CI |
@@ -1191,6 +1191,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F511 | Low | Product, DX and Observability | Notepad keeps an empty tab "Untitled" beside the first file that a person opens, since it keeps all tabs. With three tabs the open one is cut off at the right edge | the pictures `trip` of image 413c43f; on e8d4f98 the file took the place of the empty tab | Verified | Open | P1.53 |
 | F512 | Low | Product, DX and Observability | With a second screen to the left of the first, the launcher opens on the wrong one, but only the first time after signing in. A second press shows it on the screen in use | seen by beonux-a9 on image e8d4f98, one wrong opening and six right ones, and missing in the picture `ai-opens` of four images, which nobody had looked at. The window reports the right screen before it is shown, so none is set. With one more line that sets it, the first opening was right, seen once by call; not tried by key. Four other panels of the desktop open on the right screen | Verified | Open | P1.35 |
 | F513 | Low | Product, DX and Observability | After "Keep My Edits" in Notepad the text no longer has the keyboard: letters typed next do not appear until a person clicks into the text | seen by beonux-a9 on image 31468c7; nothing that was written is lost | Verified | Open | P1.53 |
+| F514 | High | Security and Supply Chain | The rules that keep messages, the clipboard and the password window out of a shared screen were never written to their file, while System Settings said that they are on. The colours of windows did not arrive either | found by beonux-a9 on image 31468c7: no file `private.kdl`, and an empty `colors.kdl`. Two callers wrapped a command twice since beonux-shell 698e90d, and two tests had a stand-in in its place. Repaired in beonux-shell 74d1454 with a test that failed before; the image test reads both files. Waits for the next image | Verified | Partial | P1.41 |
 
 ## 7. The Plan
 
@@ -2840,7 +2841,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F513, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F514, P0.24, P1.35 to P1.54 and D58 to D265; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
