@@ -5,13 +5,13 @@
 
 **The image installs with an encrypted disk, signs a person in, updates itself and undoes a broken update, all proved in a virtual machine on every build; what is missing for 0.0.1 is proof on real computers, Secure Boot switched on, and a release that a person can download.**
 
-This plan covers `night/2026-12-30-day` of the Beonux organisation, on top of `feat/v0.0.1`. The lead repository averages 6.6 on Engineering and 7.0 on the Repository Standard, up from 6.2 and 6.0 this morning. The way to 0.0.1 has five parts: Secure Boot and the release key (P0.7), real computers (P1.39, P1.51, P1.52), the apps and pages that a first day needs (P1.37, P1.46, P1.49, P1.53, P1.54), memory and speed (P1.47), and agents that ask first (P1.48). 0.0.1 has no date (D137): it goes out when the owner says that it is ready.
+This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/v0.0.1`. The lead repository averages 6.6 on Engineering and 7.0 on the Repository Standard, as scored on 2026-12-30. The way to 0.0.1 has five parts: Secure Boot and the release key (P0.7), real computers (P1.39, P1.51, P1.52), the apps and pages that a first day needs (P1.37, P1.46, P1.49, P1.53, P1.54), memory and speed (P1.47), and agents that ask first (P1.48). 0.0.1 has no date (D137): it goes out when the owner says that it is ready.
 
 | Field | Value |
 | --- | --- |
 | Status | Draft |
-| As of | 2026-12-30 |
-| Baseline | `beonux/beonux-core`, branch `night/2026-12-30-day`; signed work on `feat/v0.0.1` at `d3ebda3` (PR #8); main empty (D147); no release |
+| As of | 2026-12-31 |
+| Baseline | `beonux/beonux-core`, branch `night/2026-12-31`; signed work on `feat/v0.0.1` at `8a0ed5e` (PR #8); main empty (D147); no release |
 | Family | beonux-core (lead) and 24 members, section 12 |
 | Owner | Sebastien Rousseau |
 | Next review | 2027-01-28 |
@@ -22,8 +22,8 @@ This plan covers `night/2026-12-30-day` of the Beonux organisation, on top of `f
 
 | Figure | Value | Source |
 | --- | --- | --- |
-| Engineering average (lead) | 6.6 / 10, up from 6.2 this morning | section 5, scored 2026-12-30 |
-| Repository Standard average (lead) | 7.0 / 10, up from 6.0 this morning | section 5, scored 2026-12-30 |
+| Engineering average (lead) | 6.6 / 10, up from 6.2 on the morning of that day | section 5, scored 2026-12-30 |
+| Repository Standard average (lead) | 7.0 / 10, up from 6.0 on the morning of that day | section 5, scored 2026-12-30 |
 | Packages in the image | 666, with 245 libraries inside our own programs, each with its licence text | `attributions.tsv` of image 210 |
 | Download, x86-64-v3 | 1.8 GB (`raw.zst`) | CI run 52662630309 (image 206) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
@@ -45,6 +45,22 @@ This plan covers `night/2026-12-30-day` of the Beonux organisation, on top of `f
 Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day`. Not re-scored by the maintainer.
 
 ## 1. Status
+
+### Status on 2026-12-31
+
+The night of 30 to 31 December made the parts look and behave as one system. One standard now says how a button, a field, a switch and a list look and how large they are to touch, and our apps, the shell and System Settings share it (D255). Every symbol of our own interface is a vector drawing (D259). Text that the night measured has a contrast of 7:1 or more in light and dark (D264); the values are calculated from the colours, not read from a screen, and the start screen and the update window were not measured. A window has a small handle at its top that opens its actions, for people who do not know a shortcut (D258). Light and dark follow the sun (D254). Calculator, Calendar and Clock have windows, and the panel under the clock shows the next events and the time in other cities (D231). A security key signs a person in (D221). Our own Terminal replaced the borrowed one.
+
+Complexity was measured for the first time. 553 lines in 13 repositories are over a limit. Each of them is written down in a list that may only get shorter, and a check in each repository refuses a new one (F483).
+
+Image 0.0.1-dev.245 was tried by hand in a virtual computer on the GEEKOM A9, and what was found there is in section 6. Four images that this night made before it could not be built or did not pass, each for a fault of ours that is named there too. The state of the last image stands in the report of the morning. Nothing is released, and nothing of tonight has been started on a real computer.
+
+| Item | State | Evidence | What Is Left |
+| --- | --- | --- | --- |
+| P1.53 Calculator, Calendar, Clock | Partial | the three windows run in our image tests; the sum in the panel under the clock never loaded before tonight and is repaired | a day of use by a person |
+| P1.54 Security key | Partial | signing in with a key worked on image 245 in a virtual computer | the repair of the field that lost its letters, seen on an image; the owner's own key |
+| D205, D260 Dotfiles for everybody | Partial | the general part is in the image; a test signs a new account in with three shells | release 0.2.582, which the owner makes; 0.0.1 waits for it |
+| P0.2 First release | Partial | building, two signatures, the signed boot file and the check of a download are rehearsed | the tag, and the owner's signature |
+| P1.39 Real computers | Next | a guide for the MacBook Air is ready | 31 December: the MacBook Air, then the GEEKOM's own screen for the speed test (D253) |
 
 ### Status on 2026-12-30
 
@@ -488,7 +504,7 @@ Adoption was not measured.
 | Performance and Resources | 6/10 | a window needs 0.15 to 0.55 s against 0.1; two of four profiles are never built | P1.10, P1.24, P1.26, P1.47 |
 | Security and Supply Chain | 6/10 | Secure Boot is not on; the signature on `/usr` is not enforced; Arch packages are not frozen; no release has gone through the new pipeline | P0.3, P0.7, P0.19, P0.23 |
 | Verification and Reliability | 7/10 | nothing proved on a real computer | P0.11, P0.15, P1.18, P1.39 |
-| Product, DX and Observability | 7/10 | no release; nobody but us has used it for a day; clock, calculator and calendar are missing | P1.46, P1.49, P1.53 |
+| Product, DX and Observability | 7/10 | no release; nobody but us has used it for a day | P1.46, P1.49, P1.53 |
 
 #### Architecture and Features: 7 to 10
 
@@ -536,7 +552,7 @@ Adoption was not measured.
 
 #### Verification and Reliability: 7 to 10
 
-**Strong.** Eight jobs test every built image: sign-in, screens, starts, update, trial, rollback, tampering and installation. Every line of the scripts runs in a test, and each command of an image test is seen to fail. Anneal checks the decisions in the Rust that ships.
+**Strong.** Ten jobs test every built image: sign-in, screens, starts, an app from the store, update, trial, rollback, tampering, installation and Secure Boot with a throwaway key. Every line of the scripts runs in a test, and each command of an image test is seen to fail. Anneal checks the decisions in the Rust that ships.
 
 **Blockers.**
 
@@ -555,7 +571,7 @@ Adoption was not measured.
 **Blockers.**
 
 - No release, so nobody can use it yet.
-- Clock has no window yet; Calculator and Calendar have not passed an image test (P1.53).
+- Calculator, Calendar and Clock have been used by our tests only (P1.53).
 - F44: the 68 rules of the design guide have not been counted again.
 
 **Plan blind spots.** Nobody but us has used Beonux for a day.
@@ -571,7 +587,7 @@ Adoption was not measured.
 | C3 | Build and Install UX | 7 | `make check`, `make test` and `make install` pass, with a man page; a test names every target | P1.25, P1.17 | `test_command_files.py` |
 | C4 | Releases and Pre-built Binaries | 6 | a workflow from a signed tag to a draft, provenance, and signing rehearsed in CI; no release yet | P0.2, P0.7 | signing tests in CI |
 | C5 | Packaging and Distribution | 4 | 16 local packages, each at a pinned commit; Arch packages are not frozen; the build is not reproducible | P0.3, P1.21 | none |
-| C6 | Quality Gates in CI | 8 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, and eight tests of each built image; required on main since 2026-12-30 | P0.11, P0.15 | none required |
+| C6 | Quality Gates in CI | 8 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, ten tests of each built image, and a limit on complexity that may only get stricter; required on main since 2026-12-30 | P0.11, P0.15 | none required |
 | C7 | Supply Chain and Security | 7 | scanners on in every member; licences and hashes in the SBOM; provenance; badge entries at 94 to 99 %; 7 Scorecard alerts open, all of them on the empty `main` | P0.19, P1.8, P1.23 | Scorecard, not required |
 | C8 | Community and Governance | 8 | governance files, templates, CITATION.cff, KEYS.asc, `.compliance.yml`; no devcontainer | P1.25 | `test_canonical_files.py` |
 | | **Average** | **7.0** | | | |
@@ -2716,15 +2732,18 @@ Budgets. "Today" is images 199 and 200 in a virtual computer with 4 processors a
 | `beonux-passkey` | security keys made in software | package, by commit | the portal for credentials | P1.40 |
 | `beonux-qr` | QR codes, with releases | not used yet | the shell draws its codes with it | P1.43 |
 | `beonux-plymouth` | start screen | package, by commit | the report to upstream, which the owner sends (D156) | P1.7 |
-| `beonux-iso` | live system | none | use the same commits as the image | P1.5, P1.21 |
-| `beonux-calamares` | older graphical installer | none | installs a different system (F85) | P1.22 |
+| `beonux-terminal` | our own terminal | package, by commit | a run on a Raspberry Pi; it is only compiled for one | P1.47 |
+| `beonux-calculator` | Calculator, in Rust | package, by commit | a day of use by a person | P1.53 |
+| `beonux-calendar` | Calendar, in Rust | package, by commit | a day of use by a person | P1.53 |
+| `beonux-clock` | alarms, timers, stopwatch and world times, in Rust | package, by commit | a day of use by a person | P1.53 |
+| `beonux-reamp` | an older player of the owner's | not used | its updates, after 0.0.1 | none |
 | `beonux-mac` | the app that puts Beonux beside macOS | none | unpacking and starting | P1.51 |
 | `beonux-wiki` | documentation | none | template proofs | P1.18, P1.19 |
 | `beonux-press` | press kit | none | template proofs | P1.18, P1.19 |
 | `beonux.github.io` | website | none | download page, once there is a release | P1.33 |
 | `.github` | organisation defaults | none | no settings file | P0.19 |
 
-**Order of dependency:** beonux-decisions feeds beonux-upgrade; beonux-common feeds the apps. All packages feed beonux-core, which feeds beonux-iso; the wiki, press kit and website describe the result. Release in that order.
+**Order of dependency:** beonux-decisions feeds beonux-upgrade; beonux-common feeds the apps. All packages feed beonux-core; the wiki, press kit and website describe the result. Release in that order.
 
 ## 13. Sources
 
