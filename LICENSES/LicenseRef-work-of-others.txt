@@ -1,0 +1,11 @@
+These files are the work of others, copied unchanged.
+
+licences/ holds the texts of licences and notices of the projects that are in
+the image. licences/README.md says for each one from which project and at
+which commit it was copied. A licence text belongs to those who wrote it.
+
+The files in the folders called keyrings are the public keys with which
+CachyOS, Arch Linux ARM and Asahi ALARM sign their packages.
+
+Beonux claims no right in any of them, and grants none beyond what their
+owners grant.

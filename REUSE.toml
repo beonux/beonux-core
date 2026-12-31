@@ -1,6 +1,98 @@
 version = 1
 
 [[annotations]]
+# Written for Beonux. A file with a line of its own keeps that one. What has no entry here at all is not decided yet:
+# rules and entries that began as a file of another package (P1.8).
+path = [
+    ".clusterfuzzlite/**",
+    ".compliance.yml",
+    ".editorconfig",
+    ".gitattributes",
+    ".github/**",
+    ".gitignore",
+    ".standards-version",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "DEVELOPMENT.md",
+    "GOVERNANCE.md",
+    "README.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "*.toml",
+    "KEYS.asc",
+    "Makefile",
+    "complexity-baseline.txt",
+    "cli/**",
+    "docs/**",
+    "fuzz/**",
+    "initrd/**",
+    "licences/README.md",
+    "mkosi.conf",
+    "mkosi.conf.d/**",
+    "mkosi.finalize",
+    "mkosi.initrd.conf",
+    "mkosi.postinst",
+    "mkosi.repart/**",
+    "mkosi.profiles/*/mkosi.conf",
+    "mkosi.profiles/*/sandbox/etc/**",
+    "packages/*/PKGBUILD",
+    "packages/beonux-greetd/greetd.conf",
+    "packages/beonux-plymouthd/keyboard.conf",
+    "proofs/**",
+    "scripts/**",
+    "tests/**",
+    "tools/**",
+    "mkosi.extra/etc/alacritty/**",
+    "mkosi.extra/etc/apparmor/**",
+    "mkosi.extra/etc/apparmor.d/**",
+    "mkosi.extra/etc/beonux/**",
+    "mkosi.extra/etc/cups/**",
+    "mkosi.extra/etc/fish/**",
+    "mkosi.extra/etc/fonts/**",
+    "mkosi.extra/etc/gitconfig",
+    "mkosi.extra/etc/greetd/**",
+    "mkosi.extra/etc/ipp-usb/**",
+    "mkosi.extra/etc/nftables.conf",
+    "mkosi.extra/etc/ntpd-rs/**",
+    "mkosi.extra/etc/pacman.conf",
+    "mkosi.extra/etc/plymouth/**",
+    "mkosi.extra/etc/profile.d/**",
+    "mkosi.extra/etc/security/**",
+    "mkosi.extra/etc/ssh/**",
+    "mkosi.extra/etc/sudoers.d/**",
+    "mkosi.extra/etc/systemd/**",
+    "mkosi.extra/etc/xdg/**",
+    "mkosi.extra/etc/zsh/**",
+    "mkosi.extra/usr/bin/**",
+    "mkosi.extra/usr/lib/**",
+    "mkosi.extra/usr/libexec/**",
+    "mkosi.extra/usr/local/**",
+    "mkosi.extra/usr/share/applications/mimeapps.list",
+    "mkosi.extra/usr/share/applications/org.beonux.*.desktop",
+    "mkosi.extra/usr/share/glib-2.0/**",
+    "mkosi.extra/usr/share/polkit-1/**",
+    "mkosi.extra/usr/share/themes/**",
+    "mkosi.extra/usr/share/beonux/about/**",
+    "mkosi.extra/usr/share/beonux/dms/**",
+    "mkosi.extra/usr/share/beonux/install/**",
+    "mkosi.extra/usr/share/beonux/keys/**",
+    "mkosi.extra/usr/share/beonux/mise/**",
+    "mkosi.extra/usr/share/beonux/niri/**",
+    "mkosi.extra/usr/share/beonux/printing/**",
+    "mkosi.extra/usr/share/beonux/qt/**",
+    "mkosi.extra/usr/share/beonux/tealdeer/**",
+    "mkosi.extra/usr/share/beonux/theme/**",
+    "mkosi.extra/usr/share/beonux/yazi/**",
+    "mkosi.extra/usr/share/beonux/ai/**",
+    "mkosi.extra/usr/share/beonux/wallpapers/beonux-dark.png",
+    "mkosi.extra/usr/share/beonux/wallpapers/beonux-light.png",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau and Beonux contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+[[annotations]]
 # Made by beonux-video for its tests and for the image test here. The PDF is made for the image test alone.
 path = ["scripts/vm_stripes.mp4", "scripts/vm_stripes.webm", "scripts/vm_locked.pdf"]
 SPDX-FileCopyrightText = "2026 Sebastien Rousseau and Beonux contributors"
@@ -29,3 +121,27 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Sebastien Rousseau"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+[[annotations]]
+# The logo of Beonux. LICENSE says that it has terms of its own.
+path = ["mkosi.extra/usr/share/beonux/brand/**"]
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau"
+SPDX-License-Identifier = "LicenseRef-beonux-All-Rights-Reserved"
+
+[[annotations]]
+# Licence texts, and the public keys of other distributions.
+path = ["licences/libraries/**", "licences/packages/**", "licences/spdx/**", "mkosi.sandbox/usr/share/pacman/keyrings/**", "mkosi.profiles/*/sandbox/usr/share/pacman/keyrings/**"]
+SPDX-FileCopyrightText = "The authors that each text names, and the owners of each key"
+SPDX-License-Identifier = "LicenseRef-work-of-others"
+
+[[annotations]]
+# Changes to the sign-in screen of Dux Shell, under its licence.
+path = ["packages/dux-greeter/*.patch"]
+SPDX-FileCopyrightText = ["2026 Avenge Media LLC", "2026 Sebastien Rousseau"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+# A change of greetd's own project, by Victor Tran, fitted to the version that we build.
+path = ["packages/beonux-greetd/change-expired-password.patch"]
+SPDX-FileCopyrightText = "Victor Tran and the authors of greetd"
+SPDX-License-Identifier = "GPL-3.0-only"

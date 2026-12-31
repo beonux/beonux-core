@@ -588,7 +588,7 @@ Adoption was not measured.
 | C4 | Releases and Pre-built Binaries | 5 | a workflow from a signed tag to a draft, provenance, signing rehearsed in CI; it has never run as a whole | P0.2, P0.7 | signing tests in CI |
 | C5 | Packaging and Distribution | 4 | 25 local packages, each at a pinned commit, for this image alone; Arch packages are not frozen | P0.3, P1.21, `docs/packaging.md` | none |
 | C6 | Quality Gates in CI | 6 | tests, coverage of every script line, names, CodeQL, Lean, fuzzing, complexity, ten tests of each image. On the image that was scored two of the ten were red | an image with ten green tests; P0.11, P0.15 | required on main since 2026-12-30 |
-| C7 | Supply Chain and Security | 5 | licences and hashes in the SBOM, provenance. Only 84 of 755 files say their licence (F94), and nothing asks CI for advisories of the crates | P0.19, P1.8, P1.23 | Scorecard, not required |
+| C7 | Supply Chain and Security | 5 | licences and hashes in the SBOM, provenance. Only 84 of 755 files said their licence when it was scored, 744 of 754 say it since (F94); nothing asks CI for advisories of the crates | P0.19, P1.8, P1.23 | Scorecard, not required |
 | C8 | Community and Governance | 6 | governance files, templates, CITATION.cff, KEYS.asc, `.compliance.yml`; no check of the prose, no devcontainer | P1.25 | `test_canonical_files.py` |
 | | **Average** | **5.8** | | | |
 
