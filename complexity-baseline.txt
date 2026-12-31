@@ -23,9 +23,6 @@ scripts/collect-sources.py::list_of cognitive=16 cyclomatic=16
 scripts/collect-sources.py::report cyclomatic=11
 scripts/collect-sources.py::sources_in cognitive=16 cyclomatic=15
 scripts/ecosystem.py::faults cyclomatic=17
-scripts/generate-icons.py lines=900
-scripts/generate-icons.py::render_app_icon sloc=72
-scripts/generate-icons.py::write_theme cyclomatic=18 sloc=82
 scripts/generate-wallpapers.py::render_wallpaper sloc=171
 scripts/licences.py::common_names cyclomatic=16
 scripts/licences.py::crates cyclomatic=11
@@ -38,8 +35,6 @@ scripts/vm_settings.py::expect_app cyclomatic=12
 tests/stand_in_guest.py::ask cyclomatic=16
 tests/stand_in_guest.py::model cognitive=18 cyclomatic=11 sloc=71
 tests/test_collect_sources.py::git cyclomatic=11
-tests/test_generators.py::test_every_generated_icon_is_valid_and_different cognitive=18 cyclomatic=13
-tests/test_generators.py::test_every_icon_a_theme_names_is_there cyclomatic=12 sloc=79
 tests/test_vm_cases.py lines=536
 tests/test_vm_keys.py::ask cyclomatic=11
 tests/test_vm_screens.py::ask cyclomatic=11

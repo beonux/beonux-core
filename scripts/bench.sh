@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # beonux Performance & Latency Benchmark Harness
 # Benchmarks 100% of beonux functionalities: Rust CLI/parsers/i18n/boot-state,
-# icon generator, wallpaper generator, plan validator and policy audit.
+# wallpaper generator, plan validator and policy audit.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,7 +9,7 @@ cd "$ROOT_DIR"
 
 echo "=== beonux Full-Coverage Benchmark Suite ==="
 
-echo "[bench 1/5] The answers of beonux-ctl, each with a limit"
+echo "[bench 1/4] The answers of beonux-ctl, each with a limit"
 if command -v cargo >/dev/null 2>&1; then
     cargo bench --manifest-path cli/beonux-ctl/Cargo.toml --bench beonux_bench
 else
@@ -20,13 +20,7 @@ fi
 TMP_BENCH="$(mktemp -d)"
 trap 'rm -rf "$TMP_BENCH"' EXIT
 
-echo "[bench 2/5] Icon theme generation latency (3 themes, 171 SVGs)"
-t0=$(python3 -c 'import time; print(time.perf_counter())')
-python3 scripts/generate-icons.py "$TMP_BENCH/icons" >/dev/null
-t1=$(python3 -c 'import time; print(time.perf_counter())')
-python3 -c "ms = (float('$t1') - float('$t0')) * 1000; print(f'  generate-icons.py: {ms:.1f} ms'); assert ms < 5000, f'icon generation exceeded 5s budget: {ms:.1f} ms'"
-
-echo "[bench 3/5] Golden Ratio wallpaper render latency (1280x720 Dusk + Porcelain)"
+echo "[bench 2/4] Golden Ratio wallpaper render latency (1280x720 Dusk + Porcelain)"
 IMG_PY=""
 for cand in python3 /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
     if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import numpy, PIL" 2>/dev/null; then
@@ -43,13 +37,13 @@ else
     echo "  skipping wallpaper bench (numpy/pillow not found)"
 fi
 
-echo "[bench 4/5] Implementation plan template verification latency"
+echo "[bench 3/4] Implementation plan template verification latency"
 t0=$(python3 -c 'import time; print(time.perf_counter())')
 python3 scripts/check_plan.py docs/IMPLEMENTATION-PLAN.md >/dev/null
 t1=$(python3 -c 'import time; print(time.perf_counter())')
 python3 -c "ms = (float('$t1') - float('$t0')) * 1000; print(f'  check_plan.py: {ms:.1f} ms'); assert ms < 2000, f'check_plan exceeded 2s budget: {ms:.1f} ms'"
 
-echo "[bench 5/5] Security & image policy audit latency (P0.13/P0.14)"
+echo "[bench 4/4] Security & image policy audit latency (P0.13/P0.14)"
 t0=$(python3 -c 'import time; print(time.perf_counter())')
 bash scripts/check-image-policy.sh >/dev/null
 t1=$(python3 -c 'import time; print(time.perf_counter())')

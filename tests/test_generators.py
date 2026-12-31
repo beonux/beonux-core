@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-Unit & regression test suite for Beonux wallpaper and icon generators.
+Unit & regression test suite for Beonux wallpaper generator.
 Validates:
 - Golden Ratio multi-display wallpaper rendering (16:9, 21:9, 9:16), WCAG contrast, zero NaN/clipping
-- Beonux Ceramic & Beonux Symbols v3 icon generation: valid XML/SVG, unique gradient IDs,
-  16/24/128px variants, ceramic places, sidebar symbolics, and zero SF/HIG branding
+- No icon is drawn here: they come from beonux-icons
 - Valid JSON in tokens.json and valid design invariants.
 """
 
@@ -15,7 +14,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -37,42 +35,12 @@ class TestBeonuxGenerators(unittest.TestCase):
             + data["geometry"]["control_center_padding_px"],
         )
 
-    def test_every_generated_icon_is_valid_and_different(self):
-        """Run `test_every_generated_icon_is_valid_and_different`."""
-        with tempfile.TemporaryDirectory() as tmp:
-            script = os.path.join(ROOT, "scripts/generate-icons.py")
-            res = subprocess.run([sys.executable, script, tmp], capture_output=True, text=True, check=True)
-            self.assertIn("Beonux v3", res.stdout)
-
-            for theme in ("Beonux", "Beonux-Mono", "Beonux-Mono-Light"):
-                index_file = os.path.join(tmp, theme, "index.theme")
-                self.assertTrue(os.path.isfile(index_file), f"missing {index_file}")
-                with open(index_file, encoding="utf-8") as f:
-                    content = f.read()
-                self.assertIn("Inherits=Papirus,Adwaita,hicolor", content)
-                self.assertNotIn("SF-Regular", content)
-                self.assertNotIn("HIG", content)
-
-            # Verify every generated SVG parses cleanly as valid XML and has unique gradient IDs
-            seen_ids = set()
-            svg_count = 0
-            for dirpath, _, filenames in os.walk(os.path.join(tmp, "Beonux")):
-                for fn in filenames:
-                    if not fn.endswith(".svg"):
-                        continue
-                    svg_count += 1
-                    full = os.path.join(dirpath, fn)
-                    tree = ET.parse(full)
-                    root = tree.getroot()
-                    self.assertTrue(root.tag.endswith("svg"))
-                    for elem in root.iter():
-                        gid = elem.attrib.get("id")
-                        if gid and (gid.startswith("bg-") or gid.startswith("sh-") or gid.startswith("rm-") or gid.startswith("pf-")):
-                            self.assertNotIn(gid, seen_ids, f"duplicate SVG gradient ID {gid}")
-                            seen_ids.add(gid)
-
-            # 10 apps * 3 sizes (scalable, 24, 16) + 5 places + 11 symbolics * 2 sizes = 57 SVGs
-            self.assertGreaterEqual(svg_count, 57)
+    def test_no_icon_is_drawn_here(self):
+        """The icons come from beonux-icons, at the commit that a package names."""
+        with open(os.path.join(ROOT, "packages/beonux-shell/PKGBUILD"), encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"(?m)^_icons=[0-9a-f]{40}$")
+        drawers = [name for name in os.listdir(os.path.join(ROOT, "scripts")) if name.startswith("generate-") and "icon" in name]
+        self.assertEqual(drawers, [])
 
     def _find_python_with_imaging(self):
         candidates = [
@@ -132,54 +100,9 @@ class TestBeonuxGenerators(unittest.TestCase):
         for rel in required:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), f"missing {rel}")
 
-    def test_every_icon_a_theme_names_is_there(self):
-        """Run `test_every_icon_a_theme_names_is_there`."""
-        icons_dir = os.path.join(ROOT, "mkosi.extra/usr/share/icons")
-        expected_themes = [
-            "beonux",
-            "beonux-dark",
-            "beonux-coral",
-            "beonux-coral-dark",
-            "beonux-gilt",
-            "beonux-gilt-dark",
-            "beonux-graphite",
-            "beonux-graphite-dark",
-            "beonux-green",
-            "beonux-green-dark",
-            "beonux-indigo",
-            "beonux-indigo-dark",
-            "beonux-mono",
-            "beonux-mono-dark",
-            "beonux-rose",
-            "beonux-rose-dark",
-            "beonux-slate",
-            "beonux-slate-dark",
-            "beonux-tinted",
-            "beonux-tinted-dark",
-        ]
-        if os.path.isdir(icons_dir):
-            for theme in expected_themes:
-                index_path = os.path.join(icons_dir, theme, "index.theme")
-                self.assertTrue(os.path.isfile(index_path), f"missing {index_path}")
-                with open(index_path, encoding="utf-8") as f:
-                    content = f.read()
-                self.assertIn(f"Name={theme}\n", content)
-                if theme == "beonux":
-                    self.assertIn("Inherits=Papirus,Adwaita,hicolor", content)
-                elif theme.endswith("-dark") and theme != "beonux-dark":
-                    self.assertIn("Inherits=beonux-dark,beonux,Papirus,Adwaita,hicolor", content)
-                else:
-                    self.assertIn("Inherits=beonux,Papirus,Adwaita,hicolor", content)
-
-            for rel in (
-                "beonux/scalable/apps/beonux-ctl.svg",
-                "beonux/scalable/apps/yazi.svg",
-                "beonux/scalable/apps/kitty.svg",
-                "beonux/scalable/apps/distributor-logo.svg",
-                "beonux/scalable/places/start-here.svg",
-            ):
-                self.assertTrue(os.path.exists(os.path.join(icons_dir, rel)), f"missing {rel}")
-
+    def test_the_desktop_starts_with_the_icons_and_the_settings_of_beonux(self):
+        """The icons themselves come from their package, and the shell from its own."""
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "mkosi.extra/usr/share/icons")), "a second copy of the icons")
         with open(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/dms/settings.json"), encoding="utf-8") as f:
             dms_settings = json.load(f)
         self.assertEqual(dms_settings["iconThemeDark"], "beonux-dark")
