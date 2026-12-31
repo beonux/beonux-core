@@ -99,6 +99,23 @@ jobs:
           python3 -m unittest -v test_update_signing test_sign_release 2>&1 | tee ../signing.log
           ! grep -E "skipped[ =]" ../signing.log
 
+  known-faults:
+    name: No crate with a known fault
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo install --locked cargo-deny --version =0.20.2
+      # A known fault, a withdrawn crate, another licence or another source stops here.
+      - run: |
+          for part in cli/beonux-ctl cli/beonux-install tools/kyber-judge; do
+            cargo deny --manifest-path "$part/Cargo.toml" --all-features --config deny.toml check
+          done
+          # The fuzzer itself is approved, has a licence of its own, and is in no image.
+          cargo deny --manifest-path fuzz/Cargo.toml --all-features --config deny.toml check advisories sources
+
   complexity:
     name: No function gets harder to read
     runs-on: ubuntu-24.04

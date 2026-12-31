@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Notepad keeps words that were not saved, also after a restart, and notes that had lost their tab are back.
+- Each check in CI asks whether a crate has a known fault. 744 of 754 files say under which licence they are.
 - A click on the time shows what comes next: events of Calendar, and the time in the cities of Clock. The test of the image
   stops when the desktop leaves out one of its own parts.
 - The text console has the colours of Terminal, each 7 to 1 or more, and a prompt with signs that its letters have. A
