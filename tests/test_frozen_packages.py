@@ -47,11 +47,11 @@ class FrozenTests(unittest.TestCase):
         self.store("fast.db", {"a": b"fast a", "b": b"fast b", "c": b"fast c"})
         self.store("core.files", {"b": b"core b"})
 
-    def store(self, name, packages):
+    def store(self, name, packages, signed="%PGPSIG%\nc2lnbmVk\n"):
         """What a store says of its packages."""
         with tarfile.open(self.cache / name, "w:gz") as listing:
             for package, text in packages.items():
-                said = f"%FILENAME%\n{package}-1-1-x86_64.pkg.tar.zst\n\n%SHA256SUM%\n{hashlib.sha256(text).hexdigest()}\n\n%PGPSIG%\nabc\n"
+                said = f"%FILENAME%\n{package}-1-1-x86_64.pkg.tar.zst\n\n%SHA256SUM%\n{hashlib.sha256(text).hexdigest()}\n\n{signed}"
                 for file, content in (("desc", said), ("files", "%FILES%\nusr/\n")):
                     about = tarfile.TarInfo(f"{package}-1-1/{file}")
                     about.size = len(content)
@@ -68,7 +68,7 @@ class FrozenTests(unittest.TestCase):
         self.assertEqual(names, ["fast/a-1-1-x86_64.pkg.tar.zst", "fast/b-1-1-x86_64.pkg.tar.zst", "fast/fast.db"])
         with tarfile.open(self.folder / "fast/fast.db") as listing:
             self.assertEqual(listing.getnames(), ["a-1-1/desc", "b-1-1/desc"])
-            self.assertIn(b"%PGPSIG%\nabc", listing.extractfile("a-1-1/desc").read())
+            self.assertIn(b"%PGPSIG%\nc2lnbmVk", listing.extractfile("a-1-1/desc").read())
         self.assertIsNone(frozen.main(["check", str(self.folder), str(self.list)]))
 
     def test_freezing_twice_gives_the_same_list(self):
@@ -104,11 +104,32 @@ class FrozenTests(unittest.TestCase):
         # Found by the session beonux-qr: a folder that the list does not name became a store of pacman.
         (self.folder / "core").mkdir()
         (self.folder / "empty").symlink_to(self.cache, target_is_directory=True)
-        self.assertIsNone(frozen.main(["config", str(self.list), str(conf), "http://127.0.0.1:8"]))
+        self.assertIsNone(frozen.main(["config", str(self.folder), str(self.list), str(conf), "http://127.0.0.1:8"]))
         said = conf.read_text(encoding="utf-8")
         self.assertTrue(said.startswith(CONF.split("[fast]", maxsplit=1)[0]))
         self.assertEqual([line for line in said.splitlines() if line.startswith("Server")],
                          ["Server = http://127.0.0.1:8/fast"])
+        # pacman asks for this file, although the list has the same signature. Image 9d16701 was not built without it.
+        self.assertEqual((self.folder / "fast/a-1-1-x86_64.pkg.tar.zst.sig").read_bytes(), b"signed")
+
+    def test_a_signature_that_the_list_leaves_out_comes_as_its_file(self):
+        """CachyOS has five such packages in the image. Without the file, nothing is kept."""
+        self.store("fast.db", {"a": b"fast a", "b": b"fast b"}, signed="")
+        self.assertEqual(self.keep(), "These signatures are missing: b-1-1-x86_64.pkg.tar.zst.sig")
+        (self.cache / "pkg/b-1-1-x86_64.pkg.tar.zst.sig").write_bytes(b"signature")
+        self.assertIsNone(self.keep())
+        self.assertIn("  fast/b-1-1-x86_64.pkg.tar.zst.sig\n", self.list.read_text(encoding="utf-8"))
+        self.assertIsNone(frozen.main(["check", str(self.folder), str(self.list)]))
+        conf = self.root / "pacman.conf"
+        conf.write_text(CONF, encoding="utf-8")
+        self.assertIsNone(frozen.main(["config", str(self.folder), str(self.list), str(conf), "http://127.0.0.1:8"]))
+
+    def test_a_package_without_a_signature_stops_it(self):
+        """It says so before pacman does, and by name."""
+        self.keep()
+        frozen.write_list(self.folder / "fast/fast.db", [("a-1-1/desc", b"%FILENAME%\na-1-1-x86_64.pkg.tar.zst\n")])
+        said = frozen.main(["config", str(self.folder), str(self.list), str(self.root / "none"), "http://127.0.0.1:8"])
+        self.assertEqual(said, "Nobody signed these packages: a-1-1-x86_64.pkg.tar.zst")
 
     def test_a_link_or_a_pipe_is_no_package(self):
         """A store outside of the folder, a link to the very same file, and a pipe: each is named."""

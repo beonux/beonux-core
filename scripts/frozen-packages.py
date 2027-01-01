@@ -3,15 +3,18 @@
 
 usage: frozen-packages.py keep FOLDER LIST CACHE...
        frozen-packages.py check FOLDER LIST
-       frozen-packages.py config LIST CONF ADDRESS
+       frozen-packages.py config FOLDER LIST CONF ADDRESS
 
 keep    copy every package that a build fetched from CACHE to FOLDER/<store>, each store with the list that pacman reads,
         and write LIST: one line for each file, with its sum. CACHE also holds what the stores said of their packages.
 check   every file of LIST is in FOLDER with its sum, and there is no other one
-config  let CONF, the settings of pacman, ask ADDRESS for the stores that LIST names, and nobody else
+config  let CONF, the settings of pacman, ask ADDRESS for the stores that LIST names, and nobody else. Each package
+        gets its signature as a file beside it, because pacman asks for one
 
-The signature that Arch or CachyOS made for a package stays in the list of its store, so pacman goes on checking it.
+The signature that Arch or CachyOS made for a package stays in the list of its store, or in the file that came with the
+package when the list has none. pacman goes on checking it.
 """
+import base64
 import hashlib
 import io
 import re
@@ -63,6 +66,12 @@ def stores_of(archive, known):
     return {store: entry for store, entry in known.get(archive.name, {}).items() if total in entry[1]}
 
 
+def signature_beside(archive, entries):
+    """The file with the signature of a package, when a store leaves it out of its list."""
+    left_out = any(b"%PGPSIG%" not in text for _, text in entries.values())
+    return archive.with_name(f"{archive.name}.sig") if left_out else None
+
+
 def put(folder, places):
     """Copy each package into its stores, and give each store its list."""
     stores = {}
@@ -70,6 +79,8 @@ def put(folder, places):
         for store, entry in there.items():
             (folder / store).mkdir(parents=True, exist_ok=True)
             shutil.copyfile(archive, folder / store / archive.name)
+            if signature := signature_beside(archive, {store: entry}):
+                shutil.copyfile(signature, folder / store / signature.name)
             stores.setdefault(store, []).append(entry)
     for store, entries in stores.items():
         write_list(folder / store / f"{store}.db", entries)
@@ -84,6 +95,9 @@ def keep(folder, listing, *caches):
     strange = [archive.name for archive, there in places.items() if not there]
     if strange or not places:
         return f"No store knows these packages: {', '.join(strange) or 'there are none'}"
+    wanted = [signature_beside(archive, there) for archive, there in places.items()]
+    if missing := [file.name for file in wanted if file and not file.is_file()]:
+        return f"These signatures are missing: {', '.join(missing)}"
     put(folder, places)
     listing.write_text("".join(f"{line}\n" for line in lines_of(folder)), encoding="utf-8")
     return None
@@ -111,9 +125,23 @@ def check(folder, listing):
     return f"Not the packages of {listing}: {', '.join(dict.fromkeys(wrong))}" if wrong or not wanted else None
 
 
-def config(listing, conf, address):
+def write_signatures(store):
+    """The signature of each package, out of the list of its store. Returns the packages that have none."""
+    unsigned = []
+    for name, said in descriptions([store]).items():
+        signature = re.search(rb"%PGPSIG%\n(.+)\n", said[store.name][1])
+        if signature:
+            (store / f"{name}.sig").write_bytes(base64.b64decode(signature[1], validate=True))
+        elif not (store / f"{name}.sig").is_file():
+            unsigned.append(name)
+    return unsigned
+
+
+def config(folder, listing, conf, address):
     """Keep the order of the stores and every other setting. A store that the list does not name is left out."""
-    named = {line.split("  ", 1)[1].split("/")[0] for line in wanted_by(listing)}
+    named = sorted({line.split("  ", 1)[1].split("/")[0] for line in wanted_by(listing)})
+    if unsigned := [name for store in named for name in write_signatures(folder / store)]:
+        return f"Nobody signed these packages: {', '.join(unsigned)}"
     head, *stores = re.split(r"(?m)^(?=\[)", conf.read_text(encoding="utf-8"))
     kept = [head]
     for store in stores:
@@ -123,6 +151,7 @@ def config(listing, conf, address):
         elif name in named:
             kept.append(f"[{name}]\nServer = {address}/{name}\n\n")
     conf.write_text("".join(kept), encoding="utf-8")
+    return None
 
 
 def main(words):
@@ -132,8 +161,8 @@ def main(words):
             return keep(Path(folder), Path(listing), *map(Path, words[3:]))
         case ["check", folder, listing]:
             return check(Path(folder), Path(listing))
-        case ["config", listing, conf, address]:
-            return config(Path(listing), Path(conf), address)
+        case ["config", folder, listing, conf, address]:
+            return config(Path(folder), Path(listing), Path(conf), address)
     return __doc__
 
 

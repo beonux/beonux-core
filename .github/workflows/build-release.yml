@@ -104,7 +104,7 @@ jobs:
           tar -xf "$RUNNER_TEMP/frozen/packages.tar" -C "$RUNNER_TEMP/frozen"
           rm "$RUNNER_TEMP/frozen/packages.tar"
           python3 scripts/frozen-packages.py check "$RUNNER_TEMP/frozen/stores" "$LOCK"
-          python3 scripts/frozen-packages.py config "$LOCK" \
+          python3 scripts/frozen-packages.py config "$RUNNER_TEMP/frozen/stores" "$LOCK" \
             "mkosi.profiles/${{ matrix.profile }}/sandbox/etc/pacman.conf" http://127.0.0.1:8643
           nohup python3 -m http.server 8643 --bind 127.0.0.1 --directory "$RUNNER_TEMP/frozen/stores" > "$RUNNER_TEMP/frozen.log" 2>&1 &
 

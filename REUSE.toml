@@ -38,6 +38,7 @@ path = [
     "mkosi.postinst",
     "mkosi.repart/**",
     "mkosi.profiles/*/mkosi.conf",
+    "mkosi.profiles/*/packages.lock",
     "mkosi.profiles/*/sandbox/etc/**",
     "packages/*/PKGBUILD",
     "packages/beonux-greetd/greetd.conf",
