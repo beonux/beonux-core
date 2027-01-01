@@ -27,6 +27,12 @@ def partitions(folder):
 class TestLayout(unittest.TestCase):
     """Updates find their place by the type, the size and the name of a partition."""
 
+    def test_the_start_partition_counts_in_the_sectors_of_a_stick(self):
+        """macOS opens the start partition only then, and its Wi-Fi files go there."""
+        read = configparser.ConfigParser(strict=False, interpolation=None, allow_no_value=True)
+        read.read_string((ROOT / "mkosi.conf").read_text(encoding="utf-8"))
+        self.assertEqual(read["Output"]["SectorSize"], "512")
+
     def test_both_have_the_same_partitions(self):
         """Only where the content comes from is different, and how large the last one is."""
         built, installed = partitions("mkosi.repart"), partitions("mkosi.extra/usr/share/beonux/install")
