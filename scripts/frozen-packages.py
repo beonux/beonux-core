@@ -86,18 +86,24 @@ def put(folder, places):
         write_list(folder / store / f"{store}.db", entries)
 
 
+def fault_of(places):
+    """Why these packages cannot be kept: one that no store knows, or one whose signature is gone."""
+    strange = [archive.name for archive, there in places.items() if not there]
+    if strange or not places:
+        return f"No store knows these packages: {', '.join(strange) or 'there are none'}"
+    beside = filter(None, (signature_beside(archive, there) for archive, there in places.items()))
+    missing = [file.name for file in beside if not file.is_file()]
+    return f"These signatures are missing: {', '.join(missing)}" if missing else None
+
+
 def keep(folder, listing, *caches):
-    """Copy the packages of a build, and write down what they are. A package that no store knows stops it."""
+    """Copy the packages of a build, and write down what they are."""
     if folder.exists() and any(folder.iterdir()):
         return f"{folder} is not empty, and what lies there would be written down as well"
     known = descriptions(caches)
     places = {archive: stores_of(archive, known) for archive in archives(caches)}
-    strange = [archive.name for archive, there in places.items() if not there]
-    if strange or not places:
-        return f"No store knows these packages: {', '.join(strange) or 'there are none'}"
-    wanted = [signature_beside(archive, there) for archive, there in places.items()]
-    if missing := [file.name for file in wanted if file and not file.is_file()]:
-        return f"These signatures are missing: {', '.join(missing)}"
+    if fault := fault_of(places):
+        return fault
     put(folder, places)
     listing.write_text("".join(f"{line}\n" for line in lines_of(folder)), encoding="utf-8")
     return None

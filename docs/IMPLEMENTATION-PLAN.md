@@ -1546,7 +1546,7 @@ Screen sharing needs a replacement portal, whose size is not subtracted. Intel g
 
 - **Problem:** F28 and F69 are fixed; F36 remains, and F110 until an image is seen to hold our greeter. Packages come from rolling mirrors, so two builds a day apart differ.
 - **Change:** Set mkosi's `Snapshot=` for Arch, which its manual documents. CachyOS repositories need their own dated copy or must be dropped for that build: whether they publish snapshots is Unverified. claude-squad is gone (D38). Set `SourceDateEpoch=` from the commit and a fixed `Seed=`.
-- **State:** Partial. Each program of ours comes from a commit, and since 2027-01-01 `packages.lock` names the 651 package files of Arch and CachyOS with their sums (D315). The date and the numbers of the disk come from the commit. Left: two builds held against each other with `scripts/compare-builds.py`, a place that keeps the packages longer than 90 days, and a list for ARM.
+- **State:** Partial. Each program of ours comes from a commit, and each build keeps the package files of Arch and CachyOS that went into it, with their sums and signatures (D315). The list `packages.lock` of the build that is released comes into this repository, and the next build takes those files and no others. The date and the numbers of the disk come from the commit. Left: two builds held against each other with `scripts/compare-builds.py`, a place that keeps the packages longer than 90 days, and a list for ARM.
 - **Files:** `mkosi.conf`, `mkosi.profiles/*/sandbox/etc/pacman.conf`, `packages/*/PKGBUILD`, `scripts/build-local.sh`.
 - **Interface:**
 
