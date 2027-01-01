@@ -24,7 +24,7 @@ class StartTests(unittest.TestCase):
         """No waiting, and an empty folder for the table."""
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         clock = Clock()
-        for module in (vm_starts, vm_machine):
+        for module in (vm_starts, vm_machine, vm_offline):
             self.enterContext(mock.patch.multiple(module, time=clock, PATIENCE=1))
         for name in ("restart", "sign_in"):
             self.enterContext(mock.patch.object(vm_starts, name, getattr(vm_times, name)))

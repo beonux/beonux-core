@@ -1,11 +1,14 @@
-"""Beonux in a computer without a network card: it starts, a person signs in, and an app opens."""
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""Boot a guest without a network card, sign in and open an app."""
 import time
 
 from vm_machine import PATIENCE, Failure
 from vm_times import drawn, open_app, sign_in, until
 
-CARDS = "ls -d /sys/class/net/*/device 2>/dev/null || true"
-FAILED = ("systemctl --failed --no-legend --plain; "
+CARDS = ('test -d /sys/class/net/lo && for card in /sys/class/net/*/device; do '
+         'if test -e "$card"; then printf "%s\\n" "$card"; fi; done')
+FAILED = ("systemctl --failed --no-legend --plain && "
           "systemctl --user --machine=beonux@.host --failed --no-legend --plain")
 
 
@@ -27,5 +30,5 @@ def start_without_a_network(machine, password):
     time.sleep(5 * PATIENCE)
     open_app(machine)
     machine.wait_for("the end of a start without a network", "systemctl is-system-running | grep -qE 'running|degraded'", 60)
-    if failed := machine.run(f"{FAILED} || true").strip():
+    if failed := machine.run(FAILED).strip():
         raise Failure(f"Failed without a network: {failed}")
