@@ -13,7 +13,7 @@ from unittest import mock
 
 from stand_in_start_partition import SYSTEM, Tools, sign_image
 
-IMAGE, PART, START = "beonux-v0.0.1.raw.xz", "beonux-v3_0.0.1.usr.0a1b.raw.zst", "beonux-v3_0.0.1.efi"
+IMAGE, DISC, PART, START = "beonux-v0.0.1.raw.xz", "beonux-v0.0.1.iso.xz", "beonux-v3_0.0.1.usr.0a1b.raw.zst", "beonux-v3_0.0.1.efi"
 
 
 def digest(data):
@@ -43,7 +43,7 @@ class SignImageTests(unittest.TestCase):
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.tools = Packed()
         self.enterContext(mock.patch.object(sign_image, "tool", self.tools.run))
-        files = {IMAGE: b"packed disk", PART: b"usr", START: b"system"}
+        files = {IMAGE: b"packed disk", DISC: b"packed disk", PART: b"usr", START: b"system"}
         for name, data in files.items():
             (self.folder / name).write_bytes(data)
         self.write_list({name: digest(data) for name, data in files.items()})
@@ -78,8 +78,9 @@ class SignImageTests(unittest.TestCase):
                           SYSTEM: b"system signed"})
         self.assertEqual(self.tools.files["::/beonux-key/beonux.cer"], b"certificate")
         self.assertEqual((self.folder / START).read_bytes(), b"system signed")
+        self.assertEqual((self.folder / DISC).read_bytes(), (self.folder / IMAGE).read_bytes())
         self.assertEqual((self.folder / PART).read_bytes(), b"usr")
-        self.assertEqual(self.names(), sorted(["SHA256SUMS", IMAGE, START, PART, "beonux.cer"]))
+        self.assertEqual(self.names(), sorted(["SHA256SUMS", IMAGE, DISC, START, PART, "beonux.cer"]))
         listed = dict(reversed(line.split("  ")) for line in (self.folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines())
         self.assertEqual(listed, {name: digest((self.folder / name).read_bytes()) for name in self.names() if name != "SHA256SUMS"})
 
@@ -91,7 +92,7 @@ class SignImageTests(unittest.TestCase):
     def test_an_image_with_another_system_than_its_start_file_is_refused(self):
         """An update would bring something else than the USB stick."""
         (self.folder / START).write_bytes(b"other")
-        self.write_list({IMAGE: digest(b"packed disk"), START: digest(b"other")})
+        self.write_list({IMAGE: digest(b"packed disk"), DISC: digest(b"packed disk"), START: digest(b"other")})
         self.refuses("The system in the image is not beonux")
 
     def test_a_list_without_an_image_or_with_two_is_refused(self):
@@ -100,7 +101,11 @@ class SignImageTests(unittest.TestCase):
         self.refuses("Expected one file .*raw.xz in the list, found 0")
         self.write_list({IMAGE: "1", "other.raw.xz": "2", START: "3"})
         self.refuses("found 2")
-        self.write_list({IMAGE: "1", IMAGE.replace(".xz", ".zst"): "2", START: "3"})
+        self.write_list({IMAGE: "1", START: "3"})
+        self.refuses("Expected one file .*iso.xz in the list, found 0")
+        self.write_list({IMAGE: "1", DISC: "2", START: "3"})
+        self.refuses(f"{DISC} holds something else than {IMAGE}")
+        self.write_list({IMAGE: "1", DISC: "1", IMAGE.replace(".xz", ".zst"): "2", START: "3"})
         self.refuses("Another whole image would stay unsigned")
 
     def test_no_unsigned_program_stays_in_the_free_space(self):
@@ -147,12 +152,14 @@ class NameTests(unittest.TestCase):
         self.assertIn('xz -q -T0 -6 > "$stick"', job)
         self.assertIn('rm "${image%.manifest}.raw.zst"', job)
         names = "\n".join(line.strip() for line in job.splitlines() if line.strip().startswith("stick="))
-        said = subprocess.run(["bash", "-c", f"image=beonux-v3_0.0.1.manifest\n{names}\necho $stick"], check=True, capture_output=True, text=True)
-        self.assertEqual(said.stdout.strip(), IMAGE)
-        self.assertIn(r"(raw\.xz|efi)", (root / "scripts/sign-release.sh").read_text(encoding="utf-8"))
+        said = subprocess.run(["bash", "-c", f"image=beonux-v3_0.0.1.manifest\n{names}\necho $stick ${{stick%.raw.xz}}.iso.xz"], check=True, capture_output=True, text=True)
+        self.assertEqual(said.stdout.split(), [IMAGE, DISC])
+        self.assertIn('ln "$stick" "${stick%.raw.xz}.iso.xz"', job)
+        self.assertIn(r"((raw|iso)\.xz|efi)", (root / "scripts/sign-release.sh").read_text(encoding="utf-8"))
         for page in ("LIVE-ISO.md", "VERIFYING.md"):
             text = (root / "docs" / page).read_text(encoding="utf-8")
-            self.assertIn("beonux-v0.0.1.raw.xz", text)
+            self.assertIn(IMAGE, text)
+            self.assertIn(DISC, text)
             self.assertNotIn("v3_0.0.1.raw", text)
 
 

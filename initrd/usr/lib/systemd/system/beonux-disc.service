@@ -1,0 +1,15 @@
+# Nobody can write to a disc. What changes is kept in memory then, and is gone when the computer goes off.
+# It comes before /usr is put in its place, which the layer in memory would hide.
+[Unit]
+Description=Keep changes in memory on a disc that cannot be written
+DefaultDependencies=no
+Conflicts=shutdown.target
+After=sysroot.mount systemd-repart.service
+Before=sysroot-usr.mount initrd-root-fs.target shutdown.target
+ConditionPathIsMountPoint=/sysroot
+ConditionPathIsReadWrite=!/sysroot
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-volatile-root overlay /sysroot

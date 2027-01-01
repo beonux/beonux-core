@@ -16,6 +16,7 @@ GitHub builds the image and starts it in a virtual computer, for every change. T
 | The installer writes an encrypted disk, and the disk opens with the password and with the recovery key | `install` |
 | The person can try an update and refuse it | `trial` |
 | The signed image starts with Secure Boot on, and one changed bit stops it | `secureboot` |
+| The image starts from a disc drive as well, and installs from there | `disc` |
 
 Two more, `starts` and `store`, depend on the speed of GitHub's computers and on Flathub. They may fail without stopping the others, so a person reads them before a release.
 

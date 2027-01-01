@@ -1682,7 +1682,7 @@ systemd-cryptenroll --recovery-key <partition>
 - **State:** Partial. Eight jobs run for every image: sign-in, screens, starts, update, trial, rollback, tamper and install. Secure Boot is the ninth, first in image 200. Left: main requires none of them.
 - **Change:** One QEMU harness with OVMF and swtpm, driven over a serial console and QMP instead of OCR. Five independent jobs: sign-in and shell; install; update; rollback; tamper. The sign-in job also locks the screen, quits niri and expects the greeter (F106). Remove `|| true` from `mkosi.postinst`. The container script and the OCR check are deleted.
 - **Files:** `scripts/test-vm.py`, `.github/workflows/build-release.yml`, `mkosi.postinst`.
-- **Interface:** `make test-vm CASE=<signin|screens|starts|update|trial|rollback|tamper|install|secureboot>`.
+- **Interface:** `make test-vm CASE=<signin|screens|starts|update|trial|rollback|tamper|install|secureboot|store|disc>`.
 - **Test first:** Each case is first run against an image broken on purpose and must fail.
 - **Done when:** All nine pass on x86-64-v3 for every PR, run in parallel.
 - **Gate:** the nine jobs, required.

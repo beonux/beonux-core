@@ -34,6 +34,7 @@ from vm_desktop import (
     show_a_window,
     version,
 )
+from vm_disc import disc
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
@@ -459,7 +460,7 @@ def keep_traces(machine, results):
         print(f"No picture of the failure: {blind}")
 
 
-CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store}
+CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store, "disc": disc}
 
 
 def main():

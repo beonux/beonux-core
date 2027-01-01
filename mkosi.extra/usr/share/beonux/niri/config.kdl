@@ -22,6 +22,8 @@ layout {
     // Every size here is a step of the golden ratio; tokens.json lists them.
     gaps 13
     center-focused-column "never"
+    // The mean colour of the dark wallpaper, seen for a moment until that is there. The sign-in screen has the same.
+    background-color "#2f3454"
     preset-column-widths {
         proportion 0.25
         proportion 0.5
@@ -75,11 +77,25 @@ window-rule {
 }
 
 // The window of a film has the shape of the film, without black bars, and the small Audio Player is a square.
-// Both ask for their size themselves.
+// Both ask for their size themselves, so they float. Before anything plays they stand in the row, as every app does.
 window-rule {
     match app-id="^org\\.beonux\\.Video$"
     match app-id="^org\\.beonux\\.Music$"
     open-floating true
+}
+
+window-rule {
+    match app-id="^org\\.beonux\\.Video$" title="^Video Player$"
+    match app-id="^org\\.beonux\\.Video$" title="^Lecteur vidéo$"
+    match app-id="^org\\.beonux\\.Music$" title="^Audio Player$"
+    match app-id="^org\\.beonux\\.Music$" title="^Lecteur audio$"
+    open-floating false
+}
+
+// As wide as its keys need.
+window-rule {
+    match app-id="^org\\.beonux\\.Calculator$"
+    default-column-width { fixed 377; }
 }
 
 window-rule {

@@ -65,7 +65,7 @@ class Guest(vm_machine.Machine):
         self.image, self.work, self.results = image, work, results
         self.starts, self.asked, self.keys, self.clicks, self.shots, self.broken = 0, [], [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
-        self.screens, self.points = 1, None
+        self.screens, self.points, self.disc, self.usb = 1, None, False, False
         self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site, self.second = {"0.0.1"}, b"", None, b""
@@ -84,7 +84,7 @@ class Guest(vm_machine.Machine):
         return {"id": number, "app_id": app, "layout": {"window_size": [1165, 720]}}
 
     def updates(self):
-        """The same for what installs a version, and for who may."""
+        """The same for what installs a version, for who may, and for what the system started from."""
         return (
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
             (r"-out second-(\w+) .*update-key.pem", self.trust_again),
@@ -92,6 +92,7 @@ class Guest(vm_machine.Machine):
             (r"beonux-update --try-once", self.try_update),
             (r"^beonux-upgrade apply|settings-helper version try", lambda command: self.update(once="apply" not in command)),
             (r"settings-helper version back|^beonux-recovery rollback", lambda _: self.go_back()),
+            (r"^findmnt -no FSTYPE /$", lambda _: "overlay" if self.disc else "btrfs"),
             (r"sysupdate1.Target Acquire", "Call failed: Access denied"),
         )
 
@@ -315,7 +316,7 @@ class Guest(vm_machine.Machine):
     def start(self, seconds=180, answer=None):
         """Start the version whose turn it is: the new one while it has tries left or was approved."""
         self.starts += 1
-        self.process, self.asks = Process(), bool(self.secrets) and not self.usb
+        self.process, self.asks = Process(), bool(self.secrets) and not self.usb and not self.disc
         if answer:
             answer()
         if self.asks:

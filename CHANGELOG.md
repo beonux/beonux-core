@@ -12,6 +12,10 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Every app has an icon of the same size, in the dock, the launcher, folders and messages.
+- The screen has a quiet colour of the wallpaper until that is there, and not black. So has the sign-in screen.
+- Audio Player and Video Player stand in the row like every app, and float once something plays. Calculator opens as wide as its keys need.
+- The image also comes as an `.iso`, for virtual machines that start from a disc. It is the same file under another name.
 - The start partition no longer waits for the other parts of the disk. In our tests that took about a second of most starts.
 - System Settings says what a new keyboard layout means for passwords, asks before a VPN goes off, names each change to the people of a computer, and removes an app only once it is closed.
 - The start screen speaks French when the computer does. The sign-in screen names the first password until it is changed.

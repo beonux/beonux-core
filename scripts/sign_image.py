@@ -110,21 +110,23 @@ def one(names, end):
 
 
 def to_sign(folder, listed):
-    """The image and its start file, when both are the ones in the list and no other image stands beside them."""
-    image, system = one(listed, ".raw.xz"), one(listed, ".efi")
+    """The image, its second name as a disc, and its start file: the ones in the list, with no other image beside them."""
+    image, disc, system = one(listed, ".raw.xz"), one(listed, ".iso.xz"), one(listed, ".efi")
+    if listed[disc] != listed[image]:
+        raise Refused(f"{disc} holds something else than {image}")
     if others := [name for name in listed if ".raw" in name and ".usr" not in name and name != image]:
         raise Refused(f"Another whole image would stay unsigned: {others}")
-    for name in (image, system):
+    for name in (image, disc, system):
         if digest(folder / name) != listed[name]:
             raise Refused(f"{name} is not the file in the list")
-    return image, system
+    return image, disc, system
 
 
 def sign(folder, key, cert):
-    """Replace the image, its start file and the list in this folder, once all of them are ready."""
+    """Replace the image under both names, its start file and the list in this folder, once all of them are ready."""
     lines = (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     listed = {name: number for number, name in (line.split("  ", 1) for line in lines)}
-    image, system = to_sign(folder, listed)
+    image, disc, system = to_sign(folder, listed)
     with tempfile.TemporaryDirectory(dir=folder, prefix=".signing-") as made:
         work = Path(made)
         disk = work / "disk.raw"
@@ -138,8 +140,9 @@ def sign(folder, key, cert):
             raise Refused(f"The system in the image is not {system}")
         tool("xz", "-q", "-T0", f"-{LEVEL}", disk)
         (work / "disk.raw.xz").replace(work / image)
+        os.link(work / image, work / disc)
         (work / "signed.efi").replace(work / system)
-        ready = {name: digest(work / name) for name in (image, system, CERTIFICATE)}
+        ready = {name: digest(work / name) for name in (image, disc, system, CERTIFICATE)}
         for name in ready:
             (work / name).replace(folder / name)
     everything = sorted((listed | ready).items())

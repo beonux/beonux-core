@@ -48,7 +48,7 @@ if [[ $1 == show ]]; then cat "$TRIAL/password"; else cp "$TRIAL/keys/${@: -2:1}
 SIGN_IMAGE = """import hashlib, pathlib, subprocess, sys
 folder, key, cert = sys.argv[1:]
 public = subprocess.run(["openssl", "pkey", "-in", key, "-pubout"], check=True, capture_output=True, text=True).stdout
-for name, text in (("image.raw.xz", "signed image"), ("image.efi", "signed start file"), ("beonux.cer", public)):
+for name, text in (("image.raw.xz", "signed image"), ("image.iso.xz", "signed image"), ("image.efi", "signed start file"), ("beonux.cer", public)):
     open(f"{folder}/{name}", "w").write(text)
 old = [line.split()[1] for line in open(f"{folder}/SHA256SUMS")]
 files = {name: pathlib.Path(folder, name) for name in sorted({*old, "beonux.cer"})}
@@ -75,7 +75,7 @@ QUIET = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 class SignReleaseTests(unittest.TestCase):
     """The script on a copy of its files, with keys that were made for the test."""
 
-    names = ("image.efi", "image.raw.xz", "image.usr.0a1b.raw.zst")
+    names = ("image.efi", "image.iso.xz", "image.raw.xz", "image.usr.0a1b.raw.zst")
 
     @classmethod
     def setUpClass(cls):
@@ -295,7 +295,7 @@ exec {shutil.which("git")} "$@"
         done = self.sign()
         self.assertEqual(done.returncode, 0, done.stderr)
         draft = self.trial / "draft"
-        self.assertEqual([(draft / name).read_text(encoding="utf-8") for name in self.names], ["signed start file", "signed image", "image"])
+        self.assertEqual([(draft / name).read_text(encoding="utf-8") for name in self.names], ["signed start file", "signed image", "signed image", "image"])
         subprocess.run(["sha256sum", "--check", "--quiet", "SHA256SUMS"], cwd=draft, check=True)
         public = subprocess.run(["openssl", "x509", "-in", self.trial / "keys/secure-boot.crt", "-noout", "-pubkey"], check=True,
                                 capture_output=True, text=True).stdout

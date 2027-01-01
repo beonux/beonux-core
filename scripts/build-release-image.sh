@@ -35,6 +35,9 @@ rm "$out/packages.json" "$out/libraries.json" "$out/attributions.tsv"
 sed -i -E "/(packages|libraries|inventory)\.json\$|attributions\.tsv\$/d" "$out"/*SHA256SUMS
 disk="$stage/disk.raw"
 zstd -q -d --sparse "$out/$stem.raw.zst" -o "$disk"
+# The same image starts as a disc too.
+python3 scripts/disc-header.py "$disk"
+zstd -q -f -T0 -19 "$disk" -o "$out/$stem.raw.zst"
 sfdisk --json "$disk" > "$out/$stem.gpt.json"
 (cd "$out" && python3 "$root/scripts/check-image-layout.py" "$stem.manifest" "$stem.gpt.json")
 python3 "$root/scripts/check-start-drivers.py" "$out/$stem.efi"

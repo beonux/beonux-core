@@ -124,12 +124,13 @@ class Machine:
     """One computer. Its disk and firmware variables last from one start to the next."""
 
     def __init__(self, image, work, results):
-        self.work, self.results = work, results
+        self.image, self.work, self.results = image, work, results
         self.starts = 0
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         self.usb = False  # whether the first disk is a USB stick, which a person then chooses in the start menu
+        self.disc = False  # whether the computer starts the image from a disc drive, and has no first disk
         self.screens = 1
         self.points = None  # the points of the first screen across and down, or what QEMU takes by itself
         self.guard = ()  # what a firmware with Secure Boot asks of QEMU
@@ -162,6 +163,19 @@ class Machine:
         card = f"virtio-vga-gl,id=gpu,max_outputs={self.screens}" if RENDER else "virtio-vga"
         return card + (",xres={},yres={}".format(*self.points) if self.points else "")
 
+    def drives(self):
+        """What QEMU starts from: a USB stick, a disc or the first disk. The other disks follow."""
+        first, disks = [], self.disks
+        if self.usb:
+            first = ["-drive", f"if=none,id=key,format=raw,file={self.disk}", "-device", "qemu-xhci",
+                     "-device", "usb-storage,drive=key,removable=on,bootindex=0"]
+        elif self.disc:
+            first = ["-drive", f"if=none,id=disc,media=cdrom,readonly=on,format=raw,file={self.image}",
+                     "-device", "ide-cd,drive=disc,bootindex=0"]
+        else:
+            disks = [self.disk, *disks]
+        return first + [word for disk in disks for word in ("-drive", f"if=virtio,format=raw,file={disk}")]
+
     def power_on(self):
         """Switch the computer on."""
         self.starts += 1
@@ -172,10 +186,7 @@ class Machine:
             "-cpu", "host" if KVM else "max", "-smp", "4", "-m", "4096",
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
-            *(["-drive", f"if=none,id=key,format=raw,file={self.disk}", "-device", "qemu-xhci",
-               "-device", "usb-storage,drive=key,removable=on,bootindex=0"] if self.usb else []),
-            *(word for disk in [*([] if self.usb else [self.disk]), *self.disks]
-              for word in ("-drive", f"if=virtio,format=raw,file={disk}")),
+            *self.drives(),
             "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
             "-vga", "none", "-device", self.graphics(), "-no-reboot",

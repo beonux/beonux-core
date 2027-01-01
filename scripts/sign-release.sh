@@ -68,9 +68,9 @@ gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$draft" 
 # The signed files lie on the computer that made them.
 [[ -e "$signed" || "$(gh release view "$tag" --repo "$repository" --json assets --jq '.assets[] | .name')" != *SHA256SUMS.asc* ]] ||
     stop "This draft was signed already, on another computer or in a folder that is gone: $fresh"
-# The lines of a list for the files that the owner signs (1), or for all others (0). The image for a USB stick and the file
-# for updates hold what a computer starts.
-lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.(raw\.xz|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }
+# The lines of a list for the files that the owner signs (1), or for all others (0). The image for a USB stick, the same one as
+# an .iso, and the file for updates hold what a computer starts.
+lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.((raw|iso)\.xz|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }
 
 # Every file of the draft is the signed one, or the one that was tested. The upload takes long, and GitHub needs a moment
 # to tell the digest of a file.

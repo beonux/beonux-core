@@ -144,7 +144,7 @@ class DefaultAppsTests(unittest.TestCase):
     def test_only_an_administrator_is_offered_the_installer(self):
         """Others were told in the words of sudo that they may not."""
         login = (ROOT / "mkosi.extra/usr/libexec/beonux-first-login").read_text(encoding="utf-8")
-        offer = login[login.index("    /dev/*)"):login.index("esac", login.index("    /dev/*)"))]
+        offer = login[login.index("    /dev/* | overlay)"):login.index("esac", login.index("    /dev/* | overlay)"))]
         self.assertLess(offer.index('[[ " $(id -nG) " == *" wheel "* ]]'), offer.index("install -Dm0644"))
 
     def test_a_laptop_on_battery_rests(self):

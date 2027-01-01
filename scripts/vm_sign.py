@@ -34,6 +34,7 @@ def make_release(folder, menu, programs):
     make_disk(disk, menu, programs)
     tool("xz", "-q", disk)
     disk.with_suffix(".raw.xz").replace(folder / "small_0.0.1.raw.xz")
+    shutil.copy(folder / "small_0.0.1.raw.xz", folder / "small_0.0.1.iso.xz")
     shutil.copy(menu, folder / "small_0.0.1.efi")
     names = sorted(path.name for path in folder.iterdir())
     (folder / "SHA256SUMS").write_text("".join(f"{digest(folder / name)}  {name}\n" for name in names), encoding="utf-8")

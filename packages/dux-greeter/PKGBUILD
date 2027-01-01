@@ -65,6 +65,10 @@ prepare() {
     local spec=dux-qml-common/DCommon/Common/settings/SharedSessionSpec.js
     grep -q 'def: "New York, NY"' "$spec" && grep -q 'def: "40.7128,-74.0060"' "$spec"
     sed -i -e 's/def: "New York, NY"/def: "London"/' -e 's/def: "40.7128,-74.0060"/def: "51.5074,-0.1278"/' "$spec"
+    # Until its picture is there, the screen has the quiet colour of the desktop and not black.
+    local wm=core/internal/config/embedded/niri-greeter.kdl
+    grep -q '^    background-color "#000000"$' "$wm"
+    sed -i 's/^    background-color "#000000"$/    background-color "#2f3454"/' "$wm"
     # The hint in an empty field is text: 7 to 1 or more, not the colour of a line.
     local field=quickshell/Modules/Greetd/GreeterAuthWidget.qml
     grep -q 'root.contained ? Theme.outline :' "$field"

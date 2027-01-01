@@ -226,6 +226,15 @@ class TestMachine(WithMachine):
         self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
         self.machine.close()
 
+    def test_a_disc_takes_the_place_of_the_first_disk(self):
+        """It is the image as it was built, and nobody can write to it."""
+        self.machine.disks, self.machine.disc = [self.folder / "more.raw"], True
+        self.machine.start()
+        command = " ".join(self.computers[0].command)
+        self.assertRegex(command, "media=cdrom,readonly=on,format=raw,file=[^ ]*/image -device ide-cd,drive=disc,bootindex=0 ")
+        self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
+        self.machine.close()
+
     def test_keys_and_clicks_reach_the_computer(self):
         """Capitals need Shift, and a click is given in thousandths of the screen."""
         self.machine.start()

@@ -23,6 +23,16 @@ These steps are for Linux. On Windows or a Mac, follow the [guide on beonux.com]
    xz -dc beonux-v0.0.1.raw.xz | sudo dd of=/dev/sdX bs=4M iflag=fullblock conv=fsync status=progress
    ```
 
+## Start it from a disc drive
+
+`beonux-v0.0.1.iso.xz` is the same file under another name. Use it when a virtual machine asks for an `.iso`. Unpack it first:
+
+```sh
+xz -dk beonux-v0.0.1.iso.xz
+```
+
+It needs about 11 GB. Give `beonux-v0.0.1.iso` to the virtual machine as its disc, and choose UEFI as its firmware. Nobody can write to a disc, so what you change is kept in memory and is gone when the computer goes off. The installer works as from a stick.
+
 ## Add the Beonux certificate once
 
 Secure Boot lets a computer start only what it knows, and it does not know Beonux yet. You add our certificate to its list once. Secure Boot stays on. Please do not switch it off to get around this part.

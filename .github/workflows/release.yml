@@ -92,6 +92,8 @@ jobs:
           # xz stands first: what fails inside <( ) fails without a word.
           xz -q -T0 -dc "$stick" | cmp - <(zstd -q -dc "${image%.manifest}.raw.zst")
           rm "${image%.manifest}.raw.zst"
+          # The same bytes under the name that virtual machines and some programs look for. It starts as a disc as well.
+          ln "$stick" "${stick%.raw.xz}.iso.xz"
           # Whoever has only the downloads checks both signatures with these two.
           cp ../KEYS.asc beonux-release.pub
           cp ../mkosi.extra/usr/share/beonux/keys/update-key.pem .

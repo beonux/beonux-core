@@ -19,6 +19,7 @@ NEEDED = {
     "wireless keyboards of Logitech": ("hid-logitech-dj",),
     "keyboards on the I2C bus": ("i2c-hid-acpi",),
     "the disk": ("dm-crypt", "nvme", "uas"),
+    "a disc": ("sr_mod", "loop", "overlay"),
 }
 
 

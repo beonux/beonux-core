@@ -196,6 +196,10 @@ jobs:
           disk=$(mktemp "$RUNNER_TEMP/beonux-layout.XXXXXX")
           trap 'rm -f "$disk"' EXIT
           zstd -q -df --sparse "$stem.raw.zst" -o "$disk"
+          # The same image starts as a disc too. The tests below see it as people get it.
+          python3 ../scripts/disc-header.py "$disk"
+          [[ $PACKED == image ]] && level=19 || level=3
+          zstd -q -f -T0 "-$level" "$disk" -o "$stem.raw.zst"
           sfdisk --json "$disk" > "$stem.gpt.json"
           python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py "$stem.efi"
@@ -300,7 +304,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [signin, screens, starts, update, rollback, tamper, install, trial, secureboot, store]
+        case: [signin, screens, starts, update, rollback, tamper, install, trial, secureboot, store, disc]
     steps: &start-the-image
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

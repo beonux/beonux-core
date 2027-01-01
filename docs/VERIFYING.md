@@ -11,6 +11,7 @@ Download these files of the release into one empty folder, and open a terminal t
 | File | What it is |
 | :--- | :--- |
 | `beonux-v0.0.1.raw.xz` | The image for the USB stick |
+| `beonux-v0.0.1.iso.xz` | The same file under another name, for a virtual machine or a program that asks for an `.iso`. You need only one of the two |
 | `SHA256SUMS` | The list with the checksum of every file |
 | `SHA256SUMS.asc` | The first signature over the list, made with Ed25519 as OpenPGP |
 | `SHA256SUMS.mldsa` | The second one, made with ML-DSA-87, which is meant to hold against quantum computers as well |
