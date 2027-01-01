@@ -31,7 +31,8 @@ def descriptions(folders):
     """What each store says of its packages: store, folder in the list and text, by the name of the file."""
     found = {}
     for folder in folders:
-        for listing in sorted([*folder.rglob("*.db"), *folder.rglob("*.files")]):
+        # The cache of a build also holds the keys of pacman, with files that are called .db and are no list.
+        for listing in filter(tarfile.is_tarfile, sorted([*folder.rglob("*.db"), *folder.rglob("*.files")])):
             with tarfile.open(listing) as entries:
                 for entry in entries:
                     if entry.isfile() and entry.name.endswith("/desc"):

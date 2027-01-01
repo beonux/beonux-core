@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWN = subprocess.run(["openssl", "list", "-signature-algorithms"], capture_output=True, text=True, check=False).stdout
-VERSION, PASSWORD = "0.0.1", "a long password for the test"
+PASSWORD = "a long password for the test"
 MADE = ["release-key.asc", "release-key.private.asc", "update-key.pem", "update-key.private.pem"]
 KEYS = ROOT / "mkosi.extra/usr/share/beonux/keys"
 OWNER = "E6A8C8FDEBD4A081C22C58F96BA711AF81E156AE"
@@ -21,7 +21,7 @@ PURPOSE = ("-pkeyopt", "context-string:beonux-update")
 
 @unittest.skipUnless("ML-DSA-87" in KNOWN, "this OpenSSL is older than 3.5")
 class Signing(unittest.TestCase):
-    """Two small builds, a throwaway OpenPGP key and a throwaway second key."""
+    """A small list of files, a throwaway OpenPGP key and a throwaway second key."""
 
     @classmethod
     def setUpClass(cls):
@@ -42,15 +42,15 @@ class Signing(unittest.TestCase):
                        capture_output=True, env={**env, "BEONUX_UPDATE_PASSWORD_FILE": str(cls.keys / "password")})
 
     def setUp(self):
-        """A copy of the keys, and what the two builds leave behind."""
+        """A copy of the keys, and the list of a release."""
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp")))
         shutil.copytree(self.keys / "stick", self.folder / "stick")
         shutil.copy(self.keys / "password", self.folder)
         self.env = {**os.environ, "GNUPGHOME": str(self.keys / "gpg"), "BEONUX_UPDATE_PASSWORD_FILE": str(self.folder / "password"),
                     "BEONUX_UPDATE_KEY": str(self.folder / "stick/update-key.private.pem"),
                     "BEONUX_RELEASE_FINGERPRINT": self.fingerprint}
-        for build, name in (("v3", "beonux-v3"), ("zen", "beonux-znver4")):
-            self.build(self.folder / build, f"{name}_{VERSION}")
+        (self.folder / "bundle").mkdir()
+        (self.folder / "bundle/SHA256SUMS").write_text("0  image\n", encoding="utf-8")
 
     def work(self, *command):
         """Run a program that must work."""
@@ -67,17 +67,9 @@ class Signing(unittest.TestCase):
         done = self.script("make-update-key.sh", self.folder / name)
         self.assertEqual(done.returncode, 0, done.stderr)
 
-    def build(self, folder, stem):
-        """The files of one build. Their content does not matter here."""
-        folder.mkdir()
-        parts = [f"{part}.0a1b.raw.zst" for part in ("usr", "usr-verity", "usr-verity-sig")]
-        for end in ("raw.zst", "efi", "manifest", "cdx.json", "gpt.json", "inventory.json", *parts):
-            (folder / f"{stem}.{end}").write_text(f"{stem} {end}", encoding="utf-8")
-        shutil.copy(self.folder / "stick/update-key.pem", folder)
-
     def sign(self):
-        """Sign both builds together."""
-        return self.script("sign-release-bundle.sh", VERSION, self.folder / "v3", self.folder / "zen", self.folder / "bundle")
+        """Sign the list."""
+        return self.script("sign-list.sh", self.folder / "bundle", self.folder / "stick/update-key.pem")
 
     def test_the_command_on_the_page_accepts_a_good_signature_only(self):
         """docs/VERIFYING.md tells a person the very command that fits the second signature."""
@@ -96,9 +88,7 @@ class Signing(unittest.TestCase):
         done = self.sign()
         self.assertEqual(done.returncode, 0, done.stderr)
         bundle = self.folder / "bundle"
-        names = {path.name for path in bundle.iterdir()}
-        self.assertEqual(len(names), 22)
-        self.assertLessEqual({"SHA256SUMS", "SHA256SUMS.gpg", "SHA256SUMS.asc", "SHA256SUMS.mldsa"}, names)
+        self.assertEqual({path.name for path in bundle.iterdir()}, {"SHA256SUMS", "SHA256SUMS.gpg", "SHA256SUMS.asc", "SHA256SUMS.mldsa"})
         check = ["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", str(self.folder / "stick/update-key.pem"), "-rawin",
                  "-in", str(bundle / "SHA256SUMS"), "-sigfile", str(bundle / "SHA256SUMS.mldsa")]
         self.work(*check, *PURPOSE)
@@ -112,11 +102,6 @@ class Signing(unittest.TestCase):
         self.make_key("other")
         self.env["BEONUX_UPDATE_KEY"] = str(self.folder / "other/update-key.private.pem")
         self.assertNotEqual(self.sign().returncode, 0)
-        self.assertEqual(sorted(path.name for path in self.folder.glob("bundle*")), [])
-        shutil.copy(self.folder / "other/update-key.pem", self.folder / "zen")
-        done = self.sign()
-        self.assertNotEqual(done.returncode, 0)
-        self.assertIn("The two builds trust different keys", done.stderr)
 
     def test_a_release_without_the_second_key_is_not_made(self):
         """The script says what is missing."""

@@ -1,0 +1,20 @@
+[Unit]
+Description=Look which formats this computer can play
+# GStreamer keeps a list of its parts, and the first song or film would wait a second until it is made. It writes the list
+# again when the graphics card or a part changed, so it looks at every sign-in.
+After=graphical-session.target beonux-first-window.service
+PartOf=graphical-session.target
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+# It tries the parts as an app does, with the graphics card and the person's own folder, so nothing is closed off here.
+ExecStart=-/usr/bin/gst-inspect-1.0 --version
+StandardOutput=null
+TimeoutStartSec=30
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=graphical-session.target

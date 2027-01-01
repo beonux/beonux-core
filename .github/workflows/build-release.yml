@@ -86,7 +86,7 @@ jobs:
 
       # Here a gap costs three minutes, and at the end of the build it costs the build.
       - name: Every package has its licence text
-        if: matrix.profile == 'x86-64-v3' && matrix.build == 'candidate'
+        if: matrix.profile == 'x86-64-v3' && matrix.build == 'candidate' && hashFiles('mkosi.profiles/x86-64-v3/packages.lock') == ''
         run: |
           bash scripts/fetch-package-lists.sh x86-64-v3 "$RUNNER_TEMP/packages"
           python3 scripts/check-licence-texts.py packages "$RUNNER_TEMP/packages/lists"
@@ -141,9 +141,14 @@ jobs:
       - name: Keep the packages that went into it
         if: matrix.build != 'next' && (inputs.version != '' || hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) == '')
         run: |
-          find mkosi.cache -maxdepth 4 | head -40
           mkdir -p build/frozen
-          python3 scripts/frozen-packages.py keep build/frozen/stores build/frozen/packages.lock mkosi.cache "$RUNNER_TEMP/packages"
+          lists=("$RUNNER_TEMP/frozen/stores")
+          if [[ ! -d ${lists[0]} ]]; then
+            # A store can move on while the image is built, so its list is asked for before and after.
+            bash scripts/fetch-package-lists.sh ${{ matrix.profile }} "$RUNNER_TEMP/after"
+            lists=("$RUNNER_TEMP/packages" "$RUNNER_TEMP/after")
+          fi
+          python3 scripts/frozen-packages.py keep build/frozen/stores build/frozen/packages.lock mkosi.cache "${lists[@]}"
           sed -i "1i # run $GITHUB_RUN_ID" build/frozen/packages.lock
           du -sh build/frozen/stores/*
           # In one file: GitHub takes no name with a colon, and a package with an epoch has one.

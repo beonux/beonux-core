@@ -4,7 +4,8 @@
 # usage: sign-release.sh TAG DATABASE.kdbx [KEY_FILE]
 #
 # The three private keys and their password come out of the entry "Beonux release keys" in KeePassXC into a folder that is
-# deleted at the end. Before anything is signed, the tag must carry the owner's signature and lie on main, this checkout
+# deleted at the end. Before anything is signed, the tag must carry the owner's signature and lie on main with green
+# checks, no issue and no alert may be open, this checkout
 # must be that commit, the list of files must come from release.yml there, and each file of the draft must have the digest
 # that the list gives. Then the start files get the signature for Secure Boot (sign_image.py, on Linux with mtools,
 # sbsigntool and zstd), and the new list gets the two for updates. The draft stays a draft. When only the upload breaks
@@ -49,16 +50,22 @@ in_git merge-base --is-ancestor "$commit" FETCH_HEAD || stop "The commit of $tag
 # The public keys and the programs that sign come from this checkout.
 [[ "$(in_git rev-parse HEAD)" == "$commit" && -z "$(in_git status --porcelain)" ]] ||
     stop "This checkout is not the commit of $tag, or something in it was changed. Get it with: git switch --detach $tag"
-name=$(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag --format='%(tag) %(contents:subject)' "$tag") ||
-    stop "The owner did not sign $tag."
+name=$(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag --format='%(tag) %(contents:subject)' "$tag") || stop "The owner did not sign $tag."
 [[ "$name" == "$tag beonux-core $tag" ]] || stop "The signed tag says '$name', not '$tag beonux-core $tag'."
-echo "The owner signed $tag, and its commit is on main."
+# The list of keys comes from the same commit, so the owner compares this one with the key that they know.
+echo "$tag is signed with the key $(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag "$tag" 2>&1 | grep -o 'SHA256:[^ ]*'). Is it not yours? Then stop here with Ctrl-C."
+python3 "$root/scripts/release.py" preflight "$tag"
+python3 "$root/scripts/release.py" open
+echo "The commit of $tag is on main, its checks are green, and nothing is open."
 
 echo "== The draft"
 fresh="take $signed away if it is there, delete the draft on GitHub, let the job \"draft\" of release.yml run again for $tag, and start anew."
 draft='select(.isDraft) | .assets[] | select(.name | test("^SHA256SUMS(\\.(asc|gpg|mldsa))?$") | not) | "\(.digest | ltrimstr("sha256:"))  \(.name)"'
 gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$draft" | sort > "$stage/there"
 [[ -s "$stage/there" ]] || stop "There is no draft of $tag. A public release is not signed again."
+# The signed files lie on the computer that made them.
+[[ -e "$signed" || "$(gh release view "$tag" --repo "$repository" --json assets --jq '.assets[] | .name')" != *SHA256SUMS.asc* ]] ||
+    stop "This draft was signed already, on another computer or in a folder that is gone: $fresh"
 # The lines of a list for the files that the owner signs (1), or for all others (0). The image for a USB key and the file
 # for updates hold what a computer starts.
 lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.(raw\.zst|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }

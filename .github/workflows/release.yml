@@ -9,7 +9,7 @@ on:
   push:
     tags: ["v*"]
     branches: ["night/*"]
-    paths: [".github/workflows/release.yml", "scripts/release.py"]
+    paths: [".github/workflows/release.yml", "scripts/release.py", "scripts/collect-sources.py", "scripts/recipe_list.py", "scripts/frozen-packages.py"]
   workflow_dispatch:
 
 permissions:
@@ -21,13 +21,16 @@ concurrency:
 jobs:
   preflight:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to ask how the checks of this commit ended
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The tag is signed, fits this commit, and the commit is on main
+      - name: The tag is signed and fits this commit, which is on main with green checks
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}

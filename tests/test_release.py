@@ -1,6 +1,7 @@
 """A release begins only from a good tag, and its notes have the parts that the standards name."""
 import importlib.util
 import io
+import re
 import runpy
 import subprocess
 import tempfile
@@ -28,12 +29,18 @@ class ReleaseTests(unittest.TestCase):
             "git/ref/tags/v0.0.1": {"object": {"type": "tag", "sha": "t"}},
             "git/tags/t": {"message": "beonux-core v0.0.1\n\nMore", "object": {"sha": "c"}, "verification": {"verified": True, "reason": "valid"}},
             "compare/main...c": {"status": "identical"},
+            **{self.passed(check): {"total_count": 1} for check in release.CHECKS},
             "issues?state=open&per_page=100": [{"number": 9, "title": "The release", "pull_request": {}}],
             "dependabot/alerts?state=open&per_page=100": [],
             "releases/generate-notes": {"body": CHANGES},
         }
         self.enterContext(patch.object(release, "ROOT", self.root))
         self.enterContext(patch.object(release, "ask", lambda path, *_: self.answers.get(path)))
+
+    @staticmethod
+    def passed(check):
+        """Where GitHub says how often a check passed for the commit as the head of main."""
+        return f"actions/workflows/{check}/runs?head_sha=c&branch=main&event=push&status=success"
 
     def log(self, date, bullets="- First.\n- Second.\n"):
         """Write the change log."""
@@ -62,6 +69,22 @@ class ReleaseTests(unittest.TestCase):
         for part in ("not good: unsigned", "'v0.0.1', not 'beonux-core v0.0.1'", "not on main", "no dated section"):
             with self.subTest(part):
                 self.assertIn(part, end)
+
+    def test_a_commit_with_a_check_that_has_not_passed_makes_no_release(self):
+        """A commit that a merge brought along was never looked at as the head of main."""
+        self.answers[self.passed("lean.yml")] = {"total_count": 0}
+        del self.answers[self.passed("codeql.yml")]
+        end = self.run_it("preflight", "v0.0.1")[1]
+        self.assertEqual(re.findall(r"(\S+) has not passed for c on main", end), ["codeql.yml", "lean.yml"])
+
+    def test_each_check_of_a_release_looks_at_every_commit_of_main(self):
+        """One that only some changes start would hold a good release back."""
+        for check in release.CHECKS:
+            text = (ROOT / ".github/workflows" / check).read_text(encoding="utf-8")
+            pushed = re.search(r"(?ms)^  push:\n(.*?)^  \w", text)[1]
+            with self.subTest(check):
+                self.assertIn("branches: [main", pushed)
+                self.assertNotIn("paths", pushed)
 
     def test_a_tag_that_is_missing_or_of_another_version_is_refused(self):
         """A light tag has no signature at all."""

@@ -19,4 +19,4 @@ Whoever can sign an update controls every computer that takes it. A quantum comp
 
 ## Evidence
 
-`scripts/sign-release-bundle.sh`, `docs/RELEASE-CHECKS.md`, `tests/test_update_signing.py`, and the image test `update`.
+`scripts/sign-release.sh`, `scripts/sign-list.sh`, `docs/RELEASE-CHECKS.md`, `tests/test_update_signing.py`, and the image test `update`.

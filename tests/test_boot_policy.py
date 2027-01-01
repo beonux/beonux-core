@@ -103,6 +103,17 @@ class BootPolicyTests(unittest.TestCase):
             self.assertEqual(unit["Service"][key], value)
         self.assertIn(" beonux-first-window.service ", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
 
+    def test_the_first_song_finds_the_list_of_formats(self):
+        """Once at each sign-in of a person, when nobody waits. What it may see is what an app may see."""
+        unit = configparser.ConfigParser(interpolation=None, strict=False)
+        unit.optionxform = str
+        unit.read(ROOT / "mkosi.extra/usr/lib/systemd/user/beonux-media-list.service")
+        self.assertEqual(unit["Unit"]["ConditionUser"], "!@system")
+        for key, value in (("Nice", "19"), ("CPUSchedulingPolicy", "idle"), ("IOSchedulingClass", "idle"), ("TimeoutStartSec", "30")):
+            self.assertEqual(unit["Service"][key], value)
+        self.assertNotRegex(" ".join(unit["Service"]), "Private|Protect")
+        self.assertIn(" beonux-media-list.service ", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
+
     def test_start_needs_the_root_partition(self):
         """Without its disk the system stops, instead of going on in memory."""
         settings = configparser.ConfigParser(interpolation=None, strict=False)

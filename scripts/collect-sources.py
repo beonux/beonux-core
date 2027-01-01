@@ -157,13 +157,17 @@ def recipe(package, recipes, cachyos):
     if (OURS / package.base).is_dir():
         shutil.copytree(OURS / package.base, folder, dirs_exist_ok=True)
         return folder if has_list(folder, package.version) else None
+    # pacman asks CachyOS before Arch, so a recipe that both have in this version is the one of CachyOS, with its changes.
+    for listing in cachyos.get(package.base, ()):
+        if version_in(listing.read_text(encoding="utf-8")) == package.version:
+            return Path(shutil.copytree(listing.parent, folder))
+    if any(from_history(listing.parent, package, folder) for listing in cachyos.get(package.base, ())):
+        return folder
+    shutil.rmtree(folder, ignore_errors=True)
     if not clone_recipe(package, folder) and fits(folder, package):
         return folder
     shutil.rmtree(folder, ignore_errors=True)
-    for listing in cachyos.get(package.base, ()):
-        if version_in(listing.read_text(encoding="utf-8")) == package.version:
-            return listing.parent
-    return next((folder for listing in cachyos.get(package.base, ()) if from_history(listing.parent, package, folder)), None)
+    return None
 
 
 def fits(folder, package):

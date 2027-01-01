@@ -3,7 +3,7 @@
 
 usage: release.py preflight TAG | open | notes TAG FOLDER
 
-preflight  the tag fits this repository, is signed, and its commit is on main
+preflight  the tag fits this repository and is signed, its commit is on main, and every check of it there is green
 open       no issue and no Dependabot alert is open; the owner runs it, because the token of a workflow may not read alerts
 notes      the text of the release: the highlights of CHANGELOG.md, the changes as GitHub lists them, and FOLDER/SHA256SUMS
 
@@ -18,6 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "beonux/beonux-core"
 HIGHLIGHTS = 4
+# What looks at every commit that reaches main. The images are not here: the release builds and tests them itself.
+CHECKS = ("ci.yml", "codeql.yml", "lean.yml")
 
 
 def ask(path, *options):
@@ -52,7 +54,14 @@ def tag_faults(tag):
     checks = ((about["verification"]["verified"], f"The signature of {tag} is not good: {about['verification']['reason']}."),
               (first == f"beonux-core {tag}", f"The first line of the tag is {first!r}, not 'beonux-core {tag}'."),
               (place and place["status"] in ("identical", "behind"), "The commit of the tag is not on main."))
-    return [fault for good, fault in checks if not good]
+    return [fault for good, fault in checks if not good] + unchecked(about["object"]["sha"])
+
+
+def unchecked(commit):
+    """The checks that did not pass for this commit as the head of main. Those of another branch say nothing."""
+    passed = f"runs?head_sha={commit}&branch=main&event=push&status=success"
+    return [f"{check} has not passed for {commit[:12]} on main. Wait for it, or look at why it failed."
+            for check in CHECKS if not (ask(f"actions/workflows/{check}/{passed}") or {}).get("total_count")]
 
 
 def preflight(tag):

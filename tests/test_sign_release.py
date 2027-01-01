@@ -57,6 +57,8 @@ open(f"{folder}/SHA256SUMS", "w").write("".join(f"{digest}  {name}\\n" for name,
 """
 # The notes are tried with their own program. Here they are the sums that it was given.
 NOTES = """import pathlib, sys
+if sys.argv[1] != "notes":
+    sys.exit(f"No release: {sys.argv[1]}" if pathlib.Path(__file__).parents[2].joinpath(f"no-{sys.argv[1]}").exists() else 0)
 print(sys.argv[2], pathlib.Path(sys.argv[3], "SHA256SUMS").read_text())
 """
 # Nothing of the person who runs the test, such as how they sign their commits.
@@ -203,6 +205,26 @@ class SignReleaseTests(unittest.TestCase):
         (self.trial / "breaks-off").unlink()
         shutil.rmtree(self.trial / "beonux-signed-v0.0.1")
         self.assertIn("delete the draft on GitHub", self.sign().stderr)
+
+    def test_a_draft_that_another_computer_signed_names_a_way_out(self):
+        """Its list is the new one, and GitHub knows nothing of that."""
+        self.assertEqual(self.sign().returncode, 0)
+        done = self.sign()
+        self.assertIn("This draft was signed already", done.stderr)
+        self.assertNotIn("Password of the database", done.stdout + done.stderr)
+
+    def test_a_commit_that_is_not_green_or_an_open_issue_stops_the_signing(self):
+        """A tired owner forgets to look, and the script does not."""
+        for step in ("preflight", "open"):
+            (self.trial / f"no-{step}").touch()
+            with self.subTest(step):
+                self.refused(f"No release: {step}")
+            (self.trial / f"no-{step}").unlink()
+
+    def test_the_owner_reads_which_key_signed_the_tag(self):
+        """Whoever brings a commit to main could bring a key of their own along."""
+        mine = subprocess.run(["ssh-keygen", "-lf", self.trial / "ssh-owner.pub"], check=True, capture_output=True, text=True).stdout.split()[1]
+        self.assertIn(f"is signed with the key {mine}.", self.sign().stdout)
 
     def test_signed_files_that_changed_before_the_second_run_stay_here(self):
         """Neither they nor the other files of the draft may be others by then."""

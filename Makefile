@@ -85,9 +85,6 @@ lean:
 sbom:
 	@python3 scripts/sbom.py --verify
 
-.PHONY: release-image release-bundle
+.PHONY: release-image
 release-image:
 	@bash scripts/build-release-image.sh "$(PROFILE)" "$(VERSION)" "$(OUTPUT)"
-
-release-bundle:
-	@bash scripts/sign-release-bundle.sh "$(VERSION)" "$(V3_OUTPUT)" "$(ZEN_OUTPUT)" "$(OUTPUT)"

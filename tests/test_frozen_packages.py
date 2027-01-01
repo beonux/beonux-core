@@ -40,6 +40,9 @@ class FrozenTests(unittest.TestCase):
         for name in ("a", "b"):
             (self.cache / f"pkg/{name}-1-1-x86_64.pkg.tar.zst").write_bytes(f"fast {name}".encode())
         (self.cache / "pkg/a-1-1-x86_64.pkg.tar.zst.sig").write_bytes(b"signature")
+        # mkosi keeps its keys there too, and the tool for them has a file with the same end.
+        (self.cache / "keyring").mkdir()
+        (self.cache / "keyring/tofu.db").write_bytes(b"SQLite format 3\0" + bytes(4096))
         self.store("fast.db", {"a": b"fast a", "b": b"fast b", "c": b"fast c"})
         self.store("core.files", {"b": b"core b"})
 
