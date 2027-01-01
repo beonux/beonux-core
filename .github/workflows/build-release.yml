@@ -3,7 +3,7 @@ name: Build & Test Beonux Candidates
 on:
   push:
     # Work that waits for its signature is built like a pull request.
-    branches: [main, "night/*"]
+    branches: [main, "night/*", feat/nightly-v0.0.1]
     # The image for ARM has a workflow of its own.
     paths-ignore: ["mkosi.profiles/arm64/**", mkosi.conf.d/arm64.conf, .github/workflows/build-arm.yml]
   pull_request:

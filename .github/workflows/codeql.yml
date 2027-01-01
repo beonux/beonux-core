@@ -2,7 +2,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [main, "night/*"]
+    branches: [main, "night/*", feat/nightly-v0.0.1]
   pull_request:
   schedule:
     - cron: "17 4 * * 1"

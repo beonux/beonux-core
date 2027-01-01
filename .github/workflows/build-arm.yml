@@ -3,7 +3,7 @@ name: Build the image for ARM
 
 on:
   push:
-    branches: ["night/*"]
+    branches: ["night/*", feat/nightly-v0.0.1]
   workflow_dispatch:
 
 permissions:
