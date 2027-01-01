@@ -1,6 +1,6 @@
 # Beonux beside macOS
 
-**You cannot do this yet.** The app that does it is in preparation, there is nothing to download, and nobody has tried it on a real Mac. Today a Mac can only try Beonux [from a USB key](MAC.md).
+**You cannot do this yet.** The app that does it is in preparation, there is nothing to download, and nobody has tried it on a real Mac. Today a Mac can only try Beonux [from a USB stick](MAC.md).
 
 This page says what the app will do, so that you can decide whether it is for you. You will not need the page to use it: the app shows each step when it comes.
 
@@ -37,7 +37,7 @@ To look it up, open the Apple menu and choose **About This Mac**.
 | Make room beside macOS, and give it back | Works on a disk that is only a file |
 | Fetch Beonux and check its signatures | Works with a trial release |
 | Write Beonux into its place | Works on a disk that is only a file |
-| Copy the Wi-Fi files from macOS | A [script](MAC.md#wi-fi-and-bluetooth) does it for a USB key |
+| Copy the Wi-Fi files from macOS | A [script](MAC.md#wi-fi-and-bluetooth) does it for a USB stick |
 | The window of the app | Drawn, not built |
 | Start Beonux without holding a key | Not yet |
 

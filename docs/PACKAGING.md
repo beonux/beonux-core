@@ -2,7 +2,7 @@
 
 For people who make a package for a distribution. Nothing is released yet.
 
-**The system itself is not a package.** beonux-core builds one image of a whole system. A person writes it to a USB key and starts it. A distribution has no use for that file.
+**The system itself is not a package.** beonux-core builds one image of a whole system. A person writes it to a USB stick and starts it. A distribution has no use for that file.
 
 **The installer stays with the image.** `beonux-install` erases a disk and writes the running Beonux to it. On another system it would have nothing to write.
 

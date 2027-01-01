@@ -10,7 +10,7 @@ Download these files of the release into one empty folder, and open a terminal t
 
 | File | What it is |
 | :--- | :--- |
-| `beonux-v3_0.0.1.raw.zst` | The image for the USB key |
+| `beonux-v3_0.0.1.raw.zst` | The image for the USB stick |
 | `SHA256SUMS` | The list with the checksum of every file |
 | `SHA256SUMS.asc` | The first signature over the list, made with Ed25519 as OpenPGP |
 | `SHA256SUMS.mldsa` | The second one, made with ML-DSA-87, which is meant to hold against quantum computers as well |

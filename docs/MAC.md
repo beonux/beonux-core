@@ -2,7 +2,7 @@
 
 **Not tried on a real Mac yet.** This page is for Macs with an Intel processor and Apple's T2 chip. The first one it will be tried on is a MacBook Air of 2020 (MacBookAir9,1).
 
-An app that puts Beonux beside macOS without a USB key is in preparation: [Beonux beside macOS](BESIDE-MACOS.md).
+An app that puts Beonux beside macOS without a USB stick is in preparation: [Beonux beside macOS](BESIDE-MACOS.md).
 
 ## Which Mac do you have?
 
@@ -13,47 +13,47 @@ Hold Option, open the Apple menu and choose **System Information**. Select **Con
 
 ## Before you begin
 
-- **Keep macOS**, and try Beonux from the USB key before you install anything. Installing erases the whole disk, with macOS.
-- You need a computer with Linux to write the key. We have not tried to write it on a Mac.
-- Keep a USB keyboard and a mouse at hand.
+- **Keep macOS**, and try Beonux from the USB stick before you install anything. Installing erases the whole disk, with macOS.
+- You need a computer with Linux to write the stick. We have not tried to write it on a Mac.
+- Keep a USB stickboard and a mouse at hand.
 
 ## If the Mac has no system
 
-Install macOS first, even if you want to use only Beonux later. Two steps need it: the Mac asks for the password of a macOS administrator before it lets a USB key start ([Apple](https://support.apple.com/en-us/102522)), and the Wi-Fi files come from macOS.
+Install macOS first, even if you want to use only Beonux later. Two steps need it: the Mac asks for the password of a macOS administrator before it lets a USB stick start ([Apple](https://support.apple.com/en-us/102522)), and the Wi-Fi files come from macOS.
 
 1. Hold Option, Command and R while the Mac starts. It fetches the installer over Wi-Fi ([Apple](https://support.apple.com/en-us/102655)).
 2. Choose **Reinstall macOS** and create one account with a password.
-3. Go on below. Beonux starts from the key and leaves macOS on the disk until you choose to install.
+3. Go on below. Beonux starts from the stick and leaves macOS on the disk until you choose to install.
 
 ## Wi-Fi and Bluetooth
 
-The files that these parts need belong to Apple, so Beonux cannot bring them. A small script copies them from your own macOS to your Beonux USB key. They go nowhere else.
+The files that these parts need belong to Apple, so Beonux cannot bring them. A small script copies them from your own macOS to your Beonux USB stick. They go nowhere else.
 
 It knows the Wi-Fi chips 4355, 4364 and 4377 of Broadcom. For Bluetooth it knows only the 4377. On a Mac with one of the other two it copies no Bluetooth files.
 
-1. Write the key on a computer with Linux, as [Start from a USB key](LIVE-ISO.md#write-the-key) says, and plug it into the Mac while macOS runs.
+1. Write the stick on a computer with Linux, as [Start from a USB stick](LIVE-ISO.md#write-the-stick) says, and plug it into the Mac while macOS runs.
 2. Open [`scripts/mac-wifi.sh`](../scripts/mac-wifi.sh) in a browser on the Mac, and choose **Download raw file**.
-3. Open Terminal and run `bash ~/Downloads/mac-wifi.sh`. macOS asks for your password, because the start partition of a key is hidden and the script has to open it.
-4. The script says how many files it wrote. Take the key out.
+3. Open Terminal and run `bash ~/Downloads/mac-wifi.sh`. macOS asks for your password, because the start partition of a stick is hidden and the script has to open it.
+4. The script says how many files it wrote. Take the stick out.
 
-Beonux takes the files in at its next start from the key. **Install Beonux** brings them to the disk.
+Beonux takes the files in at its next start from the stick. **Install Beonux** brings them to the disk.
 
 Do this before you install Beonux: that erases macOS, and afterwards the files are gone from the Mac. Another Mac works as well, if it has the files for your Wi-Fi chip.
 
-## Let the Mac start from the key
+## Let the Mac start from the stick
 
 As it comes, a Mac with a T2 chip refuses Beonux. You allow other systems once:
 
 1. Hold Command and R while the Mac starts.
 2. Open **Startup Security Utility** from the Utilities menu, and enter the password of a macOS administrator.
 3. Choose **No Security** and **Allow booting from external media**.
-4. Restart, hold Option, and choose the USB key.
+4. Restart, hold Option, and choose the USB stick.
 
 **What No Security means:** your Mac no longer checks what starts, and that includes macOS. Somebody with your Mac in hand could start another system on it. For these Macs there is no other way today, because they cannot take the key of Beonux.
 
 **To undo it:** open the same window, choose **Full Security** and disallow external media. macOS starts as before, and Beonux no longer does. The window asks for a macOS administrator, so do not count on it after you have erased macOS.
 
-Then go on with [Try it](LIVE-ISO.md#try-it). The part "Add the Beonux key once" is not for a Mac.
+Then go on with [Try it](LIVE-ISO.md#try-it). The part "Add the Beonux certificate once" is not for a Mac.
 
 ## What may not work
 

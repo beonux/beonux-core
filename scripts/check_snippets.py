@@ -4,7 +4,7 @@
     check_snippets.py [NAME=COMMAND ...]
 
 Looked at are the shell blocks and the commands between backticks of README.md,
-DEVELOPMENT.md, CONTRIBUTING.md and docs/USER-MANUAL.md. COMMAND prints what the program NAME knows, such as its
+DEVELOPMENT.md, CONTRIBUTING.md, docs/USER-MANUAL.md and docs/TESTING-AN-IMAGE.md. COMMAND prints what the program NAME knows, such as its
 help. A NAME that is given twice knows what both print. No command of a page is
 run: some of them change a computer.
 
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("README.md", "DEVELOPMENT.md", "CONTRIBUTING.md", "docs/USER-MANUAL.md")
+PAGES = ("README.md", "DEVELOPMENT.md", "CONTRIBUTING.md", "docs/USER-MANUAL.md", "docs/TESTING-AN-IMAGE.md")
 WORD = re.compile(r"-{0,2}[a-z][a-z-]*")
 FREE = "[WORD]"
 

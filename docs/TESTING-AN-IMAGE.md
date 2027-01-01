@@ -1,0 +1,48 @@
+# Test an image before a release
+
+You need this page only to test an image that is not released yet. To use Beonux, read the [user manual](USER-MANUAL.md).
+
+## Choose a build
+
+Start with x86-64-v3 on a compatible Intel or AMD PC, Zen 4 and Zen 5 among them. A release holds no other image. An Intel Mac also needs model-specific keyboard, graphics, storage and wireless testing. Apple silicon can emulate an x86 guest for development.
+
+The file you download is a picture of a whole disk. Written to a USB stick, it starts a desktop, and from there it can install Beonux on the disk of the computer. See [Start from a USB stick](LIVE-ISO.md). Confirming installation erases the selected disk.
+
+## Verify a development build
+
+Open the image workflow for the revision you want to test. Download the profile artefact and extract it in an empty directory. Run
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Keep the full disk image and its matching manifest together. The three files with a partition UUID in their names contain the system, its verity hash tree and its verity signature. The full disk ends in `.raw.zst` immediately after the version. The GPT report lists the two system slots and the CycloneDX inventory lists installed packages for this build. A release signature and a trusted public key establish publisher identity independently of archive checksums.
+
+## Start a disposable session
+
+From a Linux checkout, place the extracted files in `mkosi.output/` and run
+
+```sh
+make test-vm PROFILE=x86-64-v3
+```
+
+Install QEMU with an x86 system emulator, OVMF firmware, Zstandard and Python first. The harness selects the full disk through its manifest. It creates a temporary writable guest disk and firmware state. Work saved in this VM is discarded when the harness exits. Emulation on ARM has different performance from native hardware.
+
+## Check what started
+
+Run these commands in Beonux, in the virtual machine, and save the output with the image checksum.
+
+```sh
+beonux-ctl status
+findmnt -T /usr -o TARGET,SOURCE,FSTYPE,OPTIONS
+lsblk -o NAME,PARTLABEL,PARTTYPE,FSTYPE,MOUNTPOINTS
+bootctl list
+systemctl status beonux-health.service
+ss -tulnp
+```
+
+The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list no listener. The optional local AI answers on a private socket file, which is not on the network.
+
+## Evaluate updates
+
+Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. No release has gone through this on a real computer yet, so keep a backup.
