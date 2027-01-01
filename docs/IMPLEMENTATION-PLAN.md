@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 575: 394 Done, 111 Partial, 62 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 577: 395 Done, 112 Partial, 62 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1324,6 +1324,8 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F573 | Medium | Product, DX and Observability | After a change of the keyboard layout in System Settings, the sign-in screen uses the new layout at once and the passphrase of the disk keeps the old one, and nothing says so. Whoever presses the same keys as before is refused | beonux-github-io and beonux-a9 on image 0.0.1-dev.288, 2027-01-01. A note on that page is written in both languages and waits for the owner's yes | Verified | Partial | P1.19 |
 | F574 | High | Product, DX and Observability | The guide said that capital letters, spaces and dashes of the recovery key do not matter. That holds when the installer asks for it back, and not when it opens the disk: without its dashes the disk stays closed | beonux-a9 on an installed disk of image 0.0.1-dev.288, 2027-01-01; docs/LIVE-ISO.md and docs/USER-MANUAL.md corrected on the same day. That the disk takes the key without dashes too is for 0.0.2 | Verified | Done | P0.6 |
 | F575 | Medium | Verification and Reliability | The release notes take the first highlights of the change log and said nothing about those they left out: two stood there twice, and the warning about an early version would have been missing | beonux-github-io on e42d34ae, 2027-01-01; scripts/release.py refuses more than four, tests/test_release.py | Verified | Done | P0.3 |
+| F576 | Medium | Product, DX and Observability | An update whose first signature is wrong is refused, and the person reads that the search did not work and to try again later. That sounds like a bad connection. The image test looked for the old words and failed, while its stand-in still answered with them | run 53086694908 of e42d34a, 2027-01-01; cause by beonux-qr: beonux-upgrade 7a06497 sends the reason to the journal. The test reads it there and the stand-in answers like the program. Left: a sentence of its own in beonux-upgrade | Verified | Partial | P0.11 |
+| F577 | Low | Performance and Resources | Signing wrote each start program beside the old one, so the old ones stayed in the free space and made the download 173 MB larger | beonux-terminal signed the real image of b8a5732 with throwaway keys, 2027-01-01; scripts/sign_image.py fills the free space with zeros, tried with the real mtools on a small disk, tests/test_sign_image.py | Verified | Done | P0.7 |
 
 ## 7. The Plan
 
@@ -3023,7 +3025,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F575, P0.24, P1.35 to P1.57 and D58 to D317; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F577, P0.24, P1.35 to P1.57 and D58 to D317; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
