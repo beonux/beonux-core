@@ -15,7 +15,7 @@
 @define-color bx_ok #5AD08F;
 @define-color bx_warn #F2B451;
 @define-color bx_line rgba(168,172,230,0.18);
-@define-color bx_edge #8C8FB5;
+@define-color bx_edge #7E80A8;
 @define-color bx_chosen #4448C1;
 @define-color theme_bg_color @bx_window;
 @define-color theme_unfocused_bg_color @bx_window;

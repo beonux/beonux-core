@@ -3,6 +3,7 @@
 """The colours of Disks and any other GTK 3 app: the same as in the rest of Beonux, and easy to read."""
 
 import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -17,6 +18,9 @@ SHEETS = {"light": "gtk.css", "dark": "gtk-dark.css"}
 # Our name in the GTK 3 sheet, and the name in the GTK 4 sheet.
 SHARED = {"window": "window-bg-color", "fg": "window-fg-color", "side": "sidebar-bg-color", "raised": "popover-bg-color",
           "accent": "accent-color", "redtext": "error-color", "ok": "success-color", "warn": "warning-color"}
+# Our name in the GTK 3 sheet, and the name in tokens.json.
+TOKENS = {"window": "surface_page", "side": "surface_card", "raised": "surface_raised", "fg": "text_primary",
+          "quiet": "text_secondary", "accent": "accent", "button": "accent_fill", "edge": "edge"}
 
 
 def colours(mode):
@@ -56,6 +60,14 @@ def text_pairs():
 
 class Gtk3ThemeTests(unittest.TestCase):
     """What a person sees in Disks."""
+
+    def test_every_colour_is_that_of_the_tokens(self):
+        """The shell, the websites and GTK draw with one set of colours."""
+        tokens = json.loads((SHARE / "beonux/theme/tokens.json").read_text(encoding="utf-8"))
+        for mode in SHEETS:
+            found = colours(mode)
+            for ours, token in TOKENS.items():
+                self.assertEqual(found[ours], tokens[mode][token], f"{mode} {ours}")
 
     def test_the_files_are_the_generated_ones(self):
         """Nobody changed a sheet by hand."""

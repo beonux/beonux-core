@@ -14,12 +14,12 @@ COLOURS = {
     "light": {"white": "#FFFFFF", "window": "#F2ECE3", "side": "#FBF8F3", "raised": "#FFFFFF",
               "top": "#F1EAE0", "fg": "#2A2320", "quiet": "#4A403A",
               "accent": "#393D8F", "on": "#FFFFFF", "button": "#393D8F", "red": "#961F17", "redtext": "#961F17", "ok": "#175933",
-              "warn": "#724300", "line": "rgba(74,58,46,0.18)", "edge": "#7F726A",
+              "warn": "#724300", "line": "rgba(74,58,46,0.18)", "edge": "#85776B",
               "chosen": "#1D2160"},
     "dark": {"white": "#FFFFFF", "window": "#0D0D18", "side": "#16172A", "raised": "#1D1E33",
              "top": "#1E1D33", "fg": "#F1F0F8", "quiet": "#B6B6CF",
              "accent": "#ACB2FF", "on": "#0D0D18", "button": "#4448C1", "red": "#961F17", "redtext": "#FF8D80", "ok": "#5AD08F",
-             "warn": "#F2B451", "line": "rgba(168,172,230,0.18)", "edge": "#8C8FB5",
+             "warn": "#F2B451", "line": "rgba(168,172,230,0.18)", "edge": "#7E80A8",
              "chosen": "#4448C1"},
 }
 # The names that GTK 3 apps and libhandy ask for. The first group also has a name for windows in the background.
