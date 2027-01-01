@@ -80,13 +80,16 @@ grep -qx Prodigy "${ROOT}/usr/lib/beonux-shell/CODENAME" || { echo "The shell ha
 systemctl --root="${ROOT}" --global enable beonux-seed-config.service beonux-first-window.service beonux-media-list.service dms.service
 
 # 5. Explicitly disable insecure, redundant, or tty1-conflicting services
-systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@tty1.service systemd-networkd-wait-online.service
+systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@tty1.service
 systemctl --root="${ROOT}" set-default graphical.target
 # This timer would download and install a new version by itself. A person starts an update and chooses to keep it.
 systemctl --root="${ROOT}" disable systemd-sysupdate-update.timer
 # This one asks the network for the keys of Arch's packagers, which nobody needs here. Its package starts it by a
 # link in /usr, and only a mask holds against that.
 systemctl --root="${ROOT}" mask archlinux-keyring-wkd-sync.timer
+# systemd-networkd brings this one with it each time it is enabled. The start waited two seconds for the network, and
+# two minutes in a computer without one.
+systemctl --root="${ROOT}" mask systemd-networkd-wait-online.service
 
 # Boot assessment is required on disk images. Failure must stop the build.
 if [ -f "${ROOT}/usr/lib/systemd/system/systemd-bless-boot.service" ]; then

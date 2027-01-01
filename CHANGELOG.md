@@ -12,7 +12,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
-- Every app has an icon of the same size, in the dock, the launcher, folders and messages.
+- Every app has an icon of the same size, in the dock, the launcher, folders and messages. The symbols in Files have one line.
+- The handle of a window opens its pill above the window, and no longer over its title.
+- A start no longer waits for the network. Without one it took two minutes until everything ran.
 - The screen has a quiet colour of the wallpaper until that is there, and not black. So has the sign-in screen.
 - Audio Player and Video Player stand in the row like every app, and float once something plays. Calculator opens as wide as its keys need.
 - The image also comes as an `.iso`, for virtual machines that start from a disc. It is the same file under another name.

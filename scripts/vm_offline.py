@@ -1,5 +1,7 @@
 """Beonux in a computer without a network card: it starts, a person signs in, and an app opens."""
-from vm_machine import Failure
+import time
+
+from vm_machine import PATIENCE, Failure
 from vm_times import drawn, open_app, sign_in, until
 
 CARDS = "ls -d /sys/class/net/*/device 2>/dev/null || true"
@@ -16,6 +18,8 @@ def start_without_a_network(machine, password):
         raise Failure(f"This start should have no network card, and has {card}")
     until(machine, drawn("greeter"))
     sign_in(machine, password)
+    # A person needs a moment too, and the launcher hears no key in the first tenths of a second.
+    time.sleep(5 * PATIENCE)
     open_app(machine)
     machine.wait_for("the end of a start without a network", "systemctl is-system-running | grep -qE 'running|degraded'", 60)
     if failed := machine.run(f"{FAILED} || true").strip():

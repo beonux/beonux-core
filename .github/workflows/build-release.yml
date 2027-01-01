@@ -296,8 +296,8 @@ jobs:
     needs: build-images
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    # The five starts are a table to read. The store needs Flathub, which is not ours. They stop nothing.
-    continue-on-error: ${{ contains(fromJSON('["starts", "store"]'), matrix.case) }}
+    # The store needs Flathub, which is not ours. It stops nothing.
+    continue-on-error: ${{ matrix.case == 'store' }}
     permissions:
       contents: read
       actions: read # to fetch the images that this run built

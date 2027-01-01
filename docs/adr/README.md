@@ -78,5 +78,6 @@ One page for each decision that somebody may question later: why it was made, wh
 | [What may go out before the release, and from which commit](0072-what-may-go-out-before-the-release.md) | Accepted | 2027-01-01 |
 | [What the owner decided on the morning of the release](0073-what-the-owner-decided-on-the-morning-of-the-release.md) | Accepted | 2027-01-01 |
 | [What the owner decided on the day of signing](0074-what-the-owner-decided-on-the-day-of-signing.md) | Accepted | 2027-01-01 |
+| [What the owner decided once the words were approved](0075-what-the-owner-decided-after-the-freeze-of-the-words.md) | Accepted | 2027-01-01 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

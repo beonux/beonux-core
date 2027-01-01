@@ -218,6 +218,12 @@ class PicturesTests(unittest.TestCase):
         self.assertIn("\n    needs: [build-images, test-images]\n", plan)
         self.assertNotRegex(plan, r"needs:.*pictures")
 
+    def test_only_the_store_may_fail_in_a_green_run(self):
+        """The case of the starts failed once, and the run was green all the same."""
+        plan = (ROOT / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
+        job = plan.partition("\n  test-images:\n")[2].partition("\n  pictures:\n")[0]
+        self.assertEqual(re.findall(r"continue-on-error: (.*)", job), ["${{ matrix.case == 'store' }}"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -471,6 +471,10 @@ class DefaultAppsTests(unittest.TestCase):
         self.assertNotIn("Include", (ROOT / "mkosi.extra/etc/pacman.conf").read_text(encoding="utf-8"))
         self.assertIn("mask archlinux-keyring-wkd-sync.timer", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
 
+    def test_no_start_waits_for_a_network(self):
+        """systemd-networkd switches this service on with itself, so only a mask keeps it off."""
+        self.assertIn("mask systemd-networkd-wait-online.service", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))
+
     def test_only_languages_that_can_be_chosen_keep_their_texts(self):
         """The texts of all others took 200 MB, and nobody can add a language to a signed system."""
         postinst = (ROOT / "mkosi.postinst").read_text(encoding="utf-8")
