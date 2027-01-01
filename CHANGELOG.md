@@ -98,6 +98,8 @@ All notable changes to this project will be documented in this file.
 - The image test presses the keys that the handbook names for windows and for Terminal.
 - The build stops when a file of a new account names a folder of the build: a shell would run what somebody puts there.
 - A new account has short commands, colours and keys in zsh, bash and fish, from the owner's dotfiles. Nothing personal is in them, and the build stops if it is.
+- When Beonux AI is downloaded, the launcher opens by itself, ready for your question.
+- On a sharp screen, the window in which an app asks for a file shows all of itself. A strip at its left and its top was missing.
 - Beonux starts on a Mac with a T2 chip. The screen stayed black before, because of a protection that this Mac does not bear.
 - macOS can open the start partition of a Beonux stick, so that the script for the Wi-Fi files of a Mac can put them there.
 - Beonux installs on a disk with sectors of 4096 bytes, as Macs have. Before, the installer erased such a disk and then failed.
