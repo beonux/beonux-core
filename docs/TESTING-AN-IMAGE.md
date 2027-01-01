@@ -28,6 +28,17 @@ make test-vm PROFILE=x86-64-v3
 
 Install QEMU with an x86 system emulator, OVMF firmware, Zstandard and Python first. The harness selects the full disk through its manifest. It creates a temporary writable guest disk and firmware state. Work saved in this VM is discarded when the harness exits. Emulation on ARM has different performance from native hardware.
 
+## Test installation with both sector sizes
+
+From a Linux host with KVM, OVMF and a render node, run the following commands against an unpacked Beonux disk image. Set `IMAGE` to its path.
+
+```sh
+python3 scripts/test-vm.py install "$IMAGE" build/install-4096
+python3 scripts/test-vm.py install-512 "$IMAGE" build/install-512
+```
+
+Both tests use a new temporary target file. The first uses 4096-byte logical sectors. The second uses 512-byte logical sectors and 4096-byte physical sectors. Each boots from the installed disk with the virtual USB stick removed, signs in and saves `installed-desktop.png`. The tests also try the recovery key and boot the repaired disk. Keep each results folder with the checksum of the image.
+
 ## Check what started
 
 Run these commands in Beonux, in the virtual machine, and save the output with the image checksum.

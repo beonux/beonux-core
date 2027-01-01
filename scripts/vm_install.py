@@ -80,7 +80,7 @@ def answer_installer(machine, how):
     return machine.run(f"python3 /run/person.py '{PASS}' {how} beonux-install --keyboard de --disk /dev/vda", 900)
 
 
-def install(machine):
+def install(machine, sector):
     """Start from a USB stick, run the installer on an empty disk, and leave the computer with only that disk.
 
     Returns the recovery key, and what the start secrets of the USB stick look like.
@@ -88,8 +88,8 @@ def install(machine):
     target = machine.work / "target.raw"
     target.touch()
     os.truncate(target, DISK)
-    # A start partition that is copied block by block does not open on such a disk, and by then the old system is gone.
-    machine.disks, machine.usb, machine.sector = [target], True, 4096
+    # The USB stick and target can have different logical sector sizes.
+    machine.disks, machine.usb, machine.sector = [target], True, sector
     machine.start()
     # What a person did on the key must not reach the disk.
     machine.run("touch /etc/only-on-the-key")

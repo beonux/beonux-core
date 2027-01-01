@@ -81,7 +81,7 @@ class TestInstallation(unittest.TestCase):
     def setUp(self):
         """One folder, and a clock that does not wait."""
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for module in (test_vm, vm_install, vm_machine):
+        for module in (test_vm, vm_install, vm_machine, test_vm.vm_times):
             self.enterContext(mock.patch.multiple(module, time=Clock(), PATIENCE=1))
 
     def guest(self, **broken):
@@ -135,13 +135,24 @@ class TestInstallation(unittest.TestCase):
 
     def test_the_disk_opens_with_both_secrets_and_not_with_another(self):
         """The installer, once with each secret, the USB stick for the repair, and the mended disk, without a serial line."""
-        guest = self.guest()
-        test_vm.case_install(guest, None)
-        self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (5, 3, False, []))
-        self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", vm_install.DISK))
-        for name in ("passphrase-1", "passphrase-4", "recovery-1", "mended-1"):
-            self.assertIn(name, guest.shots)
-        self.assertFalse(guest.usb)
+        for case, sector in (("install", 4096), ("install-512", 512)):
+            with self.subTest(case=case):
+                guest = self.guest()
+                test_vm.CASES[case](guest, None)
+                self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (5, 3, False, []))
+                self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", vm_install.DISK))
+                self.assertEqual(guest.sector, sector)
+                self.assertIn(f'test "$(blockdev --getss /dev/vda)" = {sector}', guest.asked)
+                for name in ("passphrase-1", "passphrase-4", "installed-desktop", "recovery-1", "mended-1"):
+                    self.assertIn(name, guest.shots)
+                self.assertFalse(guest.usb)
+
+    def test_unlocking_the_installed_disk_is_not_enough_to_pass(self):
+        """The fresh account must reach the desktop on the first disk-only boot."""
+        guest = self.guest(**{"pgrep -u beonux -x makiniri": (1, "")})
+        self.fails("desktop", guest)
+        self.assertEqual((guest.disk.name, guest.usb, guest.disks), ("target.raw", False, []))
+        self.assertNotIn("installed-desktop", guest.shots)
 
     def test_a_start_screen_that_asks_nothing_is_seen(self):
         """The keys may work all the same: what counts is what a person sees."""

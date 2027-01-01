@@ -181,18 +181,7 @@ def sign_in(machine):
     expect_quiet_screen(machine)
     refuse(machine, ["correcthorse", "correcthouse"], "slip")
     # After a slip the screen asks for the new password again, not for the old one.
-    choose_password(machine)
-
-
-def choose_password(machine):
-    """Give the new password twice, and wait for the desktop."""
-    for answer in ("correcthorse", "correcthorse"):
-        machine.type(answer)
-        time.sleep(4 * PATIENCE)
-    machine.wait_for("the desktop", "pgrep -u beonux -x makiniri && "
-                     f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u beonux)/\"", 90)
-    machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
-    machine.wait_for("the end of the first password", "! test -e /var/lib/beonux/first-password", 10)
+    vm_times.choose_password(machine)
 
 
 def sign_in_again(machine, password):
@@ -275,11 +264,7 @@ def first_desktop(machine):
     if not RENDER:
         raise Failure("This needs a render node: sudo modprobe vgem, and access to /dev/dri/renderD*")
     machine.start()
-    machine.wait_for("the login screen", "systemctl is-active -q greetd")
-    machine.picture("greeter")
-    machine.type("beonux")
-    time.sleep(4 * PATIENCE)
-    choose_password(machine)
+    vm_times.first_login(machine)
     close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
 
 
@@ -406,9 +391,9 @@ def case_tamper(machine, _release):
     print(f"The changed block was refused: {output}")
 
 
-def case_install(machine, _release):
+def case_install(machine, _release, sector=4096):
     """Our installer, started from a USB stick, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
-    key, of_key = install(machine)
+    key, of_key = install(machine, sector)
 
     def open_with(name, *secrets, pause=0):
         """Type each secret when the start screen asks. The last one can take a person a while."""
@@ -432,6 +417,8 @@ def case_install(machine, _release):
     machine.run("install -d -o beonux /run/first && setpriv --reuid=beonux --regid=beonux --init-groups "
                 "env HOME=/run/first USER=beonux /usr/libexec/beonux-first-login")
     machine.run("test -d /run/first/.config && test ! -e /run/first/.local/share/applications/org.beonux.Install.desktop")
+    vm_times.first_login(machine)
+    machine.picture("installed-desktop")
     leave_file(machine)
     expect_trial(machine, passes=True)
     expect_encrypted(machine)
@@ -465,6 +452,7 @@ def keep_traces(machine, results):
 
 
 CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store, "disc": disc}
+CASES["install-512"] = functools.partial(case_install, sector=512)
 
 
 def main():

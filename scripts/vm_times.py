@@ -44,6 +44,26 @@ def restart(machine, what):
     return note(machine, f"{what}, until the sign-in screen", begin)
 
 
+def choose_password(machine):
+    """Give the new password twice, and wait for the desktop."""
+    for answer in ("correcthorse", "correcthorse"):
+        machine.type(answer)
+        time.sleep(4 * PATIENCE)
+    machine.wait_for("the desktop", "pgrep -u beonux -x makiniri && "
+                     f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u beonux)/\"", 90)
+    machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
+    machine.wait_for("the end of the first password", "! test -e /var/lib/beonux/first-password", 10)
+
+
+def first_login(machine):
+    """Choose a password at the greeter and wait for the signed-in desktop."""
+    machine.wait_for("the login screen", "systemctl is-active -q greetd")
+    machine.picture("greeter")
+    machine.type("beonux")
+    time.sleep(4 * PATIENCE)
+    choose_password(machine)
+
+
 def sign_in(machine, password):
     """Type the password, and note how long the desktop takes from Return."""
     until(machine, f"! {drawn('beonux')}")
