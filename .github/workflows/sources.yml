@@ -1,0 +1,61 @@
+name: Collect the source
+
+# A release carries the source of every part whose licence asks for it, and stops when a file of it is missing. Here the
+# same is done on its own, without an image, when the programs for it change. It takes the newest list of packages.
+on:
+  push:
+    branches: ["night/*"]
+    paths: [".github/workflows/sources.yml", "scripts/collect-sources.py", "scripts/pack-sources.py", "scripts/recipe_list.py"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      run:
+        description: The run that built the image
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read # to fetch the list of packages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the list of packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+        run: |
+          list=packages-x86-64-v3
+          [ -n "$RUN" ] || RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$list&per_page=1" --jq '.artifacts[0].workflow_run.id')
+          echo "The list is that of run $RUN"
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name "$list" --dir packages
+      # It asks a few hundred servers, so this step has no token.
+      - name: Collect the source of every part whose licence asks for it
+        run: python3 scripts/collect-sources.py packages/packages.json source --keep --asked
+      - name: Pack it
+        run: |
+          python3 scripts/pack-sources.py source .
+          df -h .
+      - name: Render the user manual
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          make docs
+          mv build/manual/index.html manual.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: |
+            sources-*.tar
+            manual.html
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

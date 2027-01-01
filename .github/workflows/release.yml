@@ -48,44 +48,15 @@ jobs:
       version: ${{ needs.preflight.outputs.version }}
 
   # The GPL and its relatives ask for the source beside the program. It is collected again for each release, from the
-  # exact recipes, and a part that lacks a file stops the release.
+  # list of the packages that this run built.
   source:
     needs: images
-    runs-on: ubuntu-latest
-    timeout-minutes: 150
+    uses: ./.github/workflows/sources.yml
     permissions:
       contents: read
       actions: read # to fetch the list of packages
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Fetch the list of packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name packages-x86-64-v3 --dir packages
-      # It asks a few hundred servers, so this step has no token.
-      - name: Collect the source of every part whose licence asks for it
-        run: python3 scripts/collect-sources.py packages/packages.json source --keep --asked
-      - name: Pack it
-        run: |
-          tar --exclude=.git -C source -cf sources.tar sources.tsv recipes files
-          ls -l sources.tar
-      - name: Render the user manual
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pandoc
-          make docs
-          mv build/manual/index.html manual.html
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: source
-          path: |
-            sources.tar
-            manual.html
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
+    with:
+      run: ${{ github.run_id }}
 
   draft:
     needs: [preflight, images, source]
@@ -110,7 +81,7 @@ jobs:
           cd files
           sha256sum --check --quiet SHA256SUMS
           image=$(echo *.manifest)
-          mv ../source/sources.tar "${image%.manifest}.sources.tar"
+          for part in ../source/sources-*.tar; do mv "$part" "${image%.manifest}.${part##*/}"; done
           mv ../source/manual.html "${image%.manifest}.manual.html"
           # Fedora Media Writer and balenaEtcher write a .zst to the stick as it is, and no computer starts from that.
           # Both unpack .xz. The image in it is the one that the tests saw.

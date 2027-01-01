@@ -302,4 +302,4 @@ We haven't set a support period yet, so don't rely on Beonux as your only comput
 
 ## License
 
-Choose the [MIT License](LICENSE-MIT) or [Apache License 2.0](LICENSE-APACHE) for original Beonux code. Bundled software and artwork have their own terms. See the [licence scope](LICENSE). Each release has a file that ends in `.sources.tar`, with the source of every part whose licence asks for it.
+Choose the [MIT License](LICENSE-MIT) or [Apache License 2.0](LICENSE-APACHE) for original Beonux code. Bundled software and artwork have their own terms. See the [licence scope](LICENSE). Each release has files named `sources-1.tar`, `sources-2.tar` and so on at their end, with the source of every part whose licence asks for it.

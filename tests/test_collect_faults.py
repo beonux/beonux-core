@@ -1,5 +1,6 @@
 """The collector never says that a source is whole when it is not, whatever a server or a recipe does."""
 
+import contextlib
 import hashlib
 import http.client
 import importlib.util
@@ -7,6 +8,7 @@ import io
 import json
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -141,7 +143,35 @@ class FaultTests(unittest.TestCase):
         """What it left has another name than a whole one."""
         (self.to / "theirs.git.part").mkdir()
         self.assertEqual(self.take(collect.Source("theirs", f"git+file://{self.theirs}#tag=v1")), "found, not compared")
-        self.assertEqual([path.name for path in self.to.iterdir()], ["theirs.git"])
+        self.assertEqual({path.name for path in self.to.iterdir()}, {"theirs.git", "theirs-v1.tar.gz"})
+
+    def test_a_file_that_a_project_leaves_out_of_its_archives_counts(self):
+        """makepkg reckons its sum with every file, so a right source looked like a changed one. The release has all of them."""
+        self.keep("secret.txt", "version $Format:%H$")
+        self.keep(".gitattributes", "secret.txt export-ignore export-subst\n")
+        self.run_git("tag", "v2")
+        whole = self.run_git("-c", "core.abbrev=no", "-c", f"core.attributesFile={self.root / 'none'}", "archive", "--format=tar", "v2")
+        (self.theirs / ".git/info/attributes").write_text("* -export-subst -export-ignore\n", encoding="utf-8")
+        right = self.run_git("-c", "core.abbrev=no", "archive", "--format=tar", "v2")
+        (self.theirs / ".git/info/attributes").unlink()
+        self.assertNotEqual(whole, right)
+        source = collect.Source("theirs", f"git+file://{self.theirs}#tag=v2", "sha256", hashlib.sha256(right).hexdigest())
+        self.assertEqual(self.take(source), "found")
+        with tarfile.open(self.to / "theirs-v2.tar.gz") as packed:
+            self.assertEqual(packed.extractfile("theirs/secret.txt").read(), b"version $Format:%H$")
+
+    def test_a_folder_named_from_here_works(self):
+        """Git is run inside the repository, where such a name leads elsewhere. GitHub names the folder like that."""
+        with contextlib.chdir(self.root):
+            self.to = self.to.relative_to(self.root)
+            self.assertEqual(self.take(collect.Source("theirs", f"git+file://{self.theirs}#tag=v1")), "found, not compared")
+            self.assertTrue((self.to / "theirs-v1.tar.gz").is_file())
+
+    def test_files_that_cannot_be_packed_are_missing(self):
+        """A full disk leaves no package that looks whole."""
+        real = collect.git
+        with mock.patch.object(collect, "git", lambda *words: "fatal: no room" if "archive" in words else real(*words)):
+            self.assertEqual(self.take(collect.Source("theirs", f"git+file://{self.theirs}#tag=v1")), "missing: its files cannot be packed")
 
     def test_the_order_of_lines_hides_no_submodule(self):
         """Git reads the list, so a line between the two does no harm. A part that is gone from the tree is left out."""

@@ -15,7 +15,7 @@ Hold Option, open the Apple menu and choose **System Information**. Select **Con
 
 - **Keep macOS**, and try Beonux from the USB stick before you install anything. Installing erases the whole disk, with macOS.
 - You need a computer with Linux to write the stick. We have not tried to write it on a Mac.
-- Keep a USB stickboard and a mouse at hand.
+- Keep a USB keyboard and a mouse at hand.
 
 ## If the Mac has no system
 

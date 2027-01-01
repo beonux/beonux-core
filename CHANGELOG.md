@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
-- Beonux starts almost a second sooner: the start partition no longer waits for the other parts of the disk.
+- The start partition no longer waits for the other parts of the disk. In our tests that took about a second of most starts.
 - `dot ai install` knows its versions again. The image had left out the file that holds them, so nothing was installed.
 - Cities have their French names, and a city is found by either name. What lies on a disk stands in the quotes of its language.
 - Edges of fields and buttons are the same in every app.
@@ -47,7 +47,7 @@ All notable changes to this project will be documented in this file.
 - System Settings names the photographer of its background under Attributions.
 - A test gives its virtual computer a minute to start, and says with which exit status it ended.
 - One row of windows runs through all screens that stand side by side. A window at the edge continues on the next screen.
-  A switch in System Settings, Displays, gives each screen its own row again.
+  A switch in System Settings, Displays, gives each screen its own row again. Not tried on two real screens yet.
 - A text keeps its lines when its font changes from Inter to Beonux Sans.
 - A window can take a quarter of the screen. The shortcut for its width goes through four sizes.
 - A window stays readable when another one is in front. Its text was drawn at half of its colour.
@@ -125,7 +125,7 @@ All notable changes to this project will be documented in this file.
 - An image that does not start with Secure Boot is a failed image.
 - Every text of the desktop that came new from Dux Shell is there in French.
 - The second signature of an update uses ML-DSA-87. One script makes both keys, with a password that is slow to guess.
-- An agent, a program that works for a person, can ask to see the desktop, to click and to type. It is off until you switch it on in System Settings. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. System Settings and password windows stay closed to it, and each terminal needs a yes of its own. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`.
+- An agent, a program that works for a person, can ask to see the desktop, to click and to type. It is off until you switch it on in System Settings. Beonux asks each time; Stop is on every screen, any key or touch pauses the agent, and Super+Alt+Escape ends it. System Settings and password windows stay closed to it, and each terminal needs a yes of its own. Claude Code, Codex and other programs that speak MCP reach it through `beonux-agent`. We have tried this with a test program of our own, and not yet with Claude Code or Codex.
 - Only the keys for screenshots, the shell and the question of a video call take pictures of the screen. Before, every program outside a sandbox could, unasked. Other screenshot tools get none, so grim and slurp are out of the image.
 - A text file opens in a window of the Notepad, not in Neovim. Neovim is in "Open With".
 - A text from the clipboard history keeps its bold and its links.

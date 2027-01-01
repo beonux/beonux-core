@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 581: 396 Done, 116 Partial, 61 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 582: 396 Done, 117 Partial, 61 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1330,6 +1330,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F579 | Medium | Performance and Resources | Each start lost about 0.8 seconds: the start partition was mounted only when a second was over, and the sign-in screen waited for it | found when image 02e61ff needed 7.65 s of the 7.5 allowed. Seven of eight runs on GitHub had the gap, and beonux-a9 saw systemd 263 write that it holds mounts back after five changes in a second. beonux-terminal found the number in its source; system.conf.d/50-beonux-mounts.conf raises it to 50, with a test. beonux-a9 in a virtual computer: the gap is gone in 15 of 15 starts, and userspace takes 3.87 s in place of 5.11 (four starts each). A large journal takes back part of that. To be measured on the next image | Verified | Partial | P1.24 |
 | F580 | Medium | Product, DX and Observability | In French at the largest text size a hint at the lower edge of the launcher lay on a button, and letters touched the edges of a row | beonux-a9 on image e42d34ae at 1280 by 800; repaired in beonux-shell efdb940, with tests that fail with the old numbers. To be seen on the next image | Verified | Partial | P1.39 |
 | F581 | Medium | Product, DX and Observability | At the largest text size typed words were cut in fields, names lay on other tiles in the control centre, filters lay on other words in the system monitor, and a symbol of Notes went over the edge; the list of keys was English on a French computer | beonux-a9 opened every panel at 1280 by 800 on image e42d34ae; repaired in beonux-shell a2c419b, 08f8bd6 and 21e1ce5, with tests, and seen by beonux-a9 in its machine, signs of media keys that showed as boxes included. e601c05 takes the red from the disk page for the system that is always full; not seen on a screen yet. The memory column of the system monitor stays cut in a narrow window. To be seen on the next image | Verified | Partial | P1.39 |
+| F582 | High | Security and Supply Chain | No release could be drafted: collecting the source stopped for 21 parts, and what it kept took 12.8 GB, where GitHub takes files under 2 GiB. Sums were reckoned without the files that a project leaves out of its archives, and the whole history of each repository was kept | Trial release 53093766816, 2027-01-01. Repaired: sums as makepkg reckons them, one version instead of the history, files of 1.9 GB at most, and a check of its own that needs no image; ten of the 21 parts tried for real. The whole list and the draft are still to be seen | Verified | Partial | P1.46 |
 
 ## 7. The Plan
 
@@ -3029,7 +3030,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F581, P0.24, P1.35 to P1.57 and D58 to D317; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F582, P0.24, P1.35 to P1.57 and D58 to D317; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

@@ -5,7 +5,7 @@
 var/lib/pacman/local, or the packages.json that licences.py writes while an image is built. For each of them it takes the recipe of that very version from the packaging
 repositories of Arch Linux, or from CachyOS and its history, and looks for each file that the recipe names.
 OUT/sources.tsv lists all of them. With --keep the files are downloaded to OUT too, and compared with the sums
-in the recipe. A file that left its place is looked for where ELSEWHERE says. With --asked only the packages count
+in the recipe. Of a repository only the files at the point that the recipe names are kept, not its history. A file that left its place is looked for where ELSEWHERE says. With --asked only the packages count
 whose licence asks for the source, and the run fails when one of them is not whole: that is what a release needs.
 
 Nothing from a recipe is run: its .SRCINFO is read, a plain list, or the plain lines of its PKGBUILD. Nothing
@@ -45,6 +45,7 @@ ELSEWHERE = {
     "git+https://git.savannah.gnu.org/git/": "git+https://https.git.savannah.gnu.org/git/",
     "https://www.nano-editor.org/dist/v9/": "https://ftp.gnu.org/gnu/nano/",
     "svn+http://svn.code.sf.net/": "svn+https://svn.code.sf.net/",
+    "https://gmplib.org/download/gmp/": "https://ftp.gnu.org/gnu/gmp/",
     "https://releases.pagure.org/volume_key/volume_key-0.3.12.tar.xz":
         "https://src.fedoraproject.org/repo/pkgs/volume_key/volume_key-0.3.12.tar.xz/sha512/"
         "d056154c9b9d23e4eb661946dd59ed97e116903a3afcff9d9e29258408082f33dcbb69958724143f6bf191a3da488a03b6c02af287790990ed6459e29d66553c"
@@ -282,11 +283,17 @@ def cloned(source, address, point, there):
         if git("clone", "--quiet", "--bare", "--", address, str(part)):
             return 0, "missing: no answer"
         part.rename(there)
+    # A project may keep files out of its archives. makepkg reckons with all of them, and a source is all of them.
+    (there / "info").mkdir(exist_ok=True)
+    (there / "info/attributes").write_text("* -export-subst -export-ignore\n", encoding="utf-8")
     if git("-C", str(there), "cat-file", "-e", f"{point}^{{commit}}"):
         return 0, "missing: no such commit"
     if source.sum and sum_of(there, point, source.kind) != source.sum:
         return 0, "missing: another sum than in the recipe"
-    size = sum(file.stat().st_size for file in there.rglob("*") if file.is_file())
+    kept = there.with_name(f"{source.name}-{point.replace('/', '-')}.tar.gz")
+    if git("-C", str(there), "archive", "--format=tar.gz", f"--prefix={source.name}/", f"--output={kept.resolve()}", point):
+        return 0, "missing: its files cannot be packed"
+    size = kept.stat().st_size
     # A commit has its name from what is in it. A tag can be moved.
     return size, "found" if source.sum or re.fullmatch(r"[0-9a-f]{40,64}", point) else "found, not compared"
 
@@ -332,6 +339,9 @@ def here_or_elsewhere(source, folder, way, to):
     old = next((old for old in ELSEWHERE if source.address.startswith(old)), None)
     if said.startswith("missing") and old:
         other = replace(source, address=source.address.replace(old, ELSEWHERE[old], 1))
+        if old.startswith("hg+"):
+            # The sum is that of a Mercurial archive, which Git cannot make. Its tag says which version it is.
+            other = replace(other, sum="")
         size, second = state(other, folder, way, to)
         if not second.startswith("missing"):
             return size, f"{second}, elsewhere", other.address
@@ -441,6 +451,13 @@ def whole(package, collected):
     return lines
 
 
+def without_history(lines, files):
+    """Throw the repositories of a package away once its files are kept: their history is many times as large."""
+    for there in files.glob("*.git"):
+        shutil.rmtree(there)
+    return lines
+
+
 def gather(asked):
     """The lines of all packages, eight asked for at a time."""
     (asked.out / "recipes").mkdir(parents=True, exist_ok=True)
@@ -448,7 +465,8 @@ def gather(asked):
     with ThreadPoolExecutor(8) as many:
         way = take if asked.keep else look
         wanted = [package for package in installed(asked.packages) if package.asks or not asked.asked]
-        found = many.map(lambda package: whole(package, lambda one: collect(one, asked.out, cachyos, way)), wanted)
+        found = many.map(lambda package: without_history(whole(package, lambda one: collect(one, asked.out, cachyos, way)),
+                                                         asked.out / "files" / package.place), wanted)
         return [line for some in found for line in some]
 
 
@@ -464,6 +482,7 @@ def main(words):
     (asked.out / "sources.tsv").write_text("".join("\t".join(line) + "\n" for line in lines), encoding="utf-8")
     print("\n".join([*report(lines), f"Taken not to ask: {', '.join(silent(asked.packages))}"]))
     lost = sorted(not_whole(lines)) if asked.asked else []
+    print("".join(f"{line[0]}: {line[3]}: {line[5]}\n" for line in lines if line[0] in lost and line[5].startswith("missing")), end="")
     return f"Not whole: {', '.join(lost)}. sources.tsv says which file and why." if lost else None
 
 

@@ -81,9 +81,16 @@ class CollectTests(unittest.TestCase):
                 (to / folder / ".SRCINFO").write_text(said, encoding="utf-8")
         elif words[-2] == collect.CACHYOS_KERNEL:
             to.mkdir(parents=True)
-        elif "--bare" in words:
+        else:
+            return self.repository(words, to)
+        return ""
+
+    def repository(self, words, to):
+        """The other source of left, and what is packed from it. No other repository is there."""
+        if "--bare" in words:
             to.mkdir(parents=True)
-            (to / "pack").write_bytes(b"12345")
+        elif "archive" in words:
+            Path(words[-2].partition("=")[2]).write_bytes(b"12345")
         elif "clone" in words:
             return "fatal: Remote branch not found"
         return ""
@@ -159,6 +166,12 @@ class CollectTests(unittest.TestCase):
             lines, _ = self.run_it("--keep")
         self.assertIn(("left", "1:1.2-3.1", "yes", "left.tar.gz", "0", "missing: ValueError another sum than in the recipe"), lines)
         self.assertEqual(list(self.out.rglob("*.part")), [])
+
+    def test_only_the_version_of_a_repository_is_kept(self):
+        """Its history is many times as large, and no licence asks for it."""
+        self.run_it("--keep")
+        kept = {path.name for path in (self.out / "files/left-1-1.2-3.1").iterdir()}
+        self.assertEqual(kept, {"left.tar.gz", "more.git-v1.tar.gz"})
 
     def test_repositories_and_patches_can_be_missing(self):
         """Each of them is one line in the list."""
@@ -279,6 +292,15 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(collect.here_or_elsewhere(source, None, None, None), (5, "found, elsewhere", "https://new.example/a.gz"))
             answers.clear()
             self.assertEqual(collect.here_or_elsewhere(source, None, None, None), (0, "missing: 404; elsewhere missing: 404", source.address))
+
+    def test_a_sum_of_mercurial_is_not_asked_of_git(self):
+        """The two pack the same files in another way."""
+        seen = []
+        source = collect.Source("nss", "hg+https://old.example/nss#tag=V1", "sha256", "1a")
+        with mock.patch.object(collect, "ELSEWHERE", {"hg+https://old.example/nss": "git+https://new.example/nss.git"}), \
+                mock.patch.object(collect, "state", lambda source, *_: seen.append(source) or (0, "missing: 404")):
+            collect.here_or_elsewhere(source, None, None, None)
+        self.assertEqual(seen, [source, collect.Source("nss", "git+https://new.example/nss.git#tag=V1", "sha256", "")])
 
     def server(self, listing):
         """A server of Subversion that lists folders as a page, and the addresses that were asked."""
