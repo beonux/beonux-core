@@ -261,15 +261,17 @@ class Guest(vm_machine.Machine):
     def try_update(self, command):
         """A person reads one sentence. The reason is in the journal, for who asks there."""
         answer = self.update(once=True)
-        if answer == "installed" or "journalctl" in command:
+        if answer == "installed":
             return answer
-        return 1, "[ERROR] The search for an update did not work. Nothing was changed. Try again later."
+        status, why = answer
+        said = "[ERROR] The signature of this update is not right. The update was not installed." if "No public key" in why else "[ERROR] No update."
+        return status, f"{said}\n{why}" if "journalctl" in command else said
 
     def update(self, once):
         """Install what the site offers, if the trusted keys signed it. It gets one start, or three."""
         signed = (self.site / "SHA256SUMS.gpg").read_bytes()
         if signed != b"signed by " + self.key:
-            return 1, "gpg: Can't check signature: No public key"
+            return 3, "gpg: Can't check signature: No public key"
         if "9.0.0-rc1" in (self.site / "SHA256SUMS").read_text(encoding="utf-8"):
             return 4, 'beonux-upgrade check: systemd-sysupdate gave an unknown answer: {"available":"9.0.0-rc1"}'
         if self.second and (self.site / "SHA256SUMS.mldsa").read_bytes() != self.second:
