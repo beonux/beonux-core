@@ -10,6 +10,7 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/frozen-packages.py"
 SPEC = importlib.util.spec_from_file_location("frozen_packages", SCRIPT)
@@ -148,6 +149,14 @@ class FrozenTests(unittest.TestCase):
         said = frozen.main(["check", str(self.folder), str(self.list)])
         for name in ("core", "pipe", "fast/a-1-1-x86_64.pkg.tar.zst"):
             self.assertIn(name, said)
+
+    def test_a_folder_that_does_not_open_is_named(self):
+        """What lies in it would stay unseen."""
+        self.keep()
+        closed = self.folder / "fast/closed"
+        closed.mkdir()
+        with mock.patch.object(frozen.os, "access", side_effect=lambda path, _: path != closed):
+            self.assertIn("fast/closed", frozen.main(["check", str(self.folder), str(self.list)]))
 
     def test_a_folder_in_use_is_not_written_down(self):
         """What an earlier run left there would stand in the list."""

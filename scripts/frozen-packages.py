@@ -17,6 +17,7 @@ package when the list has none. pacman goes on checking it.
 import base64
 import hashlib
 import io
+import os
 import re
 import shutil
 import sys
@@ -115,7 +116,8 @@ def lines_of(folder):
     lines = []
     for path in sorted(folder.rglob("*")):
         plain = not path.is_symlink()
-        if not (plain and path.is_dir()):
+        # Nobody can say what is in a folder that does not open, so it counts as strange.
+        if not (plain and path.is_dir() and os.access(path, os.R_OK | os.X_OK)):
             lines.append(f"{sum_of(path) if plain and path.is_file() else 'no-file'}  {path.relative_to(folder)}")
     return lines
 

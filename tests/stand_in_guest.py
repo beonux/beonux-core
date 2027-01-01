@@ -89,8 +89,8 @@ class Guest(vm_machine.Machine):
             (r"base64 -d > /etc/systemd/import-pubring", self.trust),
             (r"-out second-(\w+) .*update-key.pem", self.trust_again),
             (r"pkeyutl -sign", lambda command: base64.b64encode(re.search(r"-inkey second-(\w+)", command)[1].encode()).decode()),
-            (r"^beonux-(update --try-once|upgrade apply)|settings-helper version try",
-             lambda command: self.update(once="apply" not in command)),
+            (r"beonux-update --try-once", self.try_update),
+            (r"^beonux-upgrade apply|settings-helper version try", lambda command: self.update(once="apply" not in command)),
             (r"settings-helper version back|^beonux-recovery rollback", lambda _: self.go_back()),
             (r"sysupdate1.Target Acquire", "Call failed: Access denied"),
         )
@@ -257,6 +257,13 @@ class Guest(vm_machine.Machine):
     def trust_again(self, command):
         """Take over the key for the second signature."""
         self.second = re.search(r"-out second-(\w+)", command)[1].encode()
+
+    def try_update(self, command):
+        """A person reads one sentence. The reason is in the journal, for who asks there."""
+        answer = self.update(once=True)
+        if answer == "installed" or "journalctl" in command:
+            return answer
+        return 1, "[ERROR] The search for an update did not work. Nothing was changed. Try again later."
 
     def update(self, once):
         """Install what the site offers, if the trusted keys signed it. It gets one start, or three."""

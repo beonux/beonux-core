@@ -63,10 +63,15 @@ def offer_signed(machine, release):
     sign_again(machine, release.site, "trusted")
 
 
+# A person reads one sentence, and the program of systemd writes its reason into the journal: only what came since counts.
+TRY = ("at=$(journalctl -q -n 0 --show-cursor | sed -n 's/^-- cursor: //p'); beonux-update --try-once; status=$?; sleep 1; "
+       "journalctl -q --no-pager -o cat -t beonux-update --after-cursor=\"$at\"; exit $status")
+
+
 def expect_refused(machine, slots, signer, reason):
-    """Nothing is installed, and the answer says why."""
+    """Nothing is installed, and the answer or the journal says why."""
     before = slots(machine)
-    status, output = machine.try_run("beonux-update --try-once", 600)
+    status, output = machine.try_run(TRY, 600)
     if status == 0 or slots(machine) != before:
         raise Failure(f"An update signed by {signer} was not refused:\n{output}")
     if reason not in output or "in the future" in output:
