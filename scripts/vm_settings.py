@@ -259,8 +259,8 @@ def expect_people(machine):
     machine.run(f"! printf welcome1 | {HELPER} people add ../x Bad person")
     machine.run(f"{HELPER} people remove dora erase && {HELPER} people remove nadia erase", 60)
     machine.run("! getent passwd dora && ! getent passwd nadia && ! test -e /home/dora && ! test -e /home/nadia")
-    # Nobody may do this without the password of an administrator.
-    machine.run("pkaction --verbose --action-id org.beonux.settings.people | grep -q 'implicit active: *auth_admin_keep'")
+    # Nobody may do this without the password of an administrator, and each change asks for it again.
+    machine.run("pkaction --verbose --action-id org.beonux.settings.people | grep -q 'implicit active: *auth_admin$'")
     machine.run(f"! runuser -u nobody -- pkexec --disable-internal-agent {HELPER} people add eve Eve administrator")
     machine.run("! getent passwd eve")
 
