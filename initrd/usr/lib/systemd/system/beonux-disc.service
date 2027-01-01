@@ -7,9 +7,12 @@ Conflicts=shutdown.target
 After=sysroot.mount systemd-repart.service
 Before=sysroot-usr.mount initrd-root-fs.target shutdown.target
 ConditionPathIsMountPoint=/sysroot
-ConditionPathIsReadWrite=!/sysroot
+# From 99-beonux-disc.rules. An ordinary disk would otherwise forget everything when the computer goes off.
+ConditionPathExists=/dev/beonux-read-only
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/lib/systemd/systemd-volatile-root overlay /sysroot
+# The system then leaves out what has no use on a disc.
+ExecStart=/usr/bin/touch /run/beonux-disc

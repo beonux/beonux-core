@@ -157,6 +157,8 @@ class Machine:
                     raise Failure("The system did not start") from None
         # The answers to earlier questions come first, and end here.
         self.run("true")
+        # Of parts that wait for each other systemd leaves one out, another one each time: once it was the first account.
+        self.run(silent_on("journalctl -b -q --no-pager -o cat _PID=1", "ordering cycle"))
 
     def graphics(self):
         """The graphics card for QEMU, with the size of the screen when one is wanted."""

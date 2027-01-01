@@ -5,6 +5,7 @@ The script runs against stubs placed first on PATH, so it never touches this com
 """
 
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -130,6 +131,14 @@ class TestCreateAccount(unittest.TestCase):
         self.assertIn("PathChanged=/etc/shadow\n", watch)
         for unit in watch, (units / "beonux-first-password.service").read_text(encoding="utf-8"):
             self.assertIn(f"ConditionPathExists={mark}\n", unit)
+
+    def test_no_watch_waits_for_a_service(self):
+        """A watch comes before every service unless it says otherwise. The account waited for it, and was left out of some starts."""
+        for kind in ("path", "timer", "socket"):
+            for file in (ROOT / "mkosi.extra/usr/lib/systemd/system").glob(f"*.{kind}"):
+                text = file.read_text(encoding="utf-8")
+                if re.search(r"^After=.*\.service", text, re.MULTILINE):
+                    self.assertIn("\nDefaultDependencies=no\n", text, file.name)
 
 
 if __name__ == "__main__":

@@ -25,4 +25,4 @@ The owner looked at image dev.299 on the morning of 1 January 2027, tried a real
 
 ## Evidence
 
-The owner's answers by form and messages on 2027-01-01, between 10:20 and 11:00. `tests/test_disc_header.py`, `tests/test_vm_disc.py`, `tests/test_passkey_package.py`, `app-plate.test.mjs` in beonux-shell, and `linux/tests/rules_test.py` in beonux-makiniri. The image test `disc` has not run on GitHub yet.
+The owner's answers by form and messages on 2027-01-01, between 10:20 and 11:00. `tests/test_disc_header.py`, `tests/test_vm_disc.py`, `tests/test_passkey_package.py`, `app-plate.test.mjs` in beonux-shell, and `linux/tests/rules_test.py` in beonux-makiniri. The image test `disc` started Beonux from a virtual disc and installed it in CI run 53132749145; the installed disk then failed on F584, which is repaired.

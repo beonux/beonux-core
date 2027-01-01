@@ -16,7 +16,8 @@ def disc(machine, _release):
         raise Failure(f"A disc needs a layer in memory over it, and the root is {kind}")
     machine.wait_for("the first account", "systemctl is-active beonux-create-account && systemctl is-active greetd", 90)
     machine.run("touch /etc/written && findmnt -no SOURCE /usr | grep -q ^/dev/mapper/")
-    print("Failed on a disc:", machine.run("systemctl --failed --no-legend --plain || true").strip() or "nothing")
+    if failed := machine.run("systemctl --failed --no-legend --plain || true").strip():
+        raise Failure(f"Failed on a disc: {failed}")
     # The launcher and the welcome window offer to install. No session is opened for this.
     machine.run("install -d -o beonux /run/first && setpriv --reuid=beonux --regid=beonux --init-groups "
                 "env HOME=/run/first USER=beonux /usr/libexec/beonux-first-login")

@@ -14,7 +14,8 @@ APP = "beonux-system-settings"
 # waits for that answer before it shows a window.
 WHY = (f"pgrep -af {APP}; {SESSION} busctl --user list | grep -E 'Settings|portal'; {SESSION} timeout 5 busctl --user call "
        "org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadAll "
-       "as 1 org.gnome.desktop.interface | head -c 200; echo; echo 'No answer above within 5 seconds: it is the portal.'")
+       "as 1 org.gnome.desktop.interface | head -c 200; echo; echo 'No answer above within 5 seconds: it is the portal.'; "
+       f"{SESSION} timeout 10 {APP} wallpaper 2>&1 | tail -n 20; echo 'Above: what the app says when it is started directly.'")
 HELPER = "/usr/libexec/beonux-settings-helper"
 SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
 # Less than this part of the screen is a cursor that blinks, and nothing that a person was shown.

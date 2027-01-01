@@ -1,0 +1,3 @@
+# The start partition lies on something that refuses every write: a disc, or a stick with its lock on.
+# How the file system is mounted does not tell, as an ordinary disk is read-only at first too.
+ACTION!="remove", SUBSYSTEM=="block", ENV{ID_PART_GPT_AUTO_ROOT}=="1", ATTR{ro}=="1", SYMLINK+="beonux-read-only"
