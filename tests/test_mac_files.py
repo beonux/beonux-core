@@ -16,7 +16,13 @@ here=$(dirname "$0")/..
 name=${*: -1}; name=${name%s1}
 case "$1" in
   list) for stick in "$here"/disk*[0-9]; do echo "/dev/$(basename "$stick") (external, physical):"; done ;;
-  mount) [ ! -e "$here/$name.refused" ] && touch "$here/$name.open" ;;
+  mount)
+    if [ -e "$here/$name.invalid" ]; then
+      echo "Volume on ${name}s1 failed to mount"
+      echo "Invalid file system" >&2
+      exit 1
+    fi
+    [ ! -e "$here/$name.refused" ] && touch "$here/$name.open" ;;
   info) [ ! -e "$here/$name.open" ] || echo "   Mount Point:              $here/$name" ;;
   unmount) [ ! -e "$here/$name.busy" ] && rm "$here/$name.open" ;;
 esac
@@ -115,6 +121,17 @@ class MacFilesTests(unittest.TestCase):
         """In the second case the person can do something about it."""
         self.assertIn("no Beonux stick is plugged in", self.sticks(disk5=("other", "")).stderr)
         self.assertIn("did not let this script read", self.sticks(disk4=("beonux", "refused")).stderr)
+
+    def test_a_partition_that_will_not_mount_keeps_the_words_of_macos(self):
+        """diskutil can print the reason on either output."""
+        done = self.sticks(disk4=("beonux", "invalid"))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("Volume on disk4s1 failed to mount", done.stderr)
+        self.assertIn("Invalid file system", done.stderr)
+        self.assertNotIn("choose Allow", done.stderr)
+        other = self.sticks(disk4=("other", "invalid"), disk5=("beonux", ""))
+        self.assertEqual(other.returncode, 0, other.stderr)
+        self.assertNotIn("failed to mount", other.stderr)
 
     def test_a_stick_that_cannot_be_closed_has_its_files(self):
         """The person ejects it in Finder."""

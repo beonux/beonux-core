@@ -70,13 +70,17 @@ bluetooth() {
 # Find the start partition of the one Beonux stick, only on a disk outside of the Mac. Close each other one that was
 # opened for the look. Sets $stick to its folder and $opened to its name, if this script opened it.
 find_stick() {
-  local disk part at ours closed=no
+  local disk part at ours message errors= closed=no
   for disk in $(diskutil list external physical | sed -n 's/^\(\/dev\/disk[0-9]*\).*/\1/p'); do
     part="${disk#/dev/}s1"
     ours=
     at=$(place "$part")
     if [ -z "$at" ]; then
-      sudo diskutil mount "$part" >/dev/null 2>&1 || { closed=yes; continue; }
+      if ! message=$(sudo diskutil mount "$part" 2>&1); then
+        closed=yes
+        [ -z "$message" ] || errors="$errors$part: $message"$'\n'
+        continue
+      fi
       ours=$part
       at=$(place "$part")
     fi
@@ -89,6 +93,7 @@ find_stick() {
     leave "$ours" || true
   done
   [ -z "$stick" ] || return 0
+  if [ -n "$errors" ]; then printf '%s' "$errors" >&2; return 1; fi
   [ "$closed" = no ] || stop "macOS did not let this script read the stick. Run it again, and choose Allow when macOS \
 asks whether Terminal may use files on a removable volume"
   stop "no Beonux stick is plugged in"

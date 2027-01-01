@@ -103,7 +103,7 @@ All notable changes to this project will be documented in this file.
 - When Beonux AI is downloaded, the launcher opens by itself, ready for your question.
 - On a sharp screen, the window in which an app asks for a file shows all of itself. A strip at its left and its top was missing.
 - Beonux starts on a Mac with a T2 chip. The screen stayed black before, because of a protection that this Mac does not bear.
-- macOS can open the start partition of a Beonux stick, so that the script for the Wi-Fi files of a Mac can put them there.
+- macOS can open the start partition of a Beonux stick, so that the script for the Wi-Fi files of a Mac can put them there. If the partition cannot be mounted, the script shows the reason from macOS.
 - Beonux installs on a disk with sectors of 4096 bytes, as Macs have. Before, the installer erased such a disk and then failed.
 - Beonux installs on a disk that is sold as 32 GB. The computer stays awake while it is written, also with its lid closed, and a disk that the system still holds is not erased.
 - A settings file that a full disk or a power cut has shortened at the first sign-in is written again.
