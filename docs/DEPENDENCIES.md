@@ -43,6 +43,7 @@ NumPy and Pillow, in [requirements-checks.txt](../.github/requirements-checks.tx
 | Name | Version | Why |
 | :--- | :--- | :--- |
 | `actions/checkout` | by commit | Fetches the source |
+| `actions/download-artifact` | by commit | Reads the images and measurements made by the same workflow run |
 | `actions/upload-artifact` | by commit | Keeps the image and the results of its tests |
 | `actions/attest-build-provenance` | by commit | Signs who built the files of a release |
 | `github/codeql-action` | by commit | Looks for weaknesses, and takes the reports of the other scanners |

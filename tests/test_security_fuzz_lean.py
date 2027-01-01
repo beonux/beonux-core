@@ -60,6 +60,16 @@ class TestSecurityFuzzAndLean(unittest.TestCase):
         self.assertIn("leanprover/lean-action@", wf)
         self.assertIn("lake-package-directory: proofs", wf)
 
+    def test_image_checks_fetch_the_named_artifacts_from_their_own_run(self):
+        """The image tests and final proof use only the artifacts built for this run."""
+        workflow = Path(ROOT, ".github/workflows/build-release.yml").read_text(encoding="utf-8")
+        jobs = workflow.split("\n  test-images:\n", 1)[1]
+        downloads = re.findall(r"uses: actions/download-artifact@[^\n]+\n        with:\n          name: (\S+)", jobs)
+        self.assertEqual(downloads, ["beonux-x86-64-v3", "beonux-x86-64-v3-next", "seen", "test-signin", "test-starts"])
+        for option in ("gh run download", "github-token:", "run-id:", "actions: read"):
+            self.assertNotIn(option, jobs)
+        self.assertIn("use-github-cache: false", jobs.split("\n  ready-for-a-person:\n", 1)[1])
+
     def test_every_workflow_is_pinned(self):
         """Verify every GitHub Action in .github/workflows uses a full 40-char commit SHA."""
         uses_re = re.compile(r"uses:\s+([^\s#]+)")
