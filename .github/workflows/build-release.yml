@@ -143,6 +143,10 @@ jobs:
             "${same[@]}" \
             --force \
             build
+          # Where the packages came from, as the store on this computer saw it.
+          if [[ -f $RUNNER_TEMP/frozen.log ]]; then
+            echo "Files asked of the frozen packages: $(grep -c 'GET /' "$RUNNER_TEMP/frozen.log"), not found: $(grep -c '" 404 ' "$RUNNER_TEMP/frozen.log" || true)"
+          fi
 
       - name: Keep the packages that went into it
         if: matrix.build != 'next' && (inputs.version != '' || hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) == '')

@@ -25,6 +25,8 @@ GitHub runs more than that on each change. To repeat a check that turned red, in
 | French | `beonux-i18n check cli/beonux-install/languages/fr.txt` | `beonux-i18n` |
 | signing | `cd tests && python3 -m unittest test_update_signing test_sign_release` | OpenSSL 3.5, GnuPG, `sbsigntool`, `mtools` |
 
+If you use [pre-commit](https://pre-commit.com/), `pre-commit install --hook-type pre-commit --hook-type pre-push` runs `make check` before each commit and `make test` before each push.
+
 The tests validate the recipe, artwork generation, account setup, CLI and update targets. The benchmark measures build tools. Record its output with the commit and environment. For the image size and hardware test method see [benchmarks](docs/BENCHMARKS.md).
 
 ## Inspect an image build
