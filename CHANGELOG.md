@@ -30,10 +30,10 @@ All notable changes to this project will be documented in this file.
 - The code of conduct names an address for a private report.
 - The pages say what a person can do and how, and name no program that does not exist.
 - The installer tells two disks of the same kind apart by their number, says what is on a disk and that it is outside,
-  and looks once more right before it writes. Nothing that somebody put beside the system on a USB key goes along.
+  and looks once more right before it writes. Nothing that somebody put beside the system on a USB stick goes along.
 - Only `beonux-upgrade` installs an update, and only the owner can sign one. The image tests look at both.
 - A release is signed only when the owner signed its tag, and when every check of that commit on `main` is green. An upload that breaks off goes on.
-- A computer with Secure Boot on starts after an installation and after an update: both leave the signed start menu of the USB key as it is.
+- A computer with Secure Boot on starts after an installation and after an update: both leave the signed start menu of the USB stick as it is.
 - Signing refuses a program on the start partition that nobody expects, and is tried with the real programs on every image.
 - A guard stands between an AI agent and the tools that others offer it. You see each tool before an agent can use it, and
   Beonux asks you before a call. A tool that changed, or that hides an order in its answer, does not get through. An
@@ -108,14 +108,14 @@ All notable changes to this project will be documented in this file.
 - Light and dark can follow the sun, with a wallpaper for each. Choose it in System Settings under Appearance. A test of the image sets a place where it is noon, and one where it is midnight.
 - Terminal is our own app, Beonux Terminal, and kitty has left the image. It follows light and dark by itself, and it is the only terminal with a window.
 - An image built on a computer whose files a group may change no longer keeps that right. ssh refused to work in such an image.
-- The owner can sign the very image that GitHub built and tested, so that it starts with Secure Boot on. The certificate that a person adds to the computer lies on the USB key as `beonux-key/beonux.cer`, alone in its folder.
+- The owner can sign the very image that GitHub built and tested, so that it starts with Secure Boot on. The certificate that a person adds to the computer lies on the USB stick as `beonux-key/beonux.cer`, alone in its folder.
 - The menu of an app in the dock shows all of its windows at once. Four fingers up or down lead from the desktop to the
   windows and on to all of them. No window in use hides behind another any more.
 - Preview reads files in a part that may do less than before.
 - In zsh, Esc no longer changes what the keys do, and the last answer above the prompt stays. zsh had taken the keys of vi because the editor is Neovim. Who wants them writes `bindkey -v` in `~/.zshrc`.
 - In a terminal, `ls`, `grep`, `du` and others lead to modern tools, in bash, zsh and fish. A pipe, a file, and an option that
   the modern tool does not know get the original. `man` and `help` show examples for a command.
-- The repair shell of the USB key opens an installed Beonux. It asked for parts of the disk that do not exist, and ended.
+- The repair shell of the USB stick opens an installed Beonux. It asked for parts of the disk that do not exist, and ended.
   A test now locks a disk, opens it from the key with both secrets, leaves a file and starts from the disk again.
 - System Settings, About shows the Terms and the Privacy Policy, in English and French.
 - The desktop is built without six known faults of Go.
@@ -172,7 +172,7 @@ All notable changes to this project will be documented in this file.
 - An update needs two signatures: OpenPGP, and ML-DSA, which a quantum computer cannot forge. With a wrong one nothing is installed, and the window for updates says why.
 - Passkeys: on a computer with a security chip (TPM 2.0), Beonux keeps passkeys for websites itself. System Settings shows and erases them.
 - Windows that ask for a password stay out of shared screens and of pictures of the screen, always.
-- Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB key ([guide](docs/MAC.md)). Not tried on such a Mac yet.
+- Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB stick ([guide](docs/MAC.md)). Not tried on such a Mac yet.
 - Tab reaches every control of System Settings, and the sign-in test of the image looks at that.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).

@@ -48,11 +48,11 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2027-01-01
 
-At 12:25 nothing is signed, merged or released. The owner wants to sign today and publish on 2 January (D318); that holds only if the next image passes. Two faults of this morning stopped the last two images: at some starts no login screen came (F583), and the layer in memory for a disc was laid over ordinary disks (F584). Both are repaired in `7d077fc`, and no image has shown it yet.
+At 12:25 nothing is signed, merged or released. The owner wanted to sign today and publish on 2 January (D318). Since about 12:30 the release waits for a new layout of Terminal instead (D331), and there is no new date yet. Two faults of this morning stopped the last two images: at some starts no login screen came (F583), and the layer in memory for a disc was laid over ordinary disks (F584). Both are repaired in `7d077fc`, and no image has shown it yet.
 
 What was shown today: the owner registered and signed in with a real security key, in a virtual computer (D327). Beonux started from a virtual disc and installed itself from it (D325). beonux-a9 saw one dock in each of eight changes between one and two virtual screens (D324). The source of a release is whole by its list: 305 recipes, 0 incomplete, read by beonux-qr as well (F582).
 
-What 0.0.1 waits for: a green image and a trial release to its last step; dotfiles 0.2.583, which the owner starts; the owner's yes to the words of the release; a stick tried on a real computer. beonux-qr keeps category 4 of this repository at 6 until such a trial is green, so the condition of 8 in every category (D267) is not met.
+What 0.0.1 waits for: a green image and a trial release to its last step; dotfiles 0.2.583, which the owner starts; Terminal with its new layout; a stick tried on a real computer. The words of the release are approved (D330). beonux-qr keeps category 4 of this repository at 6 until such a trial is green, so the condition of 8 in every category (D267) is not met.
 
 ### Status on 2026-12-31
 
@@ -506,6 +506,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D327 | Passkey stays in 0.0.1: the owner registered, signed in and unlocked with a real security key on image dev.299, in a virtual computer | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
 | D328 | Every app has an icon of the same width and height, in every list. The owner: "All icons MUST have the same size (width and height)" | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
 | D329 | Players stand in the row like every app, and a film floats; Calculator opens as wide as its keys, in the order the owner knows; Calendar has large days and a small month on the right; Preview has our menu. The owner, by form and by message while looking at dev.299 | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
+| D330 | The 76 wordings for the release are approved, with the French subtitle "Un bureau libre et gratuit, pensé pour les esprits bien occupés." and the first sentence of the handbook: "Beonux is a free Linux desktop, used in place of Windows or macOS." They go in when the owner says "ready" | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
+| D331 | Terminal gets a new layout in 0.0.1, and the release waits for it: a list of its sessions at the left, grouped by project, and each shell on a card of its own. The owner answered a form of beonux-terminal: "In 0.0.1, wait for it". So 2 January 2027 (D318) no longer holds | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1353,7 +1355,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F582 | High | Security and Supply Chain | No release could be drafted: collecting the source stopped for 21 parts, and what it kept took 12.8 GB, where GitHub takes files under 2 GiB. Sums were reckoned without the files that a project leaves out of its archives, and the whole history of each repository was kept | Trial release 53093766816, 2027-01-01. Repaired: sums as makepkg reckons them, one version instead of the history, files of 1.9 GB at most, and a check of its own that needs no image; ten of the 21 parts tried for real. beonux-qr then found that the libraries of six Rust programs of others were in no list; they come along now, tried for real, and a recipe that fetches by itself stops the release. It also found that changes which a recipe takes out of a history, as Qt does, were missing; each is kept as a patch now. Only the one version is asked for, so servers give it: 29 of the hardest recipes came whole in six minutes, with 13 such changes. The whole list and the draft are still to be seen | Verified | Partial | P1.46 |
 | F583 | High | Verification and Reliability | At some starts no login screen came, only a login in text. The watch for the first password waited for the account and the account waited for the watch, so systemd left one of them out, another one each time | image 84d8292, CI run 53129732453, 2027-01-01; in every image since c72bf1d of the same morning. Shown with `systemd-analyze verify`, gone after the repair; a test holds it, and every image test now fails when systemd finds such a circle. To be seen on the next image | Verified | Partial | P1.39 |
 | F584 | High | Verification and Reliability | The layer in memory that a disc needs was laid over ordinary disks too, so whatever a person saved would have been gone after a restart | image 0e12f9b, CI run 53132749145, 2027-01-01, in that image only: five tests stopped on it. The layer now comes only when the device itself refuses to be written, with tests. To be seen on the next image | Verified | Partial | P0.2 |
-| F585 | Medium | Product, DX and Observability | System Settings did not open once when the desktop was asked for it, without a word in the log | image 84d8292, trial release 53129732407, 2027-01-01; once, and the cause is not known. The test now also starts the app directly and keeps what it says | Verified | Open | P1.39 |
+| F585 | Medium | Product, DX and Observability | System Settings did not open once when the desktop was asked for it, without a word in the log | image 84d8292, trial release 53129732407, 2027-01-01; once, and the cause is not known. The desktop threw away what the app says; from `5688a1c` of beonux-shell on it stands in the log. beonux-a9 opened it 72 times on dev.299 without a miss | Verified | Open | P1.39 |
 
 ## 7. The Plan
 
@@ -3053,7 +3055,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F585, P0.24, P1.35 to P1.57 and D58 to D329; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F585, P0.24, P1.35 to P1.57 and D58 to D331; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
