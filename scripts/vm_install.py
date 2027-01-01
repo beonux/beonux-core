@@ -4,6 +4,7 @@ There is no serial line at those starts: with one, Plymouth asks in plain text t
 no question would go unnoticed.
 """
 import base64
+import errno
 import os
 import re
 import time
@@ -162,8 +163,10 @@ def holds(path, text):
         while True:
             try:
                 at = os.lseek(disk.fileno(), at, os.SEEK_DATA)
-            except OSError:
-                return False
+            except OSError as error:
+                if error.errno == errno.ENXIO:
+                    return False
+                raise
             disk.seek(at)
             if text in disk.read(PART + len(text)):
                 return True

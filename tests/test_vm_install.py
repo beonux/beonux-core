@@ -1,5 +1,6 @@
 """The case "install" of test-vm.py: our installer, an encrypted disk, and a start screen that asks."""
 
+import errno
 import subprocess
 import sys
 import tempfile
@@ -188,9 +189,17 @@ class TestInstallation(unittest.TestCase):
         with path.open("wb") as disk:
             disk.seek(vm_install.PART - 3)
             disk.write(b"across")
-        with mock.patch.object(vm_install.os, "lseek", side_effect=[0, vm_install.PART, OSError]):
+        with mock.patch.object(vm_install.os, "lseek", side_effect=[0, vm_install.PART, OSError(errno.ENXIO, "end of data")]):
             self.assertTrue(vm_install.holds(path, b"across"))
             self.assertFalse(vm_install.holds(path, b"nowhere"))
+
+    def test_an_unreadable_disk_cannot_pass_the_search(self):
+        """A failed seek before the end of the disk leaves the search incomplete."""
+        path = self.folder / "disk"
+        path.write_bytes(b"file on disk")
+        with mock.patch.object(vm_install.os, "lseek", side_effect=OSError(errno.EIO, "disk read failed")):
+            with self.assertRaisesRegex(OSError, "disk read failed"):
+                vm_install.holds(path, b"file on disk")
 
 
 class TestPerson(unittest.TestCase):
