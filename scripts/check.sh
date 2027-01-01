@@ -10,6 +10,7 @@ for script in \
     mkosi.extra/etc/profile.d/90-beonux-rust-userland.sh \
     mkosi.extra/usr/libexec/beonux-first-login \
     mkosi.extra/usr/libexec/beonux-create-account \
+    mkosi.extra/usr/libexec/beonux-first-password \
     mkosi.extra/usr/libexec/beonux-install-window \
     mkosi.extra/usr/libexec/beonux-ask \
     mkosi.finalize \

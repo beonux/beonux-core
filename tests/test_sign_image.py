@@ -13,7 +13,7 @@ from unittest import mock
 
 from stand_in_start_partition import SYSTEM, Tools, sign_image
 
-IMAGE, PART, START = "beonux-v3_0.0.1.raw.xz", "beonux-v3_0.0.1.usr.0a1b.raw.zst", "beonux-v3_0.0.1.efi"
+IMAGE, PART, START = "beonux-v0.0.1.raw.xz", "beonux-v3_0.0.1.usr.0a1b.raw.zst", "beonux-v3_0.0.1.efi"
 
 
 def digest(data):
@@ -144,13 +144,16 @@ class NameTests(unittest.TestCase):
         """Fedora Media Writer 5.3.2 and balenaEtcher 2.1.12 write a .zst to the stick as it is."""
         root = Path(__file__).resolve().parents[1]
         job = (root / ".github/workflows/release.yml").read_text(encoding="utf-8")
-        self.assertIn('xz -q -T0 -6 > "${image%.manifest}.raw.xz"', job)
+        self.assertIn('xz -q -T0 -6 > "$stick"', job)
         self.assertIn('rm "${image%.manifest}.raw.zst"', job)
+        names = "\n".join(line.strip() for line in job.splitlines() if line.strip().startswith("stick="))
+        said = subprocess.run(["bash", "-c", f"image=beonux-v3_0.0.1.manifest\n{names}\necho $stick"], check=True, capture_output=True, text=True)
+        self.assertEqual(said.stdout.strip(), IMAGE)
         self.assertIn(r"(raw\.xz|efi)", (root / "scripts/sign-release.sh").read_text(encoding="utf-8"))
         for page in ("LIVE-ISO.md", "VERIFYING.md"):
             text = (root / "docs" / page).read_text(encoding="utf-8")
-            self.assertIn("beonux-v3_0.0.1.raw.xz", text)
-            self.assertNotIn("beonux-v3_0.0.1.raw.zst", text)
+            self.assertIn("beonux-v0.0.1.raw.xz", text)
+            self.assertNotIn("v3_0.0.1.raw", text)
 
 
 class ToolTests(unittest.TestCase):

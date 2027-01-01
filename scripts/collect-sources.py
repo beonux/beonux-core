@@ -17,7 +17,6 @@ import http.client
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -31,7 +30,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from recipe_list import lines_of, list_of, sources_in, version_in
-from source_needs import at_its_point, beside, changes_taken, faults_of, has_no_point, run, uses_rust
+from source_history import changes_taken, fetched, holds, run, sum_of
+from source_needs import at_its_point, beside, faults_of, has_no_point, uses_rust
 
 ARCH = "https://gitlab.archlinux.org/archlinux/packaging/packages/"
 CACHYOS = "https://github.com/CachyOS/CachyOS-PKGBUILDS"
@@ -43,8 +43,12 @@ ELSEWHERE = {
     "git+https://git.0pointer.net/clone/libasyncns.git": "git+https://github.com/Cor0n4V1rus/libasyncns.git",
     "git+https://git.0pointer.net/clone/libcanberra.git": "git+https://github.com/sailfishos-mirror/libcanberra.git",
     "hg+https://hg.mozilla.org/projects/nss": "git+https://github.com/nss-dev/nss.git",
+    "git+https://git.savannah.gnu.org/git/gnulib.git": "git+https://github.com/coreutils/gnulib.git",
     "git+https://git.savannah.gnu.org/git/": "git+https://https.git.savannah.gnu.org/git/",
     "https://www.nano-editor.org/dist/v9/": "https://ftp.gnu.org/gnu/nano/",
+    "https://git.outfoxxed.me/quickshell/quickshell/archive/v0.3.2.tar.gz": "git+https://git.outfoxxed.me/quickshell/quickshell.git#tag=v0.3.2",
+    "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2":
+        "git+https://gitlab.freedesktop.org/xdg/shared-mime-info.git#tag=2.5.1",
     "svn+http://svn.code.sf.net/": "svn+https://svn.code.sf.net/",
     "https://gmplib.org/download/gmp/": "https://ftp.gnu.org/gnu/gmp/",
     "https://releases.pagure.org/volume_key/volume_key-0.3.12.tar.xz":
@@ -72,6 +76,7 @@ A file NAME-VERSION.tar.gz holds all files of one version of a repository, in a 
 So its own sum is not the one in the recipe: that one was compared before the file was packed.
 A file NAME-COMMIT.patch is a change that the recipe takes out of the history of that repository, or takes back.
 A file that ends in .crate is a library in Rust that the program holds.
+libimagequant has no list of its libraries, so scripts/libraries/ in beonux-core has our reckoning, and says how it was made.
 """
 # How often a package that is not whole is asked for again: a server may only be down for a moment.
 ROUNDS = 3
@@ -255,16 +260,6 @@ def state(source, folder, way, to):
         return 0, f"missing: {type(wrong).__name__} {wrong}"
 
 
-def sum_of(there, point, kind):
-    """The sum of a repository at one point, reckoned as makepkg does: over the archive that git makes of it."""
-    words = ("git", "-C", str(there), "-c", "core.abbrev=no", "archive", "--format=tar", point)
-    whole = hashlib.new(kind)
-    with subprocess.Popen(words, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as packing:
-        while block := packing.stdout.read(1 << 20):
-            whole.update(block)
-    return whole.hexdigest()
-
-
 def repository(source, way, to):
     """A source that is a repository: whether its tag or commit is there. Its size is only known when it is taken."""
     address, _, point = source.address.removeprefix("git+").partition("#")
@@ -274,15 +269,25 @@ def repository(source, way, to):
     return cloned(source, address, point or "HEAD", to / f"{source.name}.git")
 
 
+def taken(source, address, point, there):
+    """Whether a repository is here with the version that a source names, after asking for it."""
+    if holds(there, point) or fetched(source, there) == "" and holds(there, point):
+        return True
+    # A server may not give one version alone. Then it is the whole history.
+    shutil.rmtree(there, ignore_errors=True)
+    # Only a clone that came to its end gets the name: one that was stopped would pass for it the next time.
+    part = there.with_name(f"{there.name}.part")
+    shutil.rmtree(part, ignore_errors=True)
+    if git("clone", "--quiet", "--bare", "--", address, str(part)):
+        return False
+    part.rename(there)
+    return True
+
+
 def cloned(source, address, point, there):
     """Take a repository, and see whether it has the point that the recipe names, with the sum that it gives."""
-    if not there.is_dir():
-        # Only a clone that came to its end gets the name: one that was stopped would pass for it the next time.
-        part = there.with_name(f"{there.name}.part")
-        shutil.rmtree(part, ignore_errors=True)
-        if git("clone", "--quiet", "--bare", "--", address, str(part)):
-            return 0, "missing: no answer"
-        part.rename(there)
+    if not taken(source, address, point, there):
+        return 0, "missing: no answer"
     # A project may keep files out of its archives. makepkg reckons with all of them, and a source is all of them.
     (there / "info").mkdir(exist_ok=True)
     (there / "info/attributes").write_text("* -export-subst -export-ignore\n", encoding="utf-8")
@@ -339,8 +344,8 @@ def here_or_elsewhere(source, folder, way, to):
     old = next((old for old in ELSEWHERE if source.address.startswith(old)), None)
     if said.startswith("missing") and old:
         other = replace(source, address=source.address.replace(old, ELSEWHERE[old], 1))
-        if old.startswith("hg+"):
-            # The sum is that of a Mercurial archive, which Git cannot make. Its tag says which version it is.
+        if other.address.startswith("git+") and not old.startswith("git+"):
+            # The sum is that of an archive that Git makes in another way. Its tag says which version it is.
             other = replace(other, sum="")
         size, second = state(other, folder, way, to)
         if not second.startswith("missing"):
@@ -385,11 +390,9 @@ def more_of(package, folder, named, to, about):
         return [package.base, package.version, "yes" if package.asks else "no", name, str(size), said, address]
 
     ours, rust = (OURS / package.base).is_dir(), uses_rust(folder)
-    more = dict.fromkeys(beside(named, to, ours, rust))
+    more = dict.fromkeys(beside(named, to, ours, rust, package.place))
     lines = [line("PKGBUILD", 0, f"missing: {fault}", "") for fault in (() if ours else faults_of(folder, rust, more))]
-    for kept, address in changes_taken(folder, named, to):
-        whole = b"\ndiff --git" in kept.read_bytes()
-        lines.append(line(kept.name, kept.stat().st_size, "found" if whole else "missing: a change that changes nothing", address))
+    lines += [line(*change) for change in changes_taken(folder, named, to)]
     return lines + [about(one) for one in more]
 
 

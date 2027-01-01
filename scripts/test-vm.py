@@ -166,6 +166,7 @@ def sign_in(machine):
     machine.run("for font in 'Beonux Display' 'Beonux Edition'; do fc-match -f '%{family}\\n' \"$font\" | grep -qx \"$font\"; done")
     expect_closed_network(machine)
     expect_trial(machine, passes=True)
+    machine.run("test -e /var/lib/beonux/first-password")
     machine.picture("greeter")
     refuse(machine, ["wronghorse"], "wrong")
     refuse(machine, ["beonux", "beonux", "beonux"], "same-again")
@@ -188,6 +189,7 @@ def choose_password(machine):
     machine.wait_for("the desktop", "pgrep -u beonux -x makiniri && "
                      f"grep -l 'Configuration Loaded' {INTERFACE_LOG} | grep \"/$(id -u beonux)/\"", 90)
     machine.run("test \"$(passwd -S beonux | cut -d' ' -f3)\" != 1970-01-01")
+    machine.wait_for("the end of the first password", "! test -e /var/lib/beonux/first-password", 10)
 
 
 def sign_in_again(machine, password):

@@ -5,7 +5,7 @@ name: Collect the source
 on:
   push:
     branches: ["night/*"]
-    paths: [".github/workflows/sources.yml", "scripts/collect-sources.py", "scripts/pack-sources.py", "scripts/recipe_list.py"]
+    paths: [".github/workflows/sources.yml", "scripts/collect-sources.py", "scripts/source_history.py", "scripts/source_needs.py", "scripts/pack-sources.py", "scripts/recipe_list.py"]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -43,6 +43,13 @@ jobs:
       # It asks a few hundred servers, so this step has no token.
       - name: Collect the source of every part whose licence asks for it
         run: python3 scripts/collect-sources.py packages/packages.json source --keep --asked
+      - name: Keep the list, also when a part is missing
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: list-of-sources
+          path: source/sources.tsv
+          retention-days: 7
       - name: Pack it
         run: |
           python3 scripts/pack-sources.py source .

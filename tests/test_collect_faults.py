@@ -113,7 +113,7 @@ class FaultTests(unittest.TestCase):
 
     def test_a_program_that_never_ends_is_given_up(self):
         """One slow server does not end the whole run."""
-        with mock.patch.object(collect.subprocess, "run", side_effect=subprocess.TimeoutExpired("git", 600)):
+        with mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("git", 600)):
             self.assertEqual(collect.git("clone"), "git did not end in ten minutes")
 
     def test_a_list_of_another_version_is_not_taken(self):
@@ -144,6 +144,7 @@ class FaultTests(unittest.TestCase):
     def test_a_clone_that_was_stopped_is_made_again(self):
         """What it left has another name than a whole one."""
         (self.to / "theirs.git.part").mkdir()
+        self.enterContext(mock.patch.object(collect, "fetched", lambda *_: "fatal: only the whole"))
         self.assertEqual(self.take(Source("theirs", f"git+file://{self.theirs}#tag=v1")), "found, not compared")
         self.assertEqual({path.name for path in self.to.iterdir()}, {"theirs.git", "theirs-v1.tar.gz"})
 

@@ -84,7 +84,7 @@
       "id": "dock",
       "name": "Beonux Dock",
       "enabled": true,
-      "screenPreferences": ["all"],
+      "screenPreferences": ["main"],
       "showOnLastDisplay": true,
       "position": 1,
       "mode": "compact",

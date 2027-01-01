@@ -53,6 +53,8 @@ fi
 systemctl --root="${ROOT}" enable \
     greetd.service \
     beonux-create-account.service \
+    beonux-first-password.path \
+    beonux-first-password.service \
     systemd-networkd.service \
     systemd-resolved.service \
     iwd.service \

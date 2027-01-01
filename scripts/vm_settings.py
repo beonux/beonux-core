@@ -254,10 +254,10 @@ def expect_people(machine):
     machine.run("runuser -u dora -- busctl call net.connman.iwd / org.freedesktop.DBus.ObjectManager GetManagedObjects")
     machine.run("runuser -u dora -- env HOME=/home/dora USER=dora /usr/libexec/beonux-first-login")
     machine.run("test -d /home/dora/.config && test ! -e /home/dora/.local/share/applications/org.beonux.Install.desktop")
-    machine.run(f"printf welcome1 | {HELPER} people add nadia 'Nadia Test' administrator", 60)
+    machine.run(f"printf welcome1 | {HELPER} administrator add nadia 'Nadia Test'", 60)
     machine.run("id -nG nadia | grep -qw wheel")
     machine.run(f"! printf welcome1 | {HELPER} people add ../x Bad person")
-    machine.run(f"{HELPER} people remove dora erase && {HELPER} people remove nadia erase", 60)
+    machine.run(f"{HELPER} people-remove dora erase && {HELPER} people-remove nadia erase", 60)
     machine.run("! getent passwd dora && ! getent passwd nadia && ! test -e /home/dora && ! test -e /home/nadia")
     # Nobody may do this without the password of an administrator, and each change asks for it again.
     machine.run("pkaction --verbose --action-id org.beonux.settings.people | grep -q 'implicit active: *auth_admin$'")
@@ -271,7 +271,7 @@ def expect_vpn(machine):
     machine.run(f"{HELPER} vpn-switch vpn-testoffice up")
     machine.wait_for("the VPN", "ip route get 1.1.1.1 | grep -q 'dev vpn-testoffice'", 15)
     machine.run(silent_on("ip route get 1.1.1.1 mark 36591", "vpn-testoffice"))
-    machine.run(f"{HELPER} vpn-switch vpn-testoffice down && {HELPER} vpn remove vpn-testoffice")
+    machine.run(f"{HELPER} vpn-off vpn-testoffice && {HELPER} vpn remove vpn-testoffice")
     machine.wait_for("the end of the VPN", "! test -e /sys/class/net/vpn-testoffice", 5 * PATIENCE)
     machine.run("left=$(find /etc/systemd/network -name '*beonux-vpn*') && test -z \"$left\"")
 

@@ -7,7 +7,7 @@
 <h1 align="center">beonux-core</h1>
 
 <p align="center">
-  Beonux is a free Linux desktop whose windows sit side by side in one row. Try it from a USB stick, and go back if an update does not suit you.
+  Beonux is a free Linux desktop whose windows sit side by side in one row. Try it from a USB stick before you install it.
 </p>
 
 <p align="center">
@@ -146,7 +146,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | :--- | :--- | :--- |
 | System image | Choose a CPU profile and inspect the protected system files | Build recipe |
 | Live USB | Try the desktop before choosing a disk | Preview |
-| Updates | Install a new version, try it once and go back if it fails | Tested in a virtual machine for each image |
+| Updates | Install a new version beside the one in use. If it does not start, the computer starts the one before | Tested in a virtual machine for each image |
 | First login | Start with familiar shortcuts and keep your own changes | Default files |
 | Desktop | Find an app or switch between Dusk and Porcelain | Works; the pictures show an older version |
 | Icons | Recognise the same controls in either palette | Separate artwork licence |

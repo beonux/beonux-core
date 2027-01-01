@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import source_history as history
 import source_needs as needs
 from recipe_list import Source
 
@@ -39,11 +40,12 @@ class NeedsTests(unittest.TestCase):
     def commit(self, name, text, *files):
         """Save a text in it. Returns the name of the commit."""
         there = self.root / f"{name}.git"
-        (there / "Cargo.lock").write_text(text, encoding="utf-8")
+        if text is not None:
+            (there / "Cargo.lock").write_bytes(text.encode("latin-1"))
         own = ("-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null")
-        for words in (("add", *(files or ["."])), ("commit", "--quiet", "-m", "one")):
+        for words in (("add", *(files or ["."])), ("commit", "--quiet", "--allow-empty", "-m", "one")):
             subprocess.run(["git", "-C", str(there), *own, *words], check=True, capture_output=True)
-        return needs.run("git", "-C", str(there), "rev-parse", "HEAD")[1].strip()
+        return history.run("git", "-C", str(there), "rev-parse", "HEAD")[1].strip()
 
     def archive(self, name):
         """An archive with a list of libraries under this name."""
@@ -55,7 +57,7 @@ class NeedsTests(unittest.TestCase):
 
     def found(self, *named, ours=False):
         """What the sources need beside themselves."""
-        return list(needs.beside(named, self.root, ours, needs.uses_rust(self.root)))
+        return list(needs.beside(named, self.root, ours, needs.uses_rust(self.root), "fish-4"))
 
     def test_a_program_of_others_brings_its_libraries_out_of_an_archive(self):
         """Its recipe fetches them while it builds, and names them nowhere."""
@@ -106,9 +108,9 @@ class NeedsTests(unittest.TestCase):
         commit = self.repository("glib")
         there = self.root / "glib.git"
         (there / ".gitmodules").write_text('[submodule "gvdb"]\n\tpath = parts/gvdb\n\turl = ../gvdb.git\n', encoding="utf-8")
-        needs.run("git", "-C", str(there), "update-index", "--add", "--cacheinfo", f"160000,{commit},parts/gvdb")
-        self.commit("glib", LOCK, ".gitmodules")
-        named = [Source("fix.patch", "fix.patch"), Source("glib", "git+https://x.example/glib.git"), Source("own", "git+https://x.example/gvdb.git")]
+        history.run("git", "-C", str(there), "update-index", "--add", "--cacheinfo", f"160000,{commit},parts/gvdb")
+        main = self.commit("glib", LOCK, ".gitmodules")
+        named = [Source("fix.patch", "fix.patch"), Source("glib", f"git+https://x.example/glib.git#commit={main}"), Source("own", "git+https://x.example/gvdb.git")]
         self.assertEqual(needs.at_its_point(named[2], named, self.root), Source("own", f"git+https://x.example/gvdb.git#commit={commit}"))
         self.assertIsNone(needs.at_its_point(Source("other", "git+https://x.example/other"), named, self.root))
         self.assertEqual([needs.has_no_point(one) for one in (named[0], named[2], Source("a", "git+x#tag=1"))], [False, True, False])
@@ -118,13 +120,54 @@ class NeedsTests(unittest.TestCase):
         self.recipe("", "_v=$(curl -s 'https://archlinux.org/packages/search/json/?name=sqlite')\n")
         self.assertEqual(needs.fetched_unseen(self.root), [])
 
+    def changes(self, first, line):
+        """What a recipe with this line takes out of the history of qt, and of a repository that nobody has."""
+        self.recipe("", f"prepare() {{\n  {line}\n}}\n# not {'7' * 40}\n")
+        return list(history.changes_taken(self.root, [Source("qt", f"git+x#commit={first}"), Source("a", "a")], self.root))
+
     def test_a_change_out_of_the_history_is_kept_as_a_patch(self):
-        """Qt takes a repair that its version does not have."""
-        first, second = self.repository("qt"), self.commit("qt", "repaired")
-        self.recipe("", f"source=(git+x#commit={first})\nprepare() {{\n  git cherry-pick -n \\\n    '{second}'\n  : {'0' * 40}\n}}\n")
-        kept = list(needs.changes_taken(self.root, [Source("qt", f"git+x#commit={first}"), Source("a", "a")], self.root))
-        self.assertEqual(kept, [(self.root / f"qt-{second}.patch", f"git+x#commit={first}")])
-        self.assertIn("+repaired", kept[0][0].read_text(encoding="utf-8"))
+        """Qt takes a repair that its version does not have. Its letters stay as they are, also when they are not UTF-8."""
+        first = self.repository("qt")
+        second = self.commit("qt", "caf\xe9\n")
+        kept = self.changes(first, f"git cherry-pick -n '{second}' {first}")
+        self.assertEqual([(name, said) for name, _, said, _ in kept], [(f"qt-{second}.patch", "found")])
+        self.assertIn(b"+caf\xe9\n", (self.root / f"qt-{second}.patch").read_bytes())
+        self.assertEqual(self.changes(first, f"make {second}"), [])
+
+    def test_a_folder_of_a_later_commit_is_kept_as_it_is_there(self):
+        """All that changed in it since the version counts, and not only the change of that commit."""
+        first, _, third = self.repository("qt"), self.commit("qt", "two\n"), self.commit("qt", "two\nthree\n")
+        self.assertEqual(self.changes(first, f"git checkout {third} -- Cargo.lock")[0][2], "found")
+        self.assertIn(b"+two\n+three\n", (self.root / f"qt-{third}.patch").read_bytes())
+
+    def test_a_change_that_nobody_has_is_missing(self):
+        """Also one that changes nothing, for then it was not the whole."""
+        first, second = self.repository("qt"), self.commit("qt", None)
+        self.assertEqual(self.changes(first, f"git revert {'9' * 40} {second}"),
+                         [(f"{'9' * 40}.patch", 0, "missing: no repository has this change", ""),
+                          (f"qt-{second}.patch", (self.root / f"qt-{second}.patch").stat().st_size, "missing: a change that changes nothing", f"git+x#commit={first}")])
+
+    def test_one_version_comes_without_the_others(self):
+        """By its commit, its tag, its branch, or as it is today. A change brings the one before it."""
+        first, second = self.repository("qt"), self.commit("qt", "two")
+        history.run("git", "-C", str(self.root / "qt.git"), "update-ref", "refs/merge-requests/2/head", first)
+        history.run("git", "-C", str(self.root / "qt.git"), "update-ref", "refs/tags/v1", first)
+        history.run("git", "-C", str(self.root / "qt.git"), "update-ref", "refs/heads/old", first)
+        address = f"git+file://{self.root}/qt.git"
+        for number, (point, name, has) in enumerate(((f"#commit={first}", first, first), ("#tag=v1", "v1", first), ("#branch=old", "old", first), ("", "HEAD", second))):
+            there = self.root / f"one-{number}"
+            self.assertFalse(history.holds(there, name))
+            self.assertEqual(history.fetched(Source("qt", address + point), there), "")
+            self.assertEqual([history.holds(there, one) for one in (name, first, second)], [True, has == first, has == second])
+        self.assertIn("qt.git-none", history.fetched(Source("qt", f"{address}-none"), self.root / "none"))
+        (self.root / "theirs").mkdir()
+        self.assertEqual(history.holder_of(second, [Source("here", address)], self.root / "theirs"), Source("here", address))
+
+    def test_our_list_stands_in_for_one_that_a_program_lacks(self):
+        """Its file says how the list was made."""
+        found = [one.name for one in needs.beside((), self.root, False, True, "libimagequant-4.4.1-2")]
+        self.assertIn("rayon-1.12.0.crate", found)
+        self.assertEqual(len(found), 14)
 
     def test_a_change_without_the_name_of_a_commit_is_named(self):
         """A branch can be another one the next day."""

@@ -128,6 +128,8 @@ class TestBeonuxGenerators(unittest.TestCase):
         self.assertNotIn("notificationButton", dms_settings["barConfigs"][0]["rightWidgets"])
         # A person sees when the microphone, the camera or the screen is in use.
         self.assertIn("privacyIndicator", dms_settings["barConfigs"][0]["rightWidgets"])
+        # With two screens there is one dock, and a bar on each.
+        self.assertEqual([dms_settings[key][0]["screenPreferences"] for key in ("barConfigs", "dockConfigs")], [["all"], ["main"]])
         # The shell comes from its own package; beonux-shell tests what is in it.
         self.assertFalse(os.path.exists(os.path.join(ROOT, "mkosi.extra/usr/share/beonux/shell")))
 

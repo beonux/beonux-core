@@ -27,6 +27,8 @@ if ! getent passwd "$NAME" >/dev/null; then
 fi
 printf '%s:%s\n' "$NAME" "$NAME" | chpasswd
 chage --lastday 0 "$NAME"
+# The login screen names the password while this file is there. beonux-first-password takes it away.
+touch "$STATE/beonux/first-password"
 sync
 rm "$PENDING"
 # Should the mark come back after a power cut, the next start would take the person's new password away.

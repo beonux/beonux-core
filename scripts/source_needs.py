@@ -5,12 +5,13 @@ collect-sources.py asks this for every package. A program in Rust holds its libr
 own, and the recipe of Arch fetches them without a word in its list of files.
 """
 import re
-import subprocess
 import tarfile
 from pathlib import Path
 
 from recipe_list import Source, crates_in
+from source_history import point_of, run
 
+LIBRARIES = Path(__file__).resolve().parent / "libraries"
 # What a recipe may say when it fetches more than its list names. Each stands before another word: alone it can be the
 # name of a package. No list of words is complete, and docs/PACKAGING.md says so.
 FETCHES = re.compile(
@@ -24,24 +25,6 @@ UNNAMED = re.compile(r"\bgit\b[^\n;|&]*? ((?:cherry-pick|revert|merge|format-pat
 # The same in a list: a short name of a commit alone on its line, or all commits between two.
 HALF_NAMED = re.compile(r"(?m)^\s*[\"']?([0-9a-f]{7,31}|[0-9a-f]{7,40}\.\.[0-9a-f]{7,40})[\"']?\s*(?:#.*)?$")
 RUST = re.compile(r"\b(?:cargo|rust)\b")
-
-
-def run(*command):
-    """Run a program without a question. Returns what went wrong, or nothing, and what it said."""
-    try:
-        ended = subprocess.run(command, check=False, capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
-    except FileNotFoundError:
-        return f"{command[0]} is not on this computer", ""
-    except subprocess.TimeoutExpired:
-        return f"{command[0]} did not end in ten minutes", ""
-    wrong = ended.stderr.decode(errors="replace") or f"{command[0]} failed" if ended.returncode else ""
-    return wrong, ended.stdout.decode(errors="replace")
-
-
-def point_of(source, to):
-    """The repository of a source that was taken, and the point in it that the recipe names."""
-    point = source.address.partition("#")[2].partition("?")[0].partition("=")[2] or "HEAD"
-    return to / f"{source.name}.git", point
 
 
 def submodules(source, to):
@@ -66,7 +49,7 @@ def has_no_point(source):
 def at_its_point(source, named, to):
     """A repository without a version, at the commit that another one names for it. Today's files are not what was built."""
     called = {source.name, Path(source.address).name.removesuffix(".git")}
-    for main in (one for one in named if one.address.startswith("git+") and one != source):
+    for main in (one for one in named if one.address.startswith("git+") and not has_no_point(one)):
         for part in submodules(main, to):
             if called & {part.name, Path(part.address.partition("#")[0]).name.removesuffix(".git")}:
                 return Source(source.name, f"{source.address}#{part.address.partition('#')[2]}")
@@ -123,19 +106,6 @@ def fetched_unseen(folder):
     return sorted({word.strip() for word in FETCHES.findall(said)} | alone)
 
 
-def changes_taken(folder, named, to):
-    """Keep each commit that a recipe names as a patch, for the files of one version lack what it takes from later ones."""
-    recipe = (folder / "PKGBUILD").read_text(encoding="utf-8") if (folder / "PKGBUILD").is_file() else ""
-    for source in (one for one in named if one.address.startswith("git+")):
-        there, point = point_of(source, to)
-        for commit in dict.fromkeys(re.findall(r"\b[0-9a-f]{40}\b", recipe)):
-            wrong, patch = run("git", "-C", str(there), "show", "--first-parent", "-m", "--binary", "--full-index", "--format=fuller", commit)
-            if not wrong and commit != point:
-                kept = to / f"{source.name}-{commit}.patch"
-                kept.write_text(patch, encoding="utf-8")
-                yield kept, source.address
-
-
 def unnamed_changes(folder):
     """What a recipe takes out of a history without the name of a commit. Its scripts work on copies of their own."""
     said = said_in(folder, scripts="PKGBUILD")
@@ -155,8 +125,11 @@ def uses_rust(folder):
     return any(RUST.search((folder / name).read_text(encoding="utf-8")) for name in (".SRCINFO", "PKGBUILD") if (folder / name).is_file())
 
 
-def beside(named, to, ours, rust):
-    """What the sources of a recipe need beside themselves."""
+def beside(named, to, ours, rust, place):
+    """What the sources of a recipe need beside themselves. For a program without a list of libraries we may have one."""
+    own = LIBRARIES / f"{place}.lock"
+    if own.is_file():
+        yield from crates_in(own.read_text(encoding="utf-8"))
     for source in named:
         if ours and source.address.startswith("git+"):
             yield from submodules(source, to)

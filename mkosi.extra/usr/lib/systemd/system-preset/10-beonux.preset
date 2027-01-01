@@ -1,5 +1,7 @@
 # Beonux systemd service presets (applied automatically by mkosi and systemd-firstboot)
 enable beonux-create-account.service
+enable beonux-first-password.path
+enable beonux-first-password.service
 enable beonux-mac-files.service
 enable beonux-passkey.service
 enable greetd.service

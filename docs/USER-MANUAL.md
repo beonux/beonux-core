@@ -39,6 +39,8 @@ Your windows stand in a row, and the row grows sideways. A workspace is one such
 
 The shortcut you used is shown for a moment at the lower right; System Settings, Keyboard, turns that off and changes the keys.
 
+With two screens, the bar is on both and the dock on the main one. Choose the main screen in System Settings, Displays.
+
 With two screens side by side, one row of windows runs through both. A window at the edge continues on the next screen. Go to it with Super + Alt + Right, and it comes whole onto one of the two. To give each screen its own row, open System Settings, Displays, and switch off **One row across both screens**.
 
 Each press of Super + Alt + F gives a window its next width: a quarter of the screen, a half, a little more than half, all of it, and then a quarter again. A new window starts a little wider than half.
@@ -85,15 +87,15 @@ Open a film from Files and Video Player starts. Its window takes the shape of th
 
 Put the stick in, and Files shows it. Beonux reads and writes sticks with FAT and exFAT, the two that Windows and macOS also read. To format one, open Disks, choose the stick, and then Format Partition in its menu. This erases everything on the stick. Press the eject symbol before you pull it out.
 
-## Update, and go back
+## Update
 
 Beonux looks for updates by itself. System Settings, General, shows them under **Software update**. You can also type `beonux-update` in a terminal, which opens a small menu:
 
 1. Choose **Look for an update and try it once**. Getting it can take some minutes.
 2. Restart. The new version starts. **It stays only if you keep it in the next step.**
-3. If you like it, open the menu again and choose **Keep the version I am trying**. If you do nothing, the version from before comes back at the next restart. That also happens by itself when the new one does not start well.
+3. If you like it, open the menu again and choose **Keep the version I am trying**. If you do nothing, the version from before comes back at the next restart. If the new one does not start, the computer starts the one before.
 
-To go back later, choose **Go back to the version before** and restart. That version stays on the disk until the next update. Your files stay as they are, but an older app may not read a file that its newer version has changed. Keep a backup of what matters.
+We have tested this in virtual computers. An older app may not read a file that its newer version has changed. Keep a backup of what matters.
 
 ## If you forgot the passphrase of the disk
 
@@ -101,7 +103,7 @@ Type the recovery key in its place, at the same question, in small letters and w
 
 ## When the desktop stops
 
-Your windows and files stay as they are. The desktop starts again by itself. If it stops several times in a row, a window says so and offers to start it again, to go back to the version before, if there is one, or to restart the computer.
+Your windows and files stay as they are. The desktop starts again by itself. If it stops several times in a row, a window says so and offers to start it again or to restart the computer.
 
 ## What the launcher keeps
 

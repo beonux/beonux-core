@@ -5,14 +5,17 @@ All notable changes to this project will be documented in this file.
 ## [0.0.1] - Unreleased
 
 ### Highlights
-- **One file to download**: `beonux-v3_0.0.1.raw.xz` is the image for a USB stick, and [this guide](https://beonux.com/live-usb/) shows how to use it. The other files are for updates and for checking the download.
-- **A system that finds its way back**: an update goes beside the running system. If the new one does not start well, the computer goes back by itself.
+- **One file to download**: `beonux-v0.0.1.raw.xz` is the image for a USB stick, and [this guide](https://beonux.com/live-usb/) shows how to use it. The other files are for updates and for checking the download.
+- **An update beside the running system**: if a new version does not start, the computer starts the one before. We have tested this in virtual computers.
 - **Made as one**: the desktop, the window manager and the apps for everyday things are ours, in English and French, for mouse, keys and touch.
-- **An early version**: so far it was tried in virtual computers. Please do not rely on it as your only computer.
+- **An early version**: so far it was tried in virtual computers. NVIDIA cards and Macs with an M chip are not supported yet. Please do not rely on it as your only computer.
 
 ### Changes
 
 - The start partition no longer waits for the other parts of the disk. In our tests that took about a second of most starts.
+- System Settings says what a new keyboard layout means for passwords, asks before a VPN goes off, names each change to the people of a computer, and removes an app only once it is closed.
+- The start screen speaks French when the computer does. The sign-in screen names the first password until it is changed.
+- With two screens the dock stands on the main one, and no longer on both.
 - The bar shows when a program records with the microphone, uses the camera or shares the screen through PipeWire.
 - `dot ai install` knows its versions again. The image had left out the file that holds them, so nothing was installed.
 - Cities have their French names, and a city is found by either name. What lies on a disk stands in the quotes of its language.
@@ -155,7 +158,7 @@ All notable changes to this project will be documented in this file.
 - The proof of the way back describes the health check that is really used.
 - The page on architecture is a map now: which programs run, as whom, what they talk to and which trusts which.
 - The print window lists printers and "Print to File". "Print to LPR", a second way to the same printers, is gone.
-- When the desktop stops five times in two minutes, a window says so and offers to start it again, to go back to the version before or to restart the computer.
+- When the desktop stops five times in two minutes, a window says so and offers to start it again or to restart the computer.
 - The sign-in test of the image opens the list of everyone whose work is in Beonux, and proves that it heard which names the system looks up. An empty list could have meant that nobody listened.
 - Nobody on the internet is asked where the computer is. The weather and the evening colours take the city of the time zone, also after you change it in System Settings.
 - The keys for the light of the keyboard work, also on the lock screen. Nothing was bound to them. Not tried on a real keyboard yet.

@@ -159,7 +159,7 @@ class AskTests(unittest.TestCase):
         shown = text.split("### Highlights\n")[1].split("\n\n")[0].splitlines()
         self.assertEqual(len(shown), release.HIGHLIGHTS)
         self.assertEqual(len({line.split("**: ")[1] for line in shown}), release.HIGHLIGHTS)
-        self.assertIn(f"`beonux-v3_{release.version()}.raw.xz`", shown[0])
+        self.assertIn(f"`beonux-v{release.version()}.raw.xz`", shown[0])
 
     def test_this_repository_has_a_version_and_a_change_log_for_it(self):
         """The release reads both from the real files."""

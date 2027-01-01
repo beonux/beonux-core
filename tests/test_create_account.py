@@ -17,6 +17,7 @@ STUBS = {
     "getent": 'if [ -n "${2:-}" ]; then grep "^$2:" "$STUBS/passwd"; else cat "$STUBS/passwd"; fi',
     "useradd": 'echo "useradd $*" >> "$STUBS/log"; echo "${@: -1}:x:1000:1000::/home/x:/usr/bin/zsh" >> "$STUBS/passwd"',
     "chpasswd": '[ -z "${POWER_CUT:-}" ] || exit 1; echo "chpasswd $(cat)" >> "$STUBS/log"',
+    "bin/passwd": '[ "$1" = -S ] && [ -e "$STUBS/day" ] && echo "$2 P $(cat "$STUBS/day") 0 99999 7 -1"',
     "chage": 'echo "chage $*" >> "$STUBS/log"',
     # What a power cut would find on the disk: whether the mark is still there.
     "sync": '[ ! -e "$BEONUX_STATE_DIR/beonux/account-pending" ]; echo $? > "$STUBS/on-disk"',
@@ -36,6 +37,8 @@ class TestCreateAccount(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
+        # The list of accounts is called passwd as well, so the program has a folder of its own.
+        (self.dir / "bin").mkdir()
         for name, body in STUBS.items():
             (self.dir / name).write_text(f"#!/usr/bin/env bash\n{body}\n", encoding="utf-8")
             (self.dir / name).chmod(0o755)
@@ -87,6 +90,46 @@ class TestCreateAccount(unittest.TestCase):
         self.assertEqual(self.log(), MADE[:1])
         self.assertEqual(self.start().returncode, 0)
         self.assertEqual(self.log(), MADE)
+
+    def first_password_is_named(self, day):
+        """Say whether the login screen still names the password when it was last changed on this day."""
+        self.start()
+        if day:
+            (self.dir / "day").write_text(day, encoding="utf-8")
+        script = SCRIPT.with_name("beonux-first-password")
+        env = {**os.environ, "PATH": f"{self.dir / 'bin'}{os.pathsep}{os.environ['PATH']}", "STUBS": str(self.dir),
+               "BEONUX_STATE_DIR": str(self.dir / "state")}
+        subprocess.run(["bash", str(script)], env=env, timeout=30, check=True)
+        return (self.dir / "state/beonux/first-password").exists()
+
+    def test_the_first_password_is_named_while_it_counts(self):
+        """A stranger reads it under the field. Nobody has changed it yet."""
+        self.assertTrue(self.first_password_is_named("1970-01-01"))
+
+    def test_the_first_password_is_not_named_after_the_change(self):
+        """The screen of an installed computer then tells nothing about the account."""
+        self.assertFalse(self.first_password_is_named("2027-01-01"))
+
+    def test_the_first_password_is_not_named_without_its_account(self):
+        """A person who removed beonux sees no hint for it."""
+        self.assertFalse(self.first_password_is_named(""))
+
+    def test_a_later_start_never_names_the_first_password_again(self):
+        """The mark is made with the account only, so an account that is made to expire later brings no hint back."""
+        self.first_password_is_named("2027-01-01")
+        self.start()
+        self.assertFalse((self.dir / "state/beonux/first-password").exists())
+
+    def test_the_login_screen_looks_for_the_mark_that_the_image_makes(self):
+        """Both sides name one path, and a change of the list of passwords sets off the look at it."""
+        mark = "/var/lib/beonux/first-password"
+        patch = (ROOT / "packages/dux-greeter/first-password.patch").read_text(encoding="utf-8")
+        self.assertIn(f'path: "{mark}"', patch)
+        units = ROOT / "mkosi.extra/usr/lib/systemd/system"
+        watch = (units / "beonux-first-password.path").read_text(encoding="utf-8")
+        self.assertIn("PathChanged=/etc/shadow\n", watch)
+        for unit in watch, (units / "beonux-first-password.service").read_text(encoding="utf-8"):
+            self.assertIn(f"ConditionPathExists={mark}\n", unit)
 
 
 if __name__ == "__main__":
