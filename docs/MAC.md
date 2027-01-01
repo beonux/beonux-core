@@ -1,6 +1,6 @@
 # Beonux on a Mac with an Intel processor
 
-**Not tried on a real Mac yet.** This page is for Macs with an Intel processor and Apple's T2 chip. The first one it will be tried on is a MacBook Air of 2020 (MacBookAir9,1).
+**Tried on one Mac, and only from the USB stick.** This page is for Macs with an Intel processor and Apple's T2 chip. On 1 January 2027 a trial image started on a MacBook Air of 2020 (MacBookAir9,1), and its Wi-Fi worked. Nobody has installed Beonux on a Mac yet.
 
 An app that puts Beonux beside macOS without a USB stick is in preparation: [Beonux beside macOS](BESIDE-MACOS.md).
 
@@ -47,7 +47,7 @@ As it comes, a Mac with a T2 chip refuses Beonux. You allow other systems once:
 1. Switch the Mac off. Press the power button and hold Command and R at once.
 2. Open **Startup Security Utility** from the Utilities menu. Click **Enter macOS Password**, choose an administrator and type the password.
 3. Choose **No Security**, and allow booting from external or removable media.
-4. Switch the Mac off and plug the stick in. Press the power button and hold Option at once. Choose the stick: the Mac may call it **EFI Boot**.
+4. Switch the Mac off and plug the stick in. Press the power button and hold Option at once. Choose the stick: the Mac may call it **EFI Boot**. For a moment you see a few lines of small text. They come from the Mac, not from Beonux.
 
 **Back to macOS:** shut Beonux down, take the stick out and start the Mac. If macOS does not come, start with Option held and choose the disk of the Mac.
 

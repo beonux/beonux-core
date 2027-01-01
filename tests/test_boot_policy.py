@@ -146,6 +146,11 @@ class BootPolicyTests(unittest.TestCase):
         shared = (ROOT / "mkosi.conf.d/x86-64.conf").read_text(encoding="utf-8")
         self.assertIn("\n    sof-firmware\n", shared)
 
+    def test_a_mac_with_a_t2_chip_gets_past_its_firmware(self):
+        """A MacBook Air stayed black with the other value, and started with this one."""
+        shared = (ROOT / "mkosi.conf.d/x86-64.conf").read_text(encoding="utf-8")
+        self.assertEqual([word for word in shared.split() if word.endswith("early_pci_dma")][-1], "efi=no_disable_early_pci_dma")
+
     def test_first_boot_entry_has_the_name_updates_use(self):
         """mkosi expands %i in mkosi.conf before a profile sets its own ImageId.
 
