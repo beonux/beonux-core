@@ -51,7 +51,7 @@ class PreviewTests(unittest.TestCase):
     def test_a_window_without_the_picture_is_seen(self):
         """The window is there, and the file is not in it."""
         guest = self.guest()
-        with mock.patch.object(guest, "drawn", lambda _: Guest.drawn(self.guest(), b"grey")), \
+        with mock.patch.object(guest, "drawn", lambda *_: Guest.drawn(self.guest(), b"grey")), \
                 self.assertRaisesRegex(Failure, "does not show phone.heic: red on 0 points, green on 0"):
             vm_preview.expect_preview(guest)
 

@@ -370,12 +370,12 @@ class Guest(vm_machine.Machine):
         self.shots.append(name)
         held = vm_machine.time.monotonic() < self.held_until
         sign = vm_machine.time.monotonic() < self.sign_until
-        said = f"{self.look} {self.overview} {self.aside} {sign} {held} {len(self.typed)};".encode()
-        (self.results / f"{name}.png").write_bytes(self.drawn(said))
+        said = f"{self.look} {self.overview} {self.aside} {sign} {len(self.typed)};".encode()
+        (self.results / f"{name}.png").write_bytes(self.drawn(said, b"held;" if held else b"bar;"))
 
-    def drawn(self, said):
+    def drawn(self, said, above=b"bar;"):
         """A PNG of 160 by 120 points: the state in words, or the four colours when Preview is open."""
-        shown = [((said * 480)[:480])] * 120
+        shown = [(above * 480)[:480]] * 7 + [(said * 480)[:480]] * 113
         if "org.beonux.Preview" in [window["app_id"] for window in self.windows]:
             shown = [b"\xff\0\0" * 80 + b"\0\xff\0" * 80] * 60 + [b"\0\0\xff" * 80 + b"\xff\xff\0" * 80] * 60
             shown = shown[::-1] if self.lying else shown

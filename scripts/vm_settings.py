@@ -5,7 +5,7 @@ import time
 from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure, silent_on
 from vm_names import expect_private_weather, write_names
-from vm_preview import changed
+from vm_preview import changed, changed_above
 from vm_sun import expect_sun
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
@@ -20,6 +20,8 @@ HELPER = "/usr/libexec/beonux-settings-helper"
 SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
 # Less than this part of the screen is a cursor that blinks, and nothing that a person was shown.
 SEEN = 0.001
+# And of the strip with the bar. The sign for what is offered takes about a fifth of it.
+OFFERED = 0.05
 # The bell of an alert, in thousandths of the screen.
 BELL = (916, 97)
 # Files on its own keys, and its old keys doing nothing: what the app writes for a changed shortcut.
@@ -112,7 +114,7 @@ def expect_desktop(machine):
 
 
 def expect_pill(machine):
-    """What can be done with the window is offered while Super is held, and only then."""
+    """What can be done with the window is offered while Super is held, and only then. It stands above the window and covers nothing of it."""
     shots = {}
     machine.picture("pill-before")
     # QEMU keeps the next key back for twice as long: once while this one is held, and once more after it.
@@ -123,8 +125,11 @@ def expect_pill(machine):
         machine.screenshot(name)
     for name in ("pill-before", "pill", "pill-after"):
         shots[name] = (machine.results / f"{name}.png").read_bytes()
-    if min(changed(shots["pill"], shots[name]) for name in ("pill-before", "pill-after")) < SEEN:
+    others = [shots["pill-before"], shots["pill-after"]]
+    if min(changed_above(shots["pill"], other) for other in others) < OFFERED:
         raise Failure("Super was held and nothing was offered for the window")
+    if max(changed(shots["pill"], other) for other in others) > SEEN:
+        raise Failure("What is offered while Super is held lies over the window, or moved it")
 
 
 def expect_files(machine):

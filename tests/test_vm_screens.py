@@ -133,6 +133,14 @@ class TestScreens(WithGuest):
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
 
+    def test_an_offer_over_the_window_is_a_fault(self):
+        """The title lay under it, and the test was green."""
+        guest = self.guest("over")
+        drawn = guest.drawn
+        with (mock.patch.object(guest, "drawn", lambda said, above: drawn(said + above, above)),
+              self.assertRaisesRegex(Failure, "lies over the window")):
+            sys.modules["vm_settings"].expect_pill(guest)
+
     def test_a_first_sign_in_with_a_network_card_proves_nothing(self):
         """The case says so, instead of passing with a network."""
         desk = self.desk(**{vm_offline.CARDS: (0, "/sys/class/net/ens3/device")})

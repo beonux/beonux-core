@@ -234,9 +234,9 @@ class TestSignIn(WithGuest):
             guest = self.guest(check.__name__)
 
             def tick(name, guest=guest):
-                """The bar is another one each time, and so is one point below it."""
+                """The clock in the bar is another one each time, and so is one point below it."""
                 guest.look += 1
-                points = bytes([guest.look]) * 160 * 3 * 7 + b"\7" * 160 * 3 * 112 + b"\7" * 159 * 3 + bytes([guest.look]) * 3
+                points = (b"\7" * 140 * 3 + bytes([guest.look]) * 20 * 3) * 7 + b"\7" * 160 * 3 * 112 + b"\7" * 159 * 3 + bytes([guest.look]) * 3
                 (guest.results / f"{name}.png").write_bytes(sys.modules["vm_screen"].png(160, 120, points))
 
             with (mock.patch.multiple(guest, screenshot=tick, picture=tick), self.subTest(words=words),

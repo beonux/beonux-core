@@ -55,7 +55,7 @@ class DocumentTests(unittest.TestCase):
     def test_a_page_that_is_not_turned_is_seen(self):
         """The colours are all there, and the wrong one stands above."""
         guest = self.guest()
-        with mock.patch.object(guest, "drawn", lambda _: self.upright()), \
+        with mock.patch.object(guest, "drawn", lambda *_: self.upright()), \
                 self.assertRaisesRegex(Failure, "turned.pdf should have blue above on the left, and has red"):
             vm_documents.expect_documents(guest)
 

@@ -56,13 +56,25 @@ def rows(picture):
     return plain, each
 
 
+def differing(these, those, each):
+    """The part of these rows that differs from those, from 0 to 1."""
+    pairs = [pair for pair in zip(these, those) if pair[0] != pair[1]]
+    points = sum(left[at:at + each] != right[at:at + each] for left, right in pairs for at in range(0, len(left), each))
+    return points * each / (len(these) * len(these[0]))
+
+
 def changed(one, other):
     """The part of the screen that differs between two pictures of the same size, from 0 to 1, without the bar at the top: its clock goes on."""
     (these, each), (those, _) = rows(one), rows(other)
     top = len(these) // 16
-    pairs = [pair for pair in zip(these[top:], those[top:]) if pair[0] != pair[1]]
-    points = sum(left[at:at + each] != right[at:at + each] for left, right in pairs for at in range(0, len(left), each))
-    return points * each / ((len(these) - top) * len(these[0]))
+    return differing(these[top:], those[top:], each)
+
+
+def changed_above(one, other):
+    """The same for the strip with the bar, without its last eighth, where the clock is."""
+    (these, each), (those, _) = rows(one), rows(other)
+    top, wide = len(these) // 16, len(these[0]) // each * 7 // 8 * each
+    return differing([row[:wide] for row in these[:top]], [row[:wide] for row in those[:top]], each)
 
 
 def unfilter(way, row, above, each):

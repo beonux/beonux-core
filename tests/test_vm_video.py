@@ -25,7 +25,7 @@ class Computer(Guest):
         """Opening a film opens its window."""
         return ((r"gio open", lambda _: self.windows.append(self.window(9, vm_video.APP) | {"layout": {"window_size": self.size}})), *super().model())
 
-    def drawn(self, _):
+    def drawn(self, *_):
         """The three bands with black above and below them."""
         band = b"".join(bytes(colour) * 213 for colour in vm_video.BANDS.values()) + b"\0\0\0"
         shown = [bytes(1920)] * (20 + self.black) + [band] * (360 - 2 * self.black) + [bytes(1920)] * (20 + self.black)
