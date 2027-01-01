@@ -43,8 +43,10 @@ Each maker names this menu in its own way. We tried these steps in a virtual com
 ## Try it
 
 1. Start the computer from the USB stick. Most computers show a menu for that when you press F12, F11, F9 or Escape at the start; which one depends on the maker.
-2. The login screen shows the time and the account Beonux. Type the password `beonux`. The screen then asks for a new password, twice. This one is for the USB stick only.
+2. The login screen shows the time and a field. Type the password `beonux`. The screen then asks for a new password, twice. This one is for the USB stick only.
 3. Look around. Your disk stays as it is until you install.
+
+The stick starts in English, with a US keyboard. On another keyboard some letters and signs are elsewhere, also in the new password that you choose. To change both, open System Settings: **Layout** is under Keyboard, and **Language** under General. The language changes when you sign in again. The installer takes the language along and asks for the keyboard.
 
 **What you save on the stick is not encrypted.** Use the stick to try and to install, not to work.
 

@@ -7,7 +7,7 @@
 <h1 align="center">beonux-core</h1>
 
 <p align="center">
-  A Linux desktop with room for your work, a read-only home for system software and a choice of CachyOS builds.
+  Beonux is a free Linux desktop whose windows sit side by side in one row. Try it from a USB stick, and go back if an update does not suit you.
 </p>
 
 <p align="center">

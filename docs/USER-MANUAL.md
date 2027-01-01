@@ -6,9 +6,13 @@ You do not have Beonux yet? [Start from a USB stick](https://github.com/beonux/b
 
 On an installed computer, the first thing to type is the passphrase of the disk, which you chose when you installed Beonux. After that comes the login screen.
 
-The login screen shows the time and one account, which is called Beonux and is already there. Type the password `beonux`. The screen then asks for a new password, twice. The desktop opens once you have chosen one. It needs at least 8 characters, better 12 or more, and must not be a single common word: several words are easier to remember and harder to guess.
+The login screen shows the time and a field for the password. There is one account, which is called Beonux. Type the password `beonux`. The screen then asks for a new password, twice. The desktop opens once you have chosen one. It needs at least 8 characters, better 12 or more, and must not be a single common word: several words are easier to remember and harder to guess.
 
 Everyone knows the first password, so it works only once and cannot be chosen again. If the two new passwords differ, sign in with `beonux` and try again. The account is the administrator of the computer.
+
+## Change the language or the keyboard
+
+Open System Settings. **Language** is under General, and changes when you sign in again. **Layout** is under Keyboard, and changes at once. Beonux speaks English and French.
 
 ## Go online
 

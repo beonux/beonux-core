@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The files outside of /usr as this image has them, for beonux-install. They lie in /usr, which is signed, so a new
-# system starts with these and not with what somebody left on the USB key.
+# system starts with these and not with what somebody left on the USB stick.
 set -euo pipefail
 
 # Two builds of one commit are the same: a package was installed on the date of the commit, and ldconfig makes its
