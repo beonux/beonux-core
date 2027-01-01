@@ -95,17 +95,32 @@ jobs:
 
       # The servers of Arch and CachyOS move on every day. packages.lock names each file with its sum, and the run that
       # kept them. pacman asks this computer for them, and nobody else. Without that file it takes what is newest.
-      - name: Take exactly the packages that this repository names
+      - name: Read the package run from the repository lock
+        id: frozen
         if: hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) != ''
         env:
-          GH_TOKEN: ${{ github.token }}
           LOCK: mkosi.profiles/${{ matrix.profile }}/packages.lock
         run: |
           run=$(sed -n 's/^# run //p' "$LOCK")
-          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "packages-of-${{ matrix.profile }}" --dir "$RUNNER_TEMP/frozen"
-          tar -xf "$RUNNER_TEMP/frozen/packages.tar" -C "$RUNNER_TEMP/frozen"
+          [[ $run =~ ^[1-9][0-9]*$ ]]
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the locked package bundle
+        if: steps.frozen.outputs.run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-of-${{ matrix.profile }}
+          run-id: ${{ steps.frozen.outputs.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/frozen
+
+      - name: Take exactly the packages that this repository names
+        if: steps.frozen.outputs.run != ''
+        env:
+          LOCK: mkosi.profiles/${{ matrix.profile }}/packages.lock
+        run: |
+          python3 scripts/frozen-packages.py unpack "$RUNNER_TEMP/frozen/packages.tar" "$RUNNER_TEMP/frozen/stores" "$LOCK"
           rm "$RUNNER_TEMP/frozen/packages.tar"
-          python3 scripts/frozen-packages.py check "$RUNNER_TEMP/frozen/stores" "$LOCK"
           python3 scripts/frozen-packages.py config "$RUNNER_TEMP/frozen/stores" "$LOCK" \
             "mkosi.profiles/${{ matrix.profile }}/sandbox/etc/pacman.conf" http://127.0.0.1:8643
           nohup python3 -m http.server 8643 --bind 127.0.0.1 --directory "$RUNNER_TEMP/frozen/stores" > "$RUNNER_TEMP/frozen.log" 2>&1 &

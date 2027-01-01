@@ -3,11 +3,13 @@
 
 usage: frozen-packages.py keep FOLDER LIST CACHE...
        frozen-packages.py check FOLDER LIST
+       frozen-packages.py unpack ARCHIVE FOLDER LIST
        frozen-packages.py config FOLDER LIST CONF ADDRESS
 
 keep    copy every package that a build fetched from CACHE to FOLDER/<store>, each store with the list that pacman reads,
         and write LIST: one line for each file, with its sum. CACHE also holds what the stores said of their packages.
 check   every file of LIST is in FOLDER with its sum, and there is no other one
+unpack  copy only the regular files that LIST names from ARCHIVE, and expose FOLDER after all checksums match
 config  let CONF, the settings of pacman, ask ADDRESS for the stores that LIST names, and nobody else. Each package
         gets its signature as a file beside it, because pacman asks for one
 
@@ -22,6 +24,7 @@ import re
 import shutil
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 
@@ -134,6 +137,41 @@ def check(folder, listing):
     return f"Not the packages of {listing}: {', '.join(dict.fromkeys(wrong))}" if wrong or not wanted else None
 
 
+def copy_locked_files(archive, allowed):
+    """Copy bytes to the paths named by the lock, ignoring permissions and ownership in the tar headers."""
+    with tarfile.open(archive, "r|") as bundle:
+        for member in bundle:
+            if member.isdir():
+                continue
+            path = allowed.pop(member.name, None)
+            if path is None or not member.isfile():
+                return f"Unexpected package entry: {member.name}"
+            path.parent.mkdir(exist_ok=True)
+            with bundle.extractfile(member) as source, path.open("xb") as target:
+                shutil.copyfileobj(source, target)
+    return None
+
+
+def unpack(archive, folder, listing):
+    """Use the repository's lock for destination paths. A partial or wrong archive leaves no package store."""
+    if os.path.lexists(folder):
+        return f"{folder} already exists"
+    with tempfile.TemporaryDirectory(dir=folder.parent) as work:
+        root = Path(work) / "stores"
+        root.mkdir()
+        allowed = {}
+        for line in wanted_by(listing):
+            name = line.partition("  ")[2]
+            parts = name.split("/")
+            if len(parts) != 2 or {"", ".", ".."}.intersection(parts):
+                return f"Unexpected package path in {listing}"
+            allowed[f"stores/{name}"] = root / name
+        if fault := copy_locked_files(archive, allowed) or check(root, listing):
+            return fault
+        root.rename(folder)
+    return None
+
+
 def write_signatures(store):
     """The signature of each package, out of the list of its store. Returns the packages that have none."""
     unsigned = []
@@ -168,6 +206,8 @@ def main(words):
     match words:
         case ["keep", folder, listing, _, *_]:
             return keep(Path(folder), Path(listing), *map(Path, words[3:]))
+        case ["unpack", archive, folder, listing]:
+            return unpack(Path(archive), Path(folder), Path(listing))
         case ["check", folder, listing]:
             return check(Path(folder), Path(listing))
         case ["config", folder, listing, conf, address]:

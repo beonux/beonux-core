@@ -163,13 +163,44 @@ class FrozenTests(unittest.TestCase):
         self.assertIsNone(self.keep())
         self.assertIn("is not empty", self.keep())
 
+    def pack(self, archive, state):
+        """Build the small package bundle as tar does in the image job."""
+        with tarfile.open(archive, "w") as bundle:
+            for path in self.folder.rglob("*"):
+                name = f"stores/{path.relative_to(self.folder)}"
+                if path.name == "fast.db" and state == "missing":
+                    continue
+                if path.name == "fast.db" and state == "changed":
+                    path = self.list
+                bundle.add(path, name, recursive=False)
+            if state == "extra":
+                bundle.add(self.list, "stores/fast/unused")
+
+    def test_only_a_complete_locked_archive_becomes_a_store(self):
+        """The files, their names and the hashes all come from the repository lock."""
+        self.assertIsNone(self.keep())
+        archive, result = self.root / "packages.tar", self.root / "installed"
+        for state in ("changed", "missing", "extra"):
+            with self.subTest(state=state):
+                self.pack(archive, state)
+                self.assertIsNotNone(frozen.unpack(archive, result, self.list))
+                self.assertFalse(result.exists())
+        self.pack(archive, "complete")
+        self.assertIsNone(frozen.main(["unpack", str(archive), str(result), str(self.list)]))
+        self.assertIsNone(frozen.check(result, self.list))
+        self.assertIn("already exists", frozen.unpack(archive, result, self.list))
+        self.list.write_text("malformed entry\n", encoding="utf-8")
+        self.assertIn("Unexpected package path", frozen.unpack(archive, self.root / "unused", self.list))
+
     def test_no_name_of_a_package_reaches_github(self):
         """It refuses a file with a colon in its name, and a package with an epoch has one. So all go in one file."""
         build = (SCRIPT.parents[1] / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
-        taken = build.split("name: packages-of-${{ matrix.profile }}\n")[1].split("if-no-files-found")[0]
+        taken = build.partition("      - name: Upload the packages that went into it\n")[2].split("name: packages-of-${{ matrix.profile }}\n")[1].split("if-no-files-found")[0]
         self.assertEqual(taken.split(), ["path:", "|", "build/frozen/packages.tar", "build/frozen/packages.lock"])
         self.assertIn("tar --remove-files -cf build/frozen/packages.tar -C build/frozen stores\n", build)
-        self.assertIn('tar -xf "$RUNNER_TEMP/frozen/packages.tar" -C "$RUNNER_TEMP/frozen"\n', build)
+        self.assertIn('run-id: ${{ steps.frozen.outputs.run }}', build)
+        self.assertIn('path: ${{ runner.temp }}/frozen', build)
+        self.assertIn('scripts/frozen-packages.py unpack "$RUNNER_TEMP/frozen/packages.tar" "$RUNNER_TEMP/frozen/stores" "$LOCK"', build)
 
     def test_the_freezer_says_how_it_is_used(self):
         """Without words it does nothing."""
