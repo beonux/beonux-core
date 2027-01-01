@@ -1,7 +1,6 @@
 //! Disks that a person or the program could take for each other.
 
 use super::*;
-use crate::plan::Call;
 
 const TWINS: &str = "PATH=\"/dev/sda\" TYPE=\"disk\" SIZE=\"64000000000\" RO=\"0\" MODEL=\"Fast\" SERIAL=\"A\" TRAN=\"sata\"\n\
     PATH=\"/dev/sdb\" TYPE=\"disk\" SIZE=\"64000000000\" RO=\"0\" MODEL=\"Fast\" SERIAL=\"B\" TRAN=\"sata\"";
@@ -68,13 +67,9 @@ fn a_trial_keeps_the_mark_of_an_installation() {
 fn nothing_that_was_put_beside_the_start_files_goes_to_the_disk() {
     let mut sys = Fake::new(&["two words", "two words", "ERASE", KEY]);
     assert_eq!(install(&mut sys, &want(Some("/dev/sda"))), Ok(()));
-    let cleared = |c: &Call| {
-        ["rm", "find"].contains(&c.words[0].as_str())
-            && c.words
-                .iter()
-                .any(|w| w.contains("/start/loader/credentials"))
-    };
-    assert!(sys.ran.iter().any(cleared));
+    let copied: Vec<_> = sys.ran.iter().filter(|c| c.words[0] == "cp").collect();
+    assert_eq!(copied.len(), 1);
+    assert_eq!(copied[0].words[2], "/efi/EFI/Linux/beonux-v3_0.0.1.efi");
 }
 
 #[test]

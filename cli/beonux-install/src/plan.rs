@@ -123,49 +123,35 @@ pub fn compare(system: &Source, table: &str, disk: &str) -> Option<Call> {
 /// what this disk starts from, and add the keyboard `layout` for the question
 /// of the passphrase.
 #[must_use]
-pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
-    let (at, file) = (format!("{WORK}/start"), keyboard::FILE);
+pub fn start(start: &str, system: &Source, layout: &str, files: &[String]) -> Vec<Call> {
+    let at = format!("{WORK}/start");
+    let file = keyboard::FILE;
     let folder = file.rsplit_once('/').map_or("", |(folder, _)| folder);
-    let (name, from) = (&system.name, &system.start);
-    vec![
-        call(&format!("mkdir --parents {at}")),
+    let mut steps = vec![
+        call(&format!("mkdir -p {at}")),
         call(&format!("mount {start} {at}")),
-        // systemd takes the start files of the key away when nobody has looked
-        // at them for two minutes, and a look brings them back.
-        call(&format!("ls {from}/EFI")),
-        call(&format!(
-            "cp --recursive --no-target-directory {from} {at}"
-        )),
-        // Another version on the key has no system on this disk.
-        call(&format!(
-            "find {at}/EFI/Linux -iname *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
-        )),
-        // What somebody put beside the system of the key stays on the key: it
-        // would be given to the system of this disk at every start.
-        call(&format!("find {at}/EFI/Linux -ipath *.extra.d* -delete")),
-        call(&format!(
-            "rm --recursive --force {at}/loader/credentials {at}/loader/addons {at}/loader/entries {at}/EFI/systemd/drivers"
-        )),
-        // Every computer makes its own.
-        call(&format!(
-            "rm --force {at}/loader/random-seed {at}/loader/boot-secret-mixin"
-        )),
-        call(&format!("mkdir --parents {at}/{folder}")),
-        call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
-        // Puts the disk first in the list of the firmware. A new disk can
-        // come last there, after every start over the network. A firmware that
-        // keeps no list looks for the start file by itself, so that is no
-        // reason to fail.
+        // Register the disk first. Then replace bootctl's menus with the signed copies from the stick.
         call(&format!(
             "bootctl install --graceful --esp-path={at} --random-seed=no --make-entry-directory=no"
         )),
-        // That step also put its own copy of the start menu there, which nobody
-        // signed. The one on the key is what this computer started from.
-        call(&format!(
-            "cp --recursive {from}/EFI/BOOT {from}/EFI/systemd {at}/EFI"
-        )),
+    ];
+    for relative in files {
+        let parent = relative.rsplit_once('/').map_or("", |(dir, _)| dir);
+        let mut mkdir = call("mkdir -p");
+        mkdir.words.push(format!("{at}/{parent}"));
+        let mut copy = call("cp --");
+        copy.words.extend([
+            format!("{}/{relative}", system.start),
+            format!("{at}/{relative}"),
+        ]);
+        steps.extend([mkdir, copy]);
+    }
+    steps.extend([
+        call(&format!("mkdir -p {at}/{folder}")),
+        call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
         call(&format!("umount {at}")),
-    ]
+    ]);
+    steps
 }
 
 /// Encrypt the partition `root` and put the files of a new system in it.
@@ -292,31 +278,18 @@ mod tests {
     }
 
     #[test]
-    fn only_the_running_version_can_start() {
-        let steps = start("/dev/sda1", &system(), "XKBLAYOUT=de\n");
-        let find = steps.iter().find(|c| c.words[0] == "find").unwrap();
-        assert_eq!(find.words[1], "/run/beonux-install/start/EFI/Linux");
-        assert_eq!(find.words[6], "beonux-v3_0.0.1.efi");
-        assert_eq!(find.words[9], "beonux-v3_0.0.1+*.efi");
-    }
-
-    #[test]
     fn the_signed_start_menu_stays_when_the_firmware_is_told_of_the_disk() {
-        let steps = start("/dev/sda1", &system(), "");
-        let menu = steps[steps.len() - 2].words.join(" ");
-        assert_eq!(
-            menu,
-            "cp --recursive /efi/EFI/BOOT /efi/EFI/systemd /run/beonux-install/start/EFI"
-        );
-        let list = steps[steps.len() - 3].words.join(" ");
-        assert!(
-            list.starts_with("bootctl install --graceful --esp-path=/run/beonux-install/start ")
-        );
-        assert!(
-            list.contains(" --random-seed=no"),
-            "every computer makes its own"
-        );
-        assert_eq!(steps[steps.len() - 1].words[0], "umount");
+        let menu = "EFI/BOOT/BOOTX64.EFI";
+        let steps = start("/dev/sda1", &system(), "", &[menu.to_owned()]);
+        let register = steps.iter().position(|c| c.words[0] == "bootctl").unwrap();
+        let copy = steps.iter().position(|c| c.words[0] == "cp").unwrap();
+        assert!(register < copy);
+        assert!(steps[register]
+            .words
+            .iter()
+            .any(|w| w == "--random-seed=no"));
+        assert_eq!(steps[copy].words[2], format!("/efi/{menu}"));
+        assert_eq!(steps.last().unwrap().words[0], "umount");
     }
 
     #[test]

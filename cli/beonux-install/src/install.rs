@@ -189,6 +189,7 @@ fn change<S: System>(
     pass: &Secret,
 ) -> Result<Secret, String> {
     let system = &source(sys)?;
+    let files = sys.start_files(system)?;
     let table = copy(sys, target)?;
     let root = disk::root(&table, target)?;
     let start = keyboard::partition(&table, target)?;
@@ -201,7 +202,7 @@ fn change<S: System>(
     let locale = locale.and_then(|file| words::kept(&file));
     // The question for the passphrase speaks this language too.
     let first = keys.start.clone() + locale.as_deref().unwrap_or_default();
-    let steps = plan::start(&start, system, &first)
+    let steps = plan::start(&start, system, &first, &files)
         .into_iter()
         .chain(plan::encrypt(&root, pass, &keys.desktop, locale.as_deref()));
     for step in steps {

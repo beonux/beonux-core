@@ -14,6 +14,15 @@ const SILENT: Duration = Duration::from_secs(3);
 
 /// What an installation needs from the computer.
 pub trait System {
+    /// Select the running system's files before the destination disk is changed.
+    ///
+    /// # Errors
+    ///
+    /// When the running image or one of its bootloaders is missing.
+    fn start_files(&mut self, source: &crate::source::Source) -> Result<Vec<String>, String> {
+        crate::start_files::selected(source, std::env::consts::ARCH).map_err(in_words)
+    }
+
     /// Run a program and give what it prints.
     ///
     /// # Errors

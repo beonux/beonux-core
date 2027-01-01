@@ -23,6 +23,7 @@ pub mod options;
 pub mod plan;
 pub mod secret;
 pub mod source;
+mod start_files;
 pub mod system;
 pub mod words;
 

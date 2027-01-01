@@ -70,6 +70,13 @@ impl Fake {
 }
 
 impl System for Fake {
+    fn start_files(&mut self, source: &Source) -> Result<Vec<String>, String> {
+        if self.fails == "start files" {
+            return Err("missing boot file".into());
+        }
+        Ok(vec![format!("EFI/Linux/{}.efi", source.name)])
+    }
+
     fn run(&mut self, call: &Call) -> Result<String, String> {
         self.ran.push(call.clone());
         let line = call.words.join(" ");
@@ -158,13 +165,7 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
         let mut ran = sys.ran.iter().map(|c| c.words.join(" "));
         ran.position(|line| line.starts_with(words)).unwrap()
     };
-    let copied = at("cp --recursive --no-target-directory /efi /run/beonux-install/start");
-    assert_eq!(
-        at("ls /efi/EFI") + 1,
-        copied,
-        "a look brings the files back"
-    );
-    assert!(copied < at("find /run/beonux-install/start/EFI/Linux -iname"));
+    assert!(at("bootctl install") < at("cp -- /efi/EFI/Linux/"));
     let mut tees = sys.ran.iter().filter(|c| c.words[0] == "tee");
     for layout in ["us", "de"] {
         let session = tees.next().unwrap();
@@ -317,7 +318,7 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         "systemd-repart",
         "veritysetup",
         "udevadm",
-        "cp --recursive --no-target-directory",
+        "cp -- /efi/EFI/Linux/",
         "cryptsetup luksFormat",
         "systemd-cryptenroll",
         "sync",
@@ -453,3 +454,12 @@ fn a_disk_that_is_still_written_is_left_alone() {
 
 #[path = "disks_tests.rs"]
 mod disks_tests;
+
+#[test]
+fn a_missing_boot_file_is_reported_before_the_disk_is_divided() {
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
+    sys.fails = "start files";
+    let why = install(&mut sys, &want(Some("/dev/sda"))).unwrap_err();
+    assert!(why.contains("missing boot file"));
+    assert!(!sys.written());
+}
