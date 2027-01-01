@@ -97,7 +97,7 @@ To go back later, choose **Go back to the version before** and restart. That ver
 
 ## If you forgot the passphrase of the disk
 
-Type the recovery key in its place, at the same question. It is the one that you wrote on paper when you installed Beonux. If you have neither, nobody can open the disk: you can only install Beonux again, which erases it.
+Type the recovery key in its place, at the same question, in small letters and with its dashes. It is the one that you wrote on paper when you installed Beonux. If you have neither, nobody can open the disk: you can only install Beonux again, which erases it.
 
 ## When the desktop stops
 

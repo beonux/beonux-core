@@ -65,7 +65,7 @@ Press **Install Beonux** in the welcome window, or open it from the launcher. In
 5. **A passphrase, twice.** It opens the disk at every start. It needs at least 8 characters. Letters without accents, digits, spaces and signs all work, but not `^`, `` ` `` or `~`: some keyboards lack them, or need two keys for them.
 6. **The last question.** It names the disk again. Nothing is written before you type `ERASE` in capital letters, or `EFFACER` in French. Any other answer stops the installation, and nothing has changed.
 7. **The writing.** It takes some minutes and cannot be stopped. Keep the window open, because the recovery key comes at the end.
-8. **The recovery key.** Write it on paper, then type it to show that you have it. Capital letters, spaces and dashes do not matter. You have five tries. After the fifth, Beonux is installed and your passphrase opens it, but nobody knows whether the recovery key on your paper is right. Installing again gives a new one.
+8. **The recovery key.** Write it on paper exactly as it stands there, with its dashes, then type it to show that you have it. Here capital letters, spaces and dashes do not matter, but when it opens the disk they do. You have five tries. After the fifth, Beonux is installed and your passphrase opens it, but nobody knows whether the recovery key on your paper is right. Installing again gives a new one.
 
 When it says "Beonux is installed", take the USB stick out and start the computer again.
 
@@ -78,7 +78,7 @@ If you close the window too early, the writing goes on, but you never see the re
 
 The disk has the system of the stick, checked against its signed hash, and the settings of a new computer. Your files and settings from the stick stay on the stick. Only the language, the keyboard and, on a Mac, the Wi-Fi files go along. The part for your files is always encrypted.
 
-If you forget the passphrase, type the recovery key in its place. If you lose both, nobody can open the disk.
+If you forget the passphrase, type the recovery key in its place, in small letters and with its dashes. If you lose both, nobody can open the disk.
 
 ## Do not copy the stick by hand
 
