@@ -61,6 +61,12 @@ class Names(unittest.TestCase):
                 vm_names.write_names(Machine(folder, ASKED))
             self.assertFalse((Path(folder) / "names-asked").exists())
 
+    def test_the_weather_waits_for_a_person(self):
+        """The shell asked for it at once, while the privacy text says that it is off until somebody turns it on."""
+        weather = f'{{"question":[{{"class":1,"type":1,"name":"{vm_names.WEATHER}"}}]}}\n'
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(vm_names.Failure, "nobody turned the weather on"):
+            vm_names.expect_private_weather(Machine(folder, ASKED + weather + OWN))
+
     def test_nobody_may_ask_where_the_computer_is(self):
         """A service that turns an address into a place was asked."""
         place = '{"question":[{"class":1,"type":1,"name":"ipinfo.io"}]}\n'

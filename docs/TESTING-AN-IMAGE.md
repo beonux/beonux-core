@@ -41,7 +41,7 @@ systemctl status beonux-health.service
 ss -tulnp
 ```
 
-The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list no listener. The optional local AI answers on a private socket file, which is not on the network.
+The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list only `127.0.0.53` and `127.0.0.54`: that is the service that looks up names, for this computer alone. The optional local AI answers on a private socket file, which is not on the network.
 
 ## Evaluate updates
 

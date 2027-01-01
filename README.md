@@ -82,7 +82,7 @@ Use a Linux build host with Make, Bash, Zsh, Python, NumPy, Pillow, Rust, Clippy
 | `x86-64-v3` | Compatible Intel and AMD PCs, including some Intel Macs | Check the full v3 instruction set, UEFI, Wi-Fi, keyboard and storage support. Apple silicon uses a different architecture. |
 | `znver4` | AMD Zen 4 and Zen 5, for people who build the image themselves | Check the processor model and firmware settings. |
 
-The command-line tools build with **Rust 1.85** or later, the version of Debian Stable, and CI tests them with it. It rises only when Debian Stable does, or for a feature that the code uses, and the changelog says so.
+The command-line tools build with **Rust 1.85** or later, the version of Debian Stable, and CI tests them with it (one tool of the tests needs 1.89). It rises only when Debian Stable does, or for a feature that the code uses, and the changelog says so.
 
 The download is `x86-64-v3`, and it runs on Zen 4 and Zen 5 too. The source also has profiles for x86-64-v4 and for NVIDIA cards. No download holds the NVIDIA driver, and nobody has tried it on such a card.
 
@@ -110,7 +110,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-typography](https://github.com/beonux/beonux-typography) | How Beonux uses type, as a website in English and French. | Discover |
 | [beonux-core](https://github.com/beonux/beonux-core) | The system image, its installer and its image tests. | Install |
 | [beonux-mac](https://github.com/beonux/beonux-mac) | A Mac app that puts Beonux beside macOS. In preparation. | Install |
-| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB stick. Archived: beonux-core does this now. | Install |
+| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB key. Archived: beonux-core does this now. | Install |
 | [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. Archived: beonux-core does this now. | Install |
 | [beonux-shell](https://github.com/beonux/beonux-shell) | The top bar, dock, launcher, control centre and lock screen. | Desktop |
 | [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | The window manager of Beonux, and a Mac app with the same layout. | Desktop |
@@ -235,7 +235,7 @@ systemctl status beonux-health.service
 ss -tulnp
 ```
 
-Look for a read-only EROFS mount at `/usr` and confirm the verity mapping separately. Check the boot entries and service result. The network goal is zero listening ports on a fresh system. Review every socket, including loopback and UDP. An inbound firewall rule alone cannot establish that result.
+Look for a read-only EROFS mount at `/usr` and confirm the verity mapping separately. Check the boot entries and service result. No program listens for other computers on a fresh system. Lines with `127.0.0.53` and `127.0.0.54` are the service that looks up names, for this computer alone. Review every other socket, UDP too. An inbound firewall rule alone cannot establish that result.
 
 **For a development project**, create a user container on an installed image with Podman and Distrobox. This downloads the Arch image.
 

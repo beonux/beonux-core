@@ -67,6 +67,10 @@ def expect_private_weather(machine):
     """With the weather on and the place found by itself, one service hears of the city of the clock, and none is asked where this computer is."""
     # The clock of a new computer without a network says UTC, which is no city.
     machine.run("timedatectl set-timezone Europe/Paris")
+    # Until a person turns it on, opening the page asks nobody, as the privacy text says.
+    machine.run(f"{DESKTOP} dash open weather; sleep 5; {DESKTOP} dash close")
+    if WEATHER in heard(machine):
+        raise Failure(f"The desktop asks {WEATHER}, and nobody turned the weather on")
     for setting in ("weatherEnabled", "useAutoLocation"):
         machine.run(f"{DESKTOP} settings set {setting} true | grep -q SUCCESS")
     machine.run(f"{DESKTOP} dash open weather")
