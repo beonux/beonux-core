@@ -37,8 +37,10 @@ class TestLayout(unittest.TestCase):
         for ours, theirs in zip(installed, built, strict=True):
             self.assertEqual({key: ours.get(key) for key in same}, {key: theirs.get(key) for key in same})
         copied = [part["Type"] for part in installed if part.get("CopyBlocks") == "auto"]
-        self.assertEqual(copied, ["esp", "usr-verity", "usr-verity-sig", "usr"])
+        self.assertEqual(copied, ["usr-verity", "usr-verity-sig", "usr"])
         self.assertNotIn("Format", installed[-1])
+        # A copy of the start partition of the key does not open on a disk with sectors of 4096 bytes.
+        self.assertEqual(installed[0]["Format"], "vfat")
 
     @unittest.skipUnless(shutil.which("zstd") and "GNU" in subprocess.run(
         ["tar", "--version"], capture_output=True, text=True, check=True).stdout, "needs GNU tar and zstd")

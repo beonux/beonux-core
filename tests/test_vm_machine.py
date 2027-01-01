@@ -209,7 +209,7 @@ class TestMachine(WithMachine):
         self.machine.disks, self.machine.serial = [self.folder / "more.raw"], False
         self.machine.start(answer=lambda: self.machine.type("a-b"))
         command = " ".join(self.computers[0].command)
-        self.assertRegex(command, "disk.raw -drive if=virtio,format=raw,file=[^ ]*/more.raw ")
+        self.assertRegex(command, "id=disk0,format=raw,file=[^ ]*/disk.raw -device virtio-blk-pci,drive=disk0,logical_block_size=512,.* -drive if=none,id=disk1,format=raw,file=[^ ]*/more.raw -device virtio-blk-pci,drive=disk1,logical_block_size=512,")
         self.assertIn("-serial none", command)
         self.assertIn(f"-chardev file,id=journal,path={self.results}/journal-1.log -device virtserialport,chardev=journal,name=beonux.test.journal", command)
         self.assertIn("beonux-test-journal.service=", command)
@@ -220,10 +220,12 @@ class TestMachine(WithMachine):
     def test_a_usb_key_can_be_the_first_disk(self):
         """The other disks stay where they are."""
         self.machine.disks, self.machine.usb = [self.folder / "more.raw"], True
+        self.machine.sector = 4096
         self.machine.start()
         command = " ".join(self.computers[0].command)
         self.assertRegex(command, "if=none,id=key,format=raw,file=[^ ]*/disk.raw -device qemu-xhci -device usb-storage,.*bootindex=0 ")
-        self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
+        self.assertIn("-device virtio-blk-pci,drive=disk0,logical_block_size=4096,physical_block_size=4096", command)
+        self.assertEqual(re.findall("id=disk[0-9],format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
         self.machine.close()
 
     def test_a_disc_takes_the_place_of_the_first_disk(self):
@@ -232,7 +234,7 @@ class TestMachine(WithMachine):
         self.machine.start()
         command = " ".join(self.computers[0].command)
         self.assertRegex(command, "media=cdrom,readonly=on,format=raw,file=[^ ]*/image -device ide-cd,drive=disc,bootindex=0 ")
-        self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
+        self.assertEqual(re.findall("id=disk[0-9],format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
         self.machine.close()
 
     def test_a_computer_without_a_network_has_no_card(self):

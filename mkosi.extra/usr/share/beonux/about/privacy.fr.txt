@@ -8,14 +8,15 @@ Ce qui va en ligne.
 Pour faire son travail, le système contacte quelques services. Comme tout site que vous visitez, chacun voit votre adresse internet.
 
 - Heure : Cloudflare, la PTB en Allemagne et Netnod en Suède. Avant l’ouverture de votre session, Beonux ne demande que l’heure.
-- Noms des sites : votre box cherche leurs adresses. Avec « Private lookups », Cloudflare le fait, de façon chiffrée.
+- Noms des sites : votre box cherche leurs adresses. Avec « DNS privé », Cloudflare le fait, de façon chiffrée.
 - Mises à jour : GitHub, peu après le démarrage, puis une fois par jour. Rien ne s’installe sans votre accord. GitHub est aussi contacté quand vous cherchez une liste de composants plus récente.
 - Météo : éteinte tant que vous ne l’activez pas. Elle vient ensuite d’Open-Meteo, pour la ville de votre fuseau horaire ou le lieu que vous choisissez. Quand vous cherchez un lieu, Open-Meteo ou OpenStreetMap le trouve. Si vous tapez des coordonnées sans nom, la demande va à OpenStreetMap. S’il ne répond pas, elle va à Photon, puis à BigDataCloud.
 - Musique : les titres de vos morceaux restent sur votre ordinateur. Ils n’en sortent que si vous activez les paroles ou les pochettes animées. Les pochettes animées viennent d’Apple Music et d’iTunes. Les paroles viennent des services listés dans Paramètres système, à la page du lecteur multimédia. Pour une vidéo YouTube, la pochette vient de YouTube.
-- Applis : Bazaar les prend sur Flathub, et contacte aussi usebazaar.org. Chaque appli a ses propres connexions.
+- Liste des apps : une fois installé, Beonux prend la liste des apps sur Flathub à votre première session, environ 54 Mo. La boutique l’a donc déjà quand vous l’ouvrez.
+- Apps : Bazaar les prend sur Flathub, et contacte aussi usebazaar.org. Chaque app a ses propres connexions.
 
 L’assistant est éteint tant que vous ne l’activez pas.
-L’activer télécharge son modèle chez Hugging Face, 1,12 Go. Ensuite, il marche sans internet. Vos questions et ses réponses restent sur votre ordinateur. Le lanceur retient vos 50 dernières recherches, y compris vos questions à l’assistant. Vous pouvez couper cela dans Paramètres système, à la page du lanceur. Ce qu’il avait retenu est alors effacé.
+L’activer télécharge son modèle chez Hugging Face, 1,12 Go. Ensuite, il marche sans internet. Vos questions et ses réponses restent sur votre ordinateur. Le lanceur retient vos 50 dernières recherches. Vos questions à l’assistant n’en font pas partie. Vous pouvez couper cela dans Paramètres système, à la page du lanceur. Ce qu’il avait retenu est alors effacé.
 
 Ces sociétés ont leurs propres règles de confidentialité.
 Nous ne contrôlons pas ce qu’elles gardent.

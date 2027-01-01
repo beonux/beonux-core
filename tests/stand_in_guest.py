@@ -66,7 +66,7 @@ class Guest(vm_machine.Machine):
         self.starts, self.asked, self.keys, self.clicks, self.shots, self.broken = 0, [], [], [], [], {}
         self.process, self.shell, self.disk = None, Shell(), work / "disk.raw"
         self.screens, self.points, self.disc, self.usb, self.network = 1, None, False, False, True
-        self.disks, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], True, False, "", set(), 0
+        self.disks, self.sector, self.serial, self.asks, self.typed, self.secrets, self.wrong = [], 512, True, False, "", set(), 0
         self.version, self.next, self.tries, self.healthy = "0.0.1", None, 0, {"0.0.1", "0.0.2"}
         self.blessed, self.key, self.site, self.second = {"0.0.1"}, b"", None, b""
         self.windows = [self.window(1, "welcome")]

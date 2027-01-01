@@ -22,6 +22,7 @@ class Computer(Guest):
         return ((r"@.host beonux-calculator$", lambda _: self.open_once("org.beonux.Calculator")),
                 (r"@.host beonux-calendar$", lambda _: self.open_once("org.beonux.Calendar")),
                 (r"clock-window --page|beonux-clock plan$", lambda _: self.open_once("org.beonux.Clock")),
+                (r"beonux-calendar plan 2>&1$", lambda _: ""),
                 (r"calendar list [^|]*$", lambda _: json.dumps([{"title": "lunch"}])), *super().model())
 
 
@@ -47,7 +48,7 @@ class DailyTests(unittest.TestCase):
         """A wrong sum, a lost event, a file that others can read, and an app that stays or never rings are refused."""
         for command in ("wl-paste", "| grep -q lunch", "stat --format", "pgrep", "grep -q org.beonux.Calendar", "dash open",
                         "pw-play", "is-enabled beonux-clock", "clock plan", "grep -q org.beonux.Clock",
-                        "list-timers"):
+                        "list-timers", "is-enabled beonux-calendar", "calendar plan", "test ! -e /home/beonux/.local/share/beonux-calendar"):
             with self.subTest(command), self.assertRaises(vm_machine.Failure):
                 vm_daily.expect_daily_apps(self.computer({command: (1, "broken")}))
 
@@ -66,6 +67,13 @@ class DailyTests(unittest.TestCase):
         guest = self.computer()
         guest.answers.insert(0, (re.compile(r"calendar list [^|]*$"), two))
         with self.assertRaisesRegex(vm_machine.Failure, "One lunch"):
+            vm_daily.expect_calendar(guest)
+
+    def test_a_card_without_a_task_is_refused(self):
+        """After the sign-in of a new account Calendar says nothing."""
+        guest = self.computer()
+        guest.answers.insert(0, (re.compile(r"beonux-calendar plan"), "a card at 10:00"))
+        with self.assertRaisesRegex(vm_machine.Failure, "no card is to be planned: a card at 10:00"):
             vm_daily.expect_calendar(guest)
 
     def test_a_card_that_the_desktop_refused_stops_the_test(self):

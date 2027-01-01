@@ -63,7 +63,7 @@ An agent is a program that works for you. Once you allow it, it can look at your
 
 The pictures go to the agent. An agent that works with a service on the internet sends them there. Close what it should not see before you say yes.
 
-While it may look, the bar shows its name and a Stop button. Touch the pointer or a key and it waits until you press Continue. Super + Alt + Escape stops it at any time. It never sees the window that asks for a password.
+While it may look, the bar shows its name and a Stop button. Touch the pointer or a key and it waits until you press Continue. Super + Alt + Escape ends this at any time: it can no longer see or use the screen. To end the program itself, press Control + C in its terminal, or close that window. It never sees the window that asks for a password.
 
 An agent cannot use System Settings or a window that asks for a password, and Beonux asks you again for each terminal. In every other window it can do what you can do: send a message, delete a file, or buy something where you are signed in. Watch it, and do not leave it alone with something that matters. A page or a mail that it reads may try to give it orders.
 
@@ -175,4 +175,4 @@ Keep credentials and private keys out of logs. Use the [private reporting guidan
 | Alt + Print Screen, or Super + Shift + 5 | Take a picture of the window |
 | Control + Alt + Delete, or Super + Shift + Q | Power menu |
 | Super + Escape, or Control + Super + Q | Lock the screen |
-| Super + Alt + Escape | Stop an agent that looks at the screen or uses the pointer and keys |
+| Super + Alt + Escape | Take the screen, the pointer and the keys away from an agent |

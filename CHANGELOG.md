@@ -98,6 +98,7 @@ All notable changes to this project will be documented in this file.
 - The image test presses the keys that the handbook names for windows and for Terminal.
 - The build stops when a file of a new account names a folder of the build: a shell would run what somebody puts there.
 - A new account has short commands, colours and keys in zsh, bash and fish, from the owner's dotfiles. Nothing personal is in them, and the build stops if it is.
+- Beonux installs on a disk with sectors of 4096 bytes, as Macs have. Before, the installer erased such a disk and then failed.
 - Beonux installs on a disk that is sold as 32 GB. The computer stays awake while it is written, also with its lid closed, and a disk that the system still holds is not erased.
 - A settings file that a full disk or a power cut has shortened at the first sign-in is written again.
 - The first window that a person opens shows once, by itself, what can be done with it. Typing puts that away.
@@ -105,6 +106,7 @@ All notable changes to this project will be documented in this file.
 - An alarm that rings goes on until it is stopped, and the next one is planned. Small dialogs, such as the one that rings, float in the middle of the screen.
 - A text console asks a new person nothing and shows a prompt. curl saves on a USB stick too.
 - Each window has a handle in the middle of its top edge. A click or a tap opens what can be done with the window, in plain words: Width, Keep in view, Hide, Close. Pulling the handle moves the window.
+- Calendar finds the time for a task: you say how long it takes and when it is due, and it proposes an hour and says why. Nothing moves before you accept.
 - Clock, Calculator and Calendar are in the image. A sum keeps its fractions, and the days of a person stay in one file on this computer. Calendar files open in it.
 - A test of the image has an agent refused, asked about and allowed in a terminal.
 - Beonux AI opens an app that a person names. A test of the image sees that nothing opens before Return.
@@ -175,7 +177,7 @@ All notable changes to this project will be documented in this file.
 - An update needs two signatures: OpenPGP, and ML-DSA, which a quantum computer cannot forge. With a wrong one nothing is installed, and the window for updates says why.
 - Passkeys: on a computer with a security chip (TPM 2.0), Beonux keeps passkeys for websites itself. System Settings shows and erases them.
 - Windows that ask for a password stay out of shared screens and of pictures of the screen, always.
-- Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB stick ([guide](docs/MAC.md)). Not tried on such a Mac yet.
+- Wi-Fi and Bluetooth on Macs with a T2 chip: a script copies the files they need from your own macOS to the USB stick ([guide](docs/MAC.md)). It puts all of them there or none, and says when it may not read the stick. Not tried on such a Mac yet.
 - Tab reaches every control of System Settings, and the sign-in test of the image looks at that.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The tests of the image want keys that a quantum computer cannot open later, for SSH and web connections, and compare OpenSSL with [kyberlib](https://github.com/sebastienrousseau/kyberlib).

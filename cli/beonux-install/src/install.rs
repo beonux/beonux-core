@@ -173,23 +173,12 @@ fn released<S: System>(sys: &mut S, path: &str) -> Result<(), String> {
 /// A disk came, went or changed its place.
 const CHANGED: &str = "The disks have changed. Nothing was changed on them; please start again.";
 
-/// Copy the running system to the disk. Nothing writes to the start files of
-/// the key meanwhile. They can be written to again afterwards, if the key lets
-/// them: that is for its next start and does not matter to the disk.
-fn copy<S: System>(sys: &mut S, system: &Source, target: &str) -> Result<(), String> {
-    let fresh = sys.read("/proc/sys/kernel/random/uuid")?;
-    for step in plan::writable(system, false) {
-        sys.run(&step)?;
-    }
-    let copied = sys.run(&plan::divide(target));
-    for step in plan::writable(system, true) {
-        drop(sys.run(&step));
-    }
-    copied?;
-    for step in plan::number(target, &fresh) {
-        sys.run(&step)?;
-    }
-    Ok(())
+/// Divide the disk, copy the running system to it, and give the list of its
+/// parts. Their names come a moment after the parts.
+fn copy<S: System>(sys: &mut S, target: &str) -> Result<String, String> {
+    sys.run(&plan::divide(target))?;
+    sys.run(&call("udevadm settle"))?;
+    sys.run(&call(&format!("sfdisk --dump {target}")))
 }
 
 /// Everything that changes the disk.
@@ -200,8 +189,7 @@ fn change<S: System>(
     pass: &Secret,
 ) -> Result<Secret, String> {
     let system = &source(sys)?;
-    copy(sys, system, target)?;
-    let table = sys.run(&call(&format!("sfdisk --dump {target}")))?;
+    let table = copy(sys, target)?;
     let root = disk::root(&table, target)?;
     let start = keyboard::partition(&table, target)?;
     sys.say("Checking what was written.");

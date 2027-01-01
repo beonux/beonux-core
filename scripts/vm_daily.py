@@ -58,6 +58,11 @@ def expect_calendar(machine):
         raise Failure(f"The desktop left out a part of itself: {refused}")
     machine.run(f"{SESSION} dms ipc call dash close | grep -q SUCCESS")
     machine.run("rm -r /home/beonux/.local/share/beonux-calendar")
+    # After each sign-in the next card for a task is planned. Without a task there is nothing to say or to keep.
+    machine.run(f"{SESSION} systemctl --user is-enabled beonux-calendar.service")
+    if said := machine.run(f"{SESSION} beonux-calendar plan 2>&1").strip():
+        raise Failure(f"Without a task no card is to be planned: {said}")
+    machine.run("test ! -e /home/beonux/.local/share/beonux-calendar")
 
 
 def expect_opening(machine):

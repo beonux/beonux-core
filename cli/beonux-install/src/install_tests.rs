@@ -103,7 +103,6 @@ impl System for Fake {
         match path {
             _ if path == self.unread => Err(format!("{path} cannot be read")),
             "/proc/cmdline" => Ok(self.words.clone()),
-            "/proc/sys/kernel/random/uuid" => Ok("0f-new\n".into()),
             "/etc/locale.conf" => Ok("LANG=fr_FR.UTF-8\n".into()),
             _ => Ok(self.efi.into()),
         }
@@ -155,11 +154,17 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
     assert!(sys.ran("systemd-repart --dry-run=no --empty=force --seed=random --definitions=/usr/share/beonux/install /dev/sda"));
     assert!(sys.ran(&format!("veritysetup verify /dev/sda4 /dev/sda2 {HASH}")));
     assert!(sys.ran("mount /dev/sda1 /run/beonux-install/start"));
-    assert!(sys.ran("sfdisk --quiet --part-uuid /dev/sda 1 0f-new"));
-    assert!(
-        sys.ran("mount --options remount,rw /efi"),
-        "the key can still count its starts"
+    let at = |words: &str| {
+        let mut ran = sys.ran.iter().map(|c| c.words.join(" "));
+        ran.position(|line| line.starts_with(words)).unwrap()
+    };
+    let copied = at("cp --recursive --no-target-directory /efi /run/beonux-install/start");
+    assert_eq!(
+        at("ls /efi/EFI") + 1,
+        copied,
+        "a look brings the files back"
     );
+    assert!(copied < at("find /run/beonux-install/start/EFI/Linux -iname"));
     let mut tees = sys.ran.iter().filter(|c| c.words[0] == "tee");
     for layout in ["us", "de"] {
         let session = tees.next().unwrap();
@@ -305,14 +310,6 @@ fn a_disk_without_a_name_is_shown_by_its_size() {
 }
 
 #[test]
-fn a_key_that_stays_read_only_does_not_stop_the_disk() {
-    let mut sys = Fake::new(&["two words", "two words", "ERASE", KEY]);
-    sys.fails = "mount --options remount,rw";
-    assert_eq!(install(&mut sys, &want(Some("/dev/sda"))), Ok(()));
-    assert!(sys.ran("mount --options remount,rw /efi"));
-}
-
-#[test]
 fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
     for fails in [
         "sfdisk --dump",
@@ -320,7 +317,7 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         "systemd-repart",
         "veritysetup",
         "udevadm",
-        "mount --options remount,ro",
+        "cp --recursive --no-target-directory",
         "cryptsetup luksFormat",
         "systemd-cryptenroll",
         "sync",
@@ -335,16 +332,6 @@ fn a_disk_that_is_half_done_is_said_to_be_so_and_closed() {
         );
         assert!(sys.ran("cryptsetup close"), "{fails}");
     }
-    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
-    sys.unread = "/proc/sys/kernel/random/uuid";
-    assert!(install(&mut sys, &want(Some("/dev/sda"))).is_err() && !sys.written());
-    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
-    sys.fails = "systemd-repart";
-    assert!(install(&mut sys, &want(Some("/dev/sda"))).is_err());
-    assert!(
-        sys.ran("mount --options remount,rw /efi"),
-        "also when the copy failed"
-    );
     let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
     sys.table = "";
     assert!(install(&mut sys, &want(Some("/dev/sda")))

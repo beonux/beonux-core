@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Runs in macOS, on a Mac with a T2 chip: puts the Wi-Fi and Bluetooth files of this macOS on the Beonux USB stick.
 #
-#   bash mac-wifi.sh            the key is found by itself; macOS asks for the password to open its start partition
+#   bash mac-wifi.sh            the stick is found by itself; macOS asks for the password to open its start partition
 #   bash mac-wifi.sh FOLDER     write the files into this folder instead
 #
-# The files belong to Apple, so Beonux cannot bring them. They go from this Mac to this key and nowhere else.
+# The files belong to Apple, so Beonux cannot bring them. They go from this Mac to this stick and nowhere else.
+# Start it without sudo: it asks for the password where it needs it.
 # macOS has bash 3.2 and no Python, so this uses neither newer words of bash nor other programs.
 set -euo pipefail
 export COPYFILE_DISABLE=1 LC_ALL=C
@@ -66,41 +67,75 @@ bluetooth() {
   done
 }
 
-# The start partition of a Beonux key: only on a disk outside of the Mac.
-find_key() {
-  local disk part at
+# Find the start partition of the one Beonux stick, only on a disk outside of the Mac. Close each other one that was
+# opened for the look. Sets $stick to its folder and $opened to its name, if this script opened it.
+find_stick() {
+  local disk part at ours closed=no
   for disk in $(diskutil list external physical | sed -n 's/^\(\/dev\/disk[0-9]*\).*/\1/p'); do
     part="${disk#/dev/}s1"
-    sudo diskutil mount "$part" >/dev/null 2>&1 || continue
-    at=$(diskutil info "$part" | sed -n 's/^ *Mount Point: *//p')
-    if [ -n "$at" ] && ls "$at"/EFI/Linux/beonux*.efi >/dev/null 2>&1; then
-      echo "$at"
-      return 0
+    ours=
+    at=$(place "$part")
+    if [ -z "$at" ]; then
+      sudo diskutil mount "$part" >/dev/null 2>&1 || { closed=yes; continue; }
+      ours=$part
+      at=$(place "$part")
     fi
-    sudo diskutil unmount "$part" >/dev/null 2>&1 || true
+    if ls "$at"/EFI/Linux/beonux*.efi >/dev/null 2>&1; then
+      [ -z "$stick" ] || { leave "$ours" || true; stop "two Beonux sticks are plugged in. Take one out, and run this again"; }
+      stick=$at opened=$ours
+      continue
+    fi
+    ls "$at/" >/dev/null 2>&1 || closed=yes
+    leave "$ours" || true
   done
-  return 1
+  [ -z "$stick" ] || return 0
+  [ "$closed" = no ] || stop "macOS did not let this script read the stick. Run it again, and choose Allow when macOS \
+asks whether Terminal may use files on a removable volume"
+  stop "no Beonux stick is plugged in"
+}
+
+# Where the partition $1 is open, or nothing.
+place() {
+  diskutil info "$1" 2>/dev/null | sed -n 's/^ *Mount Point: *//p'
+}
+
+# Close the partition $1, if it has a name.
+leave() {
+  [ -z "$1" ] || sudo diskutil unmount "$1" >/dev/null 2>&1
 }
 
 [ -d "$source_/wifi" ] || stop "this macOS has no Wi-Fi files in $source_/wifi"
+stick='' opened=''
 work=$(mktemp -d)
-trap 'rm -r "$work"' EXIT
+trap 'rm -r "$work"; leave "$opened" || true' EXIT
 wifi
 bluetooth
 count=$(find "$work" -type f | wc -l | tr -d ' ')
 [ "$count" -gt 0 ] || stop "this macOS has no files for a Mac with a T2 chip"
+ls "$work"/brcmfmac*.bin >/dev/null 2>&1 || stop "this macOS lacks the main file for the Wi-Fi, and without it the others do nothing"
 
-to=${1:-}
-if [ -z "$to" ]; then
-  echo "Looking for the Beonux USB stick. macOS may ask for your password."
-  key=$(find_key) || stop "no Beonux USB stick is plugged in"
-  to="$key/beonux/mac-files"
+if [ -n "${1:-}" ]; then
+  mkdir -p "$1"
+  cp "$work"/* "$1/"
+  echo "$count files are in $1."
+  exit 0
 fi
-mkdir -p "$to"
-cp "$work"/* "$to/"
+
+echo "Looking for the Beonux stick. macOS may ask for your password."
+find_stick
+to="$stick/beonux/mac-files"
+# Beonux takes the files only once, so it must never find half of them: they get their name when all are there.
+rm -rf "$to.new"
+mkdir -p "$to.new"
+cp "$work"/* "$to.new/"
 sync
-echo "$count files are in $to."
-if [ -n "${key:-}" ]; then
-  sudo diskutil unmount "$key" >/dev/null
-  echo "Take the key out. Beonux uses the files at its next start from it."
+rm -rf "$to"
+mv "$to.new" "$to"
+sync
+echo "$count files are on the stick."
+name=$opened opened=''
+if leave "${name:-$stick}"; then
+  echo "Take the stick out. Beonux uses the files at its next start from it."
+else
+  echo "Eject the stick in Finder before you take it out. Beonux uses the files at its next start from it."
 fi

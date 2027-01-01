@@ -10,6 +10,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 COPY = HERE / "scripts/mac-wifi.sh"
 TAKE = HERE / "mkosi.extra/usr/libexec/beonux-mac-files"
+# Stands in for both programs of macOS: a folder is a stick, and a file beside it says what macOS does with it.
+DISKUTIL = """#!/bin/bash
+here=$(dirname "$0")/..
+name=${*: -1}; name=${name%s1}
+case "$1" in
+  list) for stick in "$here"/disk*[0-9]; do echo "/dev/$(basename "$stick") (external, physical):"; done ;;
+  mount) [ ! -e "$here/$name.refused" ] && touch "$here/$name.open" ;;
+  info) [ ! -e "$here/$name.open" ] || echo "   Mount Point:              $here/$name" ;;
+  unmount) [ ! -e "$here/$name.busy" ] && rm "$here/$name.open" ;;
+esac
+"""
 SETTINGS = "# a word\n\n  boardtype = 0x7bf\nmacaddr=00:90:4c\nregs =a = b\n"
 
 
@@ -50,6 +61,74 @@ class MacFilesTests(unittest.TestCase):
                               capture_output=True, text=True, check=False)
         self.assertEqual(done.returncode, 0, done.stderr)
         return {path.name: path.read_text() for path in to.iterdir()}
+
+    def sticks(self, **sticks):
+        """Plug in sticks, each with what macOS does with it, and run the half for macOS as a person does."""
+        programs = self.home / "programs"
+        programs.mkdir(exist_ok=True)
+        for name, text in (("diskutil", DISKUTIL), ("sudo", '#!/bin/bash\nexec "$@"\n')):
+            (programs / name).write_text(text)
+            (programs / name).chmod(0o755)
+        for name, (kind, state) in sticks.items():
+            (self.home / name / "EFI/Linux").mkdir(parents=True, exist_ok=True)
+            if kind == "beonux":
+                (self.home / name / "EFI/Linux/beonux_0.0.1.efi").touch()
+            if state:
+                (self.home / f"{name}.{state}").touch()
+        return subprocess.run(["/bin/bash", COPY], capture_output=True, text=True, check=False, env={
+            **os.environ, "BEONUX_MAC_FIRMWARE": str(self.mac), "PATH": f"{programs}:{os.environ['PATH']}"})
+
+    def on(self, name):
+        """The files that lie on this stick for Beonux, and whether it is still open."""
+        folder = self.home / name / "beonux"
+        found = sorted(str(path.relative_to(folder)) for path in folder.rglob("*.*")) if folder.exists() else []
+        return len(found), (self.home / f"{name}.open").exists()
+
+    def test_the_stick_gets_all_files_and_is_closed(self):
+        """A second run puts the same files there. Half a copy of before is gone."""
+        half = self.home / "disk4/beonux/mac-files.new/brcmfmac-old.bin"
+        half.parent.mkdir(parents=True)
+        half.touch()
+        for _ in range(2):
+            done = self.sticks(disk4=("beonux", ""), disk5=("other", ""))
+            self.assertIn("9 files are on the stick.\nTake the stick out.", done.stdout, done.stderr)
+            self.assertEqual((self.on("disk4"), self.on("disk5")), ((9, False), (0, False)))
+
+    def test_half_a_copy_is_never_taken(self):
+        """Beonux takes the files once, so it looks only for the name that all of them together get."""
+        self.copy()
+        (self.key / "beonux/mac-files").rename(self.key / "beonux/mac-files.new")
+        self.assertIsNone(self.take())
+
+    def test_a_stick_that_was_open_before_stays_open(self):
+        """Somebody may be using it."""
+        self.sticks(disk4=("beonux", ""), disk5=("other", "open"))
+        self.assertEqual(self.on("disk5"), (0, True))
+
+    def test_two_beonux_sticks_get_nothing(self):
+        """Nobody could tell which one has the files."""
+        done = self.sticks(disk4=("beonux", ""), disk5=("beonux", ""))
+        self.assertIn("two Beonux sticks", done.stderr)
+        self.assertEqual((done.returncode, self.on("disk4"), self.on("disk5")), (1, (0, False), (0, False)))
+
+    def test_no_stick_and_a_closed_stick_are_told_apart(self):
+        """In the second case the person can do something about it."""
+        self.assertIn("no Beonux stick is plugged in", self.sticks(disk5=("other", "")).stderr)
+        self.assertIn("did not let this script read", self.sticks(disk4=("beonux", "refused")).stderr)
+
+    def test_a_stick_that_cannot_be_closed_has_its_files(self):
+        """The person ejects it in Finder."""
+        done = self.sticks(disk4=("beonux", "busy"))
+        self.assertEqual((done.returncode, self.on("disk4")), (0, (9, True)))
+        self.assertIn("Eject the stick in Finder", done.stdout)
+
+    def test_a_macos_without_the_main_wifi_file_says_so(self):
+        """The other files do nothing without it."""
+        for path in (self.mac / "wifi/C-4355__s-C1").glob("*.trx"):
+            path.unlink()
+        done = self.sticks(disk4=("beonux", ""))
+        self.assertIn("lacks the main file for the Wi-Fi", done.stderr)
+        self.assertEqual((done.returncode, self.on("disk4")), (1, (0, False)))
 
     def take(self, vendor="Apple Inc."):
         """Run the half for Beonux and give what is in its folder, or nothing."""

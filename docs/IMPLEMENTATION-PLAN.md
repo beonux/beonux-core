@@ -91,7 +91,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 597: 405 Done, 121 Partial, 63 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 598: 405 Done, 122 Partial, 63 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1382,6 +1382,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F595 | Low | Product, DX and Observability | The chosen tab of the print window had a line in GNOME's blue, not in ours | the pictures of image dev.303, and beonux-a9 in the real window on dev.305, 2027-01-01. Our rule did not name the edge of the tabs, and Adwaita's does, so ours lost. It names all four now, held by `test_the_chosen_tab_has_our_line_at_every_edge`. beonux-a9 saw the line for tabs at the top in light and dark. Seen in our colour on image `3a9b576` | Verified | Done | P1.32 |
 | F596 | Low | Security and Supply Chain | Two builds of one commit differed in the archive with the files outside of `/usr`, and `compare-builds.py` stopped at a file name with a backslash | beonux-qr compared run 53143757524 with trial 53143761924 of `bea6863`, 2027-01-01: 3 of 102,391 files differ. Two hold the version. In the third, tar kept when the build last read and changed each file; shown with two equal folders, which differ before the repair and not after it. Both repaired, each with a test that failed before. Whether that was the only cause is seen when the next pair is compared | Verified | Partial | P0.3 |
 | F597 | High | Verification and Reliability | Public texts say that Beonux AI answers without the internet, and no run shows the real model doing so on Beonux | found by beonux-github-io, 2027-01-01. The image test speaks with a stand-in (`scripts/vm_ai.py`), and `docs/BENCHMARKS.md` of beonux-ai says that answers, memory and Beonux itself are not measured. beonux-a9 had the real model at work in a virtual computer (F253), with no word about the network. The service may open local sockets only. Left: a run without a network card, with time, memory and each answer; or narrower words | Verified | Open | P0.21 |
+| F598 | High | Verification and Reliability | On a disk with sectors of 4096 bytes, as in every Mac with a T2 chip and in some PCs, the installer erases the disk and then fails: it copied the start partition of the USB stick block by block, and Linux does not open a FAT made for sectors of 512 bytes there | found by neo in the code of 3a9b576, 2027-01-01, and seen in a virtual computer: "logical sector size too small for device". No test had such a disk. Repaired the same day: systemd-repart makes a new file system there and the installer copies the files; the `install` test of each image has a disk with 4096-byte sectors. Left: a green image, and an installation by beonux-a9 from start to end | Verified | Partial | P1.38 |
 
 ## 7. The Plan
 
@@ -3081,7 +3082,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F597, P0.24, P1.35 to P1.57 and D58 to D345; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F598, P0.24, P1.35 to P1.57 and D58 to D345; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

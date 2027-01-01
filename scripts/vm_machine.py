@@ -129,6 +129,7 @@ class Machine:
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
+        self.sector = 512  # how many bytes the other disks read at once: 4096 in a Mac and in some PCs
         self.usb = False  # whether the first disk is a USB stick, which a person then chooses in the start menu
         self.disc = False  # whether the computer starts the image from a disc drive, and has no first disk
         self.network = True  # whether there is a network card
@@ -177,7 +178,9 @@ class Machine:
                      "-device", "ide-cd,drive=disc,bootindex=0"]
         else:
             disks = [self.disk, *disks]
-        return first + [word for disk in disks for word in ("-drive", f"if=virtio,format=raw,file={disk}")]
+        size = f"logical_block_size={self.sector},physical_block_size=4096"
+        return first + [word for at, disk in enumerate(disks) for word in (
+            "-drive", f"if=none,id=disk{at},format=raw,file={disk}", "-device", f"virtio-blk-pci,drive=disk{at},{size}")]
 
     def power_on(self):
         """Switch the computer on."""

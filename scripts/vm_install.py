@@ -85,7 +85,8 @@ def install(machine):
     target = machine.work / "target.raw"
     target.touch()
     os.truncate(target, DISK)
-    machine.disks, machine.usb = [target], True
+    # A start partition that is copied block by block does not open on such a disk, and by then the old system is gone.
+    machine.disks, machine.usb, machine.sector = [target], True, 4096
     machine.start()
     # What a person did on the key must not reach the disk.
     machine.run("touch /etc/only-on-the-key")
@@ -167,6 +168,7 @@ def holds(path, text):
 
 def expect_encrypted(machine):
     """The files are on an encrypted partition that fills the disk, and nobody can read them without a key."""
+    machine.run(f'test "$(blockdev --getss /dev/vda)" = {machine.sector}')
     machine.run("findmnt -no SOURCE / | grep -q ^/dev/mapper/ && lsblk -rno FSTYPE /dev/vda | grep -qx crypto_LUKS")
     # AES-256: XTS takes two keys, so 512 bits. A quantum computer halves the strength of a key, and 128 bits stay enough.
     machine.run("cryptsetup luksDump $(blkid -t TYPE=crypto_LUKS -o device) | grep -qE '^[[:space:]]*Key: +512 bits'")

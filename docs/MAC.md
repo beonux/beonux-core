@@ -15,13 +15,13 @@ Hold Option, open the Apple menu and choose **System Information**. Select **Con
 
 - **Keep macOS**, and try Beonux from the USB stick before you install anything. Installing erases the whole disk, with macOS.
 - You need a computer with Linux to write the stick. We have not tried to write it on a Mac.
-- Keep a USB keyboard and a mouse at hand.
+- Keep a USB keyboard and a mouse at hand. Many of these Macs have only USB-C sockets, so you may need an adapter for the stick, and a hub for all of them together.
 
 ## If the Mac has no system
 
 Install macOS first, even if you want to use only Beonux later. Two steps need it: the Mac asks for the password of a macOS administrator before it lets a USB stick start ([Apple](https://support.apple.com/en-us/102522)), and the Wi-Fi files come from macOS.
 
-1. Hold Option, Command and R while the Mac starts. It fetches the installer over Wi-Fi ([Apple](https://support.apple.com/en-us/102655)).
+1. Switch the Mac off. Press the power button and hold Option, Command and R at once. It fetches the installer over Wi-Fi ([Apple](https://support.apple.com/en-us/102655)).
 2. Choose **Reinstall macOS** and create one account with a password.
 3. Go on below. Beonux starts from the stick and leaves macOS on the disk until you choose to install.
 
@@ -31,12 +31,12 @@ The files that these parts need belong to Apple, so Beonux cannot bring them. A 
 
 It knows the Wi-Fi chips 4355, 4364 and 4377 of Broadcom. For Bluetooth it knows only the 4377. On a Mac with one of the other two it copies no Bluetooth files.
 
-1. Write the stick on a computer with Linux, as [Start from a USB stick](LIVE-ISO.md#write-the-stick) says, and plug it into the Mac while macOS runs.
+1. Write the stick on a computer with Linux, as [Start from a USB stick](LIVE-ISO.md#write-the-stick) says, and plug it into the Mac while macOS runs. If macOS says that it cannot read the disk, choose **Ignore**, never **Initialize**: that can erase the stick.
 2. Open [`scripts/mac-wifi.sh`](../scripts/mac-wifi.sh) in a browser on the Mac, and choose **Download raw file**.
-3. Open Terminal and run `bash ~/Downloads/mac-wifi.sh`. macOS asks for your password, because the start partition of a stick is hidden and the script has to open it.
-4. The script says how many files it wrote. Take the stick out.
+3. Open Terminal and run `bash ~/Downloads/mac-wifi.sh`. Do not put `sudo` before it. macOS asks for your password, because the start partition of a stick is hidden and the script has to open it. If macOS asks whether Terminal may use your Downloads folder or files on a removable volume, choose **Allow**.
+4. The script says how many files it wrote, and when you can take the stick out. If it stops before that, run it again.
 
-Beonux takes the files in at its next start from the stick. **Install Beonux** brings them to the disk.
+Beonux takes the files in at its next start from the stick, and only once. **Install Beonux** brings them to the disk. If you put newer files on the stick later, open a terminal in Beonux, run `sudo rm -r /var/lib/beonux/firmware`, and start the computer again.
 
 Do this before you install Beonux: that erases macOS, and afterwards the files are gone from the Mac. Another Mac works as well, if it has the files for your Wi-Fi chip.
 
@@ -44,10 +44,12 @@ Do this before you install Beonux: that erases macOS, and afterwards the files a
 
 As it comes, a Mac with a T2 chip refuses Beonux. You allow other systems once:
 
-1. Hold Command and R while the Mac starts.
-2. Open **Startup Security Utility** from the Utilities menu, and enter the password of a macOS administrator.
-3. Choose **No Security** and **Allow booting from external media**.
-4. Restart, hold Option, and choose the USB stick.
+1. Switch the Mac off. Press the power button and hold Command and R at once.
+2. Open **Startup Security Utility** from the Utilities menu. Click **Enter macOS Password**, choose an administrator and type the password.
+3. Choose **No Security**, and allow booting from external or removable media.
+4. Switch the Mac off and plug the stick in. Press the power button and hold Option at once. Choose the stick: the Mac may call it **EFI Boot**.
+
+**Back to macOS:** shut Beonux down, take the stick out and start the Mac. If macOS does not come, start with Option held and choose the disk of the Mac.
 
 **What No Security means:** your Mac no longer checks what starts, and that includes macOS. Somebody with your Mac in hand could start another system on it. For these Macs there is no other way today, because they cannot take the key of Beonux.
 

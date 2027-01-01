@@ -38,12 +38,23 @@ version by its commit.
 
 | Category | Threat Scenario | Mitigation Control | Verification Evidence |
 | :--- | :--- | :--- | :--- |
-| **Spoofing** | Forged upstream commits, tags, or CI actions | 40-char SHA-pinned workflows, GPG-signed commits (`-s -S`), explicit `permissions` | The pins that `scripts/check.sh` checks |
+| **Spoofing** | Forged upstream commits, tags, or CI actions | 40-char SHA-pinned workflows, commits on `main` signed with SSH keys, explicit `permissions` | The pins that `scripts/check.sh` checks, [VERIFYING.md](VERIFYING.md) |
 | **Tampering** | Corrupted artifacts, path traversal, or silent drift | SHA-256 verification, SPDX 2.3 SBOM, REUSE 3.3 metadata, strict relative path validation | `scripts/sbom.py`, `Security.lean` (`safe_filename_no_slash`, `safe_filename_no_dotdot`, `valid_sha256_exact_length`) |
+| **Tampering** | A forged update | Two signatures on the list of each release, Ed25519 and ML-DSA-87. Without both nothing is installed | `expect_two_signatures` in `scripts/vm_second.py`, on each image |
 | **Repudiation** | Unattributed changes or unverifiable build state | Signed git history, and a list of all files that is the same every time | `make sbom`, `git log --show-signature` |
-| **Information Disclosure** | Secret leaks, unintended network exposure, active SVG/XSS | No program that listens for other computers, least-privilege workflow tokens, inert asset validation | `Firewall.lean` (`default_firewall_is_default_deny`), the sign-in test, which looks for open ports, CodeQL |
+| **Information Disclosure** | Secret leaks, unintended network exposure, active SVG/XSS | No program listens to other computers, except while a person looks for printers. A firewall closes the rest; least-privilege workflow tokens, inert asset validation | `test_nothing_comes_in_by_itself` in `tests/test_system_files.py`, which reads the rules of the firewall; the sign-in test, which looks for open ports; CodeQL |
 | **Denial of Service** | Malformed inputs crashing parsers or exhausting resources | Bounded parsing, ClusterFuzzLite continuous fuzzing, benchmark regression suites | `fuzz/`, `.github/workflows/cflite-*.yml`, `make bench` |
-| **Elevation of Privilege** | Unsafe shell expansion, unsafe memory, or broken rollback | `shellcheck` 0 warnings, `#![forbid(unsafe_code)]` (Rust), atomic A/B rollback | `Security.lean` (`exhausted_tries_rolls_back`, `unhealthy_never_changes_blessed`), the rollback test of each image |
+| **Elevation of Privilege** | Unsafe shell expansion, unsafe memory, or broken rollback | `#![forbid(unsafe_code)]` (Rust), atomic A/B rollback | `Security.lean` (`exhausted_tries_rolls_back`, `unhealthy_never_changes_blessed`), the rollback test of each image |
+
+## The Computer in Other Hands
+
+| Threat | What Stops It | What Stays Open | Evidence |
+| :--- | :--- | :--- | :--- |
+| A computer is lost or stolen while it is off | The installer always encrypts the part with your files, with LUKS2. It opens with the passphrase or the recovery key | A short passphrase can be guessed. A computer that sleeps has its files open behind the lock screen | `expect_encrypted` in `scripts/vm_install.py` |
+| Somebody changes the start partition, which is not encrypted | With Secure Boot the firmware starts only a signed start menu and a signed system | With Secure Boot off, nothing notices it | `scripts/vm_secure_boot.py` |
+| A Mac with a T2 chip | Nothing: it starts Beonux only with "No Security" | Somebody who has the Mac in hand can start another system | [MAC.md](MAC.md) says so |
+| A USB stick with Beonux is lost | Nothing: what is saved on it is not encrypted | Everything on it can be read | [LIVE-ISO.md](LIVE-ISO.md#try-it) says so |
+| The installer erases the wrong disk | It offers no disk that is in use, names each one, and waits for a typed word | A person can still choose the wrong one | `cli/beonux-install/src/disk.rs`, and the proofs of `may_erase` in beonux-decisions |
 
 ## Programs That Look at the Screen
 
