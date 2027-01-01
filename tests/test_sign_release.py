@@ -61,6 +61,12 @@ if sys.argv[1] != "notes":
     sys.exit(f"No release: {sys.argv[1]}" if pathlib.Path(__file__).parents[2].joinpath(f"no-{sys.argv[1]}").exists() else 0)
 print(sys.argv[2], pathlib.Path(sys.argv[3], "SHA256SUMS").read_text())
 """
+# Writes down each folder that it makes: another run of this test may have its own in /tmp at the same time.
+MKTEMP = f"""#!/bin/sh
+made=$({shutil.which("mktemp")} "$@") || exit
+echo "$made" >> "$TRIAL/made"
+echo "$made"
+"""
 # Nothing of the person who runs the test, such as how they sign their commits.
 QUIET = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 
@@ -106,7 +112,7 @@ class SignReleaseTests(unittest.TestCase):
         (self.trial / "root/scripts/release.py").write_text(NOTES, encoding="utf-8")
         self.make_history()
         (self.trial / "bin").mkdir()
-        for name, text in (("gh", GH), ("keepassxc-cli", KEEPASS), *((name, "") for name in ("mcopy", "sbsign", "sfdisk", "zstd"))):
+        for name, text in (("gh", GH), ("keepassxc-cli", KEEPASS), ("mktemp", MKTEMP), *((name, "") for name in ("mcopy", "sbsign", "sfdisk", "zstd"))):
             (self.trial / "bin" / name).write_text(text, encoding="utf-8")
             (self.trial / "bin" / name).chmod(0o755)
         (self.trial / "draft").mkdir()
@@ -146,13 +152,13 @@ class SignReleaseTests(unittest.TestCase):
         (self.trial / "view.json").write_text(json.dumps({"isDraft": draft, "digest": digest}), encoding="utf-8")
 
     def sign(self, password="opens"):
-        """Run it as the owner does. Its folders in /tmp from before and after must be the same."""
+        """Run it as the owner does. No folder that it made in /tmp may be left."""
         env = {**os.environ, "TRIAL": str(self.trial), "PATH": f"{self.trial}/bin:{os.environ['PATH']}"}
         env.update(QUIET, BEONUX_WORK=str(self.trial), BEONUX_WAIT="0")
-        before = set(Path("/tmp").glob("beonux-sign.*"))
         done = subprocess.run(["bash", self.trial / "root/scripts/sign-release.sh", "v0.0.1", self.trial / "my.kdbx"], env=env,
                               input=f"{password}\n", capture_output=True, text=True, check=False)
-        self.assertEqual(set(Path("/tmp").glob("beonux-sign.*")), before, "a folder with keys was left behind")
+        made = (self.trial / "made").read_text(encoding="utf-8").split() if (self.trial / "made").exists() else []
+        self.assertEqual([path for path in made if Path(path).exists()], [], "a folder with keys was left behind")
         self.assertEqual(list(self.trial.glob("beonux-files.*")), [], "the files were left behind")
         self.assertNotIn(PASSWORD, done.stdout + done.stderr)
         return done
@@ -171,6 +177,19 @@ class SignReleaseTests(unittest.TestCase):
                       f"--source-digest {self.git('rev-parse', 'HEAD')} --deny-self-hosted-runners", asked)
         self.assertNotIn("--draft=false", asked)
         self.assertEqual(list(self.trial.glob("beonux-signed-*")), [], "the signed files were left behind")
+
+    def test_a_git_that_names_no_key_ends_it(self):
+        """The owner compares the key with their own. An empty place there looked like an answer."""
+        git = self.trial / "bin/git"
+        git.write_text(f"""#!/bin/sh
+case " $* " in *" --format="*) ;; *" verify-tag "*) echo 'Good signature' >&2; exit 0 ;; esac
+exec {shutil.which("git")} "$@"
+""", encoding="utf-8")
+        git.chmod(0o755)
+        done = self.sign()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("does not say which key", done.stdout + done.stderr)
+        self.assertEqual(self.signatures(), [])
 
     def test_the_notes_name_the_sums_of_the_signed_files(self):
         """The draft was written before the image, its start file and the list changed."""

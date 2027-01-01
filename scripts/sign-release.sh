@@ -53,7 +53,9 @@ in_git merge-base --is-ancestor "$commit" FETCH_HEAD || stop "The commit of $tag
 name=$(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag --format='%(tag) %(contents:subject)' "$tag") || stop "The owner did not sign $tag."
 [[ "$name" == "$tag beonux-core $tag" ]] || stop "The signed tag says '$name', not '$tag beonux-core $tag'."
 # The list of keys comes from the same commit, so the owner compares this one with the key that they know.
-echo "$tag is signed with the key $(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag "$tag" 2>&1 | grep -o 'SHA256:[^ ]*'). Is it not yours? Then stop here with Ctrl-C."
+key=$(in_git -c gpg.ssh.allowedSignersFile="$root/.github/allowed_signers" verify-tag "$tag" 2>&1 | grep -o 'SHA256:[^ ]*') ||
+    stop "git does not say which key signed $tag."
+echo "$tag is signed with the key $key. Is it not yours? Then stop here with Ctrl-C."
 python3 "$root/scripts/release.py" preflight "$tag"
 python3 "$root/scripts/release.py" open
 echo "The commit of $tag is on main, its checks are green, and nothing is open."
