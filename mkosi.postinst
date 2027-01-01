@@ -155,6 +155,9 @@ if [ -f "${ROOT}/usr/share/applications/io.github.kolunmi.Bazaar.desktop" ]; the
 fi
 python3 "${SRCDIR:?SRCDIR must be set by mkosi}/scripts/plate-icons.py" "${ROOT}"
 
+# The pacman hook ran before mkosi copied our desktop entries. Settings lists the handlers in this cache.
+chroot "${ROOT}" /usr/bin/update-desktop-database /usr/share/applications
+
 # 7d. Files offers no search over the whole computer: no index service answers it.
 python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
 

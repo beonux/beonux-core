@@ -25,6 +25,14 @@ LETTERS = {"spc": " ", "slash": "-", "y": "z", "z": "y"}
 HELP = "Super+Space, Super+Escape, Super+Q, Bazaar, Software Update"
 DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"}
 
+# These four handlers come with the desktop. Browser and mail choices depend on what the person installs.
+DEFAULT_APPS = {
+    kind: {"default": app, "choices": [app] if app else [], "selected": app}
+    for kind, app in (("x-scheme-handler/https", None), ("x-scheme-handler/mailto", None),
+                      ("image/png", "org.beonux.Preview.desktop"), ("video/mp4", "org.beonux.Video.desktop"),
+                      ("audio/mpeg", "org.beonux.Music.desktop"), ("text/plain", "org.beonux.Notepad.desktop"))
+}
+
 
 class Process:
     """The process of a computer that is on until it is told to go off."""
@@ -139,10 +147,7 @@ class Guest(vm_machine.Machine):
             (r"beonux-search --scope files", lambda _: json.dumps({"files_allowed": self.files, "results": ["walnut"] * self.files})),
             (r"^sfdisk --json", json.dumps({"partitiontable": {"sectorsize": 512, "partitions": [
                 {"type": USR, "name": "_empty", "start": 1}, {"type": USR.upper(), "name": "usr_0.0.1", "start": 16}]}})),
-            (r"^beonux-system-settings size", "1165 720"),
-            (r"^beonux-system-settings pages", "wifi\nsound"),
-            (r"^beonux-system-settings catalogue", json.dumps(["setting"] * 120)),
-            (r"settings values", json.dumps(DESKTOP)),
+            *self.settings(),
             (r"wallpaper setPair (\S+) \S+$", self.hang),
             (r"wallpaper get$", lambda _: self.wallpaper),
             (r"settings openWith", lambda _: self.open_once("org.beonux.Settings")),
@@ -161,6 +166,17 @@ class Guest(vm_machine.Machine):
             (r"@.host beonux-terminal$", lambda _: self.open_once("org.beonux.Terminal")),
             (r"close-window --id (\d+)$", self.close_window),
             (r"niri msg --json windows$", lambda _: json.dumps(self.windows)),
+        )
+
+    @staticmethod
+    def settings():
+        """What the settings app and GIO tell the signed-in person."""
+        return (
+            (r"^beonux-system-settings size", "1165 720"),
+            (r"Gio.AppInfo.get_all_for_type", json.dumps(DEFAULT_APPS)),
+            (r"^beonux-system-settings pages", "wifi\nsound"),
+            (r"^beonux-system-settings catalogue", json.dumps(["setting"] * 120)),
+            (r"settings values", json.dumps(DESKTOP)),
         )
 
     def install(self, command):

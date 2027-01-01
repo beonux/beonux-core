@@ -1,5 +1,6 @@
 """Test System Settings on the running image: the app itself, and the helper that acts as administrator."""
 import json
+import shlex
 import time
 
 from vm_controls import expect_controls
@@ -10,6 +11,21 @@ from vm_sun import expect_sun
 
 SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host"
 APP = "beonux-system-settings"
+# General asks GIO for the first MIME type in each row. The browser and mail app can be installed later.
+DEFAULT_KINDS = ("x-scheme-handler/https", "x-scheme-handler/mailto", "image/png", "video/mp4", "audio/mpeg", "text/plain")
+GIO_DEFAULTS = """import json, sys
+from gi.repository import Gio
+rows = {}
+for kind in sys.argv[1:]:
+    apps = Gio.AppInfo.get_all_for_type(kind)
+    default = Gio.AppInfo.get_default_for_type(kind, False)
+    rows[kind] = {
+        "default": default.get_id() if default else None,
+        "choices": [app.get_id() for app in apps],
+        "selected": next((app.get_id() for app in apps if default and default.equal(app)), None),
+    }
+print(json.dumps(rows))
+"""
 # Why no window came: whether the app runs, whether it has its name, and whether the portal answers. Every GTK app
 # waits for that answer before it shows a window.
 WHY = (f"pgrep -af {APP}; {SESSION} busctl --user list | grep -E 'Settings|portal'; {SESSION} timeout 5 busctl --user call "
@@ -181,6 +197,23 @@ def open_page(machine, page):
         machine.wait_for("System Settings", f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings", 30)
     except Failure as missing:
         raise Failure(f"{missing}\nThe desktop answered: {told!r}\n{machine.try_run(WHY)[1]}") from None
+
+
+def expect_defaults(machine):
+    """Keep what the signed-in person's chooser can select, including the rows with no installed handler."""
+    command = f"{SESSION} python3 -c {shlex.quote(GIO_DEFAULTS)} {' '.join(DEFAULT_KINDS)}"
+    rows = json.loads(machine.run(command))
+    (machine.results / "settings-default-apps.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    missing = []
+    for kind in DEFAULT_KINDS:
+        row = rows[kind]
+        if row["selected"]:
+            continue
+        if kind.startswith("x-scheme-handler/") and not row["choices"] and not row["default"]:
+            continue
+        missing.append(f"{kind}: default {row['default']}, choices {row['choices']}")
+    if missing:
+        raise Failure("Settings cannot select a default app for " + "; ".join(missing))
 
 
 def expect_app(machine):
@@ -358,6 +391,7 @@ def expect_calm(machine):
 
 def expect_settings(machine):
     """Everything above, one after the other, and which names the system looks up while the desktop is used."""
+    expect_defaults(machine)
     expect_app(machine)
     expect_private_weather(machine)
     write_names(machine)
