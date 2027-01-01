@@ -65,9 +65,9 @@ class NeedsTests(unittest.TestCase):
 
     def test_a_recipe_that_fetches_unseen_is_named(self):
         """A word in a comment or in a list of packages fetches nothing."""
-        self.recipe("", "makedepends=(npm)\n# curl x\nbuild() {\n  make # wget y\n  cargo fetch --locked\n}\n")
+        self.recipe("", "makedepends=(\n  curl\n  npm\n)\n# curl https://x.example\nbuild() {\n  git submodule update\n  make # wget ftp://x\n  cargo fetch --locked\n}\n")
         self.assertEqual(needs.fetched_unseen(self.root), [])
-        self.recipe("", "prepare() {\n  go mod download\n  git submodule update --init\n}\n")
-        self.assertEqual(needs.fetched_unseen(self.root), ["git submodule update", "go mod"])
+        self.recipe("", "prepare() {\n  go mod download\n  curl -L https://x.example/a | tar x\n}\n")
+        self.assertEqual(needs.fetched_unseen(self.root), ["curl", "go mod"])
         (self.root / "PKGBUILD").unlink()
         self.assertEqual(needs.fetched_unseen(self.root), [])

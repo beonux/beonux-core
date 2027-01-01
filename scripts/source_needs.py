@@ -11,8 +11,9 @@ from pathlib import Path
 
 from recipe_list import Source, crates_in
 
-# What a recipe may say when it fetches more than its list names. The libraries of Rust are read from Cargo.lock.
-FETCHES = re.compile(r"\b(cargo vendor|go mod|go get|npm|pnpm|yarn|pip install|git clone|git submodule update|curl|wget)\b")
+# What a recipe may say when it fetches more than its list names. The libraries of Rust are read from Cargo.lock, and
+# submodules come from files of the list, as makepkg gives them. curl and wget are names of packages too.
+FETCHES = re.compile(r"\b(cargo vendor|go mod|go get|go build|npm (?:ci|i|install)|pnpm|yarn|pip install|git clone|(?:curl|wget)(?=\b.*://))\b")
 
 
 def run(*command):
@@ -81,7 +82,7 @@ def fetched_unseen(folder):
     """The words of a recipe that fetch what no list names: nobody could say then that the source is whole."""
     recipe = folder / "PKGBUILD"
     lines = recipe.read_text(encoding="utf-8").splitlines() if recipe.is_file() else []
-    plain = "\n".join(line.partition(" #")[0] for line in lines if not re.match(r"\s*(#|\w*depends|pkgdesc|provides|conflicts|')", line))
+    plain = "\n".join(line.partition(" #")[0] for line in lines if not re.match(r"\s*(#|\w*depends|pkgdesc|')", line))
     return sorted(set(FETCHES.findall(plain)))
 
 

@@ -231,7 +231,7 @@ class FaultTests(unittest.TestCase):
         (folder / "a.patch").write_text("patch", encoding="utf-8")
         (folder / "PKGBUILD").write_text("build() {\n  npm ci\n}\n", encoding="utf-8")
         lines = collect.files_of(collect.Package("a", "1-1", True), folder, collect.take, self.to)
-        self.assertEqual([line[5] for line in lines], ["with the recipe", "missing: it fetches more by itself: npm"])
+        self.assertEqual([line[5] for line in lines], ["with the recipe", "missing: it fetches more by itself: npm ci"])
         self.assertEqual(collect.not_whole(lines), {"a"})
 
     def test_a_package_never_leads_out_of_its_folder(self):

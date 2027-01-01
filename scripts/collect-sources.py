@@ -363,8 +363,9 @@ def files_of(package, folder, way, to):
     named = sources_in((folder / ".SRCINFO").read_text(encoding="utf-8"))
     lines = [about(source) for source in named]
     if way is take and not not_whole(lines):
-        lines += [[*lines[0][:3], "PKGBUILD", "0", f"missing: it fetches more by itself: {word}", ""] for word in fetched_unseen(folder)]
-        lines += [about(one) for one in dict.fromkeys(beside(named, folder, to, (OURS / package.base).is_dir()))]
+        ours = (OURS / package.base).is_dir()
+        lines += [[*lines[0][:3], "PKGBUILD", "0", f"missing: it fetches more by itself: {word}", ""] for word in fetched_unseen(folder) if not ours]
+        lines += [about(one) for one in dict.fromkeys(beside(named, folder, to, ours))]
     return lines
 
 
