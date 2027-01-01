@@ -55,7 +55,7 @@ class CanonicalFilesTests(unittest.TestCase):
                 text = record.read_text(encoding="utf-8")
                 self.assertEqual([line for line in text.splitlines() if line.startswith("## ")], PARTS)
                 self.assertRegex(text, r"(?m)^- Status: (Accepted|Open|Accepted, not built yet)$")
-                self.assertRegex(text, r"(?m)^- Date: 2026-\d\d-\d\d$")
+                self.assertRegex(text, r"(?m)^- Date: 20\d\d-\d\d-\d\d$")
                 for number in re.search(r"(?m)^- Plan: (.+)$", text)[1].split(", "):
                     self.assertRegex(plan, rf"(?m)^\| {number} \|", f"{number} is not in the plan")
 

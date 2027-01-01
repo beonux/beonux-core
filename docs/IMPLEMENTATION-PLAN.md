@@ -83,7 +83,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 570: 379 Done, 103 Partial, 80 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 571: 379 Done, 103 Partial, 81 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -480,6 +480,7 @@ The critical findings of plan version 2 (default root password, default user, au
 | D309 | Beonux Icons starts at 0.0.1 as every other member does. No version of it was released before | 2026-12-31 | P0.7 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
 | D310 | A day in Beonux Calendar may be 43 points wide instead of 44 when its window takes a quarter of a screen that is 1280 wide, and nothing else may | 2026-12-31 | P1.54 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
 | D311 | In 0.0.1 no notice says that the list of updates is old. Later Beonux tells a person after some months without a new version | 2026-12-31 | P0.8 ([docs/adr/0069](adr/0069-what-the-owner-answered-on-the-last-evening.md)) |
+| D312 | The repair of the memory of Beonux Terminal is in 0.0.1, and the image waits for it. In the owner's words: "Terminal must be repaired for 0.0.1 no matter what" | 2027-01-01 | P0.8 ([docs/adr/0070](adr/0070-terminal-is-repaired-before-the-release.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1313,6 +1314,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F568 | High | Security and Supply Chain | A rule in `.aiignore` or in the permissions could leave nothing out, without a word: `~/private` or a whole path in the list, `/private` in the permissions, and `**/private/**` for a folder right in the home folder. A damaged list ended the search with an error | the new test for F78, 2026-12-31, which failed 578 times before the repair. Files are read only after a person allows it, and no version was released with it. Repaired; the speed is the same | Verified | Done | P1.19 |
 | F569 | Low | Product, DX and Observability | A Return typed too early closed the installer's window before a person could read that Beonux is installed. The guide did not say that ERASE must be in capital letters, nor that the field for the passphrase goes away while it is checked | beonux-a9 followed `docs/LIVE-ISO.md` word for word on image 98af67d, 2026-12-31. Repaired: the window forgets early keys, with a test that failed before on macOS and Linux, and the guide says both. On image c0bdbac beonux-a9 pressed Return early six times, and the last words stayed until one more | Verified | Done | P1.19 |
 | F570 | High | Verification and Reliability | An image could lack drivers in its start system by chance, among them those that open the encrypted disk: such a computer never starts after the installation. mkosi reads what a module needs up to its name; our kernel writes the name first, so the needs of the last module on a list were lost, and the order of that list is random | image 740dc01, 2026-12-31: `install` and `secureboot` did not start, `tee` and `asn1_encoder` were missing; 98af67d with the same 669 packages lacks nothing. The real mkosi on the modules of our kernel: 38 of 200 builds incomplete, 0 of 200 with the repair in `scripts/install-mkosi.sh`. `scripts/check-start-drivers.py` now refuses an image where a driver lacks what it needs: it passes 98af67d and stops 740dc01. Image c0bdbac (0.0.1-dev.283) is built with the repair: the check passes it, and all ten test cases are green. By reading, the newest mkosi has the fault too; the owner decides about a report | Verified | Done | P1.19 |
+| F571 | High | Performance and Resources | Beonux Terminal goes over its limits under a long load: 48.2 MB of its own memory after 19 minutes with eight tabs that write without a pause, still rising, where 40 is the limit, and about 6 % of a core where 5 is. Nobody knows where the memory ends | beonux-a9 on image 0.0.1-dev.281 and beonux-terminal on the GEEKOM, 2026-12-31. At rest it has 13.4 MB. The holes that the history leaves are the cause; with a repair the whole app stayed between 25.8 and 26.3 MB for eleven minutes, where the version of today rose from 29.2 to 35.0. Left: the repair in the program, the image with it, the same long run again, and the cause of the load (D312) | Verified | Open | P1.19 |
 
 ## 7. The Plan
 
@@ -3012,7 +3014,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F570, P0.24, P1.35 to P1.57 and D58 to D311; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F571, P0.24, P1.35 to P1.57 and D58 to D312; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

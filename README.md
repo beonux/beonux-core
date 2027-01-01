@@ -268,11 +268,13 @@ Use `make bench` to measure the developer tools. For startup, record firmware, C
 
 ## Security
 
+Report a fault with the [private form](https://github.com/beonux/beonux-core/security/advisories/new), and keep it out of public issues. [SECURITY.md](SECURITY.md) says what to send and when you hear from us.
+
 The optional AI service of [beonux-ai](https://github.com/beonux/beonux-ai) looks for a model at `~/.local/share/beonux/models/default.gguf`. When running, it listens on a socket that only you can open, and on no port.
 
 The default firewall drops unsolicited inbound traffic with explicit exceptions. Verify the live sockets and the trusted source of the verity root hash. The [first-login script](mkosi.extra/usr/libexec/beonux-first-login) fetches Chrome from Flathub, and only after you have switched that on. See [the SSH preferences](mkosi.extra/etc/ssh/ssh_config.d/10-beonux-pqc.conf).
 
-Use [private security reporting](https://github.com/beonux/beonux-core/security) for vulnerability reports. Keep sensitive findings out of public issues.
+The parts that read files from outside are fed damaged input by ClusterFuzzLite. [How far to trust the checks](docs/ASSURANCE.md) says what that covers and what it does not.
 
 ---
 
@@ -292,7 +294,9 @@ Use [private security reporting](https://github.com/beonux/beonux-core/security)
 
 ## Stability guarantees
 
-The image layout, update format and toolchain can change before release. Do not mix an installer, checksums and disk image from different builds.
+Versions go up by 0.0.1, and the layout of the image, the commands and the settings may change between any two of them. [CHANGELOG.md](CHANGELOG.md) says what did. An update keeps your files and the version before it, and both are tested on every image. Do not mix an installer, checksums and disk image from different versions.
+
+We haven't set a support period yet, so don't rely on Beonux as your only computer.
 
 ---
 

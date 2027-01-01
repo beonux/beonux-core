@@ -71,6 +71,9 @@ jobs:
           for part in *.usr.*.zst *.usr-verity.*.zst *.usr-verity-sig.*.zst; do
             zstd -q -dc "$part" | gzip -n > "${part%.zst}.gz"
           done
+          # GitHub takes files under 2 GiB. A trial uploads none of them, so it has to look at the sizes here.
+          ls -l
+          test -z "$(find . -type f -size +2147483647c -print)"
           sha256sum -- * | grep -v ' SHA256SUMS$' > ../SHA256SUMS
           mv ../SHA256SUMS SHA256SUMS
       - name: Record which commit and which run made each file
