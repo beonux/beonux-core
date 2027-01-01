@@ -137,7 +137,7 @@ class TestInstallation(unittest.TestCase):
         guest = self.guest()
         test_vm.case_install(guest, None)
         self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (5, 3, False, []))
-        self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", 30_000_000_000))
+        self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", vm_install.DISK))
         for name in ("passphrase-1", "passphrase-4", "recovery-1", "mended-1"):
             self.assertIn(name, guest.shots)
         self.assertFalse(guest.usb)
@@ -148,6 +148,10 @@ class TestInstallation(unittest.TestCase):
         draw = guest.screenshot
         guest.screenshot = lambda name: draw(name) if not guest.asks else (guest.results / f"{name}.png").write_bytes(b"logo")
         self.fails("never showed that it wants the passphrase", guest)
+
+    def test_the_empty_disk_ends_with_a_whole_block(self):
+        """The installer stopped at once on a disk of 4096-byte blocks whose last one was cut off. No real disk is."""
+        self.assertEqual(vm_install.DISK % 4096, 0)
 
     def test_what_the_installer_gets_wrong_is_seen(self):
         """No key, a file left behind, and a secret in the journal."""
