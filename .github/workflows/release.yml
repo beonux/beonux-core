@@ -115,7 +115,8 @@ jobs:
           # Fedora Media Writer and balenaEtcher write a .zst to the stick as it is, and no computer starts from that.
           # Both unpack .xz. The image in it is the one that the tests saw.
           zstd -q -dc "${image%.manifest}.raw.zst" | xz -q -T0 -6 > "${image%.manifest}.raw.xz"
-          cmp <(zstd -q -dc "${image%.manifest}.raw.zst") <(xz -q -T0 -dc "${image%.manifest}.raw.xz")
+          # xz stands first: what fails inside <( ) fails without a word.
+          xz -q -T0 -dc "${image%.manifest}.raw.xz" | cmp - <(zstd -q -dc "${image%.manifest}.raw.zst")
           rm "${image%.manifest}.raw.zst"
           # Whoever has only the downloads checks both signatures with these two.
           cp ../KEYS.asc beonux-release.pub

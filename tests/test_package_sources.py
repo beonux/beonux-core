@@ -3,6 +3,7 @@
 
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -80,6 +81,20 @@ class TestPackageSources(unittest.TestCase):
             if re.search(r"makedepends=.*'go'", text):
                 with self.subTest(recipe=recipe.parent.name):
                     self.assertIn("    fetch_go core\n", text)
+
+    def test_a_package_that_no_recipe_made_stops_the_build(self) -> None:
+        """The folder of our own packages is used without a signature, and before Arch. An old or a strange file is no part."""
+        text = (ROOT / "scripts/build-image-packages.sh").read_text(encoding="utf-8")
+        look = text[text.index('for archive in "$PKGDEST"'):text.index("repo-add")]
+        with tempfile.TemporaryDirectory() as folder:
+            made = Path(folder, "ours-1-1-any.pkg.tar.zst")
+            made.touch()
+            words = ["bash", "-c", f'PKGDEST={folder}; packages=("$PKGDEST/{made.name}"); {look}']
+            self.assertEqual(subprocess.run(words, check=False).returncode, 0)
+            Path(folder, "strange-1-1-any.pkg.tar.zst").touch()
+            done = subprocess.run(words, capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 1)
+        self.assertRegex(done.stderr, "No recipe made .*strange")
 
     def test_image_leaves_out_claude_squad(self) -> None:
         """The owner removed it from the image (decision D38)."""

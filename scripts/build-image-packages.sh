@@ -19,4 +19,8 @@ for recipe in "$root"/packages/*/PKGBUILD; do
         packages+=("$archive")
     done <<< "$package_list"
 done
+# Nobody checks a signature in this folder, and the build prefers it to Arch. So it holds what these recipes made, and no more.
+for archive in "$PKGDEST"/*.pkg.tar.*; do
+    [[ " ${packages[*]} " == *" ${archive%.sig} "* ]] || { echo "No recipe made $archive. Take it away." >&2; exit 1; }
+done
 repo-add "$PKGDEST/beonux-local.db.tar.gz" "${packages[@]}"

@@ -100,6 +100,13 @@ class SignImageTests(unittest.TestCase):
         self.refuses("Expected one file .*raw.xz in the list, found 0")
         self.write_list({IMAGE: "1", "other.raw.xz": "2", START: "3"})
         self.refuses("found 2")
+        self.write_list({IMAGE: "1", IMAGE.replace(".xz", ".zst"): "2", START: "3"})
+        self.refuses("Another whole image would stay unsigned")
+
+    def test_a_disk_that_is_full_is_told_in_one_line(self):
+        """Python says it with a page of its own code otherwise."""
+        with mock.patch.object(sign_image.os, "link", side_effect=OSError("No space left on device")):
+            self.refuses("Nothing was signed. No space left on device.")
 
     def test_a_program_in_a_strange_place_is_refused(self):
         """Nobody looked at it, so nobody signs it."""

@@ -124,6 +124,12 @@ class FrozenTests(unittest.TestCase):
         conf.write_text(CONF, encoding="utf-8")
         self.assertIsNone(frozen.main(["config", str(self.folder), str(self.list), str(conf), "http://127.0.0.1:8"]))
 
+    def test_a_name_that_leaves_the_store_is_refused(self):
+        """The list comes from a server, and its names become files here."""
+        self.store("fast.db", {"../../a": b"a"})
+        with self.assertRaises(TypeError):
+            self.keep()
+
     def test_a_package_without_a_signature_stops_it(self):
         """It says so before pacman does, and by name."""
         self.keep()

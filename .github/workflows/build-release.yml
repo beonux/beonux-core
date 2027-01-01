@@ -35,6 +35,8 @@ jobs:
   # by chance (SIGILL otherwise), so they build on the owner's self-hosted
   # Ubuntu runner labelled avx512 (on Zen 4 or newer). That runner never
   # takes pull requests, so code from a fork never reaches it.
+  # A release has x86-64-v3 alone. The others are built when somebody starts this by hand: without that runner they would
+  # wait for a day and then leave main red.
   build-images:
     name: build-images (${{ matrix.profile }}${{ matrix.build == 'next' && ', next version' || '' }})
     needs: check
@@ -47,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: ${{ fromJSON((inputs.version || github.event_name == 'pull_request' || startsWith(github.ref_name, 'night/')) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
+        profile: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.version) && '["x86-64-v3"]' || '["znver4", "x86-64-v3", "x86-64-v4", "znver4,nvidia"]') }}
         build: [candidate]
         # A second, newer version, so the tests below have something to update to.
         include:

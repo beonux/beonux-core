@@ -97,14 +97,22 @@ def one(names, end):
     return found[0]
 
 
+def to_sign(folder, listed):
+    """The image and its start file, when both are the ones in the list and no other image stands beside them."""
+    image, system = one(listed, ".raw.xz"), one(listed, ".efi")
+    if others := [name for name in listed if ".raw" in name and ".usr" not in name and name != image]:
+        raise Refused(f"Another whole image would stay unsigned: {others}")
+    for name in (image, system):
+        if digest(folder / name) != listed[name]:
+            raise Refused(f"{name} is not the file in the list")
+    return image, system
+
+
 def sign(folder, key, cert):
     """Replace the image, its start file and the list in this folder, once all of them are ready."""
     lines = (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     listed = {name: number for number, name in (line.split("  ", 1) for line in lines)}
-    image, system = one(listed, ".raw.xz"), one(listed, ".efi")
-    for name in (image, system):
-        if digest(folder / name) != listed[name]:
-            raise Refused(f"{name} is not the file in the list")
+    image, system = to_sign(folder, listed)
     with tempfile.TemporaryDirectory(dir=folder, prefix=".signing-") as made:
         work = Path(made)
         disk = work / "disk.raw"
@@ -133,6 +141,8 @@ def main():
     try:
         changed = sign(folder, key, cert)
     except Refused as why:
+        sys.exit(f"Nothing was signed. {why}.")
+    except OSError as why:
         sys.exit(f"Nothing was signed. {why}.")
     except subprocess.CalledProcessError as failed:
         sys.exit(f"Nothing was signed. {failed.cmd[0]}: {failed.stderr.strip()}")

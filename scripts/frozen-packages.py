@@ -40,7 +40,8 @@ def descriptions(folders):
                 for entry in entries:
                     if entry.isfile() and entry.name.endswith("/desc"):
                         text = entries.extractfile(entry).read()
-                        name = re.search(rb"%FILENAME%\n(.+)\n", text)[1].decode()
+                        # A name with a slash would put a file beside the store.
+                        name = re.search(rb"%FILENAME%\n([^/\n]+)\n", text)[1].decode()
                         found.setdefault(name, {})[listing.stem] = (entry.name, text)
     return found
 
