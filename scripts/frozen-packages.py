@@ -3,12 +3,12 @@
 
 usage: frozen-packages.py keep FOLDER LIST CACHE...
        frozen-packages.py check FOLDER LIST
-       frozen-packages.py config FOLDER CONF ADDRESS
+       frozen-packages.py config LIST CONF ADDRESS
 
 keep    copy every package that a build fetched from CACHE to FOLDER/<store>, each store with the list that pacman reads,
         and write LIST: one line for each file, with its sum. CACHE also holds what the stores said of their packages.
 check   every file of LIST is in FOLDER with its sum, and there is no other one
-config  let CONF, the settings of pacman, ask ADDRESS for the stores in FOLDER, and nobody else
+config  let CONF, the settings of pacman, ask ADDRESS for the stores that LIST names, and nobody else
 
 The signature that Arch or CachyOS made for a package stays in the list of its store, so pacman goes on checking it.
 """
@@ -77,6 +77,8 @@ def put(folder, places):
 
 def keep(folder, listing, *caches):
     """Copy the packages of a build, and write down what they are. A package that no store knows stops it."""
+    if folder.exists() and any(folder.iterdir()):
+        return f"{folder} is not empty, and what lies there would be written down as well"
     known = descriptions(caches)
     places = {archive: stores_of(archive, known) for archive in archives(caches)}
     strange = [archive.name for archive, there in places.items() if not there]
@@ -88,26 +90,37 @@ def keep(folder, listing, *caches):
 
 
 def lines_of(folder):
-    """Every file with its sum, as sha256sum writes it."""
-    return [f"{sum_of(path)}  {path.relative_to(folder)}" for path in sorted(folder.rglob("*")) if path.is_file()]
+    """Every file with its sum, as sha256sum writes it. A link or a pipe is no file of a store, and no list names one."""
+    lines = []
+    for path in sorted(folder.rglob("*")):
+        plain = not path.is_symlink()
+        if not (plain and path.is_dir()):
+            lines.append(f"{sum_of(path) if plain and path.is_file() else 'no-file'}  {path.relative_to(folder)}")
+    return lines
+
+
+def wanted_by(listing):
+    """The lines of the list, without what it says of itself."""
+    return {line for line in listing.read_text(encoding="utf-8").splitlines() if not line.startswith("#")}
 
 
 def check(folder, listing):
     """Compare the files with the list of this repository."""
-    wanted = {line for line in listing.read_text(encoding="utf-8").splitlines() if not line.startswith("#")}
+    wanted = wanted_by(listing)
     wrong = sorted(line.split()[-1] for line in wanted ^ set(lines_of(folder)))
     return f"Not the packages of {listing}: {', '.join(dict.fromkeys(wrong))}" if wrong or not wanted else None
 
 
-def config(folder, conf, address):
-    """Keep the order of the stores and every other setting. A store without a package of ours is left out."""
+def config(listing, conf, address):
+    """Keep the order of the stores and every other setting. A store that the list does not name is left out."""
+    named = {line.split("  ", 1)[1].split("/")[0] for line in wanted_by(listing)}
     head, *stores = re.split(r"(?m)^(?=\[)", conf.read_text(encoding="utf-8"))
     kept = [head]
     for store in stores:
         name = re.match(r"\[(.+)\]", store)[1]
         if name == "options":
             kept.append(store)
-        elif (folder / name).is_dir():
+        elif name in named:
             kept.append(f"[{name}]\nServer = {address}/{name}\n\n")
     conf.write_text("".join(kept), encoding="utf-8")
 
@@ -119,8 +132,8 @@ def main(words):
             return keep(Path(folder), Path(listing), *map(Path, words[3:]))
         case ["check", folder, listing]:
             return check(Path(folder), Path(listing))
-        case ["config", folder, conf, address]:
-            return config(Path(folder), Path(conf), address)
+        case ["config", listing, conf, address]:
+            return config(Path(listing), Path(conf), address)
     return __doc__
 
 

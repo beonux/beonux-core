@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import io
+import os
 import subprocess
 import sys
 import tarfile
@@ -100,12 +101,31 @@ class FrozenTests(unittest.TestCase):
         conf = self.root / "pacman.conf"
         conf.write_text(CONF, encoding="utf-8")
         self.keep()
+        # Found by the session beonux-qr: a folder that the list does not name became a store of pacman.
         (self.folder / "core").mkdir()
-        self.assertIsNone(frozen.main(["config", str(self.folder), str(conf), "http://127.0.0.1:8"]))
+        (self.folder / "empty").symlink_to(self.cache, target_is_directory=True)
+        self.assertIsNone(frozen.main(["config", str(self.list), str(conf), "http://127.0.0.1:8"]))
         said = conf.read_text(encoding="utf-8")
         self.assertTrue(said.startswith(CONF.split("[fast]", maxsplit=1)[0]))
         self.assertEqual([line for line in said.splitlines() if line.startswith("Server")],
-                         ["Server = http://127.0.0.1:8/fast", "Server = http://127.0.0.1:8/core"])
+                         ["Server = http://127.0.0.1:8/fast"])
+
+    def test_a_link_or_a_pipe_is_no_package(self):
+        """A store outside of the folder, a link to the very same file, and a pipe: each is named."""
+        self.keep()
+        package = self.folder / "fast/a-1-1-x86_64.pkg.tar.zst"
+        (self.folder / "core").symlink_to(self.cache, target_is_directory=True)
+        os.mkfifo(self.folder / "pipe")
+        package.rename(self.root / "same")
+        package.symlink_to(self.root / "same")
+        said = frozen.main(["check", str(self.folder), str(self.list)])
+        for name in ("core", "pipe", "fast/a-1-1-x86_64.pkg.tar.zst"):
+            self.assertIn(name, said)
+
+    def test_a_folder_in_use_is_not_written_down(self):
+        """What an earlier run left there would stand in the list."""
+        self.assertIsNone(self.keep())
+        self.assertIn("is not empty", self.keep())
 
     def test_no_name_of_a_package_reaches_github(self):
         """It refuses a file with a colon in its name, and a package with an epoch has one. So all go in one file."""
