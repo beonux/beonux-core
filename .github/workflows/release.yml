@@ -104,6 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name beonux-x86-64-v3 --dir files
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name source --dir source
           cd files
@@ -111,6 +112,11 @@ jobs:
           image=$(echo *.manifest)
           mv ../source/sources.tar "${image%.manifest}.sources.tar"
           mv ../source/manual.html "${image%.manifest}.manual.html"
+          # Fedora Media Writer and balenaEtcher write a .zst to the stick as it is, and no computer starts from that.
+          # Both unpack .xz. The image in it is the one that the tests saw.
+          zstd -q -dc "${image%.manifest}.raw.zst" | xz -q -T0 -6 > "${image%.manifest}.raw.xz"
+          cmp <(zstd -q -dc "${image%.manifest}.raw.zst") <(xz -q -T0 -dc "${image%.manifest}.raw.xz")
+          rm "${image%.manifest}.raw.zst"
           # Whoever has only the downloads checks both signatures with these two.
           cp ../KEYS.asc beonux-release.pub
           cp ../mkosi.extra/usr/share/beonux/keys/update-key.pem .

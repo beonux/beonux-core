@@ -3,13 +3,14 @@
 
 usage: sign_image.py FOLDER KEY CERTIFICATE
 
-FOLDER holds the files of one release, as release.yml or build-release-image.sh made them, with their SHA256SUMS. Every
+FOLDER holds the files of one release, as release.yml made them, with their SHA256SUMS. Every
 program on the start partition is signed, and nothing else in the image changes: /usr and its hash are the ones that the
 tests saw. The certificate goes on the start partition too, because a person picks it there in the menu of the firmware.
 The list then names the new files. sign-list.sh signs that list.
 """
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ CERTIFICATE = "beonux.cer"
 PLACES = ("::/efi/boot/", "::/efi/systemd/", "::/efi/linux/")
 # Alone in a folder: in a list of files the one above it was chosen by mistake, and the firmware says nothing.
 FOLDER = "beonux-key"
-LEVEL = 19  # as CompressLevel in mkosi.conf
+LEVEL = 6  # as in release.yml
 
 
 class Refused(Exception):
@@ -100,18 +101,21 @@ def sign(folder, key, cert):
     """Replace the image, its start file and the list in this folder, once all of them are ready."""
     lines = (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
     listed = {name: number for number, name in (line.split("  ", 1) for line in lines)}
-    image, system = one(listed, ".raw.zst"), one(listed, ".efi")
+    image, system = one(listed, ".raw.xz"), one(listed, ".efi")
     for name in (image, system):
         if digest(folder / name) != listed[name]:
             raise Refused(f"{name} is not the file in the list")
     with tempfile.TemporaryDirectory(dir=folder, prefix=".signing-") as made:
         work = Path(made)
         disk = work / "disk.raw"
-        tool("zstd", "-q", "-d", "--sparse", folder / image, "-o", disk)
+        # xz takes the packed file away when it is done. This name is a second one, so the release keeps its own.
+        os.link(folder / image, work / "disk.raw.xz")
+        tool("xz", "-q", "-d", "-f", "-T0", work / "disk.raw.xz")
         sign_all(StartPartition(disk), work, key, cert)
         if digest(work / "plain.efi") != listed[system]:
             raise Refused(f"The system in the image is not {system}")
-        tool("zstd", "-q", "-T0", f"-{LEVEL}", disk, "-o", work / image)
+        tool("xz", "-q", "-T0", f"-{LEVEL}", disk)
+        (work / "disk.raw.xz").replace(work / image)
         (work / "signed.efi").replace(work / system)
         ready = {name: digest(work / name) for name in (image, system, CERTIFICATE)}
         for name in ready:

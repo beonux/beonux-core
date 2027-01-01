@@ -34,7 +34,7 @@ files=$(mktemp -d "$work/beonux-files.XXXXXX")
 signed="$work/beonux-signed-$tag"
 trap 'gpgconf --kill gpg-agent || true; rm -rf "${stage:?}" "${files:?}"' EXIT
 mkdir "$GNUPGHOME"
-for program in mcopy sbsign sfdisk zstd; do
+for program in mcopy sbsign sfdisk xz; do
     command -v "$program" > /dev/null || stop "$program is missing. The start files cannot be signed."
 done
 
@@ -70,7 +70,7 @@ gh release view "$tag" --repo "$repository" --json isDraft,assets --jq "$draft" 
     stop "This draft was signed already, on another computer or in a folder that is gone: $fresh"
 # The lines of a list for the files that the owner signs (1), or for all others (0). The image for a USB stick and the file
 # for updates hold what a computer starts.
-lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.(raw\.zst|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }
+lines() { awk -v signs="$2" '($2 !~ /\.usr/ && $2 ~ /\.(raw\.xz|efi)$/) == signs && $2 != "beonux.cer"' "$1" | sort; }
 
 # Every file of the draft is the signed one, or the one that was tested. The upload takes long, and GitHub needs a moment
 # to tell the digest of a file.

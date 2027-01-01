@@ -32,7 +32,8 @@ def make_release(folder, menu, programs):
     folder.mkdir()
     disk = folder.with_suffix(".raw")
     make_disk(disk, menu, programs)
-    tool("zstd", "-q", disk, "-o", folder / "small_0.0.1.raw.zst")
+    tool("xz", "-q", disk)
+    disk.with_suffix(".raw.xz").replace(folder / "small_0.0.1.raw.xz")
     shutil.copy(menu, folder / "small_0.0.1.efi")
     names = sorted(path.name for path in folder.iterdir())
     (folder / "SHA256SUMS").write_text("".join(f"{digest(folder / name)}  {name}\n" for name in names), encoding="utf-8")
@@ -45,7 +46,8 @@ def expect_signed(folder, cert):
         if digest(folder / name) != number:
             raise Failure(f"The new list has another checksum for {name}")
     disk = folder.with_suffix(".signed.raw")
-    tool("zstd", "-q", "-d", folder / "small_0.0.1.raw.zst", "-o", disk)
+    shutil.copy(folder / "small_0.0.1.raw.xz", disk.with_suffix(".raw.xz"))
+    tool("xz", "-q", "-d", disk.with_suffix(".raw.xz"))
     partition = StartPartition(disk)
     if sorted(partition.programs()) != sorted(PROGRAMS):
         raise Failure(f"The signed disk has other programs: {partition.programs()}")

@@ -31,16 +31,18 @@ class Disks(Tools):
             self.files = self.disks.setdefault(words[words.index("-i") + 1].split("@@")[0], {})
         return super().run(*command)
 
-    def zstd(self, words):
+    def xz(self, words):
         """A packed disk is a few bytes that say what is on it."""
-        source, target = (words[-1], words[-3]) if words[-2] != "-o" else (words[-3], words[-1])
+        source = words[-1]
         if "-d" in words:
-            self.disks[target] = dict(self.packed[Path(source).read_bytes()])
-            Path(target).touch()
+            disk = Path(source).with_suffix("")
+            self.disks[str(disk)] = dict(self.packed[Path(source).read_bytes()])
+            disk.touch()
+            Path(source).unlink()
         else:
             data = repr(sorted(self.disks[source].items())).encode()
             self.packed[data] = dict(self.disks[source])
-            Path(target).write_bytes(data)
+            Path(f"{source}.xz").write_bytes(data)
 
     def mformat(self, _):
         """An empty partition."""
@@ -90,7 +92,7 @@ class SigningTrialTests(unittest.TestCase):
 
         def lose(folder, name=trial.PROGRAMS[1], data=None):
             """Another disk inside the packed file."""
-            files = self.tools.packed[(folder / "small_0.0.1.raw.zst").read_bytes()]
+            files = self.tools.packed[(folder / "small_0.0.1.raw.xz").read_bytes()]
             files.pop(name) if data is None else files.update({name: data})
 
         for number, (words, change) in enumerate((

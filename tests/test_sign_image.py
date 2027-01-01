@@ -13,7 +13,7 @@ from unittest import mock
 
 from stand_in_start_partition import SYSTEM, Tools, sign_image
 
-IMAGE, PART, START = "beonux-v3_0.0.1.raw.zst", "beonux-v3_0.0.1.usr.0a1b.raw.zst", "beonux-v3_0.0.1.efi"
+IMAGE, PART, START = "beonux-v3_0.0.1.raw.xz", "beonux-v3_0.0.1.usr.0a1b.raw.zst", "beonux-v3_0.0.1.efi"
 
 
 def digest(data):
@@ -24,10 +24,15 @@ def digest(data):
 class Packed(Tools):
     """The same programs, and one that packs a disk."""
 
-    def zstd(self, words):
-        """The bytes with a word before them, or without it again."""
-        data = Path(words[words.index("-o") - 1]).read_bytes()
-        Path(words[-1]).write_bytes(data.removeprefix(b"packed ") if "-d" in words else b"packed " + data)
+    def xz(self, words):
+        """The bytes with a word before them, or without it again. The file it read is gone then."""
+        source = Path(words[-1])
+        data = source.read_bytes()
+        source.unlink()
+        if "-d" in words:
+            source.with_suffix("").write_bytes(data.removeprefix(b"packed "))
+        else:
+            source.with_name(f"{source.name}.xz").write_bytes(b"packed " + data)
 
 
 class SignImageTests(unittest.TestCase):
@@ -92,8 +97,8 @@ class SignImageTests(unittest.TestCase):
     def test_a_list_without_an_image_or_with_two_is_refused(self):
         """There is nothing to choose from."""
         self.write_list({START: digest(b"system")})
-        self.refuses("Expected one file .*raw.zst in the list, found 0")
-        self.write_list({IMAGE: "1", "other.raw.zst": "2", START: "3"})
+        self.refuses("Expected one file .*raw.xz in the list, found 0")
+        self.write_list({IMAGE: "1", "other.raw.xz": "2", START: "3"})
         self.refuses("found 2")
 
     def test_a_program_in_a_strange_place_is_refused(self):
@@ -110,6 +115,22 @@ class SignImageTests(unittest.TestCase):
         """It says how it is used."""
         with mock.patch.object(sys, "argv", ["sign_image.py"]), self.assertRaisesRegex(SystemExit, "usage: sign_image.py"):
             runpy.run_path(sign_image.__file__, run_name="__main__")
+
+
+class NameTests(unittest.TestCase):
+    """One name for the image, from the job that packs it to the person who writes it."""
+
+    def test_the_image_for_a_stick_is_packed_as_the_writing_programs_unpack_it(self):
+        """Fedora Media Writer 5.3.2 and balenaEtcher 2.1.12 write a .zst to the stick as it is."""
+        root = Path(__file__).resolve().parents[1]
+        job = (root / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn('xz -q -T0 -6 > "${image%.manifest}.raw.xz"', job)
+        self.assertIn('rm "${image%.manifest}.raw.zst"', job)
+        self.assertIn(r"(raw\.xz|efi)", (root / "scripts/sign-release.sh").read_text(encoding="utf-8"))
+        for page in ("LIVE-ISO.md", "VERIFYING.md"):
+            text = (root / "docs" / page).read_text(encoding="utf-8")
+            self.assertIn("beonux-v3_0.0.1.raw.xz", text)
+            self.assertNotIn("beonux-v3_0.0.1.raw.zst", text)
 
 
 class ToolTests(unittest.TestCase):

@@ -48,7 +48,7 @@ if [[ $1 == show ]]; then cat "$TRIAL/password"; else cp "$TRIAL/keys/${@: -2:1}
 SIGN_IMAGE = """import hashlib, pathlib, subprocess, sys
 folder, key, cert = sys.argv[1:]
 public = subprocess.run(["openssl", "pkey", "-in", key, "-pubout"], check=True, capture_output=True, text=True).stdout
-for name, text in (("image.raw.zst", "signed image"), ("image.efi", "signed start file"), ("beonux.cer", public)):
+for name, text in (("image.raw.xz", "signed image"), ("image.efi", "signed start file"), ("beonux.cer", public)):
     open(f"{folder}/{name}", "w").write(text)
 old = [line.split()[1] for line in open(f"{folder}/SHA256SUMS")]
 files = {name: pathlib.Path(folder, name) for name in sorted({*old, "beonux.cer"})}
@@ -75,7 +75,7 @@ QUIET = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 class SignReleaseTests(unittest.TestCase):
     """The script on a copy of its files, with keys that were made for the test."""
 
-    names = ("image.efi", "image.raw.zst", "image.usr.0a1b.raw.zst")
+    names = ("image.efi", "image.raw.xz", "image.usr.0a1b.raw.zst")
 
     @classmethod
     def setUpClass(cls):
@@ -112,7 +112,7 @@ class SignReleaseTests(unittest.TestCase):
         (self.trial / "root/scripts/release.py").write_text(NOTES, encoding="utf-8")
         self.make_history()
         (self.trial / "bin").mkdir()
-        for name, text in (("gh", GH), ("keepassxc-cli", KEEPASS), ("mktemp", MKTEMP), *((name, "") for name in ("mcopy", "sbsign", "sfdisk", "zstd"))):
+        for name, text in (("gh", GH), ("keepassxc-cli", KEEPASS), ("mktemp", MKTEMP), *((name, "") for name in ("mcopy", "sbsign", "sfdisk", "xz"))):
             (self.trial / "bin" / name).write_text(text, encoding="utf-8")
             (self.trial / "bin" / name).chmod(0o755)
         (self.trial / "draft").mkdir()

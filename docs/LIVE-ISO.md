@@ -10,7 +10,7 @@ You need a computer with UEFI and a processor for `x86-64-v3`. Most from Intel s
 
 These steps are for Linux. On Windows or a Mac, follow the [guide on beonux.com](https://beonux.com/live-usb/#usb), which also shows [how to check the file](https://beonux.com/release/#verify) there.
 
-1. Get the image `beonux-v3_0.0.1.raw.zst` from the [releases page](https://github.com/beonux/beonux-core/releases) and check it as [Check who signed it](VERIFYING.md) says. Those commands are for Linux.
+1. Get the image `beonux-v3_0.0.1.raw.xz` from the [releases page](https://github.com/beonux/beonux-core/releases) and check it as [Check who signed it](VERIFYING.md) says. Those commands are for Linux.
 2. On Linux, find the name of your USB stick by its size and model:
 
    ```sh
@@ -20,7 +20,7 @@ These steps are for Linux. On Windows or a Mac, follow the [guide on beonux.com]
 3. Write the image to it, with that name in the place of `sdX`. **This erases everything on the disk or stick that you name, and nothing asks you again.**
 
    ```sh
-   zstd -dc beonux-v3_0.0.1.raw.zst | sudo dd of=/dev/sdX bs=4M iflag=fullblock conv=fsync status=progress
+   xz -dc beonux-v3_0.0.1.raw.xz | sudo dd of=/dev/sdX bs=4M iflag=fullblock conv=fsync status=progress
    ```
 
 ## Add the Beonux certificate once
