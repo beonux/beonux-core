@@ -493,6 +493,11 @@ The critical findings of plan version 2 (default root password, default user, au
 | D322 | The fourth highlight says what was not tried and what is not supported. The owner, by form: "Yes, as written" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
 | D323 | Adding a security key in System Settings is repaired in 0.0.1. The owner: "this repair must go in this release" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
 | D324 | With two screens there is one dock, on the main screen, and a person chooses that screen in System Settings. The owner: "the second plug screen extends the main screen by default" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D325 | The image also starts from a disc drive, and the release has it a second time as `beonux-v0.0.1.iso.xz`. The owner, by form: "In 0.0.1" | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
+| D326 | The website says plainly that Macs with an M chip come later, and the privacy text names what an app store learns. The owner, by form: yes to both | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
+| D327 | Passkey stays in 0.0.1: the owner registered, signed in and unlocked with a real security key on image dev.299, in a virtual computer | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
+| D328 | Every app has an icon of the same width and height, in every list. The owner: "All icons MUST have the same size (width and height)" | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
+| D329 | Players stand in the row like every app, and a film floats; Calculator opens as wide as its keys, in the order the owner knows; Calendar has large days and a small month on the right; Preview has our menu. The owner, by form and by message while looking at dev.299 | 2027-01-01 | P0.2 ([docs/adr/0074](adr/0074-what-the-owner-decided-on-the-day-of-signing.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -3037,7 +3042,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F582, P0.24, P1.35 to P1.57 and D58 to D324; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F582, P0.24, P1.35 to P1.57 and D58 to D329; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
