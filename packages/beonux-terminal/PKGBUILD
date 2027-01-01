@@ -10,7 +10,7 @@ depends=('gtk4')
 makedepends=('cargo' 'git' 'make')
 # The program is stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_terminal=ea5029d1c143ecbac8477261a112428fd1e8d835
+_terminal=1f27181fe551237cec93fade77c509a99f78e7c7
 source=("terminal::git+https://github.com/beonux/beonux-terminal.git#commit=${_terminal}")
 sha256sums=('SKIP')
 

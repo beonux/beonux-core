@@ -104,6 +104,14 @@ class FrozenTests(unittest.TestCase):
         self.assertEqual([line for line in said.splitlines() if line.startswith("Server")],
                          ["Server = http://127.0.0.1:8/fast", "Server = http://127.0.0.1:8/core"])
 
+    def test_no_name_of_a_package_reaches_github(self):
+        """It refuses a file with a colon in its name, and a package with an epoch has one. So all go in one file."""
+        build = (SCRIPT.parents[1] / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
+        taken = build.split("name: packages-of-${{ matrix.profile }}\n")[1].split("if-no-files-found")[0]
+        self.assertEqual(taken.split(), ["path:", "|", "build/frozen/packages.tar", "build/frozen/packages.lock"])
+        self.assertIn("tar --remove-files -cf build/frozen/packages.tar -C build/frozen stores\n", build)
+        self.assertIn('tar -xf "$RUNNER_TEMP/frozen/packages.tar" -C "$RUNNER_TEMP/frozen"\n', build)
+
     def test_the_freezer_says_how_it_is_used(self):
         """Without words it does nothing."""
         done = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True, check=False)

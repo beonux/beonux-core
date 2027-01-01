@@ -21,12 +21,6 @@ class Source:
     sum: str = ""
 
 
-def fields(description):
-    """What pacman keeps of a package: a name between percent signs, then its lines."""
-    blocks = (block.split("\n") for block in description.strip().split("\n\n"))
-    return {name.strip("%"): lines for name, *lines in blocks}
-
-
 def filled(text, values):
     """The text with each name replaced by its value."""
     text = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda name: values.get(name[1] or name[2], name[0]), text)

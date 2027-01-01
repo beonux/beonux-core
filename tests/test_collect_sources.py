@@ -118,8 +118,8 @@ class CollectTests(unittest.TestCase):
             (*left, "more.git", "0", "found, a repository"),
             (*left, "blob.bin", "0", "missing: HTTPError HTTP Error 404: Not Found"),
             ("lost", "9-9", "yes", "-", "0", "missing: no recipe of this version")])
-        self.assertIn("All packages: 4 recipes, 0.00 GB, 2 incomplete\n", said)
-        self.assertIn("Whose licence asks for the source: 2 recipes, 0.00 GB, 2 incomplete\n", said)
+        self.assertIn("All packages: 4 recipes, 0.00 GB, 2 incomplete, 0 files without a sum to compare\n", said)
+        self.assertIn("Whose licence asks for the source: 2 recipes, 0.00 GB, 2 incomplete, 0 files without a sum to compare\n", said)
         self.assertIn("     1 missing: no recipe of this version", said)
         self.assertIn("--branch=1-1.2-3", next(words for words in self.asked if "left.git" in words[-2]))
 
@@ -163,8 +163,8 @@ class CollectTests(unittest.TestCase):
     def test_repositories_and_patches_can_be_missing(self):
         """Each of them is one line in the list."""
         self.missing = ("more.git",)
-        for more, reason in (((), "missing: no answer"), (("--keep",), "missing: no such commit")):
-            self.assertIn(("left", "1:1.2-3.1", "yes", "more.git", "0", reason), self.run_it(*more)[0])
+        for more in ((), ("--keep",)):
+            self.assertIn(("left", "1:1.2-3.1", "yes", "more.git", "0", "missing: no answer"), self.run_it(*more)[0])
         (self.out / "recipes/left-1-1.2-3.1/fix.patch").unlink()
         self.assertIn(("left", "1:1.2-3.1", "yes", "fix.patch", "0", "missing: not with its recipe"), self.run_it()[0])
 
@@ -300,7 +300,7 @@ class HistoryTests(unittest.TestCase):
                              "https://a.example/guide/more/": line.format("../") + line.format("b.html")})
         source = collect.Source("guide", "svn+https://a.example/guide#revision=7")
         self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "found, a repository"))
-        self.assertEqual(collect.state(source, None, collect.take, self.root), (10, "found"))
+        self.assertEqual(collect.state(source, None, collect.take, self.root), (10, "found, not compared"))
         self.assertEqual((self.root / "guide/more/b.html").read_bytes(), b"12345")
         self.assertTrue((self.root / "guide/a page.html").is_file())
         self.assertTrue(all(address.endswith("?p=7") for _, address in asked))

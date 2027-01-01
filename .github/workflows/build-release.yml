@@ -101,6 +101,8 @@ jobs:
         run: |
           run=$(sed -n 's/^# run //p' "$LOCK")
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "packages-of-${{ matrix.profile }}" --dir "$RUNNER_TEMP/frozen"
+          tar -xf "$RUNNER_TEMP/frozen/packages.tar" -C "$RUNNER_TEMP/frozen"
+          rm "$RUNNER_TEMP/frozen/packages.tar"
           python3 scripts/frozen-packages.py check "$RUNNER_TEMP/frozen/stores" "$LOCK"
           python3 scripts/frozen-packages.py config "$RUNNER_TEMP/frozen/stores" \
             "mkosi.profiles/${{ matrix.profile }}/sandbox/etc/pacman.conf" http://127.0.0.1:8643
@@ -144,12 +146,16 @@ jobs:
           python3 scripts/frozen-packages.py keep build/frozen/stores build/frozen/packages.lock mkosi.cache "$RUNNER_TEMP/packages"
           sed -i "1i # run $GITHUB_RUN_ID" build/frozen/packages.lock
           du -sh build/frozen/stores/*
+          # In one file: GitHub takes no name with a colon, and a package with an epoch has one.
+          tar --remove-files -cf build/frozen/packages.tar -C build/frozen stores
       - name: Upload the packages that went into it
         if: matrix.build != 'next' && (inputs.version != '' || hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) == '')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-of-${{ matrix.profile }}
-          path: build/frozen/
+          path: |
+            build/frozen/packages.tar
+            build/frozen/packages.lock
           if-no-files-found: error
           compression-level: 0
           retention-days: 90

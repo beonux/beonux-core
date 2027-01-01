@@ -151,17 +151,24 @@ def clone_recipe(package, folder):
 def recipe(package, recipes, cachyos):
     """The folder with the recipe of this very version, or nothing."""
     folder = recipes / package.place
-    if (folder / ".SRCINFO").is_file():
+    if fits(folder, package):
         return folder
+    shutil.rmtree(folder, ignore_errors=True)
     if (OURS / package.base).is_dir():
         shutil.copytree(OURS / package.base, folder, dirs_exist_ok=True)
         return folder if has_list(folder, package.version) else None
-    if not clone_recipe(package, folder) and has_list(folder, tag(package.version)):
+    if not clone_recipe(package, folder) and fits(folder, package):
         return folder
+    shutil.rmtree(folder, ignore_errors=True)
     for listing in cachyos.get(package.base, ()):
         if version_in(listing.read_text(encoding="utf-8")) == package.version:
             return listing.parent
     return next((folder for listing in cachyos.get(package.base, ()) if from_history(listing.parent, package, folder)), None)
+
+
+def fits(folder, package):
+    """Whether a folder has the recipe of this version, also of the one that Arch had before CachyOS built it again."""
+    return any(has_list(folder, version) for version in (package.version, tag(package.version)))
 
 
 def from_history(theirs, package, folder):
@@ -264,8 +271,14 @@ def repository(source, way, to):
 
 def cloned(source, address, point, there):
     """Take a repository, and see whether it has the point that the recipe names, with the sum that it gives."""
-    taken = there.is_dir() or not git("clone", "--quiet", "--bare", "--", address, str(there))
-    if not taken or git("-C", str(there), "cat-file", "-e", f"{point}^{{commit}}"):
+    if not there.is_dir():
+        # Only a clone that came to its end gets the name: one that was stopped would pass for it the next time.
+        part = there.with_name(f"{there.name}.part")
+        shutil.rmtree(part, ignore_errors=True)
+        if git("clone", "--quiet", "--bare", "--", address, str(part)):
+            return 0, "missing: no answer"
+        part.rename(there)
+    if git("-C", str(there), "cat-file", "-e", f"{point}^{{commit}}"):
         return 0, "missing: no such commit"
     if source.sum and sum_of(there, point, source.kind) != source.sum:
         return 0, "missing: another sum than in the recipe"
@@ -303,7 +316,7 @@ def subversion(source, way, to):
     address, _, revision = source.address.removeprefix("svn+").partition("#revision=")
     try:
         if way is take:
-            return export(address, revision, to / source.name), "found"
+            return export(address, revision, to / source.name), "found, not compared"
         return (0, "found, a repository") if pages(address, revision) else (0, "missing: an empty folder")
     except WRONG as wrong:
         return 0, f"missing: {type(wrong).__name__} {wrong}"
@@ -331,11 +344,16 @@ def inside(named, to):
 
 def needs_of(source, to):
     """The submodules of a repository, and the libraries of its programs in Rust."""
-    there, commit = to / f"{source.name}.git", source.address.rpartition("=")[2]
-    _, modules = run("git", "-C", str(there), "show", f"{commit}:.gitmodules")
-    for path, address in re.findall(r"path = (\S+)\s+url = (\S+)", modules):
-        _, said = run("git", "-C", str(there), "ls-tree", commit, path)
-        yield Source(Path(path).name, f"git+{address}#commit={said.split()[2]}")
+    there, commit = to / f"{source.name}.git", source.address.partition("#")[2].partition("?")[0].partition("=")[2]
+    _, modules = run("git", "-C", str(there), "config", f"--blob={commit}:.gitmodules", "--get-regexp", r"^submodule\..*\.(path|url)$")
+    about = {}
+    for name, _, value in (line.partition(" ") for line in modules.splitlines()):
+        module, _, key = name.rpartition(".")
+        about.setdefault(module, {})[key] = value
+    for module in about.values():
+        _, said = run("git", "-C", str(there), "ls-tree", commit, module["path"])
+        if said:
+            yield Source(Path(module["path"]).name, f"git+{module.get('url', '')}#commit={said.split()[2]}")
     _, files = run("git", "-C", str(there), "ls-tree", "-r", "--name-only", commit)
     for lock in files.splitlines():
         if Path(lock).name == "Cargo.lock" and "fuzz" not in lock:
@@ -375,15 +393,20 @@ def collect(package, out, cachyos, way):
     return files_of(package, folder, way, to) or [[*row, "with the recipe", ""]]
 
 
+def summed(title, rows):
+    """One group of packages in a line."""
+    size = sum(int(line[4]) for line in rows)
+    loose = sum("not compared" in line[5] for line in rows)
+    recipes, lost = ({(line[0], line[1]) for line in rows if line[5].startswith(start)} for start in ("", "missing"))
+    return f"{title}: {len(recipes)} recipes, {size / 1e9:.2f} GB, {len(lost)} incomplete, {loose} files without a sum to compare"
+
+
 def report(lines):
     """What the list says, in a few lines."""
-    said = []
-    for title, rows in (("All packages", lines), ("Whose licence asks for the source", [line for line in lines if line[2] == "yes"])):
-        size = sum(int(line[4]) for line in rows)
-        lost = {(line[0], line[1]) for line in rows if line[5].startswith("missing")}
-        said.append(f"{title}: {len({(line[0], line[1]) for line in rows})} recipes, {size / 1e9:.2f} GB, {len(lost)} incomplete")
+    asked = [line for line in lines if line[2] == "yes"]
     reasons = Counter(line[5].partition(" http")[0] for line in lines if line[5].startswith("missing"))
-    return [*said, *(f"  {number:4} {reason}" for reason, number in reasons.most_common())]
+    return [summed("All packages", lines), summed("Whose licence asks for the source", asked),
+            *(f"  {number:4} {reason}" for reason, number in reasons.most_common())]
 
 
 def silent(place):

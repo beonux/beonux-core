@@ -68,10 +68,18 @@ jobs:
         run: |
           tar --exclude=.git -C source -cf sources.tar sources.tsv recipes files
           ls -l sources.tar
+      - name: Render the user manual
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          make docs
+          mv build/manual/index.html manual.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: source
-          path: sources.tar
+          path: |
+            sources.tar
+            manual.html
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -99,6 +107,7 @@ jobs:
           sha256sum --check --quiet SHA256SUMS
           image=$(echo *.manifest)
           mv ../source/sources.tar "${image%.manifest}.sources.tar"
+          mv ../source/manual.html "${image%.manifest}.manual.html"
           # Whoever has only the downloads checks both signatures with these two.
           cp ../KEYS.asc beonux-release.pub
           cp ../mkosi.extra/usr/share/beonux/keys/update-key.pem .

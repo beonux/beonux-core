@@ -118,6 +118,42 @@ class FaultTests(unittest.TestCase):
         (self.root / "PKGBUILD").write_text("pkgver=2.0\npkgrel=1\nsource=($(uname))\n", encoding="utf-8")
         self.assertFalse(collect.has_list(self.root, "2.0-1"))
 
+    def test_a_list_that_did_not_fit_is_not_found_on_the_next_try(self):
+        """The first try leaves no folder that the second one could take for the recipe."""
+        def clone(_package, folder):
+            """A recipe that moved on, with a list of an older version."""
+            folder.mkdir(parents=True)
+            (folder / ".SRCINFO").write_text("pkgver = 1.0\npkgrel = 1\n", encoding="utf-8")
+            (folder / "PKGBUILD").write_text("pkgver=$(x)\n", encoding="utf-8")
+            return ""
+
+        package = collect.Package("thing", "2.0-1", True)
+        with mock.patch.object(collect, "clone_recipe", clone), mock.patch.object(collect, "LONG_REST", 0):
+            lines = collect.whole(package, lambda one: collect.collect(one, self.root / "out", {}, collect.take))
+        self.assertEqual(lines[0][5], "missing: no recipe of this version")
+
+    def test_a_commit_that_a_repository_lacks_is_missing(self):
+        """Another repository under the same address is not the source."""
+        source = collect.Source("theirs", f"git+file://{self.theirs}#commit={'9' * 40}")
+        self.assertEqual(self.take(source), "missing: no such commit")
+
+    def test_a_clone_that_was_stopped_is_made_again(self):
+        """What it left has another name than a whole one."""
+        (self.to / "theirs.git.part").mkdir()
+        self.assertEqual(self.take(collect.Source("theirs", f"git+file://{self.theirs}#tag=v1")), "found, not compared")
+        self.assertEqual([path.name for path in self.to.iterdir()], ["theirs.git"])
+
+    def test_the_order_of_lines_hides_no_submodule(self):
+        """Git reads the list, so a line between the two does no harm. A part that is gone from the tree is left out."""
+        self.keep(".gitmodules", '[submodule "x"]\n\turl = https://e.example/x\n\tbranch = m\n\tpath = x\n[submodule "old"]\n\tpath = old\n\turl = b\n')
+        self.run_git("update-index", "--add", "--cacheinfo", f"160000,{'5' * 40},x")
+        self.run_git("commit", "--quiet", "-m", "x")
+        commit = self.run_git("rev-parse", "HEAD").decode().strip()
+        for end in ("", "?signed"):
+            source = collect.Source("theirs", f"git+file://{self.theirs}#commit={commit}{end}")
+            self.assertEqual(self.take(source), "found")
+            self.assertEqual(list(collect.needs_of(source, self.to)), [collect.Source("x", f"git+https://e.example/x#commit={'5' * 40}")])
+
     def test_the_strongest_sum_that_is_one_counts(self):
         """SKIP beside a real sum is no sum."""
         listing = "source = https://a.example/a\nsource = https://a.example/b\nb2sums = SKIP\nb2sums = 2b\nsha256sums = 1a\nsha256sums = 1b\n"
