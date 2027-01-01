@@ -253,7 +253,7 @@ def facts(root):
         about = {name: lines for name, lines in fields(description.read_text(encoding="utf-8")).items() if lines}
         first = {name: lines[0] for name, lines in about.items()}
         said = [OLD.get(name, name) for name in about.get("LICENSE", []) if name not in NOT_TAKEN]
-        yield {"name": first["NAME"], "version": first["VERSION"], "address": first.get("URL", ""),
+        yield {"name": first["NAME"], "base": first.get("BASE", first["NAME"]), "version": first["VERSION"], "address": first.get("URL", ""),
                "size": int(first.get("SIZE", 0)), "maker": maker(first["NAME"], first.get("PACKAGER", "")),
                "licences": said,
                "what": first.get("DESC", ""), "direct": first.get("REASON", "0") == "0",

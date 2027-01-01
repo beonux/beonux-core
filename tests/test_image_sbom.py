@@ -19,7 +19,7 @@ def package(name, version="1-1"):
 
 def about(name, version="1-1", **more):
     """What pacman knows of it."""
-    return {"name": name, "version": version, "address": "https://example.org", "size": 7, "maker": "arch",
+    return {"name": name, "base": name, "version": version, "address": "https://example.org", "size": 7, "maker": "arch",
             "licences": ["MIT"], "what": "", "direct": True, "needs": [], "gives": [], **more}
 
 

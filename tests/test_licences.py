@@ -158,7 +158,7 @@ class Licences(unittest.TestCase):
         told = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual({part["name"]: part["maker"] for part in told},
                          {"beonux-ctl": "beonux", "glibc": "cachyos", "acl": "arch", "x": ""})
-        self.assertEqual(told[0], {"name": "acl", "version": "1-1", "address": "https://example.org", "size": 42,
+        self.assertEqual(told[0], {"name": "acl", "base": "acl", "version": "1-1", "address": "https://example.org", "size": 42,
                                    "maker": "arch", "licences": ["MIT"], "what": "", "direct": True,
                                    "needs": [], "gives": []})
         self.assertEqual(json.loads((self.root / "libraries.json").read_text(encoding="utf-8")), [])

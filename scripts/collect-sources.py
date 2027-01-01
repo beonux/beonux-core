@@ -2,10 +2,11 @@
 """Collect the exact source of every package in an image, or say how large it is and what cannot be found.
 
 `collect-sources.py PACKAGES OUT` reads the folder in which pacman describes the packages of the image,
-var/lib/pacman/local. For each of them it takes the recipe of that very version from the packaging
+var/lib/pacman/local, or the packages.json that licences.py writes while an image is built. For each of them it takes the recipe of that very version from the packaging
 repositories of Arch Linux, or from CachyOS and its history, and looks for each file that the recipe names.
 OUT/sources.tsv lists all of them. With --keep the files are downloaded to OUT too, and compared with the sums
-in the recipe. A file that left its place is looked for where ELSEWHERE says.
+in the recipe. A file that left its place is looked for where ELSEWHERE says. With --asked only the packages count
+whose licence asks for the source, and the run fails when one of them is not whole: that is what a release needs.
 
 Nothing from a recipe is run: its .SRCINFO is read, a plain list, or the plain lines of its PKGBUILD. Nothing
 is published.
@@ -13,6 +14,7 @@ is published.
 import argparse
 import hashlib
 import itertools
+import json
 import re
 import shlex
 import subprocess
@@ -21,6 +23,7 @@ import tarfile
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +40,8 @@ ELSEWHERE = {
     "git+https://git.0pointer.net/clone/libasyncns.git": "git+https://github.com/Cor0n4V1rus/libasyncns.git",
     "git+https://git.0pointer.net/clone/libcanberra.git": "git+https://github.com/sailfishos-mirror/libcanberra.git",
     "hg+https://hg.mozilla.org/projects/nss": "git+https://github.com/nss-dev/nss.git",
+    "git+https://git.savannah.gnu.org/git/": "git+https://https.git.savannah.gnu.org/git/",
+    "https://www.nano-editor.org/dist/v9/": "https://ftp.gnu.org/gnu/nano/",
     "svn+http://svn.code.sf.net/": "svn+https://svn.code.sf.net/",
     "https://releases.pagure.org/volume_key/volume_key-0.3.12.tar.xz":
         "https://src.fedoraproject.org/repo/pkgs/volume_key/volume_key-0.3.12.tar.xz/sha512/"
@@ -53,6 +58,8 @@ ASKS = re.compile(r"GPL|MPL|EUPL|CDDL|EPL|OSL|CECILL", re.IGNORECASE)
 PATIENCE = 60
 # Seconds between two recipes, and when the server says that it was asked too often.
 REST, LONG_REST, TRIES = 1, 90, 20
+# How often a package that is not whole is asked for again: a server may only be down for a moment.
+ROUNDS = 3
 ONE = threading.Lock()
 
 
@@ -81,13 +88,22 @@ def fields(description):
     return {name.strip("%"): lines for name, *lines in blocks}
 
 
-def installed(folder):
+def described(place):
+    """The recipe, the version and the licences of each package, from pacman's folder or from packages.json."""
+    if place.is_file():
+        for one in json.loads(place.read_text(encoding="utf-8")):
+            yield one["base"], one["version"], one["licences"]
+        return
+    for description in sorted(place.glob("*/desc")):
+        about = fields(description.read_text(encoding="utf-8"))
+        yield about.get("BASE", about["NAME"])[0], about["VERSION"][0], about.get("LICENSE", [])
+
+
+def installed(place):
     """The recipes behind the packages of an image, each one once."""
     found = {}
-    for description in sorted(folder.glob("*/desc")):
-        about = fields(description.read_text(encoding="utf-8"))
-        key = about.get("BASE", about["NAME"])[0], about["VERSION"][0]
-        found[key] = found.get(key, False) or bool(ASKS.search(" ".join(about.get("LICENSE", []))))
+    for base, version, licences in described(place):
+        found[base, version] = found.get((base, version), False) or bool(ASKS.search(" ".join(licences)))
     return [Package(*key, asks) for key, asks in sorted(found.items())]
 
 
@@ -296,17 +312,39 @@ def repository(source, way, to):
     return (0, "missing: no answer") if git("ls-remote", "--quiet", "--", address, "HEAD") else (0, "found, a repository")
 
 
+def pages(address, revision):
+    """The names in a folder of Subversion, as its server lists them for a browser. A folder ends with a slash."""
+    with ask(f"{address}/?p={revision}", "GET") as answer:
+        names = re.findall(r'<li><a href="([^"?]+)\?p=\d+">', answer.read().decode(errors="replace"))
+    names = [urllib.parse.unquote(name) for name in names if name != "../"]
+    if strange := [name for name in names if name.startswith(".") or "/" in name.rstrip("/") or not name.strip("/")]:
+        raise ValueError(f"a strange name: {strange[0]!r}")
+    return names
+
+
+def export(address, revision, to):
+    """Take a folder of Subversion over the web, in one revision, so that nobody needs the program for it."""
+    size = 0
+    to.mkdir(exist_ok=True)
+    for name in pages(address, revision):
+        there = f"{address}/{urllib.parse.quote(name.rstrip('/'))}"
+        if name.endswith("/"):
+            size += export(there, revision, to / name.rstrip("/"))
+            continue
+        with ask(f"{there}?p={revision}", "GET") as answer:
+            size += (to / name).write_bytes(answer.read())
+    return size
+
+
 def subversion(source, way, to):
     """A folder in a Subversion repository, in the revision that the recipe names."""
-    address, _, point = source.address.removeprefix("svn+").partition("#revision=")
-    there = to / source.name
-    if way is not take:
-        wrong, _ = run("svn", "info", "--non-interactive", f"{address}@{point or 'HEAD'}")
-        return (0, f"missing: {wrong.strip().splitlines()[0]}") if wrong else (0, "found, a repository")
-    wrong = "" if there.is_dir() else run("svn", "export", "--quiet", "--non-interactive", f"{address}@{point or 'HEAD'}", str(there))[0]
-    if wrong:
-        return 0, f"missing: {wrong.strip().splitlines()[0]}"
-    return sum(file.stat().st_size for file in there.rglob("*") if file.is_file()), "found"
+    address, _, revision = source.address.removeprefix("svn+").partition("#revision=")
+    try:
+        if way is take:
+            return export(address, revision, to / source.name), "found"
+        return (0, "found, a repository") if pages(address, revision) else (0, "missing: an empty folder")
+    except (OSError, ValueError) as wrong:
+        return 0, f"missing: {type(wrong).__name__} {wrong}"
 
 
 def here_or_elsewhere(source, folder, way, to):
@@ -363,22 +401,42 @@ def recipes_of_cachyos(out):
     return found
 
 
+def not_whole(lines):
+    """The names of the packages that lack a part of their source. A signature beside it is none, and stays in the list."""
+    return {line[0] for line in lines if line[5].startswith("missing") and not line[3].endswith((".asc", ".sig", ".sign"))}
+
+
+def whole(package, collected):
+    """The lines of one package, asked for again when a server did not answer."""
+    lines = collected(package)
+    for _ in range(ROUNDS - 1):
+        if not not_whole(lines):
+            break
+        time.sleep(LONG_REST)
+        lines = collected(package)
+    return lines
+
+
 def main(words):
-    """Read the command line, ask eight at a time, and write the list."""
+    """Read the command line, ask eight at a time, and write the list. Returns what a release lacks."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("packages", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--keep", action="store_true", help="download the files too")
+    parser.add_argument("--asked", action="store_true", help="only what a licence asks for, and fail when something is missing")
     asked = parser.parse_args(words)
     (asked.out / "recipes").mkdir(parents=True, exist_ok=True)
     cachyos = recipes_of_cachyos(asked.out)
     with ThreadPoolExecutor(8) as many:
         way = take if asked.keep else look
-        found = many.map(lambda package: collect(package, asked.out, cachyos, way), installed(asked.packages))
+        wanted = [package for package in installed(asked.packages) if package.asks or not asked.asked]
+        found = many.map(lambda package: whole(package, lambda one: collect(one, asked.out, cachyos, way)), wanted)
         lines = [line for some in found for line in some]
     (asked.out / "sources.tsv").write_text("".join("\t".join(line) + "\n" for line in lines), encoding="utf-8")
     print("\n".join(report(lines)))
+    return sorted(not_whole(lines)) if asked.asked else []
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if missing := main(sys.argv[1:]):
+        sys.exit(f"Not whole: {', '.join(missing)}. sources.tsv says which file and why.")

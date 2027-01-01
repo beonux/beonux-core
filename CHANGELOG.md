@@ -151,6 +151,8 @@ All notable changes to this project will be documented in this file.
 - While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
 - The window of Video Player takes the shape of the film, without black bars.
 - Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
+- Terminal keeps its memory under a long load: eight busy tabs no longer grow with every minute.
+- Each release brings the source of every part whose licence asks for it, in one file beside the image. A part that lacks a file stops the release.
 - `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it. It also looks in the history of CachyOS, and for files that left their place, where they are now.
 - Two services for homes that can be carried away no longer run: nothing used them.
 - `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and its updates check both signatures. The shell script is gone.

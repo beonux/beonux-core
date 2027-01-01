@@ -4,12 +4,12 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import json
 import subprocess
 import sys
 import tempfile
 import unittest
 import urllib.error
-from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -98,6 +98,11 @@ class CollectTests(unittest.TestCase):
         lines = (self.out / "sources.tsv").read_text(encoding="utf-8").splitlines()
         return [tuple(line.split("\t")[:6]) for line in lines], said.getvalue()
 
+    def lacks(self, *more):
+        """What the run says is not whole."""
+        with contextlib.redirect_stdout(io.StringIO()):
+            return collect.main([str(self.packages), str(self.out), *more])
+
     def test_every_file_is_looked_for_and_the_lost_are_named(self):
         """Sizes come from the server. A recipe of another version is not taken."""
         lines, said = self.run_it()
@@ -113,6 +118,26 @@ class CollectTests(unittest.TestCase):
         self.assertIn("Whose licence asks for the source: 2 recipes, 0.00 GB, 2 incomplete\n", said)
         self.assertIn("     1 missing: no recipe of this version", said)
         self.assertIn("--branch=1-1.2-3", next(words for words in self.asked if "left.git" in words[-2]))
+
+    def test_a_release_takes_what_a_licence_asks_for_and_stops_when_it_is_not_whole(self):
+        """The list of the image build is enough for it. A package that lacks a file is asked for again first."""
+        listing = self.root / "packages.json"
+        listing.write_text(json.dumps([{"base": "left", "version": "1:1.2-3.1", "licences": ["LGPL-2.1-only"]},
+                                       {"base": "fast", "version": "2-1", "licences": ["MIT"]}]), encoding="utf-8")
+        self.packages = listing
+        self.assertEqual(self.lacks("--asked"), ["left"])
+        self.assertEqual({line.split("\t")[0] for line in (self.out / "sources.tsv").read_text(encoding="utf-8").splitlines()}, {"left"})
+        self.assertEqual(self.naps.count(collect.LONG_REST), collect.ROUNDS - 1)
+        with mock.patch.object(self, "open", lambda *_, **__: Answer(TEXT)), mock.patch.object(collect.urllib.request, "urlopen", self.open):
+            self.assertEqual(self.lacks("--asked"), [])
+        self.assertEqual(self.lacks(), [], "only a release has to be whole")
+
+    def test_a_lost_signature_is_named_but_holds_no_release_back(self):
+        """The source is whole without it. The source itself never counts as one."""
+        lost = [["nano", "9", "yes", "nano.tar.xz.asc", "0", "missing: no answer", ""]]
+        self.assertEqual(collect.not_whole(lost), set())
+        self.assertIn("1 incomplete", collect.report(lost)[0])
+        self.assertEqual(collect.not_whole([["nano", "9", "yes", "nano.tar.xz", "0", "missing: no answer", ""]]), {"nano"})
 
     def test_a_second_run_keeps_the_recipes(self):
         """What was fetched once is not fetched again."""
@@ -251,27 +276,40 @@ class HistoryTests(unittest.TestCase):
             answers.clear()
             self.assertEqual(collect.here_or_elsewhere(source, None, None, None), (0, "missing: 404; elsewhere missing: 404", source.address))
 
-    def test_a_folder_of_subversion_is_asked_for_in_its_revision(self):
-        """It is taken once. A computer without the program says so."""
-        source, asked = collect.Source("guide", "svn+https://a.example/guide#revision=7"), []
+    def server(self, listing):
+        """A server of Subversion that lists folders as a page, and the addresses that were asked."""
+        asked = []
 
-        def run(*command):
-            """Note the command, and make what an export would."""
-            asked.append(command)
-            if command[1] == "export":
-                Path(command[-1]).mkdir()
-                (Path(command[-1]) / "page").write_text("12345", encoding="utf-8")
-            return "", ""
+        def ask(address, method):
+            """A page for a folder, or the text of a file."""
+            asked.append((method, address))
+            inner = address.partition("?")[0]
+            return io.BytesIO(listing[inner].encode() if inner in listing else b"12345")
 
-        with mock.patch.object(collect, "run", run):
-            self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "found, a repository"))
-            self.assertEqual(collect.state(source, None, collect.take, self.root), (5, "found"))
-            self.assertEqual(collect.state(source, None, collect.take, self.root), (5, "found"))
-        self.assertEqual([command[1] for command in asked], ["info", "export"])
-        self.assertTrue(all("https://a.example/guide@7" in command for command in asked))
-        with mock.patch.object(collect, "run", lambda *_: ("svn is not on this computer", "")):
-            for way in (collect.look, collect.take):
-                self.assertEqual(collect.state(replace(source, name="other"), None, way, self.root), (0, "missing: svn is not on this computer"))
+        self.enterContext(mock.patch.object(collect, "ask", ask))
+        return asked
+
+    def test_a_folder_of_subversion_is_taken_in_its_revision(self):
+        """Over the web, with the folders in it, so that no computer needs the program."""
+        line = '<li><a href="{}?p=7">x</a></li>\n'
+        asked = self.server({"https://a.example/guide/": line.format("../") + line.format("a%20page.html") + line.format("more/"),
+                             "https://a.example/guide/more/": line.format("../") + line.format("b.html")})
+        source = collect.Source("guide", "svn+https://a.example/guide#revision=7")
+        self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "found, a repository"))
+        self.assertEqual(collect.state(source, None, collect.take, self.root), (10, "found"))
+        self.assertEqual((self.root / "guide/more/b.html").read_bytes(), b"12345")
+        self.assertTrue((self.root / "guide/a page.html").is_file())
+        self.assertTrue(all(address.endswith("?p=7") for _, address in asked))
+
+    def test_a_folder_of_subversion_never_writes_outside_its_own(self):
+        """A server could name a file that lies elsewhere. An empty folder is not a source either."""
+        for name in ("..%2Fout", ".hidden", "a%2Fb", "%2F"):
+            with self.subTest(name):
+                self.server({"https://a.example/guide/": f'<li><a href="{name}?p=7">x</a></li>'})
+                source = collect.Source("guide", "svn+https://a.example/guide#revision=7")
+                self.assertRegex(collect.state(source, None, collect.take, self.root)[1], "^missing: ValueError a strange name")
+        self.server({"https://a.example/guide/": "nothing"})
+        self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "missing: an empty folder"))
 
     def test_a_program_that_is_not_there_is_named(self):
         """The run goes on without it."""

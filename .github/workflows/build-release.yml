@@ -131,7 +131,9 @@ jobs:
           stem="${manifests[0]%.manifest}"
           python3 ../scripts/image-sbom.py "$stem.manifest" packages.json "$stem.cdx.json" ../mkosi.cache ../mkosi.localrepo
           mv inventory.json "$stem.inventory.json"
-          rm packages.json libraries.json attributions.tsv
+          # The release collects the source of exactly these packages.
+          mkdir -p ../build && mv packages.json ../build/packages.json
+          rm libraries.json attributions.tsv
           test -s "$stem.raw.zst"
           test -s "$stem.efi"
           disk=$(mktemp "$RUNNER_TEMP/beonux-layout.XXXXXX")
@@ -194,6 +196,15 @@ jobs:
         with:
           name: seen
           path: build/seen.tar.zst
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload what pacman knows of each package
+        if: matrix.build != 'next'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.profile }}
+          path: build/packages.json
           if-no-files-found: error
           retention-days: 14
 
