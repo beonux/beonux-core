@@ -207,6 +207,26 @@ class TestImageLayout(Checks):
                 self.table = json.loads(kept)
                 self.parts = self.table["partitions"]
 
+    def test_the_efi_sector_size_is_read_from_the_built_image(self):
+        """The GPT uses 512-byte blocks even when the formatter made a 4096-byte FAT."""
+        self.parts[0]["start"] = 8
+        self.write("layout.json", json.dumps({"partitiontable": self.table}))
+        disk = self.folder / "candidate.raw"
+        boot = bytearray(512)
+        boot[510:] = bytes.fromhex("55aa")
+        for size in (4096, 512):
+            with self.subTest(size=size):
+                boot[11:13] = size.to_bytes(2, "little")
+                disk.write_bytes(bytes(4096) + boot)
+                done = subprocess.run([sys.executable, SCRIPTS / "check-image-layout.py", "--disk", disk,
+                                       "beonux_0.0.1.manifest", "layout.json"], cwd=self.folder,
+                                      capture_output=True, text=True, check=False)
+                self.assertEqual(done.returncode, int(size != 512))
+                self.assertIn(f"EFI system partition uses {size} bytes per FAT sector", done.stdout + done.stderr)
+        disk.write_bytes(bytes(4096))
+        self.assertIn("Missing FAT boot sector", self.run_check("check-image-layout.py", "--disk", disk,
+                                                               "beonux_0.0.1.manifest", "layout.json")[1])
+
     def test_a_missing_or_empty_update_is_refused(self):
         """An update without its files could never be installed."""
         payload = self.write(f"beonux_0.0.1.usr.{UUID.replace('-', '')}.raw.zst", "")

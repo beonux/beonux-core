@@ -21,8 +21,22 @@ def guid_bits(attributes):
     return found[1].split(",") if found else []
 
 
-def check_layout(table, stem, version, suffix="raw.zst", processor="x86-64"):
-    """Run `check_layout`."""
+def check_esp_sector(disk, offset):
+    """Read the formatter's bytes-per-sector field from the EFI partition in the finished disk image."""
+    with disk.open("rb") as image:
+        image.seek(offset)
+        boot = image.read(512)
+    if boot[510:] != bytes.fromhex("55aa"):
+        raise ValueError(f"Missing FAT boot sector at byte {offset}")
+    size = int.from_bytes(boot[11:13], "little")
+    result = f"EFI system partition uses {size} bytes per FAT sector"
+    if size != 512:
+        raise ValueError(f"{result}, expected 512 for the USB image")
+    print(result)
+
+
+def check_layout(table, stem, version, suffix="raw.zst", processor="x86-64", disk=None):
+    """Check the system slots and boot partition of a built image."""
     usr, hashes, signature, root = TYPES[processor]
     if table["label"] != "gpt":
         raise ValueError("Expected a GPT disk")
@@ -48,8 +62,16 @@ def check_layout(table, stem, version, suffix="raw.zst", processor="x86-64"):
         payload = stem.parent / f"{stem.name}.{kind}.{uuid}.{suffix}"
         if not payload.is_file() or not payload.stat().st_size:
             raise ValueError(f"Missing update payload {payload.name}")
-    if len(by_type[ESP]) != 1 or by_type[ESP][0]["size"] * sector != 1024**3:
+    check_boot_and_root(by_type, root, sector, disk)
+
+
+def check_boot_and_root(by_type, root, sector, disk):
+    """The USB image has one writable root and one boot partition that macOS can read."""
+    esp = by_type.get(ESP, [])
+    if len(esp) != 1 or esp[0]["size"] * sector != 1024**3:
         raise ValueError("Expected a 1 GiB EFI system partition")
+    if disk is not None:
+        check_esp_sector(disk, esp[0]["start"] * sector)
     if len(by_type.get(root, [])) != 1:
         raise ValueError("Expected one writable root partition")
 
@@ -59,7 +81,8 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("layout", type=Path)
     parser.add_argument("--processor", choices=TYPES, default="x86-64")
+    parser.add_argument("--disk", type=Path, help="unpacked disk image whose EFI filesystem is checked")
     args = parser.parse_args()
     config = json.loads(args.manifest.read_text())["config"]
     table = json.loads(args.layout.read_text())["partitiontable"]
-    check_layout(table, args.manifest.with_suffix(""), config["version"], processor=args.processor)
+    check_layout(table, args.manifest.with_suffix(""), config["version"], processor=args.processor, disk=args.disk)

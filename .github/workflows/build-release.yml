@@ -216,7 +216,7 @@ jobs:
           [[ $PACKED == image ]] && level=19 || level=3
           zstd -q -f -T0 "-$level" "$disk" -o "$stem.raw.zst"
           sfdisk --json "$disk" > "$stem.gpt.json"
-          python3 ../scripts/check-image-layout.py "$stem.manifest" "$stem.gpt.json"
+          python3 ../scripts/check-image-layout.py --disk "$disk" "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py "$stem.efi"
           python3 ../scripts/check-budgets.py "$PACKED" .
           sha256sum -- *.raw.zst *.efi *.manifest *.cdx.json *.gpt.json *.inventory.json > SHA256SUMS

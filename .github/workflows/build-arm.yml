@@ -69,7 +69,7 @@ jobs:
           trap 'rm -f "$disk"' EXIT
           zstd -q -df --sparse "$stem.raw.zst" -o "$disk"
           sfdisk --json "$disk" > "$stem.gpt.json"
-          python3 ../scripts/check-image-layout.py --processor arm64 "$stem.manifest" "$stem.gpt.json"
+          python3 ../scripts/check-image-layout.py --disk "$disk" --processor arm64 "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py --processor arm64 "$stem.efi"
           sha256sum -- *.raw.zst *.efi *.manifest *.gpt.json *.inventory.json > SHA256SUMS
 
