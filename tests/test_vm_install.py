@@ -36,7 +36,9 @@ print("Keep this window open: it shows the recovery key at the end.")
 key = "abcdefgh-" * 7 + "abcdefgh"
 print(f"\n  {key}\n")
 assert ask("Type it to show that you have it:") == key
-print("Take the USB stick out and start the computer again.")
+print("Take the USB stick out and start the computer again.", flush=True)
+# A Mac forgets what a terminal has not read yet when its last program ends.
+termios.tcdrain(1)
 sys.exit(3 if fault == "fails" else 0)
 """
 

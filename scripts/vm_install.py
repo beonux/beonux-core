@@ -56,6 +56,11 @@ key = wait(r"\n  ([a-z-]{40,})\r")[1]
 wait("have it:")
 tell(key)
 wait("start the computer again")
+try:
+    while os.read(fd, 4096):  # its last words, so that it can end
+        pass
+except OSError:
+    pass
 status = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
 if sys.argv[1] in seen:
     sys.exit("The passphrase was shown.")
