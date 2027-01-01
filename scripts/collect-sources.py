@@ -13,10 +13,10 @@ is published.
 """
 import argparse
 import hashlib
-import itertools
+import http.client
 import json
 import re
-import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -29,6 +29,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
+
+from recipe_list import Source, crates_in, lines_of, list_of, sources_in, version_in
 
 ARCH = "https://gitlab.archlinux.org/archlinux/packaging/packages/"
 CACHYOS = "https://github.com/CachyOS/CachyOS-PKGBUILDS"
@@ -51,10 +53,12 @@ ELSEWHERE = {
 # So many changes of a recipe are looked at for a version.
 CHANGES = 40
 OURS = Path(__file__).resolve().parents[1] / "packages"
-SUMS = {"b2sums": "blake2b", "sha512sums": "sha512", "sha384sums": "sha384", "sha256sums": "sha256", "sha224sums": "sha224",
-        "sha1sums": "sha1", "md5sums": "md5"}
 # Licences that ask for the source beside the program.
-ASKS = re.compile(r"GPL|MPL|EUPL|CDDL|EPL|OSL|CECILL", re.IGNORECASE)
+ASKS = re.compile(r"GPL|MPL|EUPL|CDDL|[CEI]PL|OSL|CECILL|CPAL|QPL|APSL|RPL|Sleepycat", re.IGNORECASE)
+# An address of any other kind could read a file of this computer.
+KINDS = {"https", "http", "ftp", "git", "git+https", "git+http", "svn+https", "svn+http"}
+# What a server can do to a download.
+WRONG = (OSError, ValueError, http.client.HTTPException)
 PATIENCE = 60
 # Seconds between two recipes, and when the server says that it was asked too often.
 REST, LONG_REST, TRIES = 1, 90, 20
@@ -71,15 +75,10 @@ class Package:
     version: str
     asks: bool
 
-
-@dataclass(frozen=True)
-class Source:
-    """One file that a recipe names, under the name that it gives it, with the kind of its sum and the sum."""
-
-    name: str
-    address: str
-    kind: str = ""
-    sum: str = ""
+    @property
+    def place(self):
+        """Its folder. Two versions of one recipe never share one."""
+        return f"{self.base}-{self.version.replace(':', '-')}"
 
 
 def fields(description):
@@ -125,6 +124,8 @@ def run(*command):
         ended = subprocess.run(command, check=False, capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
     except FileNotFoundError:
         return f"{command[0]} is not on this computer", ""
+    except subprocess.TimeoutExpired:
+        return f"{command[0]} did not end in ten minutes", ""
     wrong = ended.stderr.decode(errors="replace") or f"{command[0]} failed" if ended.returncode else ""
     return wrong, ended.stdout.decode(errors="replace")
 
@@ -149,9 +150,12 @@ def clone_recipe(package, folder):
 
 def recipe(package, recipes, cachyos):
     """The folder with the recipe of this very version, or nothing."""
-    folder = recipes / package.base
+    folder = recipes / package.place
     if (folder / ".SRCINFO").is_file():
         return folder
+    if (OURS / package.base).is_dir():
+        shutil.copytree(OURS / package.base, folder, dirs_exist_ok=True)
+        return folder if has_list(folder, package.version) else None
     if not clone_recipe(package, folder) and has_list(folder, tag(package.version)):
         return folder
     for listing in cachyos.get(package.base, ()):
@@ -184,76 +188,9 @@ def has_list(folder, version):
         return True
     made = list_of(recipe.read_text(encoding="utf-8")) if recipe.is_file() else ""
     if version_in(made).replace(":", "-") != version.replace(":", "-"):
-        return listing.is_file()
+        return False
     listing.write_text(made, encoding="utf-8")
     return True
-
-
-def list_of(recipe):
-    """What a .SRCINFO would say, from the plain lines of a PKGBUILD. Nothing is run: a value that has to be reckoned
-    leaves the whole list empty, so that no half list passes for a whole one."""
-    values, lines = {}, []
-
-    def filled(text):
-        """The text with each name replaced by its value."""
-        text = re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda name: values.get(name[1] or name[2], name[0]), text)
-        if "$" in text or "`" in text:
-            raise ValueError(text)
-        return text
-
-    for name, many, one in re.findall(r"(?ms)^(\w+)=(?:\((.*?)\)[ \t]*(?:#[^\n]*)?$|([^(\n][^\n]*)$)", recipe):
-        is_list = re.match(rf"source|{'|'.join(SUMS)}", name)
-        try:
-            if one:
-                values[name] = filled(" ".join(words_of(one)))
-            words = [filled(word) for part in words_of(many) for word in spread(part)] if is_list else []
-        except ValueError:
-            if is_list or name in ("pkgver", "pkgrel", "epoch"):
-                return ""
-            continue
-        lines += [f"{name} = {word}" for word in words]
-    head = [f"{name} = {values[name]}" for name in ("pkgver", "pkgrel", "epoch") if name in values]
-    return "\n".join([*head, *lines, ""])
-
-
-def words_of(text):
-    """The words of a line as a shell reads them. A note begins with a sign at the start of a word, not inside an address."""
-    return shlex.split(re.sub(r"(?m)(^|\s)#.*$", r"\1", text))
-
-
-def spread(word):
-    """`a{,.sig}` stands for `a` and `a.sig`."""
-    parts = re.split(r"(?<!\$)\{([^{}]*,[^{}]*)\}", word)
-    choices = [part.split(",") if place % 2 else [part] for place, part in enumerate(parts)]
-    return ["".join(choice) for choice in itertools.product(*choices)]
-
-
-def lines_of(listing):
-    """The names and values of a .SRCINFO, in their order."""
-    pairs = (line.strip().partition(" = ") for line in listing.splitlines())
-    return [(name, value) for name, sign, value in pairs if sign]
-
-
-def version_in(listing):
-    """The version in a .SRCINFO, as pacman writes it."""
-    said = dict(reversed(lines_of(listing)))
-    epoch = f"{said['epoch']}:" if "epoch" in said else ""
-    return f"{epoch}{said.get('pkgver')}-{said.get('pkgrel')}"
-
-
-def sources_in(listing):
-    """Every file that a .SRCINFO names for this kind of computer, with the strongest sum that it gives."""
-    lines, found = lines_of(listing), []
-    for suffix in ("", "_x86_64"):
-        named = [value for name, value in lines if name == f"source{suffix}"]
-        kind = next((kind for kind in SUMS if any(name == kind + suffix for name, _ in lines)), "")
-        sums = [value for name, value in lines if name == kind + suffix] or ["SKIP"] * len(named)
-        for value, checked in zip(named, sums, strict=True):
-            name, sign, address = value.partition("::")
-            address = address if sign else value
-            name = (name if sign else address.partition("#")[0].partition("?")[0]).rstrip("/").rsplit("/", 1)[-1]
-            found.append(Source(name, address, "" if checked == "SKIP" else SUMS[kind], "" if checked == "SKIP" else checked))
-    return found
 
 
 def ask(address, method):
@@ -276,9 +213,13 @@ def take(source, to):
         while block := answer.read(1 << 20):
             size += file.write(block)
             whole.update(block)
+        wanted = answer.headers.get("Content-Length")
+    wrong = "the download broke off" if wanted and int(wanted) != size else ""
     if source.sum and whole.hexdigest() != source.sum:
+        wrong = wrong or "another sum than in the recipe"
+    if wrong:
         part.unlink()
-        raise ValueError("another sum than in the recipe")
+        raise ValueError(wrong)
     part.rename(to / source.name)
     return size
 
@@ -288,28 +229,49 @@ def state(source, folder, way, to):
     scheme = source.address.partition("://")[0] if "://" in source.address else ""
     if not scheme:
         there = folder / source.name
-        return (there.stat().st_size, "with the recipe") if there.is_file() else (0, "missing: not with its recipe")
+        own = there.is_file() and there.resolve().is_relative_to(folder.resolve())
+        return (there.stat().st_size, "with the recipe") if own else (0, "missing: not with its recipe")
+    if scheme not in KINDS:
+        return 0, f"missing: {scheme} is no address that is asked"
     if scheme.startswith("git"):
         return repository(source, way, to)
     if scheme.startswith("svn"):
         return subversion(source, way, to)
     try:
-        return way(source, to), "found"
-    except (OSError, ValueError) as wrong:
+        return way(source, to), "found" if source.sum else "found, not compared"
+    except WRONG as wrong:
         return 0, f"missing: {type(wrong).__name__} {wrong}"
+
+
+def sum_of(there, point, kind):
+    """The sum of a repository at one point, reckoned as makepkg does: over the archive that git makes of it."""
+    words = ("git", "-C", str(there), "-c", "core.abbrev=no", "archive", "--format=tar", point)
+    whole = hashlib.new(kind)
+    with subprocess.Popen(words, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as packing:
+        while block := packing.stdout.read(1 << 20):
+            whole.update(block)
+    return whole.hexdigest()
 
 
 def repository(source, way, to):
     """A source that is a repository: whether its tag or commit is there. Its size is only known when it is taken."""
     address, _, point = source.address.removeprefix("git+").partition("#")
     address, point = address.partition("?")[0], point.partition("?")[0].partition("=")[2]
-    if way is take:
-        there = to / f"{source.name}.git"
-        taken = there.is_dir() or not git("clone", "--quiet", "--bare", "--", address, str(there))
-        if taken and not git("-C", str(there), "cat-file", "-e", f"{point or 'HEAD'}^{{commit}}"):
-            return sum(file.stat().st_size for file in there.rglob("*") if file.is_file()), "found"
+    if way is not take:
+        return (0, "missing: no answer") if git("ls-remote", "--quiet", "--", address, "HEAD") else (0, "found, a repository")
+    return cloned(source, address, point or "HEAD", to / f"{source.name}.git")
+
+
+def cloned(source, address, point, there):
+    """Take a repository, and see whether it has the point that the recipe names, with the sum that it gives."""
+    taken = there.is_dir() or not git("clone", "--quiet", "--bare", "--", address, str(there))
+    if not taken or git("-C", str(there), "cat-file", "-e", f"{point}^{{commit}}"):
         return 0, "missing: no such commit"
-    return (0, "missing: no answer") if git("ls-remote", "--quiet", "--", address, "HEAD") else (0, "found, a repository")
+    if source.sum and sum_of(there, point, source.kind) != source.sum:
+        return 0, "missing: another sum than in the recipe"
+    size = sum(file.stat().st_size for file in there.rglob("*") if file.is_file())
+    # A commit has its name from what is in it. A tag can be moved.
+    return size, "found" if source.sum or re.fullmatch(r"[0-9a-f]{40,64}", point) else "found, not compared"
 
 
 def pages(address, revision):
@@ -343,7 +305,7 @@ def subversion(source, way, to):
         if way is take:
             return export(address, revision, to / source.name), "found"
         return (0, "found, a repository") if pages(address, revision) else (0, "missing: an empty folder")
-    except (OSError, ValueError) as wrong:
+    except WRONG as wrong:
         return 0, f"missing: {type(wrong).__name__} {wrong}"
 
 
@@ -360,22 +322,57 @@ def here_or_elsewhere(source, folder, way, to):
     return size, said, source.address
 
 
+def inside(named, to):
+    """What our own repositories need beside themselves."""
+    for source in named:
+        if source.address.startswith("git+"):
+            yield from needs_of(source, to)
+
+
+def needs_of(source, to):
+    """The submodules of a repository, and the libraries of its programs in Rust."""
+    there, commit = to / f"{source.name}.git", source.address.rpartition("=")[2]
+    _, modules = run("git", "-C", str(there), "show", f"{commit}:.gitmodules")
+    for path, address in re.findall(r"path = (\S+)\s+url = (\S+)", modules):
+        _, said = run("git", "-C", str(there), "ls-tree", commit, path)
+        yield Source(Path(path).name, f"git+{address}#commit={said.split()[2]}")
+    _, files = run("git", "-C", str(there), "ls-tree", "-r", "--name-only", commit)
+    for lock in files.splitlines():
+        if Path(lock).name == "Cargo.lock" and "fuzz" not in lock:
+            yield from crates_in(run("git", "-C", str(there), "show", f"{commit}:{lock}")[1])
+
+
+def not_whole(lines):
+    """The names of the packages that lack a part of their source. A signature beside it is none, and stays in the list."""
+    return {line[0] for line in lines if line[5].startswith("missing") and not line[3].endswith((".asc", ".sig", ".sign"))}
+
+
+def files_of(package, folder, way, to):
+    """What became of each file that a recipe names, and of what our own programs hold beside that."""
+    def about(source):
+        """One file: its name, its size, what became of it, and its address."""
+        size, said, address = here_or_elsewhere(source, folder, way, to)
+        return [package.base, package.version, "yes" if package.asks else "no", source.name, str(size), said, address]
+
+    named = sources_in((folder / ".SRCINFO").read_text(encoding="utf-8"))
+    lines = [about(source) for source in named]
+    if way is take and (OURS / package.base).is_dir() and not not_whole(lines):
+        lines += [about(one) for one in dict.fromkeys(inside(named, to))]
+    return lines
+
+
 def collect(package, out, cachyos, way):
     """The lines of one package."""
-    row = [package.base, package.version, "yes" if package.asks else "no"]
-    if (OURS / package.base).is_dir():
-        return [[*row, "-", "0", "ours", f"packages/{package.base}/PKGBUILD"]]
+    row = [package.base, package.version, "yes" if package.asks else "no", "-", "0"]
+    if not package.asks and (OURS / package.base).is_dir():
+        return [[*row, "ours", f"packages/{package.base}/PKGBUILD"]]
     folder = recipe(package, out / "recipes", cachyos)
     if folder is None:
-        return [[*row, "-", "0", "missing: no recipe of this version", ""]]
-    to = out / "files" / package.base
+        return [[*row, "missing: no recipe of this version", ""]]
+    to = out / "files" / package.place
     if way is take:
         to.mkdir(parents=True, exist_ok=True)
-    lines = []
-    for source in sources_in((folder / ".SRCINFO").read_text(encoding="utf-8")):
-        size, said, address = here_or_elsewhere(source, folder, way, to)
-        lines.append([*row, source.name, str(size), said, address])
-    return lines or [[*row, "-", "0", "with the recipe", ""]]
+    return files_of(package, folder, way, to) or [[*row, "with the recipe", ""]]
 
 
 def report(lines):
@@ -387,6 +384,11 @@ def report(lines):
         said.append(f"{title}: {len({(line[0], line[1]) for line in rows})} recipes, {size / 1e9:.2f} GB, {len(lost)} incomplete")
     reasons = Counter(line[5].partition(" http")[0] for line in lines if line[5].startswith("missing"))
     return [*said, *(f"  {number:4} {reason}" for reason, number in reasons.most_common())]
+
+
+def silent(place):
+    """The licences that are taken not to ask for the source, so that a person can read whether that is right."""
+    return sorted({licence for _, _, licences in described(place) for licence in licences if not ASKS.search(licence)})
 
 
 def recipes_of_cachyos(out):
@@ -401,11 +403,6 @@ def recipes_of_cachyos(out):
     return found
 
 
-def not_whole(lines):
-    """The names of the packages that lack a part of their source. A signature beside it is none, and stays in the list."""
-    return {line[0] for line in lines if line[5].startswith("missing") and not line[3].endswith((".asc", ".sig", ".sign"))}
-
-
 def whole(package, collected):
     """The lines of one package, asked for again when a server did not answer."""
     lines = collected(package)
@@ -417,26 +414,31 @@ def whole(package, collected):
     return lines
 
 
-def main(words):
-    """Read the command line, ask eight at a time, and write the list. Returns what a release lacks."""
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("packages", type=Path)
-    parser.add_argument("out", type=Path)
-    parser.add_argument("--keep", action="store_true", help="download the files too")
-    parser.add_argument("--asked", action="store_true", help="only what a licence asks for, and fail when something is missing")
-    asked = parser.parse_args(words)
+def gather(asked):
+    """The lines of all packages, eight asked for at a time."""
     (asked.out / "recipes").mkdir(parents=True, exist_ok=True)
     cachyos = recipes_of_cachyos(asked.out)
     with ThreadPoolExecutor(8) as many:
         way = take if asked.keep else look
         wanted = [package for package in installed(asked.packages) if package.asks or not asked.asked]
         found = many.map(lambda package: whole(package, lambda one: collect(one, asked.out, cachyos, way)), wanted)
-        lines = [line for some in found for line in some]
+        return [line for some in found for line in some]
+
+
+def main(words):
+    """Read the command line and write the list. Returns why a release has to stop, or nothing."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("packages", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--keep", action="store_true", help="download the files too")
+    parser.add_argument("--asked", action="store_true", help="only what a licence asks for, and fail when something is missing")
+    asked = parser.parse_args(words)
+    lines = gather(asked)
     (asked.out / "sources.tsv").write_text("".join("\t".join(line) + "\n" for line in lines), encoding="utf-8")
-    print("\n".join(report(lines)))
-    return sorted(not_whole(lines)) if asked.asked else []
+    print("\n".join([*report(lines), f"Taken not to ask: {', '.join(silent(asked.packages))}"]))
+    lost = sorted(not_whole(lines)) if asked.asked else []
+    return f"Not whole: {', '.join(lost)}. sources.tsv says which file and why." if lost else None
 
 
 if __name__ == "__main__":
-    if missing := main(sys.argv[1:]):
-        sys.exit(f"Not whole: {', '.join(missing)}. sources.tsv says which file and why.")
+    sys.exit(main(sys.argv[1:]))

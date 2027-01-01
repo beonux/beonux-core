@@ -11,6 +11,20 @@ make test
 make bench
 ```
 
+GitHub runs more than that on each change. To repeat a check that turned red, install the tool in the version that `.github/workflows/ci.yml` names, and run its line:
+
+| Check on GitHub | Command | Tool |
+| :--- | :--- | :--- |
+| The gate (make check) | `make check` | `rust-code-analysis-cli` |
+| No function gets harder to read | `python3 -I scripts/complexity_check.py` | `rust-code-analysis-cli` |
+| Every line runs in a test | `make coverage` | `cargo-llvm-cov` |
+| No crate with a known fault | `cargo deny --manifest-path cli/beonux-ctl/Cargo.toml --all-features --config deny.toml check`, and the same for `cli/beonux-install` and `tools/kyber-judge` | `cargo-deny` |
+| Every file names its licence | `reuse lint` | `reuse` |
+| Python lint (ruff) | `ruff check .` | `ruff` |
+| Rust 1.85 | `cargo +1.85.1 test --locked --manifest-path cli/beonux-ctl/Cargo.toml`, and the same for `cli/beonux-install` | `rustup` |
+| French | `beonux-i18n check cli/beonux-install/languages/fr.txt` | `beonux-i18n` |
+| signing | `cd tests && python3 -m unittest test_update_signing test_sign_release` | OpenSSL 3.5, GnuPG, `sbsigntool`, `mtools` |
+
 The tests validate the recipe, artwork generation, account setup, CLI and update targets. The benchmark measures build tools. Record its output with the commit and environment. For the image size and hardware test method see [benchmarks](docs/BENCHMARKS.md).
 
 ## Inspect an image build

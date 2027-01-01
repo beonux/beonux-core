@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/collect-sources.py"
+sys.path.insert(0, str(SCRIPT.parent))
 SPEC = importlib.util.spec_from_file_location("collect_sources", SCRIPT)
 collect = importlib.util.module_from_spec(SPEC)
 sys.modules["collect_sources"] = collect
@@ -39,7 +40,10 @@ pkgname = left
 class Answer(io.BytesIO):
     """What a server sends."""
 
-    headers = {"Content-Length": str(len(TEXT))}
+    @property
+    def headers(self):
+        """How long it is."""
+        return {"Content-Length": str(len(TEXT))}
 
 
 class CollectTests(unittest.TestCase):
@@ -125,12 +129,12 @@ class CollectTests(unittest.TestCase):
         listing.write_text(json.dumps([{"base": "left", "version": "1:1.2-3.1", "licences": ["LGPL-2.1-only"]},
                                        {"base": "fast", "version": "2-1", "licences": ["MIT"]}]), encoding="utf-8")
         self.packages = listing
-        self.assertEqual(self.lacks("--asked"), ["left"])
+        self.assertEqual(self.lacks("--asked"), "Not whole: left. sources.tsv says which file and why.")
         self.assertEqual({line.split("\t")[0] for line in (self.out / "sources.tsv").read_text(encoding="utf-8").splitlines()}, {"left"})
         self.assertEqual(self.naps.count(collect.LONG_REST), collect.ROUNDS - 1)
         with mock.patch.object(self, "open", lambda *_, **__: Answer(TEXT)), mock.patch.object(collect.urllib.request, "urlopen", self.open):
-            self.assertEqual(self.lacks("--asked"), [])
-        self.assertEqual(self.lacks(), [], "only a release has to be whole")
+            self.assertIsNone(self.lacks("--asked"))
+        self.assertIsNone(self.lacks(), "only a release has to be whole")
 
     def test_a_lost_signature_is_named_but_holds_no_release_back(self):
         """The source is whole without it. The source itself never counts as one."""
@@ -149,8 +153,8 @@ class CollectTests(unittest.TestCase):
     def test_files_are_kept_only_with_the_right_sum(self):
         """A file with another sum is thrown away and named."""
         lines, _ = self.run_it("--keep")
-        self.assertEqual((self.out / "files/left/left.tar.gz").read_bytes(), TEXT)
-        self.assertIn(("left", "1:1.2-3.1", "yes", "more.git", "5", "found"), lines)
+        self.assertEqual((self.out / "files/left-1-1.2-3.1/left.tar.gz").read_bytes(), TEXT)
+        self.assertIn(("left", "1:1.2-3.1", "yes", "more.git", "5", "found, not compared"), lines)
         with mock.patch(f"{__name__}.TEXT", b"changed"):
             lines, _ = self.run_it("--keep")
         self.assertIn(("left", "1:1.2-3.1", "yes", "left.tar.gz", "0", "missing: ValueError another sum than in the recipe"), lines)
@@ -161,7 +165,7 @@ class CollectTests(unittest.TestCase):
         self.missing = ("more.git",)
         for more, reason in (((), "missing: no answer"), (("--keep",), "missing: no such commit")):
             self.assertIn(("left", "1:1.2-3.1", "yes", "more.git", "0", reason), self.run_it(*more)[0])
-        (self.out / "recipes/left/fix.patch").unlink()
+        (self.out / "recipes/left-1-1.2-3.1/fix.patch").unlink()
         self.assertIn(("left", "1:1.2-3.1", "yes", "fix.patch", "0", "missing: not with its recipe"), self.run_it()[0])
 
     def test_without_cachyos_nothing_is_claimed(self):

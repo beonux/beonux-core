@@ -151,6 +151,8 @@ All notable changes to this project will be documented in this file.
 - While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
 - The window of Video Player takes the shape of the film, without black bars.
 - Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
+- An image can be built again from the very same packages of Arch and CachyOS: this repository names each file with its sum.
+- System Settings keeps "Do not disturb" in step with the desktop, and the programs that it starts can open their own windows for files.
 - Terminal keeps its memory under a long load: eight busy tabs no longer grow with every minute.
 - Each release brings the source of every part whose licence asks for it, in one file beside the image. A part that lacks a file stops the release.
 - `scripts/collect-sources.py` collects the source of every package in an image, for the licences that ask for it. It also looks in the history of CachyOS, and for files that left their place, where they are now.

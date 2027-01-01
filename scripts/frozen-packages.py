@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Build an image twice from the very same packages, although the servers of Arch and CachyOS move on every day.
+
+usage: frozen-packages.py keep FOLDER LIST CACHE...
+       frozen-packages.py check FOLDER LIST
+       frozen-packages.py config FOLDER CONF ADDRESS
+
+keep    copy every package that a build fetched from CACHE to FOLDER/<store>, each store with the list that pacman reads,
+        and write LIST: one line for each file, with its sum. CACHE also holds what the stores said of their packages.
+check   every file of LIST is in FOLDER with its sum, and there is no other one
+config  let CONF, the settings of pacman, ask ADDRESS for the stores in FOLDER, and nobody else
+
+The signature that Arch or CachyOS made for a package stays in the list of its store, so pacman goes on checking it.
+"""
+import hashlib
+import io
+import re
+import shutil
+import sys
+import tarfile
+from pathlib import Path
+
+
+def sum_of(path):
+    """The sum of a file, read in pieces."""
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def descriptions(folders):
+    """What each store says of its packages: store, folder in the list and text, by the name of the file."""
+    found = {}
+    for folder in folders:
+        for listing in sorted([*folder.rglob("*.db"), *folder.rglob("*.files")]):
+            with tarfile.open(listing) as entries:
+                for entry in entries:
+                    if entry.isfile() and entry.name.endswith("/desc"):
+                        text = entries.extractfile(entry).read()
+                        name = re.search(rb"%FILENAME%\n(.+)\n", text)[1].decode()
+                        found.setdefault(name, {})[listing.stem] = (entry.name, text)
+    return found
+
+
+def write_list(path, entries):
+    """The list of a store as pacman reads it. Two runs over the same packages write the same file."""
+    with tarfile.open(path, "w", format=tarfile.PAX_FORMAT) as listing:
+        for name, text in sorted(entries):
+            about = tarfile.TarInfo(name)
+            about.size = len(text)
+            listing.addfile(about, io.BytesIO(text))
+
+
+def archives(caches):
+    """Every package file in the caches, each name once."""
+    found = {path.name: path for cache in caches for path in cache.rglob("*.pkg.tar.*") if path.suffix != ".sig"}
+    return [found[name] for name in sorted(found)]
+
+
+def stores_of(archive, known):
+    """The stores that have exactly this file, with what they say of it."""
+    total = sum_of(archive).encode()
+    return {store: entry for store, entry in known.get(archive.name, {}).items() if total in entry[1]}
+
+
+def put(folder, places):
+    """Copy each package into its stores, and give each store its list."""
+    stores = {}
+    for archive, there in places.items():
+        for store, entry in there.items():
+            (folder / store).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(archive, folder / store / archive.name)
+            stores.setdefault(store, []).append(entry)
+    for store, entries in stores.items():
+        write_list(folder / store / f"{store}.db", entries)
+
+
+def keep(folder, listing, *caches):
+    """Copy the packages of a build, and write down what they are. A package that no store knows stops it."""
+    known = descriptions(caches)
+    places = {archive: stores_of(archive, known) for archive in archives(caches)}
+    strange = [archive.name for archive, there in places.items() if not there]
+    if strange or not places:
+        return f"No store knows these packages: {', '.join(strange) or 'there are none'}"
+    put(folder, places)
+    listing.write_text("".join(f"{line}\n" for line in lines_of(folder)), encoding="utf-8")
+    return None
+
+
+def lines_of(folder):
+    """Every file with its sum, as sha256sum writes it."""
+    return [f"{sum_of(path)}  {path.relative_to(folder)}" for path in sorted(folder.rglob("*")) if path.is_file()]
+
+
+def check(folder, listing):
+    """Compare the files with the list of this repository."""
+    wanted = {line for line in listing.read_text(encoding="utf-8").splitlines() if not line.startswith("#")}
+    wrong = sorted(line.split()[-1] for line in wanted ^ set(lines_of(folder)))
+    return f"Not the packages of {listing}: {', '.join(dict.fromkeys(wrong))}" if wrong or not wanted else None
+
+
+def config(folder, conf, address):
+    """Keep the order of the stores and every other setting. A store without a package of ours is left out."""
+    head, *stores = re.split(r"(?m)^(?=\[)", conf.read_text(encoding="utf-8"))
+    kept = [head]
+    for store in stores:
+        name = re.match(r"\[(.+)\]", store)[1]
+        if name == "options":
+            kept.append(store)
+        elif (folder / name).is_dir():
+            kept.append(f"[{name}]\nServer = {address}/{name}\n\n")
+    conf.write_text("".join(kept), encoding="utf-8")
+
+
+def main(words):
+    """Read the command line. Returns why something is wrong, or nothing."""
+    match words:
+        case ["keep", folder, listing, _, *_]:
+            return keep(Path(folder), Path(listing), *map(Path, words[3:]))
+        case ["check", folder, listing]:
+            return check(Path(folder), Path(listing))
+        case ["config", folder, conf, address]:
+            return config(Path(folder), Path(conf), address)
+    return __doc__
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,166 @@
+"""The collector never says that a source is whole when it is not, whatever a server or a recipe does."""
+
+import hashlib
+import http.client
+import importlib.util
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/collect-sources.py"
+sys.path.insert(0, str(SCRIPT.parent))
+SPEC = importlib.util.spec_from_file_location("collect_faults", SCRIPT)
+collect = importlib.util.module_from_spec(SPEC)
+sys.modules["collect_faults"] = collect
+SPEC.loader.exec_module(collect)
+LOCK = """[[package]]
+name = "ours"
+version = "1.0.0"
+
+[[package]]
+name = "left"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "abc"
+
+[[package]]
+name = "right"
+version = "2.0.0"
+source = "git+https://right.example/right.git?rev=77#7777777777777777777777777777777777777777"
+"""
+
+
+class Answer(io.BytesIO):
+    """A server that announces a length, and perhaps sends less."""
+
+    def __init__(self, text, long):
+        """What it sends, and how long it says that is."""
+        super().__init__(text)
+        self.headers = {"Content-Length": long} if long else {}
+
+
+class FaultTests(unittest.TestCase):
+    """One folder, and whatever a server answers."""
+
+    def setUp(self):
+        """An empty folder, and a repository with one file, a tag and two commits."""
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.theirs, self.to = self.root / "theirs", self.root / "to"
+        self.theirs.mkdir()
+        self.to.mkdir()
+        self.run_git("init", "--quiet")
+        self.keep("a", "first")
+        self.run_git("tag", "v1")
+
+    def run_git(self, *words):
+        """Git in that repository, and what it says."""
+        names = ("-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false")
+        return subprocess.run(["git", "-C", str(self.theirs), *names, *words], check=True, capture_output=True).stdout
+
+    def keep(self, name, text):
+        """Write a file and commit it."""
+        (self.theirs / name).parent.mkdir(exist_ok=True, parents=True)
+        (self.theirs / name).write_text(text, encoding="utf-8")
+        self.run_git("add", ".")
+        self.run_git("commit", "--quiet", "-m", name)
+
+    def take(self, source, folder=None):
+        """What becomes of one file. Repositories may lie in a folder here."""
+        with mock.patch.object(collect, "KINDS", collect.KINDS | {"git+file"}):
+            return collect.state(source, folder, collect.take, self.to)[1]
+
+    def test_a_download_that_breaks_off_is_missing(self):
+        """Also without a sum, and when the connection ends in the middle or is no answer at all."""
+        source = collect.Source("a", "https://a.example/a")
+        for answer, said in ((Answer(b"only this", "1000"), "missing: ValueError the download broke off"),
+                             (Answer(b"all of it", "9"), "found, not compared"), (Answer(b"all of it", ""), "found, not compared")):
+            with self.subTest(said), mock.patch.object(collect, "ask", lambda *_, answer=answer: answer):
+                self.assertEqual(self.take(source), said)
+        for wrong in (http.client.IncompleteRead(b""), http.client.BadStatusLine("nonsense")):
+            with self.subTest(wrong), mock.patch.object(collect, "ask", side_effect=wrong):
+                self.assertRegex(self.take(source), "^missing: ")
+
+    def test_an_address_that_reads_this_computer_is_refused(self):
+        """A recipe could name one, and the release would carry what lies there."""
+        for address in ("file:///etc/hosts", "git+file:///etc", "git+ext::touch x://y", "data://x"):
+            with self.subTest(address):
+                self.assertRegex(collect.state(collect.Source("a", address), None, collect.take, self.to)[1], "is no address that is asked$")
+
+    def test_a_moved_tag_is_noticed(self):
+        """The sum of the recipe is reckoned as makepkg does. A commit proves itself, and a tag does not."""
+        address, commit = f"git+file://{self.theirs}", self.run_git("rev-parse", "HEAD").decode().strip()
+        good = hashlib.sha256(self.run_git("-c", "core.abbrev=no", "archive", "--format=tar", "v1")).hexdigest()
+        for name, point, total, said in (("a", "#tag=v1", good, "found"), ("b", "#tag=v1", "0" * 64, "missing: another sum than in the recipe"),
+                                         ("c", "#tag=v1", "", "found, not compared"), ("d", f"#commit={commit}", "", "found"),
+                                         ("e", "", "", "found, not compared")):
+            with self.subTest(name):
+                self.assertEqual(self.take(collect.Source(name, address + point, "sha256" if total else "", total)), said)
+
+    def test_a_link_out_of_a_recipe_is_not_its_file(self):
+        """The release would carry only the link."""
+        (self.root / "recipe").mkdir()
+        (self.root / "recipe/fix.patch").symlink_to("/etc/hosts")
+        self.assertEqual(self.take(collect.Source("fix.patch", "fix.patch"), self.root / "recipe"), "missing: not with its recipe")
+
+    def test_a_program_that_never_ends_is_given_up(self):
+        """One slow server does not end the whole run."""
+        with mock.patch.object(collect.subprocess, "run", side_effect=subprocess.TimeoutExpired("git", 600)):
+            self.assertEqual(collect.git("clone"), "git did not end in ten minutes")
+
+    def test_a_list_of_another_version_is_not_taken(self):
+        """A recipe that has to be run to be read, beside an older list."""
+        (self.root / ".SRCINFO").write_text("pkgver = 1.0\npkgrel = 1\n", encoding="utf-8")
+        (self.root / "PKGBUILD").write_text("pkgver=2.0\npkgrel=1\nsource=($(uname))\n", encoding="utf-8")
+        self.assertFalse(collect.has_list(self.root, "2.0-1"))
+
+    def test_the_strongest_sum_that_is_one_counts(self):
+        """SKIP beside a real sum is no sum."""
+        listing = "source = https://a.example/a\nsource = https://a.example/b\nb2sums = SKIP\nb2sums = 2b\nsha256sums = 1a\nsha256sums = 1b\n"
+        self.assertEqual([(one.kind, one.sum) for one in collect.sources_in(listing)], [("sha256", "1a"), ("blake2b", "2b")])
+
+    def test_our_own_parts_bring_their_submodules_and_libraries(self):
+        """A recipe of ours is read from this repository. The locks of the fuzz targets are not in the program."""
+        self.keep("Cargo.lock", LOCK)
+        self.keep("fuzz/Cargo.lock", LOCK.replace("left", "only-for-tests"))
+        self.keep(".gitmodules", '[submodule "part"]\n\tpath = part\n\turl = https://part.example/part.git\n')
+        self.run_git("update-index", "--add", "--cacheinfo", f"160000,{'5' * 40},part")
+        self.run_git("commit", "--quiet", "-m", "part")
+        commit = self.run_git("rev-parse", "HEAD").decode().strip()
+        recipe = self.root / "packages/ours"
+        recipe.mkdir(parents=True)
+        (recipe / "PKGBUILD").write_text(f'pkgver=1\npkgrel=1\nsource=("ours::git+file://{self.theirs}#commit={commit}" "a.patch")\n', encoding="utf-8")
+        (recipe / "a.patch").write_text("patch", encoding="utf-8")
+        real = collect.state
+        asked = []
+
+        def state(source, *more):
+            """Ask only for what lies here, and note the rest."""
+            if "theirs" in source.address or "://" not in source.address:
+                return real(source, *more)
+            asked.append(source)
+            return 1, "found"
+
+        with mock.patch.object(collect, "OURS", self.root / "packages"), mock.patch.object(collect, "state", state), \
+                mock.patch.object(collect, "KINDS", {"git+file"}):
+            lines = collect.collect(collect.Package("ours", "1-1", True), self.root / "out", {}, collect.take)
+            self.assertIsNone(collect.recipe(collect.Package("ours", "2-1", True), self.root / "out/recipes", {}))
+        self.assertEqual(collect.not_whole(lines), set())
+        self.assertEqual([line[3] for line in lines], ["ours", "a.patch", "part", "left-1.2.3.crate", "right-2.0.0"])
+        self.assertEqual(asked, [collect.Source("part", f"git+https://part.example/part.git#commit={'5' * 40}"),
+                                 collect.Source("left-1.2.3.crate", "https://static.crates.io/crates/left/left-1.2.3.crate", "sha256", "abc"),
+                                 collect.Source("right-2.0.0", f"git+https://right.example/right.git#commit={'7' * 40}")])
+
+    def test_licences_that_do_not_ask_are_named(self):
+        """So that a person can read whether one of them asks after all."""
+        (self.root / "packages.json").write_text(json.dumps([
+            {"base": "a", "version": "1", "licences": ["MIT", "GPL-2.0-only"]}, {"base": "b", "version": "1", "licences": ["custom"]}]), encoding="utf-8")
+        self.assertEqual(collect.silent(self.root / "packages.json"), ["MIT", "custom"])
+
+
+if __name__ == "__main__":
+    unittest.main()

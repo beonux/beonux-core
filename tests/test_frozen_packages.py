@@ -1,0 +1,115 @@
+"""An image is built from the packages that this repository names, and from no others."""
+
+import hashlib
+import importlib.util
+import io
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/frozen-packages.py"
+SPEC = importlib.util.spec_from_file_location("frozen_packages", SCRIPT)
+frozen = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(frozen)
+CONF = """[options]
+SigLevel    = Required DatabaseNever
+Include = /etc/mkosi-local.conf
+
+[fast]
+Server = https://fast.example/$repo
+
+[core]
+Server = https://core.example/$repo
+
+[empty]
+Server = https://empty.example/$repo
+"""
+
+
+class FrozenTests(unittest.TestCase):
+    """Two stores that both have `b`, in two builds, and a cache as a build leaves it."""
+
+    def setUp(self):
+        """The cache holds `a` and `b` of the fast store. The one of core is another build of `b`."""
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.cache, self.folder, self.list = self.root / "cache", self.root / "out", self.root / "packages.lock"
+        (self.cache / "pkg").mkdir(parents=True)
+        for name in ("a", "b"):
+            (self.cache / f"pkg/{name}-1-1-x86_64.pkg.tar.zst").write_bytes(f"fast {name}".encode())
+        (self.cache / "pkg/a-1-1-x86_64.pkg.tar.zst.sig").write_bytes(b"signature")
+        self.store("fast.db", {"a": b"fast a", "b": b"fast b", "c": b"fast c"})
+        self.store("core.files", {"b": b"core b"})
+
+    def store(self, name, packages):
+        """What a store says of its packages."""
+        with tarfile.open(self.cache / name, "w:gz") as listing:
+            for package, text in packages.items():
+                said = f"%FILENAME%\n{package}-1-1-x86_64.pkg.tar.zst\n\n%SHA256SUM%\n{hashlib.sha256(text).hexdigest()}\n\n%PGPSIG%\nabc\n"
+                for file, content in (("desc", said), ("files", "%FILES%\nusr/\n")):
+                    about = tarfile.TarInfo(f"{package}-1-1/{file}")
+                    about.size = len(content)
+                    listing.addfile(about, io.BytesIO(content.encode()))
+
+    def keep(self):
+        """Freeze the cache."""
+        return frozen.main(["keep", str(self.folder), str(self.list), str(self.cache)])
+
+    def test_only_the_packages_of_a_build_are_kept_with_their_signatures(self):
+        """From the store that they came from: the other one has another file under the same name."""
+        self.assertIsNone(self.keep())
+        names = [line.split()[1] for line in self.list.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(names, ["fast/a-1-1-x86_64.pkg.tar.zst", "fast/b-1-1-x86_64.pkg.tar.zst", "fast/fast.db"])
+        with tarfile.open(self.folder / "fast/fast.db") as listing:
+            self.assertEqual(listing.getnames(), ["a-1-1/desc", "b-1-1/desc"])
+            self.assertIn(b"%PGPSIG%\nabc", listing.extractfile("a-1-1/desc").read())
+        self.assertIsNone(frozen.main(["check", str(self.folder), str(self.list)]))
+
+    def test_freezing_twice_gives_the_same_list(self):
+        """Otherwise nobody could tell a change from a second run."""
+        self.keep()
+        first = self.list.read_text(encoding="utf-8")
+        self.keep()
+        self.assertEqual(self.list.read_text(encoding="utf-8"), first)
+
+    def test_a_package_that_no_store_knows_stops_it(self):
+        """Also an empty cache, which would freeze nothing."""
+        (self.cache / "pkg/x-1-1-x86_64.pkg.tar.zst").write_bytes(b"from nowhere")
+        self.assertEqual(self.keep(), "No store knows these packages: x-1-1-x86_64.pkg.tar.zst")
+        self.assertEqual(frozen.keep(self.folder, self.list, self.root / "none"), "No store knows these packages: there are none")
+
+    def test_a_changed_a_missing_and_a_new_file_are_named(self):
+        """Nothing is built from them."""
+        self.keep()
+        (self.folder / "fast/a-1-1-x86_64.pkg.tar.zst").write_bytes(b"changed")
+        (self.folder / "fast/b-1-1-x86_64.pkg.tar.zst").unlink()
+        (self.folder / "fast/new").write_bytes(b"new")
+        said = frozen.main(["check", str(self.folder), str(self.list)])
+        for name in ("fast/a-1-1", "fast/b-1-1", "fast/new"):
+            self.assertIn(name, said)
+        self.list.write_text("# nothing\n", encoding="utf-8")
+        self.assertIn("Not the packages", frozen.main(["check", str(self.root / "none"), str(self.list)]))
+
+    def test_pacman_asks_nobody_else(self):
+        """The order and the demand for signatures stay. A store without a package is gone."""
+        conf = self.root / "pacman.conf"
+        conf.write_text(CONF, encoding="utf-8")
+        self.keep()
+        (self.folder / "core").mkdir()
+        self.assertIsNone(frozen.main(["config", str(self.folder), str(conf), "http://127.0.0.1:8"]))
+        said = conf.read_text(encoding="utf-8")
+        self.assertTrue(said.startswith(CONF.split("[fast]", maxsplit=1)[0]))
+        self.assertEqual([line for line in said.splitlines() if line.startswith("Server")],
+                         ["Server = http://127.0.0.1:8/fast", "Server = http://127.0.0.1:8/core"])
+
+    def test_the_freezer_says_how_it_is_used(self):
+        """Without words it does nothing."""
+        done = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("usage: frozen-packages.py", done.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

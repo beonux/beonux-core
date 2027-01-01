@@ -57,12 +57,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Collect the source of every part whose licence asks for it
+      - name: Fetch the list of packages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name packages-x86-64-v3 --dir packages
-          python3 scripts/collect-sources.py packages/packages.json source --keep --asked
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name packages-x86-64-v3 --dir packages
+      # It asks a few hundred servers, so this step has no token.
+      - name: Collect the source of every part whose licence asks for it
+        run: python3 scripts/collect-sources.py packages/packages.json source --keep --asked
       - name: Pack it
         run: |
           tar --exclude=.git -C source -cf sources.tar sources.tsv recipes files

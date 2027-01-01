@@ -38,6 +38,9 @@ jobs:
   build-images:
     name: build-images (${{ matrix.profile }}${{ matrix.build == 'next' && ', next version' || '' }})
     needs: check
+    permissions:
+      contents: read
+      actions: read # to fetch the packages that an earlier run kept
     env:
       PACKED: ${{ inputs.version && matrix.build != 'next' && 'image' || 'quick' }}
     runs-on: ${{ matrix.profile == 'x86-64-v3' && 'ubuntu-latest' || fromJSON('["self-hosted", "linux", "x64", "avx512"]') }}
@@ -88,6 +91,21 @@ jobs:
           bash scripts/fetch-package-lists.sh x86-64-v3 "$RUNNER_TEMP/packages"
           python3 scripts/check-licence-texts.py packages "$RUNNER_TEMP/packages/lists"
 
+      # The servers of Arch and CachyOS move on every day. packages.lock names each file with its sum, and the run that
+      # kept them. pacman asks this computer for them, and nobody else. Without that file it takes what is newest.
+      - name: Take exactly the packages that this repository names
+        if: hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOCK: mkosi.profiles/${{ matrix.profile }}/packages.lock
+        run: |
+          run=$(sed -n 's/^# run //p' "$LOCK")
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "packages-of-${{ matrix.profile }}" --dir "$RUNNER_TEMP/frozen"
+          python3 scripts/frozen-packages.py check "$RUNNER_TEMP/frozen/stores" "$LOCK"
+          python3 scripts/frozen-packages.py config "$RUNNER_TEMP/frozen/stores" \
+            "mkosi.profiles/${{ matrix.profile }}/sandbox/etc/pacman.conf" http://127.0.0.1:8643
+          nohup python3 -m http.server 8643 --bind 127.0.0.1 --directory "$RUNNER_TEMP/frozen/stores" > "$RUNNER_TEMP/frozen.log" 2>&1 &
+
       - name: Build Beonux image (${{ matrix.profile }})
         env:
           RELEASE: ${{ inputs.version }}
@@ -117,6 +135,24 @@ jobs:
             --image-version="${VERSION}" \
             --force \
             build
+
+      - name: Keep the packages that went into it
+        if: matrix.build != 'next' && (inputs.version != '' || hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) == '')
+        run: |
+          find mkosi.cache -maxdepth 4 | head -40
+          mkdir -p build/frozen
+          python3 scripts/frozen-packages.py keep build/frozen/stores build/frozen/packages.lock mkosi.cache "$RUNNER_TEMP/packages"
+          sed -i "1i # run $GITHUB_RUN_ID" build/frozen/packages.lock
+          du -sh build/frozen/stores/*
+      - name: Upload the packages that went into it
+        if: matrix.build != 'next' && (inputs.version != '' || hashFiles(format('mkosi.profiles/{0}/packages.lock', matrix.profile)) == '')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-of-${{ matrix.profile }}
+          path: build/frozen/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
 
       - name: Verify the disk layout and checksums
         run: |
