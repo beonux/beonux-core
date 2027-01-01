@@ -1,4 +1,4 @@
-//! Puts the Beonux that is running, as from a USB key, on a disk and encrypts
+//! Puts the Beonux that is running, as from a USB stick, on a disk and encrypts
 //! the part that a person writes to.
 //!
 //! The read-only system goes there block by block, with its hashes and the

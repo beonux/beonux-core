@@ -72,9 +72,9 @@ def answer_installer(machine, how):
 
 
 def install(machine):
-    """Start from a USB key, run the installer on an empty disk, and leave the computer with only that disk.
+    """Start from a USB stick, run the installer on an empty disk, and leave the computer with only that disk.
 
-    Returns the recovery key, and what the start secrets of the USB key look like.
+    Returns the recovery key, and what the start secrets of the USB stick look like.
     """
     target = machine.work / "target.raw"
     target.touch()
@@ -108,7 +108,7 @@ def install(machine):
 def expect_own_secrets(machine, of_key):
     """The disk made its own at its first start."""
     if set(machine.run(OWN).splitlines()) & set(of_key.splitlines()):
-        raise Failure("The disk starts with a secret of the USB key")
+        raise Failure("The disk starts with a secret of the USB stick")
     machine.run(f"cd $(bootctl --print-esp-path) && test ! -e {EXTRA[0]}/other.cred && test ! -e {EXTRA[1]}/other.conf")
 
 

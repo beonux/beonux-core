@@ -210,7 +210,7 @@ fn nothing_is_written_unless_all_is_right() {
     assert!(refused(&|s| s.user = "1000\n", &good, disk).starts_with("Only an administrator"));
     assert!(refused(&|s| s.fails = "id", &good, disk).contains("id"));
     assert!(refused(&|s| s.unread = "/proc/cmdline", &good, disk).contains("cmdline"));
-    assert!(refused(&|s| s.words = "quiet".into(), &good, disk).contains("Start the USB key"));
+    assert!(refused(&|s| s.words = "quiet".into(), &good, disk).contains("Start the USB stick"));
     assert!(refused(&|s| s.file = "/efi/other.efi", &good, disk).contains("not one of Beonux"));
     assert!(refused(&|s| s.disks = [EMPTY, "gone"].into(), &good, disk).contains("lsblk"));
     assert!(refused(&|s| s.efi = "32", &good, disk).contains("UEFI"));

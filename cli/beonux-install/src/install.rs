@@ -26,7 +26,7 @@ fn running<S: System>(sys: &mut S) -> Result<Source, String> {
     let found = source(sys)?;
     sys.say("Checking this copy of Beonux. This takes a minute or two.");
     sys.run(&plan::read_all())
-        .map_err(|e| format!("This copy of Beonux is damaged. Write the USB key again. {e}"))?;
+        .map_err(|e| format!("This copy of Beonux is damaged. Write the USB stick again. {e}"))?;
     Ok(found)
 }
 
@@ -290,7 +290,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         .read("/sys/firmware/efi/fw_platform_size")
         .unwrap_or_default();
     if start.trim() != "64" {
-        return Err("Start the USB key in UEFI mode, then try again. Nothing was changed.".into());
+        return Err("Start the USB stick in UEFI mode, then try again. Nothing was changed.".into());
     }
     let system = running(sys)?;
     let (target, about) = pick(sys, want)?;
@@ -329,7 +329,7 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
     keep(sys, &Secret::new(&key))?;
     // The mark is for a key that nobody has on paper.
     drop(sys.run(&plan::mark(false)));
-    sys.say("Beonux is installed. Take the USB key out and start the computer again.");
+    sys.say("Beonux is installed. Take the USB stick out and start the computer again.");
     Ok(())
 }
 

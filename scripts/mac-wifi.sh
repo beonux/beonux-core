@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs in macOS, on a Mac with a T2 chip: puts the Wi-Fi and Bluetooth files of this macOS on the Beonux USB key.
+# Runs in macOS, on a Mac with a T2 chip: puts the Wi-Fi and Bluetooth files of this macOS on the Beonux USB stick.
 #
 #   bash mac-wifi.sh            the key is found by itself; macOS asks for the password to open its start partition
 #   bash mac-wifi.sh FOLDER     write the files into this folder instead
@@ -92,8 +92,8 @@ count=$(find "$work" -type f | wc -l | tr -d ' ')
 
 to=${1:-}
 if [ -z "$to" ]; then
-  echo "Looking for the Beonux USB key. macOS may ask for your password."
-  key=$(find_key) || stop "no Beonux USB key is plugged in"
+  echo "Looking for the Beonux USB stick. macOS may ask for your password."
+  key=$(find_key) || stop "no Beonux USB stick is plugged in"
   to="$key/beonux/mac-files"
 fi
 mkdir -p "$to"

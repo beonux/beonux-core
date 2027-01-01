@@ -36,7 +36,7 @@ print("Keep this window open: it shows the recovery key at the end.")
 key = "abcdefgh-" * 7 + "abcdefgh"
 print(f"\n  {key}\n")
 assert ask("Type it to show that you have it:") == key
-print("Take the USB key out and start the computer again.")
+print("Take the USB stick out and start the computer again.")
 sys.exit(3 if fault == "fails" else 0)
 """
 
@@ -131,7 +131,7 @@ class TestInstallation(unittest.TestCase):
             test_vm.case_install(guest, None)
 
     def test_the_disk_opens_with_both_secrets_and_not_with_another(self):
-        """The installer, once with each secret, the USB key for the repair, and the mended disk, without a serial line."""
+        """The installer, once with each secret, the USB stick for the repair, and the mended disk, without a serial line."""
         guest = self.guest()
         test_vm.case_install(guest, None)
         self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (5, 3, False, []))
@@ -156,7 +156,7 @@ class TestInstallation(unittest.TestCase):
 
     def test_a_disk_with_the_secrets_of_the_key_is_seen(self):
         """Every computer made from one key would have the same ones."""
-        self.fails("with a secret of the USB key", self.guest(**{"sha256sum": "1  random-seed"}))
+        self.fails("with a secret of the USB stick", self.guest(**{"sha256sum": "1  random-seed"}))
 
     def test_a_disk_that_can_be_read_is_seen(self):
         """And so is a search that would find nothing on any disk."""

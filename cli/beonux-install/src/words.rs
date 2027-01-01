@@ -121,7 +121,7 @@ mod tests {
                 "tee: no room\nLe disque n’est pas prêt. Veuillez recommencer l’installation.",
             ),
             (
-                "This copy of Beonux is damaged. Write the USB key again. dd: error",
+                "This copy of Beonux is damaged. Write the USB stick again. dd: error",
                 "Cette copie de Beonux est endommagée. Réécrivez la clé USB. dd: error",
             ),
             ("\n  vlhkbvtu-cdefghij\n", "\n  vlhkbvtu-cdefghij\n"),

@@ -84,7 +84,7 @@ class SignImageTests(unittest.TestCase):
         self.refuses(f"{START} is not the file in the list")
 
     def test_an_image_with_another_system_than_its_start_file_is_refused(self):
-        """An update would bring something else than the USB key."""
+        """An update would bring something else than the USB stick."""
         (self.folder / START).write_bytes(b"other")
         self.write_list({IMAGE: digest(b"packed disk"), START: digest(b"other")})
         self.refuses("The system in the image is not beonux")

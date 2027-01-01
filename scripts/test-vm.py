@@ -238,7 +238,7 @@ def case_signin(machine, _release):
     machine.run(silent_on("systemctl list-timers --all --no-legend", "sysupdate"))
     # The shell sees the first app that a person installs.
     machine.run("cd /home/beonux/.local/share/flatpak/exports/share/applications && cd /var/lib/flatpak/exports/share/applications")
-    # This disk is as the image was written, like a USB key: the installer is among the apps.
+    # This disk is as the image was written, like a USB stick: the installer is among the apps.
     machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)
     expect_drivers(machine)
@@ -400,7 +400,7 @@ def case_tamper(machine, _release):
 
 
 def case_install(machine, _release):
-    """Our installer, started from a USB key, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
+    """Our installer, started from a USB stick, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
     key, of_key = install(machine)
 
     def open_with(name, *secrets, pause=0):

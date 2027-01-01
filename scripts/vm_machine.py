@@ -129,7 +129,7 @@ class Machine:
         self.process = self.shell = self.monitor = None
         self.disk = work / "disk.raw"
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
-        self.usb = False  # whether the first disk is a USB key, which a person then chooses in the start menu
+        self.usb = False  # whether the first disk is a USB stick, which a person then chooses in the start menu
         self.screens = 1
         self.points = None  # the points of the first screen across and down, or what QEMU takes by itself
         self.guard = ()  # what a firmware with Secure Boot asks of QEMU

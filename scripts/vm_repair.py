@@ -1,4 +1,4 @@
-"""Open the repair shell on an installed, encrypted Beonux from a USB key, as a person does when their computer no longer starts."""
+"""Open the repair shell on an installed, encrypted Beonux from a USB stick, as a person does when their computer no longer starts."""
 import base64
 
 from vm_install import PASS
@@ -45,7 +45,7 @@ sys.exit(status)
 
 
 def repair(machine, key):
-    """Start from the USB key beside the installed disk. The shell opens with each secret, and locks the disk again."""
+    """Start from the USB stick beside the installed disk. The shell opens with each secret, and locks the disk again."""
     installed = machine.disk
     machine.power_off()
     machine.disk, machine.disks, machine.usb = machine.work / "disk.raw", [installed], True

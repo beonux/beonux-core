@@ -22,7 +22,7 @@ pub fn hash(words: &str) -> Result<String, String> {
         .find_map(|w| w.strip_prefix("usrhash="));
     let is = |hash: &&str| hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit());
     found.filter(is).map(str::to_lowercase).ok_or_else(|| {
-        "This is not a system that Beonux can be installed from. Start the USB key of Beonux."
+        "This is not a system that Beonux can be installed from. Start the USB stick of Beonux."
             .into()
     })
 }
@@ -71,7 +71,7 @@ mod tests {
         let short = format!("usrhash={}", &HASH[1..]);
         let odd = format!("usrhash={}x", &HASH[1..]);
         for words in ["", "quiet", "usrhash=", &short, &odd] {
-            assert!(hash(words).unwrap_err().contains("USB key"), "{words}");
+            assert!(hash(words).unwrap_err().contains("USB stick"), "{words}");
         }
     }
 

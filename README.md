@@ -110,7 +110,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-typography](https://github.com/beonux/beonux-typography) | How Beonux uses type, as a website in English and French. | Discover |
 | [beonux-core](https://github.com/beonux/beonux-core) | The system image, its installer and its image tests. | Install |
 | [beonux-mac](https://github.com/beonux/beonux-mac) | A Mac app that puts Beonux beside macOS. In preparation. | Install |
-| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB key. Archived: beonux-core does this now. | Install |
+| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB stick. Archived: beonux-core does this now. | Install |
 | [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. Archived: beonux-core does this now. | Install |
 | [beonux-shell](https://github.com/beonux/beonux-shell) | The top bar, dock, launcher, control centre and lock screen. | Desktop |
 | [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | The window manager of Beonux, and a Mac app with the same layout. | Desktop |
@@ -250,9 +250,9 @@ Inside the container, `pacman -Q` lists its packages. Type `exit` to return. Rev
 
 ## When not to use beonux-core
 
-Do not build beonux-core yourself to try Beonux for the first time: the download on a USB key does that and changes nothing on your disk. It is also not a base for another distribution, because its image format can still change.
+Do not build beonux-core yourself to try Beonux for the first time: the download on a USB stick does that and changes nothing on your disk. It is also not a base for another distribution, because its image format can still change.
 
-Keep a working system and an independent backup. The preview is unsuitable as your only recovery environment. The installer always encrypts the part for your files. The USB key and an image that you start in a virtual machine are not encrypted.
+Keep a working system and an independent backup. The preview is unsuitable as your only recovery environment. The installer always encrypts the part for your files. The USB stick and an image that you start in a virtual machine are not encrypted.
 
 ---
 

@@ -20,7 +20,7 @@ pub struct Options {
 pub const USAGE: &str = "\
 Usage: beonux-install [--disk DEVICE] [--keyboard NAME] [--dry-run]
 
-Puts the Beonux that is running, as from a USB key, on a disk and encrypts it.
+Puts the Beonux that is running, as from a USB stick, on a disk and encrypts it.
 Everything on that disk is erased.
 
   --disk DEVICE       the disk to use, such as /dev/nvme0n1

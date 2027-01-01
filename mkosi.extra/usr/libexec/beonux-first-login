@@ -60,7 +60,7 @@ seed .config/gtk-4.0/settings.ini < /usr/share/beonux/theme/gtk-4.0/settings.ini
 grep -vE '^gtk-(theme-name|application-prefer-dark-theme)=' /usr/share/beonux/theme/gtk-4.0/settings.ini \
     | seed .config/gtk-3.0/settings.ini
 
-# On a USB key the launcher and the welcome window offer to install Beonux. An installed system is always encrypted,
+# On a USB stick the launcher and the welcome window offer to install Beonux. An installed system is always encrypted,
 # and a key never is, so that tells them apart. Only an administrator may install.
 installer="${HOME}/.local/share/applications/org.beonux.Install.desktop"
 case "$(findmnt --noheadings --output SOURCE / || true)" in

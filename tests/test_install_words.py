@@ -25,7 +25,7 @@ FOR_PEOPLE = re.compile(
     r"(?:[A-Z][a-z]* .*|[A-Z][a-z]+)[.:?]|\{\} .*[a-z]{2}.*\.|(?:is|cannot) (?:not a|only|written|be|smaller|in) [a-z0-9 GB]+"
 )
 # Several sentences that are found one by one.
-JOINED = re.compile(r"(?<=\.) (?:Nothing was changed\.|Write the USB key again\.)(?: \{\})?")
+JOINED = re.compile(r"(?<=\.) (?:Nothing was changed\.|Write the USB stick again\.)(?: \{\})?")
 
 
 def texts():
@@ -60,7 +60,7 @@ class InstallWordsTests(unittest.TestCase):
         # Rows of numbers, a sentence with one part or two, and two sentences that follow others.
         said -= {"{} {}."}
         said |= {"{} GB", "  {}  {}  {} GB", "  {}  {}  {} GB  {}", "{} is ready for {} ({}, {}).", "Everything on {} ({}, {}) will be erased."}
-        said |= {"Write the USB key again.", "Nothing was changed.", "“{}”"}
+        said |= {"Write the USB stick again.", "Nothing was changed.", "“{}”"}
         self.assertEqual(sorted(said ^ set(table())), [])
 
     def test_a_gap_stays_a_gap(self):
