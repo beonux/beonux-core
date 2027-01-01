@@ -44,6 +44,26 @@ class TestPackageSources(unittest.TestCase):
                 first = re.search(r"(?m)^(?:Include = (\S+)|\[(?!options\]).*\])$", text)
                 self.assertEqual(first[1], "/etc/mkosi-local.conf")
 
+    def test_one_commit_gives_one_date_and_one_set_of_numbers(self) -> None:
+        """Two builds of a commit can be compared, and a newer one of the same commit still is newer."""
+        def told(after):
+            """The date and the numbers, as a build would take them."""
+            code = f'AFTER={after}; source scripts/build-date.sh; echo "$SOURCE_DATE_EPOCH ${{same[*]}}"'
+            return subprocess.run(["bash", "-c", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+
+        date, *numbers = told(0)
+        self.assertEqual(told(0), [date, *numbers])
+        self.assertEqual(numbers[0], f"--source-date-epoch={date}")
+        self.assertRegex(numbers[1], r"^--seed=[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+        later, _, seed = told(60)
+        self.assertEqual((int(later) - int(date), seed), (60, numbers[1]))
+        builders = [".github/workflows/build-release.yml", ".github/workflows/build-arm.yml", "scripts/build-local.sh", "scripts/build-release-image.sh"]
+        for name in builders:
+            with self.subTest(builder=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertLess(text.index("scripts/build-date.sh"), text.index("bash scripts/build-image-packages.sh\n"))
+                self.assertIn('"${same[@]}"', text)
+
     def test_go_downloads_are_tried_again(self) -> None:
         """One slow answer from Go's servers must not end an image build."""
         fetch = (ROOT / "scripts/fetch-go.sh").read_text(encoding="utf-8")

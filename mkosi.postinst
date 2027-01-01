@@ -153,7 +153,7 @@ python3 "${SRCDIR}/scripts/hide-global-search.py" "${ROOT}/usr/bin/nautilus"
 python3 "${SRCDIR}/scripts/licences.py" image "${ROOT}" "${OUTPUTDIR:?OUTPUTDIR must be set by mkosi}/packages.json"
 # The same facts with plain words, for the search in System Settings and on the website.
 cp "${ROOT}/usr/share/beonux/attributions.tsv" "${OUTPUTDIR}/attributions.tsv"
-python3 "${SRCDIR}/scripts/inventory.py" "${OUTPUTDIR}" "${IMAGE_VERSION:-0.0.1}" "$(date -u +%F)" \
+python3 "${SRCDIR}/scripts/inventory.py" "${OUTPUTDIR}" "${IMAGE_VERSION:-0.0.1}" "$(date -u -d "@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%F)" \
     "${ROOT}/usr/share/beonux/inventory.json" "${OUTPUTDIR}/inventory.json"
 
 # 7f. systemd takes the public half of our OpenPGP key only in its binary form. Everybody may read it, as the check of a

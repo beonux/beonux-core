@@ -109,7 +109,7 @@ build() {
     export CGO_LDFLAGS="${LDFLAGS:-}"
     export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
 
-    QTRUNTIME=0 make -C core build
+    QTRUNTIME=0 make -C core BUILD_TIME="@$SOURCE_DATE_EPOCH" build
 }
 
 package() {

@@ -3,6 +3,12 @@
 # system starts with these and not with what somebody left on the USB key.
 set -euo pipefail
 
+# Two builds of one commit are the same: a package was installed on the date of the commit, and ldconfig makes its
+# notes on the files of this one computer anew.
+find "${BUILDROOT:?BUILDROOT must be set by mkosi}/var/lib/pacman/local" -name desc \
+    -exec sed -i "/^%INSTALLDATE%$/{n;s/.*/${SOURCE_DATE_EPOCH:-0}/}" {} +
+rm -f "${BUILDROOT:?}/var/cache/ldconfig/aux-cache"
+
 FILES="${BUILDROOT:?BUILDROOT must be set by mkosi}/usr/share/beonux/install/files.tar.zst"
 tar --create --directory "$BUILDROOT" --acls --xattrs '--xattrs-include=*' --numeric-owner --sort=name \
     --mtime="@${SOURCE_DATE_EPOCH:-0}" --exclude='./usr/*' --exclude='./boot/*' --exclude=./efi . \

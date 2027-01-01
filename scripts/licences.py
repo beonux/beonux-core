@@ -74,8 +74,8 @@ def keep(texts, folder):
 
 def texts_beside(folder, library):
     """The licence texts at the top of a library's folder or in a folder for them, or the one that we keep for it."""
-    here = [path for path in folder.iterdir() if TEXTS.match(path.name)]
-    texts = [text for path in here for text in ([path] if path.is_file() else path.iterdir()) if text.is_file()]
+    here = [path for path in sorted(folder.iterdir()) if TEXTS.match(path.name)]
+    texts = [text for path in here for text in ([path] if path.is_file() else sorted(path.iterdir())) if text.is_file()]
     name = library.rsplit("/", 1)[-1]
     kept = (OURS / "libraries").glob("*.txt")
     return texts or [path for path in kept if name == path.stem or name.startswith((path.stem + "-", path.stem + "_"))]

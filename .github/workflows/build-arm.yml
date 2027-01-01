@@ -39,7 +39,9 @@ jobs:
           done
 
       - name: Build our packages
-        run: bash scripts/build-image-packages.sh
+        run: |
+          source scripts/build-date.sh
+          bash scripts/build-image-packages.sh
 
       - name: Build the image
         run: |
@@ -49,8 +51,9 @@ jobs:
           fi
           # Disposable keys, and a development build only.
           "$MKOSI" genkey
+          source scripts/build-date.sh
           sudo "$MKOSI" --compress-level=3 --architecture=arm64 --profile=arm64 \
-            --image-version="0.0.1-dev.$GITHUB_RUN_NUMBER" --force build
+            --image-version="0.0.1-dev.$GITHUB_RUN_NUMBER" "${same[@]}" --force build
 
       - name: Verify the disk layout and checksums
         run: |

@@ -18,8 +18,9 @@ trap 'rm -rf "$stage"' EXIT
 
 mkosi=$(command -v mkosi)
 cd "$root"
+source "$root/scripts/build-date.sh"
 bash scripts/build-image-packages.sh
-sudo "$mkosi" --profile="$profile" --image-version="$version" --output-directory="$out" \
+sudo "$mkosi" --profile="$profile" --image-version="$version" --output-directory="$out" "${same[@]}" \
     --secure-boot=yes --secure-boot-auto-enroll=no --secure-boot-key="$BEONUX_BOOT_KEY" \
     --secure-boot-certificate="$BEONUX_BOOT_CERT" --verity-key="$BEONUX_VERITY_KEY" \
     --verity-certificate="$BEONUX_VERITY_CERT" build

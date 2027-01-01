@@ -49,13 +49,24 @@ class TestLayout(unittest.TestCase):
             for name in ("etc/shadow", "usr/bin/ls", "boot/kernel", "efi/loader", "var/lib/x"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_text(name)
+            package = root / "var/lib/pacman/local/a-1/desc"
+            package.parent.mkdir(parents=True)
+            package.write_text("%NAME%\na\n\n%INSTALLDATE%\n1799999999\n\n%SIZE%\n1799999999\n")
+            (root / "var/cache/ldconfig").mkdir(parents=True)
+            (root / "var/cache/ldconfig/aux-cache").write_text("the numbers of files on the disk that built it")
             (root / FILES).parent.mkdir(parents=True)
-            subprocess.run([ROOT / "mkosi.finalize"], env={"BUILDROOT": folder, "PATH": "/usr/bin:/bin"}, check=True)
+            subprocess.run([ROOT / "mkosi.finalize"], env={"BUILDROOT": folder, "PATH": "/usr/bin:/bin", "SOURCE_DATE_EPOCH": "17"}, check=True)
             self.assertEqual((root / FILES).stat().st_mode & 0o777, 0o600)
             plain = subprocess.run(["zstd", "-dc", root / FILES], capture_output=True, check=True).stdout
         with tarfile.open(fileobj=io.BytesIO(plain)) as archive:
             names = archive.getnames()
-        self.assertEqual(names, [".", "./boot", "./etc", "./etc/shadow", "./usr", "./var", "./var/lib", "./var/lib/x"])
+            said = archive.extractfile("./var/lib/pacman/local/a-1/desc").read()
+            self.assertEqual({entry.mtime for entry in archive}, {17})
+        # Two builds of one commit are the same, so nothing in it may say when or where it was built.
+        self.assertEqual(said, b"%NAME%\na\n\n%INSTALLDATE%\n17\n\n%SIZE%\n1799999999\n")
+        self.assertEqual(names, [".", "./boot", "./etc", "./etc/shadow", "./usr", "./var", "./var/cache", "./var/cache/ldconfig",
+                                 "./var/lib", "./var/lib/pacman", "./var/lib/pacman/local", "./var/lib/pacman/local/a-1",
+                                 "./var/lib/pacman/local/a-1/desc", "./var/lib/x"])
 
 
 if __name__ == "__main__":

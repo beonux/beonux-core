@@ -9,7 +9,7 @@ url="https://github.com/beonux/beonux-shell"
 license=('MIT' 'Apache-2.0' 'Apache-2.0 OR MIT' 'GPL-2.0-only' 'GPL-2.0-or-later' 'BSD-2-Clause' 'HPND-sell-variant' 'CC-BY-SA-4.0' 'OFL-1.1' 'LicenseRef-CC-BY-SA' 'LicenseRef-Unsplash' 'LicenseRef-Beonux-Icons')
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
-_shell=5b4ddff44f7c56b5ce0b7f8fcebafb5c51f50b11
+_shell=9746112dd43adf79a27c9326b6c9dac5eb8c0a5f
 _icons=931fb0f0e1624b22dd20b55eff9d4912a5900ed7
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")
@@ -36,7 +36,7 @@ PYTHON
 build() {
     cd "$srcdir/shell"
     make beonux-shell
-    make -C core SHELL_SRC=../build/shell VERSION="$pkgver" build-distro
+    make -C core SHELL_SRC=../build/shell VERSION="$pkgver" BUILD_TIME="@$SOURCE_DATE_EPOCH" build-distro
 }
 
 package() {

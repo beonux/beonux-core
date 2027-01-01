@@ -22,6 +22,7 @@ fi
 cd "$ROOT_DIR"
 mkdir -p mkosi.localrepo
 
+source "$ROOT_DIR/scripts/build-date.sh"
 bash scripts/build-image-packages.sh
 
 if [ ! -f mkosi.key ] || [ ! -f mkosi.crt ]; then
@@ -29,15 +30,10 @@ if [ ! -f mkosi.key ] || [ ! -f mkosi.crt ]; then
     mkosi genkey
 fi
 
-if [ -d /var/lib/pacman/sync ]; then
-    echo "[beonux] Syncing pacman repo DBs for CachyOS Package Manager..."
-    mkdir -p mkosi.extra/var/lib/pacman/sync
-    cp -a /var/lib/pacman/sync/*.db mkosi.extra/var/lib/pacman/sync/ 2>/dev/null || true
-fi
-
 echo "[beonux] Building profile='${PROFILE}' version='${VERSION}'..."
 mkosi \
     --profile="${PROFILE}" \
     --image-version="${VERSION}" \
+    "${same[@]}" \
     --force \
     build
