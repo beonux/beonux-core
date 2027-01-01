@@ -9,13 +9,18 @@ FAILED = ("systemctl --failed --no-legend --plain; "
           "systemctl --user --machine=beonux@.host --failed --no-legend --plain")
 
 
+def expect_no_card(machine):
+    """A test without a network proves something only when there is no network card."""
+    if card := machine.run(CARDS):
+        raise Failure(f"This start should have no network card, and has {card}")
+
+
 def start_without_a_network(machine, password):
     """Switch off, take the network card out and start again. Nothing may fail, and nobody waits for the internet."""
     machine.power_off()
     machine.network = False
     machine.start()
-    if card := machine.run(CARDS):
-        raise Failure(f"This start should have no network card, and has {card}")
+    expect_no_card(machine)
     until(machine, drawn("greeter"))
     sign_in(machine, password)
     # A person needs a moment too, and the launcher hears no key in the first tenths of a second.

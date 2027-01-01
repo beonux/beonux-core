@@ -43,6 +43,7 @@ from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
 from vm_memory import report as report_memory
 from vm_names import expect_closed_network, expect_quiet_screen
+from vm_offline import expect_no_card
 from vm_password import expect_fair_count
 from vm_pictures import SIZE, expect_pictures
 from vm_portals import expect_open_and_print
@@ -281,9 +282,10 @@ def first_desktop(machine):
 
 
 def case_screens(machine, _release):
-    """A second screen beside the first one: the keys go across, and windows find their place again."""
-    machine.screens = 2
+    """A second screen: the keys go across, and windows find their place again. All of it without a network, from the first start."""
+    machine.screens, machine.network = 2, False
     first_desktop(machine)
+    expect_no_card(machine)
     expect_screens(machine)
     expect_keys(machine)
     # It restarts the computer. The list of crashes outlives that.

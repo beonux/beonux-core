@@ -1,11 +1,13 @@
 """vm_screens.py and its case: the editor, and the keys across two screens, on a stand-in with two rows of windows."""
 import json
+import sys
 import unittest
 from unittest import mock
 
 from stand_in_guest import Guest, vm_machine
 from test_vm_cases import WithGuest, test_vm, vm_screens
 
+vm_offline = sys.modules["vm_offline"]
 Failure = vm_machine.Failure
 ONE, TWO = vm_screens.FIRST, vm_screens.SECOND
 
@@ -127,7 +129,14 @@ class TestScreens(WithGuest):
         self.assertEqual((desk.screens, desk.rows), (2, {ONE: [2, 3], TWO: [4, 5]}))
         self.assertLessEqual({"greeter", "displays-one", "displays-two", "screen-1", "screen-2", "one-screen", "one-row", "one-row-beside", "left"}, set(desk.shots))
         self.assertEqual(desk.apart, [True, False, True])
+        self.assertFalse(desk.network, "the very first sign-in, without a network")
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
+            test_vm.case_screens(desk, None)
+
+    def test_a_first_sign_in_with_a_network_card_proves_nothing(self):
+        """The case says so, instead of passing with a network."""
+        desk = self.desk(**{vm_offline.CARDS: (0, "/sys/class/net/ens3/device")})
+        with mock.patch.object(test_vm, "close_welcome"), self.assertRaisesRegex(Failure, "no network card, and has .*ens3"):
             test_vm.case_screens(desk, None)
 
     def test_each_fault_of_two_screens_is_told(self):
