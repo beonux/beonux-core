@@ -30,7 +30,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from recipe_list import Source, crates_in, lines_of, list_of, sources_in, version_in
+from recipe_list import lines_of, list_of, sources_in, version_in
+from source_needs import beside, fetched_unseen, run
 
 ARCH = "https://gitlab.archlinux.org/archlinux/packaging/packages/"
 CACHYOS = "https://github.com/CachyOS/CachyOS-PKGBUILDS"
@@ -63,6 +64,14 @@ WRONG = (OSError, ValueError, http.client.HTTPException)
 PATIENCE = 60
 # Seconds between two recipes, and when the server says that it was asked too often.
 REST, LONG_REST, TRIES = 1, 90, 20
+ABOUT = """The source of every part of this Beonux whose licence asks for it.
+
+sources.tsv names each file, where it came from, and whether its sum is the one in the recipe.
+recipes/ has the recipe that builds each package, and files/ what the recipe asks for.
+A file NAME-VERSION.tar.gz holds all files of one version of a repository, in a folder of its own, without the history.
+So its own sum is not the one in the recipe: that one was compared before the file was packed.
+A file that ends in .crate is a library in Rust that the program holds.
+"""
 # How often a package that is not whole is asked for again: a server may only be down for a moment.
 ROUNDS = 3
 ONE = threading.Lock()
@@ -103,6 +112,8 @@ def installed(place):
     """The recipes behind the packages of an image, each one once."""
     found = {}
     for base, version, licences in described(place):
+        if re.search(r"/|^\.", base) or "/" in version:
+            sys.exit(f"{base!r} {version!r} is no package: its name would lead out of the folder.")
         found[base, version] = found.get((base, version), False) or bool(ASKS.search(" ".join(licences)))
     return [Package(*key, asks) for key, asks in sorted(found.items())]
 
@@ -117,18 +128,6 @@ def project(base):
 def tag(version):
     """The tag of a version. CachyOS builds a recipe of Arch again as 1.2-3.1, which is 1.2-3 there."""
     return re.sub(r"-(\d+)\.\d+$", r"-\1", version).replace(":", "-")
-
-
-def run(*command):
-    """Run a program without a question. Returns what went wrong, or nothing, and what it said."""
-    try:
-        ended = subprocess.run(command, check=False, capture_output=True, stdin=subprocess.DEVNULL, timeout=600)
-    except FileNotFoundError:
-        return f"{command[0]} is not on this computer", ""
-    except subprocess.TimeoutExpired:
-        return f"{command[0]} did not end in ten minutes", ""
-    wrong = ended.stderr.decode(errors="replace") or f"{command[0]} failed" if ended.returncode else ""
-    return wrong, ended.stdout.decode(errors="replace")
 
 
 def git(*words):
@@ -349,31 +348,6 @@ def here_or_elsewhere(source, folder, way, to):
     return size, said, source.address
 
 
-def inside(named, to):
-    """What our own repositories need beside themselves."""
-    for source in named:
-        if source.address.startswith("git+"):
-            yield from needs_of(source, to)
-
-
-def needs_of(source, to):
-    """The submodules of a repository, and the libraries of its programs in Rust."""
-    there, commit = to / f"{source.name}.git", source.address.partition("#")[2].partition("?")[0].partition("=")[2]
-    _, modules = run("git", "-C", str(there), "config", f"--blob={commit}:.gitmodules", "--get-regexp", r"^submodule\..*\.(path|url)$")
-    about = {}
-    for name, _, value in (line.partition(" ") for line in modules.splitlines()):
-        module, _, key = name.rpartition(".")
-        about.setdefault(module, {})[key] = value
-    for module in about.values():
-        _, said = run("git", "-C", str(there), "ls-tree", commit, module["path"])
-        if said:
-            yield Source(Path(module["path"]).name, f"git+{module.get('url', '')}#commit={said.split()[2]}")
-    _, files = run("git", "-C", str(there), "ls-tree", "-r", "--name-only", commit)
-    for lock in files.splitlines():
-        if Path(lock).name == "Cargo.lock" and "fuzz" not in lock:
-            yield from crates_in(run("git", "-C", str(there), "show", f"{commit}:{lock}")[1])
-
-
 def not_whole(lines):
     """The names of the packages that lack a part of their source. A signature beside it is none, and stays in the list."""
     return {line[0] for line in lines if line[5].startswith("missing") and not line[3].endswith((".asc", ".sig", ".sign"))}
@@ -388,8 +362,9 @@ def files_of(package, folder, way, to):
 
     named = sources_in((folder / ".SRCINFO").read_text(encoding="utf-8"))
     lines = [about(source) for source in named]
-    if way is take and (OURS / package.base).is_dir() and not not_whole(lines):
-        lines += [about(one) for one in dict.fromkeys(inside(named, to))]
+    if way is take and not not_whole(lines):
+        lines += [[*lines[0][:3], "PKGBUILD", "0", f"missing: it fetches more by itself: {word}", ""] for word in fetched_unseen(folder)]
+        lines += [about(one) for one in dict.fromkeys(beside(named, folder, to, (OURS / package.base).is_dir()))]
     return lines
 
 
@@ -480,6 +455,7 @@ def main(words):
     asked = parser.parse_args(words)
     lines = gather(asked)
     (asked.out / "sources.tsv").write_text("".join("\t".join(line) + "\n" for line in lines), encoding="utf-8")
+    (asked.out / "README.txt").write_text(ABOUT, encoding="utf-8")
     print("\n".join([*report(lines), f"Taken not to ask: {', '.join(silent(asked.packages))}"]))
     lost = sorted(not_whole(lines)) if asked.asked else []
     print("".join(f"{line[0]}: {line[3]}: {line[5]}\n" for line in lines if line[0] in lost and line[5].startswith("missing")), end="")

@@ -3,6 +3,8 @@
 import contextlib
 import importlib.util
 import io
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -20,8 +22,8 @@ class PackTests(unittest.TestCase):
     def setUp(self):
         """What the collector leaves."""
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for name, size in (("sources.tsv", 10), ("recipes/a-1/PKGBUILD", 10), ("recipes/a-1/.git/config", 10),
-                           ("files/a-1/a.tar.gz", 9000), ("files/b-1/b.tar.gz", 9000), ("files/c-1/c.tar.gz", 20000)):
+        for name, size in (("README.txt", 10), ("sources.tsv", 10), ("recipes/a-1/PKGBUILD", 10), ("recipes/a-1/.git/config", 10),
+                           ("files/a-1/a.tar.gz", 9000), ("files/b-1/b.tar.gz", 12000), ("files/c-1/c.tar.gz", 20000)):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes(b"x" * size)
 
@@ -38,12 +40,12 @@ class PackTests(unittest.TestCase):
 
     def test_each_file_stays_under_the_limit_and_nothing_is_lost(self):
         """A package is never torn into two files. The list and the recipes stand in the first one."""
-        self.assertEqual(self.packed(45000), [["sources.tsv", "recipes/a-1/PKGBUILD", "files/a-1/a.tar.gz"],
+        self.assertEqual(self.packed(47000), [["README.txt", "sources.tsv", "recipes/a-1/PKGBUILD", "files/a-1/a.tar.gz"],
                                               ["files/b-1/b.tar.gz"], ["files/c-1/c.tar.gz"]])
 
     def test_a_small_source_is_one_file(self):
         """Nobody has to put parts together that fit."""
-        self.assertEqual([len(names) for names in self.packed(10**9)], [5])
+        self.assertEqual([len(names) for names in self.packed(10**9)], [6])
 
     def test_a_package_that_no_file_can_hold_stops_the_release(self):
         """A release without it would not be whole."""
@@ -52,5 +54,5 @@ class PackTests(unittest.TestCase):
 
     def test_packing_asks_for_both_folders(self):
         """One word is not enough."""
-        with self.assertRaisesRegex(SystemExit, "usage"):
-            pack.main(["source"])
+        ended = subprocess.run([sys.executable, SPEC.origin, "source"], check=False, capture_output=True, text=True)
+        self.assertEqual((ended.returncode, ended.stderr), (1, "usage: pack-sources.py SOURCE OUT\n"))

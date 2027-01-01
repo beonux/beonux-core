@@ -39,7 +39,7 @@ def main(words):
     if len(words) != 2:
         sys.exit("usage: pack-sources.py SOURCE OUT")
     source, out = map(Path, words)
-    places = [source / "sources.tsv", source / "recipes", *sorted((source / "files").iterdir())]
+    places = [source / "README.txt", source / "sources.tsv", source / "recipes", *sorted((source / "files").iterdir())]
     for number, group in enumerate(shared_out(places, LIMIT), 1):
         packed = out / f"sources-{number}.tar"
         with tarfile.open(packed, "w") as files:

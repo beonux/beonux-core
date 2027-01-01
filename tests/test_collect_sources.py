@@ -19,6 +19,7 @@ SPEC = importlib.util.spec_from_file_location("collect_sources", SCRIPT)
 collect = importlib.util.module_from_spec(SPEC)
 sys.modules["collect_sources"] = collect
 SPEC.loader.exec_module(collect)
+Source = sys.modules["recipe_list"].Source
 
 TEXT = b"the source of left"
 LEFT = f"""pkgbase = left
@@ -286,7 +287,7 @@ class HistoryTests(unittest.TestCase):
         """The list names the address that answered. When none does, it says so of both."""
         moved = {"https://old.example/": "https://new.example/"}
         answers = {"https://new.example/a.gz": (5, "found")}
-        source = collect.Source("a.gz", "https://old.example/a.gz")
+        source = Source("a.gz", "https://old.example/a.gz")
         with mock.patch.object(collect, "ELSEWHERE", moved), \
                 mock.patch.object(collect, "state", lambda source, *_: answers.get(source.address, (0, "missing: 404"))):
             self.assertEqual(collect.here_or_elsewhere(source, None, None, None), (5, "found, elsewhere", "https://new.example/a.gz"))
@@ -296,11 +297,11 @@ class HistoryTests(unittest.TestCase):
     def test_a_sum_of_mercurial_is_not_asked_of_git(self):
         """The two pack the same files in another way."""
         seen = []
-        source = collect.Source("nss", "hg+https://old.example/nss#tag=V1", "sha256", "1a")
+        source = Source("nss", "hg+https://old.example/nss#tag=V1", "sha256", "1a")
         with mock.patch.object(collect, "ELSEWHERE", {"hg+https://old.example/nss": "git+https://new.example/nss.git"}), \
                 mock.patch.object(collect, "state", lambda source, *_: seen.append(source) or (0, "missing: 404")):
             collect.here_or_elsewhere(source, None, None, None)
-        self.assertEqual(seen, [source, collect.Source("nss", "git+https://new.example/nss.git#tag=V1", "sha256", "")])
+        self.assertEqual(seen, [source, Source("nss", "git+https://new.example/nss.git#tag=V1", "sha256", "")])
 
     def server(self, listing):
         """A server of Subversion that lists folders as a page, and the addresses that were asked."""
@@ -320,7 +321,7 @@ class HistoryTests(unittest.TestCase):
         line = '<li><a href="{}?p=7">x</a></li>\n'
         asked = self.server({"https://a.example/guide/": line.format("../") + line.format("a%20page.html") + line.format("more/"),
                              "https://a.example/guide/more/": line.format("../") + line.format("b.html")})
-        source = collect.Source("guide", "svn+https://a.example/guide#revision=7")
+        source = Source("guide", "svn+https://a.example/guide#revision=7")
         self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "found, a repository"))
         self.assertEqual(collect.state(source, None, collect.take, self.root), (10, "found, not compared"))
         self.assertEqual((self.root / "guide/more/b.html").read_bytes(), b"12345")
@@ -332,7 +333,7 @@ class HistoryTests(unittest.TestCase):
         for name in ("..%2Fout", ".hidden", "a%2Fb", "%2F"):
             with self.subTest(name):
                 self.server({"https://a.example/guide/": f'<li><a href="{name}?p=7">x</a></li>'})
-                source = collect.Source("guide", "svn+https://a.example/guide#revision=7")
+                source = Source("guide", "svn+https://a.example/guide#revision=7")
                 self.assertRegex(collect.state(source, None, collect.take, self.root)[1], "^missing: ValueError a strange name")
         self.server({"https://a.example/guide/": "nothing"})
         self.assertEqual(collect.state(source, None, collect.look, self.root), (0, "missing: an empty folder"))

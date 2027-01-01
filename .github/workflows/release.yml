@@ -98,6 +98,7 @@ jobs:
           done
           # GitHub takes files under 2 GiB. A trial uploads none of them, so it has to look at the sizes here.
           ls -l
+          df -h .
           test -z "$(find . -type f -size +2147483647c -print)"
           sha256sum -- * | grep -v ' SHA256SUMS$' > ../SHA256SUMS
           mv ../SHA256SUMS SHA256SUMS

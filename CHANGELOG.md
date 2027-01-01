@@ -143,7 +143,7 @@ All notable changes to this project will be documented in this file.
 - An image can be built again from the very same packages of Arch and CachyOS: this repository names each file with its sum.
 - System Settings keeps "Do not disturb" in step with the desktop, and the programs that it starts can open their own windows for files.
 - Terminal keeps its memory under a long load: eight busy tabs no longer grow with every minute.
-- Each release brings the source of every part whose licence asks for it, in one file beside the image. A part that lacks a file stops the release.
+- Each release brings the source of every part whose licence asks for it, in files beside the image. A part that lacks a file stops the release.
 - Two services for homes that can be carried away no longer run: nothing used them.
 - `beonux-ctl` is one program, in Rust. It says "unknown" where it could not look, and leaves updates to beonux-upgrade.
 - On a touch screen, buttons that an app made taller keep their height.
