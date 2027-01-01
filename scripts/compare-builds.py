@@ -17,6 +17,9 @@ def told(folder):
         files[path] = {"rights": rights, "owner": owner, "date": date, "kind": kind, "target": target}
     for line in (folder / "sums.txt").read_text(encoding="utf-8").splitlines():
         total, path = line.split("  ", 1)
+        if total.startswith("\\"):
+            # How sha256sum writes a name that has a backslash of its own.
+            total, path = total[1:], path.replace("\\\\", "\\")
         files[path]["content"] = total
     return files
 

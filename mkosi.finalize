@@ -10,7 +10,8 @@ find "${BUILDROOT:?BUILDROOT must be set by mkosi}/var/lib/pacman/local" -name d
 rm -f "${BUILDROOT:?}/var/cache/ldconfig/aux-cache"
 
 FILES="${BUILDROOT:?BUILDROOT must be set by mkosi}/usr/share/beonux/install/files.tar.zst"
+# With extended attributes tar also keeps when the build last read and changed each file, which is never the same twice.
 tar --create --directory "$BUILDROOT" --acls --xattrs '--xattrs-include=*' --numeric-owner --sort=name \
-    --mtime="@${SOURCE_DATE_EPOCH:-0}" --exclude='./usr/*' --exclude='./boot/*' --exclude=./efi . \
+    --mtime="@${SOURCE_DATE_EPOCH:-0}" --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime --exclude='./usr/*' --exclude='./boot/*' --exclude=./efi . \
     | zstd -q -19 -o "$FILES"
 chmod 0600 "$FILES"

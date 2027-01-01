@@ -38,6 +38,14 @@ class CompareBuilds(unittest.TestCase):
         self.assertEqual((code, said), (1, "date, content: ./bin/a tool\ntarget: ./bin/b\nonly in the second: ./new\n3 files differ\n"))
         self.assertIn("only in the first: ./new", compared((other, "cc  ./new\n"), (FILES, SUMS))[1])
 
+    def test_a_name_with_a_backslash_is_found_in_both_lists(self):
+        """sha256sum doubles each backslash of such a name and marks the line with one more. systemd has names like this."""
+        files = "644 0:0 17.0 f ./lib/system-systemd\\x2dcryptsetup.slice \n"
+        sums = "\\%s  ./lib/system-systemd\\\\x2dcryptsetup.slice\n"
+        self.assertEqual(compared((files, sums % "aa"), (files, sums % "aa")), (0, "0 files differ\n"))
+        self.assertEqual(compared((files, sums % "aa"), (files, sums % "bb")),
+                         (1, "content: ./lib/system-systemd\\x2dcryptsetup.slice\n1 files differ\n"))
+
     def test_the_comparison_says_how_it_is_used(self):
         """Without two folders it explains itself."""
         done = subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True, check=False)

@@ -62,6 +62,8 @@ class TestLayout(unittest.TestCase):
             names = archive.getnames()
             said = archive.extractfile("./var/lib/pacman/local/a-1/desc").read()
             self.assertEqual({entry.mtime for entry in archive}, {17})
+            # The moment at which the build wrote or read a file, which tar keeps as well unless told not to.
+            self.assertEqual({key for entry in archive for key in entry.pax_headers if "time" in key}, set())
         # Two builds of one commit are the same, so nothing in it may say when or where it was built.
         self.assertEqual(said, b"%NAME%\na\n\n%INSTALLDATE%\n17\n\n%SIZE%\n1799999999\n")
         self.assertEqual(names, [".", "./boot", "./etc", "./etc/shadow", "./usr", "./var", "./var/cache", "./var/cache/ldconfig",
