@@ -62,7 +62,7 @@
       "showOnLastDisplay": true,
       "leftWidgets": ["launcherButton", "workspaceSwitcher"],
       "centerWidgets": [],
-      "rightWidgets": ["privacyIndicator", { "id": "controlCenterButton", "enabled": true, "showScreenSharingIcon": false }, "dailyQuote", "clock"],
+      "rightWidgets": ["privacyIndicator", { "id": "controlCenterButton", "enabled": true, "showScreenSharingIcon": false }, "battery", "dailyQuote", "clock"],
       "spacing": 5,
       "innerPadding": 5,
       "barInsetPadding": 13,
