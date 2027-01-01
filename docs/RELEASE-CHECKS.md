@@ -34,6 +34,8 @@ The image test `secureboot` first signs a small release with a key of its own an
 
 Not solved yet: the signature of `/usr` still carries a throwaway key. Nothing relies on it, because the signed start file holds the hash.
 
+**No branch is deleted after a release.** The image and the lock files name commits by number, and some of those commits are only on `feat/v0.0.1` of their repository. GitHub offers "Delete branch" after each merge: leave it.
+
 ## Produce an authenticated candidate
 
 This is the way by hand, on computers of your own, for more than one image. 0.0.1 does not come this way: GitHub builds it from the tag and the owner signs it, as above, and it holds the image for `x86-64-v3` alone.

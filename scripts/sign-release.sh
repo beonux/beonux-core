@@ -8,7 +8,7 @@
 # checks, no issue and no alert may be open, this checkout
 # must be that commit, the list of files must come from release.yml there, and each file of the draft must have the digest
 # that the list gives. Then the start files get the signature for Secure Boot (sign_image.py, on Linux with mtools,
-# sbsigntool and zstd), and the new list gets the two for updates. The draft stays a draft. When only the upload breaks
+# sbsigntool and xz), and the new list gets the two for updates. The draft stays a draft. When only the upload breaks
 # off, the signed files stay in a folder, and the next run sends them again.
 set -euo pipefail
 export LC_ALL=C

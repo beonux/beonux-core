@@ -11,6 +11,7 @@ The list then names the new files. sign-list.sh signs that list.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,17 @@ class StartPartition:
     def put(self, file, name):
         """Copy a file into it, over the one that is there."""
         tool("mcopy", "-o", "-D", "o", "-i", self.place, file, name)
+
+    def clear_free_space(self, folder):
+        """Write zeros where no file is. The unsigned programs still lie there, and would make the download 173 MB larger."""
+        free = re.search(r"([\d ]+) bytes free", tool("mdir", "-i", self.place, "::/"))
+        if not free:
+            raise Refused("The start partition does not say how much room it has")
+        zeros = folder / "zeros"
+        zeros.touch()
+        os.truncate(zeros, int(free[1].replace(" ", "")))
+        self.put(zeros, "::/zeros")
+        tool("mdel", "-i", self.place, "::/zeros")
 
 
 def sign_all(partition, folder, key, cert):
@@ -119,7 +131,9 @@ def sign(folder, key, cert):
         # xz takes the packed file away when it is done. This name is a second one, so the release keeps its own.
         os.link(folder / image, work / "disk.raw.xz")
         tool("xz", "-q", "-d", "-f", "-T0", work / "disk.raw.xz")
-        sign_all(StartPartition(disk), work, key, cert)
+        partition = StartPartition(disk)
+        sign_all(partition, work, key, cert)
+        partition.clear_free_space(work)
         if digest(work / "plain.efi") != listed[system]:
             raise Refused(f"The system in the image is not {system}")
         tool("xz", "-q", "-T0", f"-{LEVEL}", disk)

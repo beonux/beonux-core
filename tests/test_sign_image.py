@@ -103,6 +103,19 @@ class SignImageTests(unittest.TestCase):
         self.write_list({IMAGE: "1", IMAGE.replace(".xz", ".zst"): "2", START: "3"})
         self.refuses("Another whole image would stay unsigned")
 
+    def test_no_unsigned_program_stays_in_the_free_space(self):
+        """It would make the download larger. The zeros fill exactly the room that is left, and go again."""
+        seen = []
+        with mock.patch.object(self.tools, "mdel", lambda words: seen.append(self.tools.files.pop(words[-1]))):
+            self.run_it()
+        self.assertEqual(seen, [bytes(5678)])
+        self.assertNotIn("::/zeros", self.tools.files)
+
+    def test_a_partition_that_hides_its_room_is_refused(self):
+        """Another version of mtools may say it in other words."""
+        self.tools.room = "nothing"
+        self.refuses("does not say how much room it has")
+
     def test_a_disk_that_is_full_is_told_in_one_line(self):
         """Python says it with a page of its own code otherwise."""
         with mock.patch.object(sign_image.os, "link", side_effect=OSError("No space left on device")):

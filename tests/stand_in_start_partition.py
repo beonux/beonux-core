@@ -17,6 +17,7 @@ class Tools:
         """A start menu in both of its places, and one system."""
         self.files = {"::/EFI/BOOT/BOOTX64.EFI": b"menu", "::/EFI/systemd/systemd-bootx64.efi": b"menu", SYSTEM: b"system"}
         self.asked = []
+        self.room = " Directory for ::/\n        3 files               1 234 bytes\n                          5 678 bytes free\n"
 
     def run(self, *command):
         """One program."""
@@ -28,8 +29,10 @@ class Tools:
         """Two partitions, the second with the start menu."""
         return json.dumps({"partitiontable": {"partitions": [{"type": "0FC6", "start": 8}, {"type": sign_image.ESP.upper(), "start": 2048}]}})
 
-    def mdir(self, _):
-        """The names of all files, and two folders that every image has."""
+    def mdir(self, words):
+        """The names of all files, and two folders that every image has. Without -b, how much room is left."""
+        if "-b" not in words:
+            return self.room
         return "\n".join(["::/EFI/Linux/", "::/loader/keys/", *self.files])
 
     def mcopy(self, words):
@@ -39,6 +42,10 @@ class Tools:
             Path(target).write_bytes(self.files[source])
         else:
             self.files[target] = Path(source).read_bytes()
+
+    def mdel(self, words):
+        """One file less."""
+        del self.files[words[-1]]
 
     def sbsign(self, words):
         """A signature at the end of the program."""
