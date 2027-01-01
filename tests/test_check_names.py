@@ -59,6 +59,14 @@ class TestNames(unittest.TestCase):
         status, said = self.answer(WRONG, "--upstream", "upstream")
         self.assertEqual((status, said), (1, SAID + "functions: 6, tests: 5, faults: 8\n"))
 
+    def test_names_that_qt_asks_for_may_stay(self):
+        """Its runner wants a prefix and a suffix, and a handler bears the name of its signal."""
+        page = "  function test_eachFileIsFound_data() {\n  function test_eachFileIsFound() {\n  function on_NumLockChanged() {\n"
+        self.assertEqual(self.answer({"tst_A.qml": page}), (0, "functions: 0, tests: 2, faults: 0\n"))
+        wrong = "  function test_each_file_is_found() {\n  function load_cfg() {\n"
+        status, said = self.answer({"tst_A.qml": wrong})
+        self.assertEqual((status, said.count("use the case of the language")), (1, 2))
+
     def test_a_name_that_somebody_else_gave_may_stay(self):
         """When the comment above says who."""
         server = "class A:\n    # Name asked for by socketserver\n    def handle(self): ...\n"
