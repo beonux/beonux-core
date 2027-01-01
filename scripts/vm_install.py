@@ -17,7 +17,8 @@ GERMAN = str.maketrans("yz-", "zy/")
 OWN = 'cd "$(bootctl --print-esp-path)/loader" && sha256sum random-seed boot-secret-mixin'
 # What somebody could put beside the system of the key. The disk would give it to its own system at every start.
 EXTRA = ("loader/credentials", "loader/entries")
-DISK = 40 * 1024**3
+# The smallest disk that the installer takes, so what the website promises is what is tried.
+DISK = 30_000_000_000
 PART = 8 << 20
 # Types the answers of a person at a terminal, and prints the recovery key at the end.
 PERSON = r"""
@@ -169,7 +170,7 @@ def expect_encrypted(machine):
     machine.run("findmnt -no SOURCE / | grep -q ^/dev/mapper/ && lsblk -rno FSTYPE /dev/vda | grep -qx crypto_LUKS")
     # AES-256: XTS takes two keys, so 512 bits. A quantum computer halves the strength of a key, and 128 bits stay enough.
     machine.run("cryptsetup luksDump $(blkid -t TYPE=crypto_LUKS -o device) | grep -qE '^[[:space:]]*Key: +512 bits'")
-    machine.run("test $(df --output=size -B1G / | tail -1) -ge 25")
+    machine.run("test $(df --output=size -B1G / | tail -1) -ge 18")
     closed, plain = (os.urandom(12).hex() for _ in range(2))
     machine.run(f"echo {closed} > /home/beonux/secret; for esp in /efi /boot; do "
                 f"if test -d $esp/EFI; then echo {plain} > $esp/plain; break; fi; done; sync")

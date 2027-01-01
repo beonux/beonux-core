@@ -175,3 +175,4 @@ Keep credentials and private keys out of logs. Use the [private reporting guidan
 | Alt + Print Screen, or Super + Shift + 5 | Take a picture of the window |
 | Control + Alt + Delete, or Super + Shift + Q | Power menu |
 | Super + Escape, or Control + Super + Q | Lock the screen |
+| Super + Alt + Escape | Stop an agent that looks at the screen or uses the pointer and keys |

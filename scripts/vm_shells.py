@@ -9,6 +9,8 @@ LIMIT_MS = 1000
 NO_TERMINAL = "terminal process group|no job control"
 # No "exit" behind it: bash repeats that word to whoever types it.
 LINE = "ll / >/dev/null"
+# The commands that a person types, and who made them: all three are written in Rust.
+MAKERS = {"sudo --version": "sudo-rs", "ls --version": "uutils", "cp --version": "uutils"}
 
 
 def expect_shells(machine):
@@ -24,6 +26,11 @@ def expect_shells(machine):
             raise Failure(f"{shell} says to a new person: {said}")
     machine.run(f"{ASK} dot --version")
     machine.run(f"{ASK} dot-ai --version")
+    for command, maker in MAKERS.items():
+        said = machine.run(f"{ASK} {command}")
+        if maker not in said:
+            raise Failure(f"{command} is not of {maker}: {said}")
+    machine.run("systemctl is-active ntpd-rs.service")
     (machine.results / "shells").write_text("".join(times), encoding="utf-8")
     print("".join(times), end="")
 

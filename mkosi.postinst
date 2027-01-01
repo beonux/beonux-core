@@ -75,9 +75,13 @@ for name in "${ROOT}"/usr/bin/{'[',cat,chown,cp,date,install,ln,ls,mkdir,mv,rm,s
     [[ "$(readlink "$name")" == uu-* && -x "$(dirname "$name")/$(readlink "$name")" ]] \
         || { echo "Not a program of uutils: ${name#"$ROOT"}" >&2; exit 1; }
 done
+# The keys start Terminal with the same settings for its memory as the dock does, which reads them in this file.
+read -ra words < <(sed -n '/^Exec=/{s///p;q}' "${ROOT}/usr/share/applications/org.beonux.Terminal.desktop")
+[[ "$(grep -cF "{ spawn$(printf ' "%s"' "${words[@]}"); }" "${ROOT}/usr/share/beonux/niri/config.kdl")" == 2 ]] \
+    || { echo "The keys and the dock start Terminal in two ways: ${words[*]}" >&2; exit 1; }
 # The shell and the system carry one code name.
 grep -qx Prodigy "${ROOT}/usr/lib/beonux-shell/CODENAME" || { echo "The shell has another code name" >&2; exit 1; }
-systemctl --root="${ROOT}" --global enable beonux-seed-config.service beonux-first-window.service beonux-media-list.service dms.service
+systemctl --root="${ROOT}" --global enable beonux-seed-config.service beonux-first-window.service beonux-media-list.service beonux-store-list.service dms.service
 
 # 5. Explicitly disable insecure, redundant, or tty1-conflicting services
 systemctl --root="${ROOT}" disable systemd-timesyncd.service sshd.service getty@tty1.service

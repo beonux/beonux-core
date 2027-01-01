@@ -1,5 +1,8 @@
 """Every key that a text names does what the text says: it is in the list of the window manager."""
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -28,6 +31,21 @@ class TextKeysTests(unittest.TestCase):
         for name, keys in found:
             with self.subTest(name, keys=keys):
                 self.assertTrue(is_known(keys, config))
+
+    def test_the_keys_start_terminal_as_the_dock_does(self):
+        """Its settings for memory stand in two files. The build stops when they say something else."""
+        config = (ROOT / "mkosi.extra/usr/share/beonux/niri/config.kdl").read_text(encoding="utf-8")
+        check = re.search(r"(?ms)^read -ra words .*?exit 1; \}$", (ROOT / "mkosi.postinst").read_text(encoding="utf-8"))[0]
+        line = " ".join(re.findall(r'"([^"]+)"', re.search(r"Mod\+Return .*", config)[0].split("{", 1)[1]))
+        for start, ends in ((line, 0), ("beonux-terminal", 1)):
+            with self.subTest(start=start), tempfile.TemporaryDirectory() as root:
+                for name, text in (("applications/org.beonux.Terminal.desktop", f"[Desktop Entry]\nExec={start}\n\n[Desktop Action new]\nExec=other\n"),
+                                   ("beonux/niri/config.kdl", config)):
+                    place = Path(root, "usr/share", name)
+                    place.parent.mkdir(parents=True)
+                    place.write_text(text, encoding="utf-8")
+                done = subprocess.run(["bash", "-c", check], env={**os.environ, "ROOT": root}, capture_output=True, text=True, check=False)
+                self.assertEqual(done.returncode, ends, done.stderr)
 
     def test_a_key_that_is_gone_is_found(self):
         """The control centre was at Super + A once, and Super + H put a window to the left."""

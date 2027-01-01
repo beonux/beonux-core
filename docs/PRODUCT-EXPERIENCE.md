@@ -32,6 +32,7 @@ The image test `install` does all of it on an empty disk, then starts the comput
 ## 4. See What Runs
 
 - `beonux-update --about` names the version, the state of `/usr` and the version to go back to.
-- The app store asks Flathub only when it is opened. No app is installed at the first sign-in unless the person asked
+- After the first sign-in an installed Beonux gets the store's list of apps from Flathub once, about 54 MB. Apart from
+  that, the app store asks Flathub only when it is opened. No app is installed at the first sign-in unless the person asked
   for it with `BEONUX_INSTALL_DEFAULT_FLATPAKS=1` or the file `~/.config/beonux/enable-flathub-apps`.
 - SSH prefers `mlkem768x25519-sha256` and takes an older method with a computer that does not know it yet.

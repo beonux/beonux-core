@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Get the list of apps for the store before a person opens it for the first time. Without the list the store needs 25
+# seconds until it shows its first app, and 2 with it (one run each in a virtual computer, 2027-01-01). About 54 MB, once
+# for each account. The store looks for a newer list itself.
+set -euo pipefail
+
+# When the store has last fetched its list, in its own settings. "int64 0" is never.
+TIME=(io.github.kolunmi.Bazaar last-refresh-time)
+
+never_fetched() {
+    [[ "$(gsettings get "${TIME[@]}")" == *" 0" ]]
+}
+
+# It fetches the list itself when it is open, and two at once would write into the same files.
+store_is_open() {
+    pgrep -u "$(id -u)" -x 'bazaar|bazaar-daemon' >/dev/null
+}
+
+# Asks the kernel, and nobody outside.
+has_network() {
+    [[ -n "$(ip route show default)$(ip -6 route show default)" ]]
+}
+
+never_fetched || exit 0
+# The first minute belongs to the person and the apps they open.
+sleep 60
+for _ in 1 2 3; do
+    # Many join their Wi-Fi only after the first sign-in.
+    until has_network; do sleep 30; done
+    if store_is_open || ! never_fetched; then
+        exit 0
+    fi
+    if bazaar --run-refresh-worker; then
+        # The worker does not write the time, and without it the store would fetch everything again. A store that was
+        # opened in the meantime has written its own.
+        if never_fetched; then
+            gsettings set "${TIME[@]}" "$(date +%s)"
+        fi
+        echo "The store has its list of apps."
+        exit 0
+    fi
+    sleep 300
+done
+echo "The store did not get its list of apps. It is tried again after the next sign-in, and the store fetches it when it opens."

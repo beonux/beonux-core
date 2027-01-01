@@ -100,7 +100,6 @@ class Guest(vm_machine.Machine):
         """What a command looks like, and what this system answers: a text, or a function of the command."""
         return (
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
-            (r"^ss -Htulnp", ""),
             (r"^sysctl -n vm", "125"),
             (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
             (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/beonux-terminal") if self.crashes else ""),
@@ -124,6 +123,7 @@ class Guest(vm_machine.Machine):
             (r"DesktopStopped$", lambda _: self.is_told(True)),
             (r"^systemd-analyze time$", STARTED),
             (r"date \+%s%N", "250"),
+            (r"(sudo|ls|cp) --version$", "sudo-rs, or uutils coreutils"),
             (r"^ls /efi/EFI/Linux", lambda _: f"beonux_{self.version}{'' if self.version in self.blessed else '+2-1'}.efi"),
             (r"UDISKS_IGNORE", "\n".join(f"/dev/vda{number}=1" for number in range(7))),
             (r"^lsblk .*PARTLABEL", lambda _: f"_empty\nusr_{self.version}" if not self.next else f"usr_{self.version}\nusr_{self.next}"),

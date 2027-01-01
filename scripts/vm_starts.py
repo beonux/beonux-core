@@ -19,7 +19,8 @@ APPS = {
     "Settings": ("beonux-system-settings", "org.beonux.Settings"),
     "Preview": ("beonux-preview", "org.beonux.Preview"),
     "Files": ("nautilus --new-window", "org.gnome.Nautilus"),
-    "Terminal": ("beonux-terminal", "org.beonux.Terminal"),
+    # As the dock starts it, with the settings for its memory.
+    "Terminal": ("$(grep -m1 ^Exec= /usr/share/applications/org.beonux.Terminal.desktop | cut -d= -f2-)", "org.beonux.Terminal"),
 }
 
 # From the moment at which the kernel hears Return to the start of the program, and to its window, in milliseconds.

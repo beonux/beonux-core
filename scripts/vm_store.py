@@ -43,9 +43,13 @@ def store(machine, _release):
     machine.wait_for("the welcome", f"{WINDOWS} | grep -q Welcome", 30)
     machine.run(f"{SESSION} niri msg action close-window")
     shops = keep(machine, "store-remotes", f"{SESSION} flatpak remotes --columns=name,url,options")
+    begin = time.monotonic()
+    machine.run(f"{SESSION} /usr/libexec/beonux-store-list", 600)
+    note(machine, "to get the list of apps, with a minute of waiting", begin)
+    machine.run(f"{SESSION} gsettings get io.github.kolunmi.Bazaar last-refresh-time | grep -q '[1-9][0-9]*$'")
     open_entry(machine, f"/usr/share/applications/{STORE}.desktop", STORE)
-    # It reads the list of apps from Flathub first.
-    time.sleep(30 * PATIENCE)
+    # With the list it shows apps after two seconds, and without it after 25.
+    time.sleep(10 * PATIENCE)
     machine.picture("store")
     if "flathub" not in shops:
         raise Failure("The store has no shop: Flathub is not set up")

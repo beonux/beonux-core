@@ -137,7 +137,7 @@ class TestInstallation(unittest.TestCase):
         guest = self.guest()
         test_vm.case_install(guest, None)
         self.assertEqual((guest.starts, guest.wrong, guest.serial, guest.disks), (5, 3, False, []))
-        self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", 40 * 1024**3))
+        self.assertEqual((guest.disk.name, guest.disk.stat().st_size), ("target.raw", 30_000_000_000))
         for name in ("passphrase-1", "passphrase-4", "recovery-1", "mended-1"):
             self.assertIn(name, guest.shots)
         self.assertFalse(guest.usb)

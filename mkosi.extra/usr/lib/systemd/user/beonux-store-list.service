@@ -1,0 +1,19 @@
+[Unit]
+Description=Get the list of apps for the store
+# The owner decided it (docs/adr/0077), and the privacy text names it.
+After=graphical-session.target beonux-media-list.service
+PartOf=graphical-session.target
+ConditionUser=!@system
+
+[Service]
+# Not "oneshot": it may wait for a network for hours, and nothing waits for it.
+Type=exec
+# An installed system is always encrypted, and a stick or a disc never is. There the list would fill the stick or the memory.
+ExecCondition=/usr/bin/bash -c 'case "$$(findmnt --noheadings --output SOURCE /)" in /dev/mapper/*) ;; *) exit 1 ;; esac'
+ExecStart=/usr/libexec/beonux-store-list
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=graphical-session.target

@@ -39,7 +39,8 @@ class ShellTests(unittest.TestCase):
     def test_a_shell_that_complains_or_is_slow_is_refused(self):
         """What it says, and how long it took, is told."""
         for broken, words in (({"zsh -ic 'll": (0, "command not found: ll")}, "zsh says to a new person: command not found"),
-                              ({"fish -ic exit": (0, "1001")}, "fish needs 1001 ms"), ({"dot --version": (1, "")}, "dot --version")):
+                              ({"fish -ic exit": (0, "1001")}, "fish needs 1001 ms"), ({"dot --version": (1, "")}, "dot --version"),
+                              ({"sudo --version": (0, "Sudo version 1.9")}, "sudo --version is not of sudo-rs"), ({"ls --version": (0, "ls (GNU coreutils) 9")}, "ls --version is not of uutils")):
             with self.subTest(words=words), self.assertRaisesRegex(vm_machine.Failure, words):
                 vm_shells.expect_shells(self.guest(**broken))
 

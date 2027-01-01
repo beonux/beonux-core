@@ -7,8 +7,9 @@ disable podman.service
 disable podman-auto-update.service
 disable podman-auto-update.timer
 
-# The app store starts when it is opened, so signing in contacts nobody.
+# The app store starts when it is opened and holds no memory before. A small service gets its list of apps once.
 disable io.github.kolunmi.Bazaar.service
+enable beonux-store-list.service
 
 # The store for saved passwords starts when a person signs in, through its
 # socket, and not for the login screen.
