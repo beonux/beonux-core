@@ -211,7 +211,9 @@ fn change<S: System>(
     sys.say("Encrypting the part for your files.");
     let locale = sys.read("/etc/locale.conf").ok();
     let locale = locale.and_then(|file| words::kept(&file));
-    let steps = plan::start(&start, system, &keys.start)
+    // The question for the passphrase speaks this language too.
+    let first = keys.start.clone() + locale.as_deref().unwrap_or_default();
+    let steps = plan::start(&start, system, &first)
         .into_iter()
         .chain(plan::encrypt(&root, pass, &keys.desktop, locale.as_deref()));
     for step in steps {

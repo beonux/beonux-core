@@ -225,8 +225,19 @@ class BootPolicyTests(unittest.TestCase):
                 given, result = Path(folder, "given"), Path(folder, "result")
                 given.write_text(text, encoding="utf-8")
                 result.write_text("old", encoding="utf-8")
-                subprocess.run(["bash", program, given, result], check=True)
+                subprocess.run(["bash", program, given, result, Path(folder, "run/french.png")], check=True)
                 self.assertEqual(result.read_text(encoding="utf-8"), kept)
+                self.assertFalse(Path(folder, "run").exists())
+
+    def test_the_question_for_the_passphrase_speaks_french_when_the_system_does(self):
+        """The line comes from the same file, so it makes one link and nothing else."""
+        for line, french in (("LANG=fr_FR.UTF-8", True), ("LANG=en_GB.UTF-8", False), ("LANG=$(reboot)", False)):
+            with self.subTest(line), tempfile.TemporaryDirectory() as folder:
+                given, result, link = Path(folder, "given"), Path(folder, "result"), Path(folder, "run/french.png")
+                given.write_text(f"XKBLAYOUT=fr\n{line}\n", encoding="utf-8")
+                subprocess.run(["bash", ROOT / "initrd/usr/lib/beonux/keyboard", given, result, link], check=True)
+                self.assertEqual(result.read_text(encoding="utf-8"), "XKBLAYOUT=fr\n")
+                self.assertEqual(link.is_symlink(), french)
 
     def test_the_initrd_has_no_message_bus(self):
         """Some starts waited 90 seconds there for a bus that had already ended (F214)."""

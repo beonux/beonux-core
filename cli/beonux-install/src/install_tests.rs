@@ -169,7 +169,8 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
     }
     let tee = tees.next().unwrap();
     assert!(tee.words[1].ends_with("/start/loader/credentials/beonux-keyboard.cred"));
-    assert_eq!(tee.input, Some(Secret::new("XKBLAYOUT=de\n")));
+    let asks = "XKBLAYOUT=de\nLANG=fr_FR.UTF-8\n";
+    assert_eq!(tee.input, Some(Secret::new(asks)));
     assert!(sys.ran("cryptsetup luksFormat --batch-mode --type luks2 --key-file - /dev/sda8"));
     assert!(sys.ran("tee /run/beonux-install/to/etc/vconsole.conf"));
     let last = sys.ran.iter().rfind(|c| c.words[0] == "tee").unwrap();

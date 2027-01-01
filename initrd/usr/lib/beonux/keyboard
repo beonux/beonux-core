@@ -1,12 +1,16 @@
 #!/usr/bin/bash
 # Take over the keyboard layout from the EFI partition, which anybody with the disk can change.
 # So only lines that name a layout pass, and without one the layout of the image stays.
+# The picture that asks for the passphrase cannot read a language. It speaks French when this file is there.
 set -euo pipefail
 
-from=${1:-/.extra/global_credentials/beonux-keyboard.cred} to=${2:-/etc/vconsole.conf}
+from=${1:-/.extra/global_credentials/beonux-keyboard.cred} to=${2:-/etc/vconsole.conf} french=${3:-/run/beonux/french.png}
 allowed='^(KEYMAP|XKB(LAYOUT|MODEL|VARIANT|OPTIONS))=[A-Za-z0-9,_:+-]{1,64}$'
-found=''
+found='' speaks=''
 while IFS= read -r line || [[ -n $line ]]; do
     [[ ! $line =~ $allowed ]] || found+="$line"$'\n'
+    [[ $line != LANG=fr_* ]] || speaks=french
 done < "$from"
 [[ $found != *XKBLAYOUT=* ]] || printf '%s' "$found" > "$to"
+# After the layout: a start without the language still opens the disk.
+[[ -z $speaks ]] || { mkdir -p "${french%/*}" && ln -sf /usr/share/plymouth/themes/beonux/bullet.png "$french"; } || true
