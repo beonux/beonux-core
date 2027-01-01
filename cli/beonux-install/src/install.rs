@@ -290,7 +290,9 @@ fn steps<S: System>(sys: &mut S, want: &Options) -> Result<(), String> {
         .read("/sys/firmware/efi/fw_platform_size")
         .unwrap_or_default();
     if start.trim() != "64" {
-        return Err("Start the USB stick in UEFI mode, then try again. Nothing was changed.".into());
+        return Err(
+            "Start the USB stick in UEFI mode, then try again. Nothing was changed.".into(),
+        );
     }
     let system = running(sys)?;
     let (target, about) = pick(sys, want)?;
