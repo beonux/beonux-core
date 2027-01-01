@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 ### Changes
 
 - The start partition no longer waits for the other parts of the disk. In our tests that took about a second of most starts.
+- The bar shows when a program records with the microphone, uses the camera or shares the screen through PipeWire.
 - `dot ai install` knows its versions again. The image had left out the file that holds them, so nothing was installed.
 - Cities have their French names, and a city is found by either name. What lies on a disk stands in the quotes of its language.
 - Edges of fields and buttons are the same in every app.

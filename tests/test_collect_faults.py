@@ -231,8 +231,29 @@ class FaultTests(unittest.TestCase):
         (folder / "a.patch").write_text("patch", encoding="utf-8")
         (folder / "PKGBUILD").write_text("build() {\n  npm ci\n}\n", encoding="utf-8")
         lines = collect.files_of(collect.Package("a", "1-1", True), folder, collect.take, self.to)
-        self.assertEqual([line[5] for line in lines], ["with the recipe", "missing: it fetches more by itself: npm ci"])
+        self.assertEqual([line[5] for line in lines], ["with the recipe", "missing: it fetches more by itself: npm"])
         self.assertEqual(collect.not_whole(lines), {"a"})
+
+    def test_a_program_in_rust_without_a_list_of_libraries_is_not_whole(self):
+        """Its versions were chosen on the day it was built, and stand nowhere."""
+        folder = self.root / "recipe"
+        folder.mkdir()
+        (folder / ".SRCINFO").write_text("pkgbase = a\n\tmakedepends = cargo\n\tsource = a.patch\n", encoding="utf-8")
+        (folder / "PKGBUILD").write_text("cargo cbuild\n", encoding="utf-8")
+        (folder / "a.patch").write_text("patch", encoding="utf-8")
+        lines = collect.files_of(collect.Package("a", "1-1", True), folder, collect.take, self.to)
+        self.assertEqual(lines[1][5], "missing: no list of its libraries in Rust")
+
+    def test_a_repository_without_a_version_is_never_taken_as_it_is_today(self):
+        """It is not what the program was built from."""
+        part = Source("gvdb", "git+https://x.example/gvdb.git")
+        fixed = Source("gvdb", "git+https://x.example/gvdb.git#commit=1")
+        for found, said in ((fixed, "found"), (None, "missing: no version is named")):
+            (self.root / "gvdb-HEAD.tar.gz").write_bytes(b"today")
+            with mock.patch.object(collect, "at_its_point", lambda *_, one=found: one):
+                source, line = collect.with_its_point(part, [part], self.root, lambda one: ["a", "1", "yes", one.name, "5", "found", one.address])
+            self.assertEqual((source, line[5], line[6]), (found or part, said, (found or part).address))
+            self.assertFalse((self.root / "gvdb-HEAD.tar.gz").exists())
 
     def test_a_package_never_leads_out_of_its_folder(self):
         """The list of packages comes from another run."""

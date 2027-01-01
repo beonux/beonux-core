@@ -31,7 +31,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from recipe_list import lines_of, list_of, sources_in, version_in
-from source_needs import beside, fetched_unseen, run
+from source_needs import at_its_point, beside, changes_taken, faults_of, has_no_point, run, uses_rust
 
 ARCH = "https://gitlab.archlinux.org/archlinux/packaging/packages/"
 CACHYOS = "https://github.com/CachyOS/CachyOS-PKGBUILDS"
@@ -70,6 +70,7 @@ sources.tsv names each file, where it came from, and whether its sum is the one 
 recipes/ has the recipe that builds each package, and files/ what the recipe asks for.
 A file NAME-VERSION.tar.gz holds all files of one version of a repository, in a folder of its own, without the history.
 So its own sum is not the one in the recipe: that one was compared before the file was packed.
+A file NAME-COMMIT.patch is a change that the recipe takes out of the history of that repository, or takes back.
 A file that ends in .crate is a library in Rust that the program holds.
 """
 # How often a package that is not whole is asked for again: a server may only be down for a moment.
@@ -362,11 +363,34 @@ def files_of(package, folder, way, to):
 
     named = sources_in((folder / ".SRCINFO").read_text(encoding="utf-8"))
     lines = [about(source) for source in named]
-    if way is take and not not_whole(lines):
-        ours = (OURS / package.base).is_dir()
-        lines += [[*lines[0][:3], "PKGBUILD", "0", f"missing: it fetches more by itself: {word}", ""] for word in fetched_unseen(folder) if not ours]
-        lines += [about(one) for one in dict.fromkeys(beside(named, folder, to, ours))]
-    return lines
+    if way is not take or not_whole(lines):
+        return lines
+    for place in (place for place, source in enumerate(named) if has_no_point(source)):
+        named[place], lines[place] = with_its_point(named[place], named, to, about)
+    return lines + more_of(package, folder, named, to, about)
+
+
+def with_its_point(source, named, to, about):
+    """A repository for which the recipe names no version, at the one that the program names, and its line."""
+    found = at_its_point(source, named, to)
+    line = about(found or source)
+    (to / f"{source.name}-HEAD.tar.gz").unlink(missing_ok=True)
+    return (found, line) if found else (source, [*line[:4], "0", "missing: no version is named", source.address])
+
+
+def more_of(package, folder, named, to, about):
+    """What a program holds beside the files of its list, and why nobody could say that this is all."""
+    def line(name, size, said, address):
+        """One more file of this package."""
+        return [package.base, package.version, "yes" if package.asks else "no", name, str(size), said, address]
+
+    ours, rust = (OURS / package.base).is_dir(), uses_rust(folder)
+    more = dict.fromkeys(beside(named, to, ours, rust))
+    lines = [line("PKGBUILD", 0, f"missing: {fault}", "") for fault in (() if ours else faults_of(folder, rust, more))]
+    for kept, address in changes_taken(folder, named, to):
+        whole = b"\ndiff --git" in kept.read_bytes()
+        lines.append(line(kept.name, kept.stat().st_size, "found" if whole else "missing: a change that changes nothing", address))
+    return lines + [about(one) for one in more]
 
 
 def collect(package, out, cachyos, way):

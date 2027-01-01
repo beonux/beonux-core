@@ -30,6 +30,21 @@ class NeedsTests(unittest.TestCase):
         (self.root / ".SRCINFO").write_text(f"pkgbase = fish\n\t{listing}", encoding="utf-8")
         (self.root / "PKGBUILD").write_text(text, encoding="utf-8")
 
+    def repository(self, name):
+        """A repository with a list of libraries. Returns the name of its commit."""
+        (self.root / f"{name}.git").mkdir()
+        subprocess.run(["git", "init", "--quiet", str(self.root / f"{name}.git")], check=True)
+        return self.commit(name, LOCK)
+
+    def commit(self, name, text, *files):
+        """Save a text in it. Returns the name of the commit."""
+        there = self.root / f"{name}.git"
+        (there / "Cargo.lock").write_text(text, encoding="utf-8")
+        own = ("-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null")
+        for words in (("add", *(files or ["."])), ("commit", "--quiet", "-m", "one")):
+            subprocess.run(["git", "-C", str(there), *own, *words], check=True, capture_output=True)
+        return needs.run("git", "-C", str(there), "rev-parse", "HEAD")[1].strip()
+
     def archive(self, name):
         """An archive with a list of libraries under this name."""
         with tarfile.open(self.root / "fish.tar.gz", "w:gz") as files:
@@ -40,7 +55,7 @@ class NeedsTests(unittest.TestCase):
 
     def found(self, *named, ours=False):
         """What the sources need beside themselves."""
-        return list(needs.beside(named, self.root, self.root, ours))
+        return list(needs.beside(named, self.root, ours, needs.uses_rust(self.root)))
 
     def test_a_program_of_others_brings_its_libraries_out_of_an_archive(self):
         """Its recipe fetches them while it builds, and names them nowhere."""
@@ -50,12 +65,7 @@ class NeedsTests(unittest.TestCase):
 
     def test_a_program_of_others_brings_its_libraries_out_of_a_repository(self):
         """Also when the recipe names no point of it. Its submodules are those of its recipe."""
-        there = self.root / "fish.git"
-        names = ("-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false")
-        there.mkdir()
-        (there / "Cargo.lock").write_text(LOCK, encoding="utf-8")
-        for words in (("init", "--quiet"), ("add", "."), ("commit", "--quiet", "-m", "one")):
-            subprocess.run(["git", "-C", str(there), *names, *words], check=True, capture_output=True)
+        self.repository("fish")
         self.assertEqual(self.found(Source("fish", "git+https://fish.example/fish.git")), [LEFT])
 
     def test_a_program_without_rust_is_not_searched(self):
@@ -63,11 +73,68 @@ class NeedsTests(unittest.TestCase):
         self.recipe("makedepends = meson\n")
         self.assertEqual(self.found(self.archive("mesa/Cargo.lock")), [])
 
+    def test_a_list_without_the_word_hides_no_rust(self):
+        """The list that is made of a PKGBUILD has only files and sums."""
+        self.recipe("source = a\n", "makedepends=(cargo)\n")
+        self.assertTrue(needs.uses_rust(self.root))
+        self.recipe("source = a\n", "makedepends=(meson)\n")
+        self.assertFalse(needs.uses_rust(self.root))
+
     def test_a_recipe_that_fetches_unseen_is_named(self):
         """A word in a comment or in a list of packages fetches nothing."""
-        self.recipe("", "makedepends=(\n  curl\n  npm\n)\n# curl https://x.example\nbuild() {\n  git submodule update\n  make # wget ftp://x\n  cargo fetch --locked\n}\n")
+        self.recipe("", "makedepends=(\n  curl\n  npm\n)\n# curl https://x.example\nbuild() {\n  make # wget ftp://x\n  cargo fetch --locked\n}\n")
         self.assertEqual(needs.fetched_unseen(self.root), [])
-        self.recipe("", "prepare() {\n  go mod download\n  curl -L https://x.example/a | tar x\n}\n")
-        self.assertEqual(needs.fetched_unseen(self.root), ["curl", "go mod"])
-        (self.root / "PKGBUILD").unlink()
+        for line, word in (("go mod download", "go mod"), ("curl -L https://x.example/a | tar x", "curl"), ("npm ci", "npm"),
+                           ("git -C x fetch origin", "git -C x fetch"), ("git -c a=b submodule update", "git submodule update")):
+            self.recipe("", f"prepare() {{\n  {line}\n}}\n")
+            self.assertEqual(needs.fetched_unseen(self.root), [word])
+
+    def test_a_submodule_that_lies_beside_is_not_fetched(self):
+        """makepkg gave it, and the recipe names the place."""
+        for named in ("config submodule.gnulib.url", "submodule set-url gnulib"):
+            self.recipe("", f"prepare() {{\n  git {named} ../gnulib\n  git -c a=b submodule update\n  git clone ../own\n}}\n")
+            self.assertEqual(needs.fetched_unseen(self.root), [])
+
+    def test_a_script_beside_a_recipe_is_read_too(self):
+        """A recipe can leave the work to it."""
+        self.recipe("", "build() {\n  ./get.sh\n}\n")
+        (self.root / "get.sh").write_text("wget https://x.example/a\n", encoding="utf-8")
+        self.assertEqual(needs.fetched_unseen(self.root), ["wget"])
+
+    def test_a_part_without_a_version_is_taken_at_the_one_the_program_names(self):
+        """What lies in its repository today is another version than the one in the program."""
+        commit = self.repository("glib")
+        there = self.root / "glib.git"
+        (there / ".gitmodules").write_text('[submodule "gvdb"]\n\tpath = parts/gvdb\n\turl = ../gvdb.git\n', encoding="utf-8")
+        needs.run("git", "-C", str(there), "update-index", "--add", "--cacheinfo", f"160000,{commit},parts/gvdb")
+        self.commit("glib", LOCK, ".gitmodules")
+        named = [Source("fix.patch", "fix.patch"), Source("glib", "git+https://x.example/glib.git"), Source("own", "git+https://x.example/gvdb.git")]
+        self.assertEqual(needs.at_its_point(named[2], named, self.root), Source("own", f"git+https://x.example/gvdb.git#commit={commit}"))
+        self.assertIsNone(needs.at_its_point(Source("other", "git+https://x.example/other"), named, self.root))
+        self.assertEqual([needs.has_no_point(one) for one in (named[0], named[2], Source("a", "git+x#tag=1"))], [False, True, False])
+
+    def test_an_address_that_gives_no_source_stops_nothing(self):
+        """A recipe may ask for a version number."""
+        self.recipe("", "_v=$(curl -s 'https://archlinux.org/packages/search/json/?name=sqlite')\n")
         self.assertEqual(needs.fetched_unseen(self.root), [])
+
+    def test_a_change_out_of_the_history_is_kept_as_a_patch(self):
+        """Qt takes a repair that its version does not have."""
+        first, second = self.repository("qt"), self.commit("qt", "repaired")
+        self.recipe("", f"source=(git+x#commit={first})\nprepare() {{\n  git cherry-pick -n \\\n    '{second}'\n  : {'0' * 40}\n}}\n")
+        kept = list(needs.changes_taken(self.root, [Source("qt", f"git+x#commit={first}"), Source("a", "a")], self.root))
+        self.assertEqual(kept, [(self.root / f"qt-{second}.patch", f"git+x#commit={first}")])
+        self.assertIn("+repaired", kept[0][0].read_text(encoding="utf-8"))
+
+    def test_a_change_without_the_name_of_a_commit_is_named(self):
+        """A branch can be another one the next day."""
+        for line, found in (("git cherry-pick -n origin/fix", ["cherry-pick -n origin/fix"]), ('git -C x cherry-pick -n "${c}"', []), ("git revert 1a2b3c4", ["revert 1a2b3c4"]), (f"git revert --mainline 1 {'1a' * 20}", []),
+                            ('git revert "${c}"\n  1a2b3c4 # why\n  1a2b3c4..2b3c4d5', ["1a2b3c4", "1a2b3c4..2b3c4d5"]), ("make\n1a2b3c4", [])):
+            self.recipe("", f"prepare() {{\n  {line}\n}}\n")
+            self.assertEqual(needs.unnamed_changes(self.root), found, line)
+
+    def test_only_a_recipe_that_runs_cargo_needs_a_list_of_libraries(self):
+        """Git asks for Rust and uses no library."""
+        for line, found in (("make WITH_RUST=1", []), ("cargo cbuild --release", ["no list of its libraries in Rust"])):
+            self.recipe("", f"build() {{\n  {line}\n}}\n")
+            self.assertEqual(list(needs.faults_of(self.root, True, ())), found)
