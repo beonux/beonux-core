@@ -68,12 +68,7 @@ fn a_trial_keeps_the_mark_of_an_installation() {
 fn nothing_that_was_put_beside_the_start_files_goes_to_the_disk() {
     let mut sys = Fake::new(&["two words", "two words", "ERASE", KEY]);
     assert_eq!(install(&mut sys, &want(Some("/dev/sda"))), Ok(()));
-    let cleared = |c: &Call| {
-        ["rm", "find"].contains(&c.words[0].as_str())
-            && c.words
-                .iter()
-                .any(|w| w.contains("/start/loader/credentials"))
-    };
+    let cleared = |c: &Call| c.words[0] == "find" && c.words.contains(&"-delete".to_owned());
     assert!(sys.ran.iter().any(cleared));
 }
 

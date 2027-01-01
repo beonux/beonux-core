@@ -164,7 +164,12 @@ fn a_disk_gets_beonux_and_a_recovery_key() {
         copied,
         "a look brings the files back"
     );
-    assert!(copied < at("find /run/beonux-install/start/EFI/Linux -iname"));
+    let menu = at("cp --recursive /efi/EFI/BOOT /efi/EFI/systemd ");
+    let cleared = at("find /run/beonux-install/start -regextype");
+    assert!(
+        copied < menu && menu < cleared,
+        "nothing is copied after it"
+    );
     let mut tees = sys.ran.iter().filter(|c| c.words[0] == "tee");
     for layout in ["us", "de"] {
         let session = tees.next().unwrap();

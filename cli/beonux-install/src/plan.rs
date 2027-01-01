@@ -120,7 +120,7 @@ pub fn compare(system: &Source, table: &str, disk: &str) -> Option<Call> {
 }
 
 /// Copy the start files of the key to the partition `start`, leave there only
-/// what this disk starts from, and add the keyboard `layout` for the question
+/// what this disk starts from (see [`only`]), and add the keyboard `layout` for the question
 /// of the passphrase.
 #[must_use]
 pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
@@ -133,23 +133,7 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
         // systemd takes the start files of the key away when nobody has looked
         // at them for two minutes, and a look brings them back.
         call(&format!("ls {from}/EFI")),
-        call(&format!(
-            "cp --recursive --no-target-directory {from} {at}"
-        )),
-        // Another version on the key has no system on this disk.
-        call(&format!(
-            "find {at}/EFI/Linux -iname *.efi ! -name {name}.efi ! -name {name}+*.efi -delete"
-        )),
-        // What somebody put beside the system of the key stays on the key: it
-        // would be given to the system of this disk at every start.
-        call(&format!("find {at}/EFI/Linux -ipath *.extra.d* -delete")),
-        call(&format!(
-            "rm --recursive --force {at}/loader/credentials {at}/loader/addons {at}/loader/entries {at}/EFI/systemd/drivers"
-        )),
-        // Every computer makes its own.
-        call(&format!(
-            "rm --force {at}/loader/random-seed {at}/loader/boot-secret-mixin"
-        )),
+        call(&format!("cp --recursive --no-target-directory {from} {at}")),
         call(&format!("mkdir --parents {at}/{folder}")),
         call(&format!("tee {at}/{file}")).reads(&Secret::new(layout)),
         // Puts the disk first in the list of the firmware. A new disk can
@@ -164,8 +148,33 @@ pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {
         call(&format!(
             "cp --recursive {from}/EFI/BOOT {from}/EFI/systemd {at}/EFI"
         )),
+        only(&at, name),
         call(&format!("umount {at}")),
     ]
+}
+
+/// Take away every file below `at` that is not one of ours by its name.
+///
+/// What somebody put on the key beside the system stays on the key: this disk
+/// would load it at every start. Another version on the key has no system on
+/// this disk, and every computer makes its own random seed. So this names what
+/// may stay, and comes after the last copy. `name` is the start file, which
+/// can carry the count of its tries.
+fn only(at: &str, name: &str) -> Call {
+    let name = name.replace('.', r"\.");
+    let ours = [
+        r"EFI/BOOT/BOOT(X64|IA32|AA64)\.EFI".to_owned(),
+        r"EFI/systemd/systemd-boot(x64|ia32|aa64)\.efi".to_owned(),
+        format!(r"EFI/Linux/{name}(\+[0-9]+(-[0-9]+)?)?\.efi"),
+        r"loader/(loader\.conf|entries\.srel)".to_owned(),
+        keyboard::FILE.replace('.', r"\."),
+        // What the Wi-Fi of a Mac needs, which its person fetched.
+        "beonux/mac-files/[^/]+".to_owned(),
+    ]
+    .join("|");
+    call(&format!(
+        "find {at} -regextype posix-extended ! -type d ! -iregex {at}/({ours}) -delete"
+    ))
 }
 
 /// Encrypt the partition `root` and put the files of a new system in it.
@@ -292,23 +301,73 @@ mod tests {
     }
 
     #[test]
-    fn only_the_running_version_can_start() {
+    fn a_file_that_is_not_ours_by_name_never_stays_on_the_disk() {
+        let ours = [
+            "EFI/BOOT/BOOTX64.EFI",
+            "EFI/BOOT/BOOTIA32.EFI",
+            "EFI/systemd/systemd-bootx64.efi",
+            "EFI/Linux/beonux-v3_0.0.1.efi",
+            "EFI/Linux/beonux-v3_0.0.1+3-0.efi",
+            "loader/loader.conf",
+            "loader/entries.srel",
+            "loader/credentials/beonux-keyboard.cred",
+            "beonux/mac-files/brcmfmac4355c1-pcie.apple,borneo.bin",
+        ];
+        let others = [
+            "EFI/systemd/drivers/evilx64.efi",
+            "EFI/BOOT/evil.efi",
+            "EFI/BOOT/BOOTX64.EFI.d/evil.efi",
+            "EFI/other/evil.efi",
+            "evil.txt",
+            "loader/addons/evil.addon.efi",
+            "loader/credentials/other.cred",
+            "loader/entries/other.conf",
+            "loader/random-seed",
+            "loader/boot-secret-mixin",
+            "EFI/Linux/evil.efi",
+            "EFI/Linux/beonux-v3_0.0.2.efi",
+            "EFI/Linux/beonux-v3_0x0.1.efi",
+            "EFI/Linux/beonux-v3_0.0.1+3/evil.efi",
+            "EFI/Linux/beonux-v3_0.0.1.efi.extra.d/evil.addon.efi",
+            "beonux/mac-files/more/evil.bin",
+        ];
+        let at = std::env::temp_dir().join(format!("beonux-only-{}", std::process::id()));
+        for file in ours.iter().chain(&others) {
+            let file = at.join(file);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, "x").unwrap();
+        }
+        let step = only(at.to_str().unwrap(), "beonux-v3_0.0.1");
+        let done = std::process::Command::new(&step.words[0])
+            .args(&step.words[1..])
+            .status()
+            .unwrap();
+        let there = |file: &&&str| at.join(file).exists();
+        let (kept, left) = (
+            ours.iter().filter(there).count(),
+            others.iter().filter(there).collect::<Vec<_>>(),
+        );
+        std::fs::remove_dir_all(&at).unwrap();
+        assert!(done.success());
+        assert_eq!((kept, left), (ours.len(), vec![]));
+    }
+
+    #[test]
+    fn the_last_step_before_the_disk_is_closed_keeps_only_our_files() {
         let steps = start("/dev/sda1", &system(), "XKBLAYOUT=de\n");
-        let find = steps.iter().find(|c| c.words[0] == "find").unwrap();
-        assert_eq!(find.words[1], "/run/beonux-install/start/EFI/Linux");
-        assert_eq!(find.words[6], "beonux-v3_0.0.1.efi");
-        assert_eq!(find.words[9], "beonux-v3_0.0.1+*.efi");
+        let last = &steps[steps.len() - 2];
+        assert_eq!(last, &only("/run/beonux-install/start", "beonux-v3_0.0.1"));
     }
 
     #[test]
     fn the_signed_start_menu_stays_when_the_firmware_is_told_of_the_disk() {
         let steps = start("/dev/sda1", &system(), "");
-        let menu = steps[steps.len() - 2].words.join(" ");
+        let menu = steps[steps.len() - 3].words.join(" ");
         assert_eq!(
             menu,
             "cp --recursive /efi/EFI/BOOT /efi/EFI/systemd /run/beonux-install/start/EFI"
         );
-        let list = steps[steps.len() - 3].words.join(" ");
+        let list = steps[steps.len() - 4].words.join(" ");
         assert!(
             list.starts_with("bootctl install --graceful --esp-path=/run/beonux-install/start ")
         );
