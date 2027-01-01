@@ -36,10 +36,10 @@ def version():
 
 
 def section(number):
-    """The bullets of this version in CHANGELOG.md, and whether it has a date."""
+    """Whether this version has a date in CHANGELOG.md, and its highlights."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     found = re.search(rf"(?ms)^## \[{re.escape(number)}\] - (.+?)$(.*?)(?=^## \[|\Z)", text)
-    return (bool(re.fullmatch(r"\d{4}-\d\d-\d\d", found[1])), re.findall(r"(?m)^- (.+)$", found[2])) if found else (False, [])
+    return (bool(re.fullmatch(r"\d{4}-\d\d-\d\d", found[1])), re.findall(r"(?m)^- (.+)$", found[2].partition("### Highlights\n")[2].partition("\n#")[0])) if found else (False, [])
 
 
 def tag_faults(tag):
@@ -66,10 +66,13 @@ def unchecked(commit):
 
 def preflight(tag):
     """What speaks against a release with this tag."""
-    dated, bullets = section(version())
+    dated, highlights = section(version())
     faults = tag_faults(tag)
-    if not dated or not bullets:
+    if not dated:
         faults.append(f"CHANGELOG.md has no dated section for {version()}.")
+    # One too many would be left out without a word, and the last one is the warning.
+    if not 2 <= len(highlights) <= HIGHLIGHTS:
+        faults.append(f"CHANGELOG.md has {len(highlights)} highlights for {version()}, and a release has two to four.")
     return faults
 
 
@@ -86,7 +89,7 @@ def notes(tag, folder):
     made = ask("releases/generate-notes", "-f", f"tag_name={tag}")["body"]
     changes = re.sub(r"(?s)^<!--.*?-->\s*", "", made).strip()
     changed, _, link = changes.partition("**Full Changelog**")
-    text = "\n\n".join(["## Highlights ⭐️", "\n".join(f"* {bullet}" for bullet in bullets[:HIGHLIGHTS]), changed.strip(),
+    text = "\n\n".join(["## Highlights ⭐️", "\n".join(f"* {bullet}" for bullet in bullets), changed.strip(),
                         "## Checksums", "SHA-256 of every asset attached to this release:",
                         f"```text\n{(Path(folder) / 'SHA256SUMS').read_text(encoding='utf-8').strip()}\n```",
                         f"**Full Changelog**{link}"])

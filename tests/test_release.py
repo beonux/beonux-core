@@ -42,7 +42,7 @@ class ReleaseTests(unittest.TestCase):
         """Where GitHub says how often a check passed for the commit as the head of main."""
         return f"actions/workflows/{check}/runs?head_sha=c&branch=main&event=push&status=success"
 
-    def log(self, date, bullets="- First.\n- Second.\n"):
+    def log(self, date, bullets="### Highlights\n- First.\n- Second.\n"):
         """Write the change log."""
         (self.root / "CHANGELOG.md").write_text(f"# Changelog\n\n## [0.0.1] - {date}\n\n{bullets}\n## [0.0.0] - 2020-01-01\n\n- Old.\n", encoding="utf-8")
 
@@ -99,9 +99,21 @@ class ReleaseTests(unittest.TestCase):
         self.answers["dependabot/alerts?state=open&per_page=100"] = [{"number": 5, "security_advisory": {"summary": "A hole"}}]
         self.assertEqual(self.run_it("open")[1], "No release:\nIssue 3 is open: It breaks\nDependabot alert 5 is open: A hole")
 
+    @staticmethod
+    def points(count):
+        """This many highlights."""
+        return "### Highlights\n" + "".join(f"- Point {number}.\n" for number in range(count))
+
+    def test_one_highlight_or_five_make_no_release(self):
+        """The fifth was left out without a word, and it was the warning."""
+        for count in (1, 5):
+            self.log("2027-01-10", self.points(count))
+            with self.subTest(count):
+                self.assertIn(f"has {count} highlights", self.run_it("preflight", "v0.0.1")[1])
+
     def test_release_notes_have_their_parts_in_order(self):
-        """At most four highlights, only from this version."""
-        self.log("2027-01-10", "".join(f"- Point {number}.\n" for number in range(6)))
+        """Every highlight, and nothing from the list of changes or from an older version."""
+        self.log("2027-01-10", self.points(4) + "\n### Changes\n- Point 4.\n")
         (self.root / "SHA256SUMS").write_text("ab  image\n", encoding="utf-8")
         said, end = self.run_it("notes", "v0.0.1", str(self.root))
         self.assertIsNone(end)
@@ -140,6 +152,14 @@ class AskTests(unittest.TestCase):
         self.assertIsNone(self.answer(1, wrong="gh: Not Found (HTTP 404)"))
         with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
             self.answer(1, wrong="gh: Resource not accessible (HTTP 403)")
+
+    def test_the_notes_begin_with_four_different_highlights(self):
+        """Two of them stood there twice after two changes met, and a reader sees only the first four."""
+        text = (release.ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        shown = text.split("### Highlights\n")[1].split("\n\n")[0].splitlines()
+        self.assertEqual(len(shown), release.HIGHLIGHTS)
+        self.assertEqual(len({line.split("**: ")[1] for line in shown}), release.HIGHLIGHTS)
+        self.assertIn(f"`beonux-v3_{release.version()}.raw.xz`", shown[0])
 
     def test_this_repository_has_a_version_and_a_change_log_for_it(self):
         """The release reads both from the real files."""

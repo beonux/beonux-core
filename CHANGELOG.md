@@ -5,10 +5,9 @@ All notable changes to this project will be documented in this file.
 ## [0.0.1] - Unreleased
 
 ### Highlights
+- **One file to download**: `beonux-v3_0.0.1.raw.xz` is the image for a USB stick, and [this guide](https://beonux.com/live-usb/) shows how to use it. The other files are for updates and for checking the download.
 - **A system that finds its way back**: an update goes beside the running system. If the new one does not start well, the computer goes back by itself.
-- **A system that repairs itself**: an update goes beside the running system. If the new one does not start well, the computer goes back by itself.
 - **Made as one**: the desktop, the window manager and the apps for everyday things are ours, in English and French, for mouse, keys and touch.
-- **Made as one**: the desktop, the window manager and nine apps are ours, in English and French, for mouse, keys and touch.
 - **An early version**: so far it was tried in virtual computers. Please do not rely on it as your only computer.
 
 ### Changes
