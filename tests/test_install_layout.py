@@ -31,7 +31,8 @@ class TestLayout(unittest.TestCase):
         """macOS opens the start partition only then, and its Wi-Fi files go there."""
         read = configparser.ConfigParser(strict=False, interpolation=None, allow_no_value=True)
         read.read_string((ROOT / "mkosi.conf").read_text(encoding="utf-8"))
-        self.assertEqual(read["Output"]["SectorSize"], "512")
+        self.assertEqual(read["Build"]["Environment"], '"SYSTEMD_REPART_MKFS_OPTIONS_VFAT=-S 512"')
+        self.assertNotIn("SectorSize", read["Output"])
 
     def test_both_have_the_same_partitions(self):
         """Only where the content comes from is different, and how large the last one is."""
