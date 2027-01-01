@@ -211,6 +211,15 @@ class BootPolicyTests(unittest.TestCase):
         parser = (ROOT / "mkosi.extra/etc/apparmor/parser.conf").read_text(encoding="utf-8")
         self.assertIn("write-cache", parser.splitlines())
 
+    def test_mounts_do_not_wait_for_each_other_at_the_start(self):
+        """systemd holds mounts back after five changes in a second, and a start has more than that."""
+        config = configparser.ConfigParser(interpolation=None)
+        config.optionxform = str
+        config.read(ROOT / "mkosi.extra/usr/lib/systemd/system.conf.d/50-beonux-mounts.conf")
+        name, _, limit = config["Manager"]["ManagerEnvironment"].partition("=")
+        self.assertEqual(name, "SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_BURST")
+        self.assertGreaterEqual(int(limit), 20)
+
     def test_only_a_keyboard_layout_passes(self):
         """Anybody with the disk can write that file, so nothing else of it may reach the system."""
         program = ROOT / "initrd/usr/lib/beonux/keyboard"

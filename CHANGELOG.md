@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Beonux starts almost a second sooner: the start partition no longer waits for the other parts of the disk.
 - `dot ai install` knows its versions again. The image had left out the file that holds them, so nothing was installed.
 - Cities have their French names, and a city is found by either name. What lies on a disk stands in the quotes of its language.
 - Edges of fields and buttons are the same in every app.
