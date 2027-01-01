@@ -23,7 +23,7 @@ This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/
 | Figure | Value | Source |
 | --- | --- | --- |
 | Engineering average (lead) | 6.6 / 10, up from 6.2 on the morning of that day | section 5, scored 2026-12-30 |
-| Repository Standard average (lead) | 8.0 / 10, with 8 in every category. It was 5.8 that morning. A session that builds none of it scored both | section 5, scored 2026-12-31 |
+| Repository Standard average (lead) | 7.6 / 10: Releases 6, Supply Chain 7, the others 8. It was 8.0 on 2026-12-31, before a stricter look | section 5, scored 2027-01-01 |
 | Packages in the image | 666, with 245 libraries inside our own programs, each with its licence text | `attributions.tsv` of image 210 |
 | Download, x86-64-v3 | 1.8 GB (`raw.zst`) | CI run 52662630309 (image 206) |
 | Shell and Python of beonux-core that ships | 862 lines, 9 programs | `wc -l`, 2026-12-29; other members not counted |
@@ -45,6 +45,14 @@ This plan covers `night/2026-12-31` of the Beonux organisation, on top of `feat/
 Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day`. Not re-scored by the maintainer.
 
 ## 1. Status
+
+### Status on 2027-01-01
+
+At 12:25 nothing is signed, merged or released. The owner wants to sign today and publish on 2 January (D318); that holds only if the next image passes. Two faults of this morning stopped the last two images: at some starts no login screen came (F583), and the layer in memory for a disc was laid over ordinary disks (F584). Both are repaired in `7d077fc`, and no image has shown it yet.
+
+What was shown today: the owner registered and signed in with a real security key, in a virtual computer (D327). Beonux started from a virtual disc and installed itself from it (D325). beonux-a9 saw one dock in each of eight changes between one and two virtual screens (D324). The source of a release is whole by its list: 305 recipes, 0 incomplete, read by beonux-qr as well (F582).
+
+What 0.0.1 waits for: a green image and a trial release to its last step; dotfiles 0.2.583, which the owner starts; the owner's yes to the words of the release; a stick tried on a real computer. beonux-qr keeps category 4 of this repository at 6 until such a trial is green, so the condition of 8 in every category (D267) is not met.
 
 ### Status on 2026-12-31
 
@@ -661,53 +669,53 @@ Adoption was not measured.
 | C1 | Identity and README | 8 | one form for every member, held by `check-readme.py`; the README names the oldest Rust and its rule, and what is not proved yet | install snippets run in CI against a release | `make check` |
 | C2 | Documentation | 8 | 68 decision records, those that fit the code accepted; a manual, benchmarks and a comparison whose numbers name their run; broken links and wrong headings are refused | P1.30: the manual in the image and on the web | `test_text_keys.py`, `test_canonical_files.py`, `check_links.py` |
 | C3 | Build and Install UX | 8 | `make check`, `make test`, `make install` and `make uninstall` tried in an empty folder and on a second computer | P1.25, P1.17 | `test_command_files.py` |
-| C4 | Releases and Pre-built Binaries | 8 | the whole way rehearsed to the draft of a release (run 52989157497 at `0b0cc9f`); it runs again at the commit that is signed | the first release, P0.2, P0.7 | signing tests in CI |
+| C4 | Releases and Pre-built Binaries | 6 | no trial has been green to its last step since the source is collected with it; the last one stopped at two image tests (run 53129732407) | the first release, P0.2, P0.7 | signing tests in CI |
 | C5 | Packaging and Distribution | 8 | 26 packages at pinned commits, and `beonux-ctl` built, installed and removed on Debian, Ubuntu, Fedora and Arch Linux | recipes that others use, P0.3, P1.21 | the job "Packages of beonux-ctl" |
 | C6 | Quality Gates in CI | 8 | the whole gate, coverage of every script line, CodeQL, Lean, fuzzing and ten tests of each image; the ten passed on image `01032f7` | P0.11, P0.15 | required on main since 2026-12-30 |
-| C7 | Supply Chain and Security | 8 | licences and hashes in the SBOM, provenance, advisories asked for in CI, a list of dependencies that only gets shorter; every row of section 6 with weight High says what is true of it today. Not 9, because the signature on `/usr` is not enforced (F120), no file locks all versions (F84), and no program checks the settings of the repositories (F70) | P0.19, P1.8, P1.23 | `dependency-baseline.txt` |
+| C7 | Supply Chain and Security | 7 | licences and hashes in the SBOM, provenance, advisories asked for in CI, a list of dependencies that only gets shorter; every row of section 6 with weight High says what is true of it today. The rest is missing because the signature on `/usr` is not enforced (F120), no file locks all versions (F84), and no program checks the settings of the repositories (F70) | P0.19, P1.8, P1.23 | `dependency-baseline.txt` |
 | C8 | Community and Governance | 8 | governance files, templates, CITATION.cff, KEYS.asc, a development container that CI builds | an answer to a first person from outside | `test_canonical_files.py` |
-| | **Average** | **8.0** | | | |
+| | **Average** | **7.6** | | | |
 
-Scored by the session beonux-a9 on 2026-12-31 at commit e1bece4, and Supply Chain again at ee4b0fa, with one line of evidence for each number. It builds none of this repository. On the morning of the same day it gave 5.8, at 5f5ccde.
+Scored by the session beonux-a9 on 2026-12-31 at commit e1bece4, and Supply Chain again at ee4b0fa, with one line of evidence for each number. It builds none of this repository. Releases and Supply Chain are the later and lower scores of beonux-qr, of the night to 2027-01-01, which builds none of it either.
 
 ### Repository Standard of Every Member
 
-The same eight categories, scored on 2026-12-31, except where the last column says otherwise. The owner's condition for 0.0.1 is 8 or more in each. What is below it is named after the table.
+The same eight categories, scored by beonux-qr in the night to 2027-01-01. It is stricter than the scores of the day before, which were 8 or more everywhere but in one place. The owner's condition for 0.0.1 is 8 or more in each. What is below it is named after the table.
 
 | Repository | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 | Average | Scored By |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `beonux-wallpapers` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-inventory` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `.github` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-press` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-wiki` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
-| `beonux.github.io` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-decisions` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-makiniri` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-typography` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-ai` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-common` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-core` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-settings` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-calculator` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-calendar` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-clock` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-fonts` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-mac` | 8 | 8 | 8 | 8 | n/a | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-passkey` | 8 | 7 | 8 | 8 | 8 | 9 | 8 | 8 | 8.0 | another session |
-| `beonux-plymouth` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-preview` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-qr` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-recovery` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-shell` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-upgrade` | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8.0 | another session |
-| `beonux-i18n` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
-| `beonux-icons` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
-| `beonux-music` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
-| `beonux-terminal` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
-| `beonux-video` | 8 | 8 | 8 | 8 | 8 | 9 | 8 | 8 | 8.1 | another session |
+| `beonux-wallpapers` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-inventory` | 8 | 8 | 8 | 7 | 8 | 7 | 7 | 8 | 7.6 | beonux-qr |
+| `.github` | 8 | 8 | 8 | 7 | n/a | 8 | 7 | 8 | 7.7 | beonux-qr |
+| `beonux-press` | 8 | 8 | 8 | 7 | n/a | 8 | 7 | 8 | 7.7 | beonux-qr |
+| `beonux-wiki` | 8 | 8 | 8 | 7 | n/a | 8 | 7 | 8 | 7.7 | beonux-qr |
+| `beonux.github.io` | 8 | 8 | 8 | 7 | n/a | 8 | 7 | 8 | 7.7 | beonux-qr |
+| `beonux-decisions` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-makiniri` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-typography` | 8 | 8 | 8 | 7 | n/a | 8 | 7 | 8 | 7.7 | beonux-qr |
+| `beonux-ai` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-common` | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | 7.6 | beonux-qr |
+| `beonux-core` | 8 | 8 | 8 | 6 | 8 | 8 | 7 | 8 | 7.6 | beonux-qr |
+| `beonux-settings` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-calculator` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-calendar` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-clock` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-fonts` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-mac` | 8 | 8 | 7 | 6 | 5 | 7 | 7 | 8 | 7.0 | beonux-qr |
+| `beonux-passkey` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-plymouth` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-preview` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-qr` | 8 | 9 | 9 | 8 | 5 | 8 | 8 | 8 | 7.9 | itself, not yet judged by another session |
+| `beonux-recovery` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-shell` | 8 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | 7.6 | beonux-qr |
+| `beonux-upgrade` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-i18n` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-icons` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-music` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-terminal` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
+| `beonux-video` | 8 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | 7.8 | beonux-qr |
 
-What is still below 8: only Documentation of passkey, which has no page in the handbook until the security key has been tried.
+What is below 8, and what lifts it: C4 and C7 everywhere need the release branch on main and a trial release that is green to its last step. C5 of common and shell waits for two answers of the owner. C6 of the inventory needs its first main branch, whose checks GitHub can then ask for. beonux-mac is not a part of 0.0.1.
 
 ### What Each Score Needs for 9
 
