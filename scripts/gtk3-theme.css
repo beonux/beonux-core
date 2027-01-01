@@ -85,7 +85,12 @@ scrollbar slider { min-width: 5px; min-height: 34px; border-radius: 5px; backgro
 notebook, notebook > stack:not(:only-child) { background: @bx_window; }
 notebook > header { background: @bx_window; border-color: @bx_line; box-shadow: none; }
 notebook > header tab { color: @bx_quiet; }
-notebook > header tab:checked { color: @bx_accent; box-shadow: inset 0 -2px @bx_accent; }
+notebook > header tab:checked { color: @bx_accent; }
+/* Adwaita names the edge too, and a rule without it loses. */
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px @bx_accent; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px @bx_accent; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 @bx_accent; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 @bx_accent; }
 actionbar > revealer > box, toolbar, statusbar { background: @bx_window; border-color: @bx_line; color: @bx_fg; }
 infobar > revealer > box { background: @bx_side; color: @bx_fg; border: 1px solid @bx_edge; border-radius: 8px; }
 infobar > revealer > box label { color: @bx_fg; text-shadow: none; }

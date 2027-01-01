@@ -111,6 +111,13 @@ class Gtk3ThemeTests(unittest.TestCase):
             text = (THEME / "gtk-3.0" / sheet).read_text(encoding="utf-8")
             self.assertEqual(set(re.findall(r"@(bx_\w+)", text)) - set(re.findall(r"@define-color (\w+)", text)), set())
 
+    def test_the_chosen_tab_has_our_line_at_every_edge(self):
+        """Adwaita names the edge in its rules, which are stronger than one without it: the print window had a blue line."""
+        for sheet in SHEETS.values():
+            text = (THEME / "gtk-3.0" / sheet).read_text(encoding="utf-8")
+            for edge, line in (("top", "0 -3px"), ("bottom", "0 3px"), ("left", "-3px 0"), ("right", "3px 0")):
+                self.assertRegex(text, rf"notebook > header\.{edge} > tabs > tab:checked:backdrop {{ box-shadow: inset {line} @bx_accent; }}")
+
     def test_the_desktop_asks_for_the_theme(self):
         """GTK takes the name from here. GTK 4 apps ask for the same one, so it needs a sheet for them too."""
         settings = (SHARE / "glib-2.0/schemas/90_beonux.gschema.override").read_text(encoding="utf-8")

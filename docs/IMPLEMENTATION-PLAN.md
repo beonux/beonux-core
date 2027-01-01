@@ -91,7 +91,7 @@ The day brought ten small tools under their usual names, the page Apps, the gene
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | none; the owner made the release keys on 2026-12-30, and their public halves are in the image (D179) | `gh release list`; `mkosi.extra/usr/share/beonux/keys/` |
-| Findings | 594: 400 Done, 124 Partial, 62 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
+| Findings | 595: 400 Done, 125 Partial, 62 Open, 7 Dropped, 1 Blocked | section 6; the open ones of severity High were read once more on 2026-12-31, the others on 2026-12-29 |
 | Open alerts | 0 Dependabot, 0 secret scanning; 7 code scanning here, all rules of Scorecard on main | `gh api`, 2026-12-31 |
 | Open issues and pull requests | 0 issues; the release pull request (#8) | `gh issue list`, `gh pr list` |
 | Tests here | 740 Python tests; every line of the scripts runs in one | `python3 scripts/check_names.py`; `python3 scripts/coverage.py 100` in CI |
@@ -1373,6 +1373,7 @@ Every finding keeps its ID. "State" is the state on 2026-12-29, when all older f
 | F592 | Medium | Verification and Reliability | Sleep was never tried with Beonux, neither in a virtual computer nor on a real one | beonux-a9, 2027-01-01: in a virtual computer every step of it comes back, told over the network. A real sleep of two minutes ended by the clock of the computer, and an alarm and a timer that were due then both rang, on the lock screen and after sign-in; their sound was not listened to. A sleep of 19 minutes ended as well, and showed F593. The owner closes the lid of a real laptop in the test of the stick | Verified | Partial | P0.2 |
 | F593 | Medium | Product, DX and Observability | After a long sleep an alarm that could not ring any more stood in front of a timer that should ring, so the timer waited until somebody signed in and closed the alarm | beonux-a9 on image dev.304 in a virtual computer, 2027-01-01: asleep from 14:14:29 to 14:33:59, the alarm due at 14:16:00 and the timer at 14:16:20. The order is repaired in beonux-clock (`f08b04a`), with a test. Two more long sleeps of the virtual computer ended right, one with both and one with a timer alone: it rang on the lock screen, and Stop worked there without a password. The app says so now. Not tried: a real computer, the sound, a whole night. To be seen on the next image | Verified | Partial | P0.2 |
 | F594 | Low | Product, DX and Observability | The screen of `dot ai` said "Version vunknown" | the image test of two screens on `1b63fd0`, 2027-01-01. Our package took the folders of dotfiles and left out `package.json`, which holds the version. The file comes along now, and the image test reads the line; the whole talk was tried with the same program in a virtual computer. To be seen on the next image | Verified | Partial | P1.1 |
+| F595 | Low | Product, DX and Observability | The chosen tab of the print window had a line in GNOME's blue, not in ours | the pictures of image dev.303, and beonux-a9 in the real window on dev.305, 2027-01-01. Our rule did not name the edge of the tabs, and Adwaita's does, so ours lost. It names all four now, held by `test_the_chosen_tab_has_our_line_at_every_edge`. beonux-a9 saw the line for tabs at the top in light and dark. To be seen on the next image | Verified | Partial | P1.32 |
 
 ## 7. The Plan
 
@@ -3072,7 +3073,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F594, P0.24, P1.35 to P1.57 and D58 to D339; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F595, P0.24, P1.35 to P1.57 and D58 to D339; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |
