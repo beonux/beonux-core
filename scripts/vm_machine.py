@@ -131,6 +131,7 @@ class Machine:
         self.disks, self.serial = [], True  # more disks, and whether there is a serial line
         self.usb = False  # whether the first disk is a USB stick, which a person then chooses in the start menu
         self.disc = False  # whether the computer starts the image from a disc drive, and has no first disk
+        self.network = True  # whether there is a network card
         self.screens = 1
         self.points = None  # the points of the first screen across and down, or what QEMU takes by itself
         self.guard = ()  # what a firmware with Secure Boot asks of QEMU
@@ -189,7 +190,7 @@ class Machine:
             "-drive", f"if=pflash,format=raw,readonly=on,file={self.code}",
             "-drive", f"if=pflash,format=raw,file={self.variables}",
             *self.drives(),
-            "-nic", "user,model=virtio-net-pci", "-device", "virtio-rng-pci",
+            "-nic", "user,model=virtio-net-pci" if self.network else "none", "-device", "virtio-rng-pci",
             "-display", f"egl-headless,rendernode={RENDER}" if RENDER else "none",
             "-vga", "none", "-device", self.graphics(), "-no-reboot",
             "-serial", f"file:{log}" if self.serial else "none",

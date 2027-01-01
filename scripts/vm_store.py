@@ -13,8 +13,8 @@ STORE = "io.github.kolunmi.Bazaar"
 APP = "org.gnome.Calculator"
 # On the same runtime, so little is left to load.
 PAGE = "org.gnome.clocks"
-# The middle of the button on that page, in thousandths of the test's screen (store-page.png of image 210).
-INSTALL = (716, 229)
+# The middle of the button on that page, in thousandths of the test's screen (store-page.png of image dev.303, where the first window of a row stands at the left).
+INSTALL = (523, 221)
 MENU = "/var/lib/flatpak/exports/share/applications"
 OPEN = "systemd-run --quiet --collect -p ExitType=cgroup --user --machine=beonux@.host gio launch"
 

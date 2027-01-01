@@ -5,6 +5,7 @@ import statistics
 import time
 
 from vm_machine import PATIENCE, Failure
+from vm_offline import start_without_a_network
 from vm_split import split
 from vm_times import SESSION, drawn, restart, sign_in, until
 
@@ -129,7 +130,7 @@ def slowest(machine, file):
 
 
 def five_starts(machine, _release):
-    """Five starts, each with a sign-in and four apps. The table is kept as starts.tsv."""
+    """Five starts, each with a sign-in and four apps, and one without a network. The table is kept as starts.tsv."""
     machine.start()
     # The account is made during the first start, before this screen.
     machine.wait_for("the login screen", "systemctl is-active -q greetd")
@@ -143,3 +144,4 @@ def five_starts(machine, _release):
     print(said)
     (machine.results / "starts.tsv").write_text(said + "\n", encoding="utf-8")
     split(machine)
+    start_without_a_network(machine, PASSWORD)

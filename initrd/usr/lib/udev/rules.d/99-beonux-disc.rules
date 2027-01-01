@@ -1,3 +1,6 @@
-# The start partition lies on something that refuses every write: a disc, or a stick with its lock on.
+# The computer started from something that refuses every write: a stick with its lock on, or a disc.
 # How the file system is mounted does not tell, as an ordinary disk is read-only at first too.
 ACTION!="remove", SUBSYSTEM=="block", ENV{ID_PART_GPT_AUTO_ROOT}=="1", ATTR{ro}=="1", SYMLINK+="beonux-read-only"
+# systemd reads the partitions of a disc through a loop device, which says that it can be written and then fails. So
+# the drive is asked: systemd marks the one that the computer started from, before it makes that device.
+ACTION!="remove", SUBSYSTEM=="block", ENV{ID_CDROM}=="1", ENV{ID_PART_GPT_AUTO_ROOT_DISK_NEEDS_LOOP}=="1", SYMLINK+="beonux-read-only"

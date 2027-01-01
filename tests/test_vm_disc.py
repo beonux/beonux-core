@@ -62,6 +62,14 @@ class LayerTests(unittest.TestCase):
         self.assertNotIn("ConditionPathIsReadWrite", unit)
         self.assertRegex(rule, r'ENV\{ID_PART_GPT_AUTO_ROOT\}=="1", ATTR\{ro\}=="1", SYMLINK\+="beonux-read-only"')
 
+    def test_a_disc_is_known_by_its_drive(self):
+        """systemd reads the partitions of a disc through a loop device, and that one says it can be written."""
+        rules = (ROOT / "initrd/usr/lib/udev/rules.d/99-beonux-disc.rules").read_text(encoding="utf-8").splitlines()
+        drive = [rule for rule in rules if 'ENV{ID_CDROM}=="1"' in rule and not rule.startswith("#")]
+        self.assertEqual(len(drive), 1)
+        self.assertIn('ENV{ID_PART_GPT_AUTO_ROOT_DISK_NEEDS_LOOP}=="1"', drive[0])
+        self.assertIn('SYMLINK+="beonux-read-only"', drive[0])
+
     def test_what_has_no_use_on_a_disc_is_left_out_there(self):
         """The layer leaves a mark, and each of them looks for it."""
         unit = (ROOT / "initrd/usr/lib/systemd/system/beonux-disc.service").read_text(encoding="utf-8")

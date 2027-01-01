@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +13,7 @@ from stand_in_vm import Clock, load
 
 vm_starts = load("vm_starts")
 vm_times = load("vm_times")
+vm_offline = sys.modules["vm_offline"]
 Failure = vm_machine.Failure
 
 
@@ -26,6 +28,8 @@ class StartTests(unittest.TestCase):
             self.enterContext(mock.patch.multiple(module, time=clock, PATIENCE=1))
         for name in ("restart", "sign_in"):
             self.enterContext(mock.patch.object(vm_starts, name, getattr(vm_times, name)))
+        for name in ("until", "sign_in", "open_app"):
+            self.enterContext(mock.patch.object(vm_offline, name, getattr(vm_times, name)))
         self.enterContext(mock.patch.object(vm_times, "time", clock))
         self.said = io.StringIO()
         self.enterContext(contextlib.redirect_stdout(self.said))
@@ -49,7 +53,7 @@ class StartTests(unittest.TestCase):
         self.assertEqual(named["systemd: loader"], ["0.51"] * 6)
         self.assertEqual(named["Preview, opened again"], ["0.25"] * 6)
         self.assertEqual(named["from the restart to the sign-in screen"][0], "")
-        self.assertEqual(guest.starts, 5)
+        self.assertEqual((guest.starts, guest.network), (6, False), "five with a network and one without")
         for file in ("first-start", "last-start"):
             self.assertEqual((guest.results / file).read_text(encoding="utf-8"), "3.012s ldconfig.service\n")
         self.assertEqual(named["Launcher, again: from Return to the program"], ["0.10"] * 6)
@@ -67,6 +71,15 @@ class StartTests(unittest.TestCase):
         for command in dict.fromkeys(guest.asked):
             with self.subTest(command=command[:90]), self.assertRaises(Failure):
                 vm_starts.five_starts(self.guest(**{command: (1, "broken")}), None)
+
+    def test_a_start_without_a_network_has_no_card_and_no_fault(self):
+        """A card that is still there would prove nothing, and a part that fails is named."""
+        for command, said, why in ((vm_offline.CARDS, "/sys/class/net/ens3/device", "should have no network card, and has .*ens3"),
+                                   ("systemctl --failed", "online.service loaded failed failed", "Failed without a network: online.service")):
+            with self.subTest(command=command), self.assertRaisesRegex(Failure, why):
+                guest = self.guest(**{command: (0, said)})
+                guest.start()
+                vm_offline.start_without_a_network(guest, "secret")
 
     def test_a_virtual_computer_may_have_no_firmware_time(self):
         """systemd leaves out what it does not know."""

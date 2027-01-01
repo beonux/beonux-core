@@ -235,6 +235,14 @@ class TestMachine(WithMachine):
         self.assertEqual(re.findall("if=virtio,format=raw,file=[^ ]*/([a-z.]+)", command), ["more.raw"])
         self.machine.close()
 
+    def test_a_computer_without_a_network_has_no_card(self):
+        """QEMU gives one by itself when nobody says no."""
+        for network, card in ((True, "-nic user,model=virtio-net-pci "), (False, "-nic none ")):
+            self.machine.network = network
+            self.machine.start()
+            self.assertIn(card, " ".join(self.computers[-1].command))
+            self.machine.close()
+
     def test_keys_and_clicks_reach_the_computer(self):
         """Capitals need Shift, and a click is given in thousandths of the screen."""
         self.machine.start()
