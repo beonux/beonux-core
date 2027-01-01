@@ -59,7 +59,8 @@ def holder_of(commit, sources, to):
         there, _ = point_of(source, to)
         if not holds(there, f"{commit}^"):
             fetched(Source(source.name, f"{source.address.partition('#')[0]}#commit={commit}"), there, 2)
-        if holds(there, commit):
+        # Without the one before it, Git would show the whole repository as the change.
+        if holds(there, commit) and holds(there, f"{commit}^"):
             return source
     return None
 

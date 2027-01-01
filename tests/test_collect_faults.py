@@ -224,6 +224,27 @@ class FaultTests(unittest.TestCase):
                                  Source("left-1.2.3.crate", "https://static.crates.io/crates/left/left-1.2.3.crate", "sha256", "abc"),
                                  Source("right-2.0.0", f"git+https://right.example/right.git#commit={'7' * 40}")])
 
+    def test_a_list_of_ours_lies_beside_the_recipe(self):
+        """Who has only the files of a release can read then how we reckoned it."""
+        folder = self.root / "recipe"
+        folder.mkdir()
+        (folder / ".SRCINFO").write_text("pkgbase = a\n\tsource = a.patch\n", encoding="utf-8")
+        (folder / "a.patch").write_text("patch", encoding="utf-8")
+        (self.root / "a-1-1.lock").write_text(LOCK, encoding="utf-8")
+        with mock.patch.object(collect, "LIBRARIES", self.root), mock.patch.object(needs, "LIBRARIES", self.root), \
+                mock.patch.object(collect, "here_or_elsewhere", return_value=(1, "found", "")):
+            lines = collect.files_of(collect.Package("a", "1-1", True), folder, collect.take, self.to)
+        self.assertEqual([line[3] for line in lines], ["a.patch", "left-1.2.3.crate", "right-2.0.0"])
+        self.assertEqual((folder / "a-1-1.lock").read_text(encoding="utf-8"), LOCK)
+
+    def test_what_takes_the_place_of_a_sum_cannot_move(self):
+        """A tag can, and no sum would tell."""
+        for old, new in collect.ELSEWHERE.items():
+            if new.startswith("git+") and not old.startswith("git+") and "#" in new:
+                self.assertRegex(new, r"#commit=[0-9a-f]{40}$")
+            elif old.startswith("https://") and new.startswith("git+"):
+                self.fail(f"{old} has no commit")
+
     def test_a_recipe_that_fetches_by_itself_is_not_whole(self):
         """Nobody can say then what the program was built from."""
         folder = self.root / "recipe"
@@ -255,6 +276,17 @@ class FaultTests(unittest.TestCase):
                 source, line = collect.with_its_point(part, [part], self.root, lambda one: ["a", "1", "yes", one.name, "5", "found", one.address])
             self.assertEqual((source, line[5], line[6]), (found or part, said, (found or part).address))
             self.assertFalse((self.root / "gvdb-HEAD.tar.gz").exists())
+
+    def test_the_list_names_the_version_that_was_taken(self):
+        """A reader sees the commit, and not only the address of the recipe."""
+        folder = self.root / "recipe"
+        folder.mkdir()
+        (folder / ".SRCINFO").write_text("pkgbase = a\n\tsource = gvdb::git+https://x.example/gvdb.git\n", encoding="utf-8")
+        fixed = Source("gvdb", "git+https://x.example/gvdb.git#commit=1")
+        with mock.patch.object(collect, "at_its_point", return_value=fixed), \
+                mock.patch.object(collect, "here_or_elsewhere", side_effect=lambda source, *_: (1, "found", source.address)):
+            lines = collect.files_of(collect.Package("a", "1-1", True), folder, collect.take, self.to)
+        self.assertEqual([line[5:] for line in lines], [["found", fixed.address]])
 
     def test_a_package_never_leads_out_of_its_folder(self):
         """The list of packages comes from another run."""

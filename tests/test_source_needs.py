@@ -162,6 +162,7 @@ class NeedsTests(unittest.TestCase):
         self.assertIn("qt.git-none", history.fetched(Source("qt", f"{address}-none"), self.root / "none"))
         (self.root / "theirs").mkdir()
         self.assertEqual(history.holder_of(second, [Source("here", address)], self.root / "theirs"), Source("here", address))
+        self.assertIsNone(history.holder_of(first, [Source("here", address)], self.root / "theirs"), "without the one before, everything looks new")
 
     def test_our_list_stands_in_for_one_that_a_program_lacks(self):
         """Its file says how the list was made."""

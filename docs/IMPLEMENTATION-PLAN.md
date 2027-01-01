@@ -486,6 +486,13 @@ The critical findings of plan version 2 (default root password, default user, au
 | D315 | An image is built from packages that the repository names with their sums. The owner, by form: "Freeze the packages now" | 2027-01-01 | P0.3 ([docs/adr/0071](adr/0071-known-faults-are-repaired-before-the-release.md)) |
 | D316 | NVIDIA is not in 0.0.1, and every list of computers says so. It takes the place of D145. The owner, by form: "Leave it out, say so" | 2027-01-01 | P1.9, P1.39 ([docs/adr/0071](adr/0071-known-faults-are-repaired-before-the-release.md)) |
 | D317 | dotfiles 0.2.583 and its four programs may be published once all checks are green, and the owner starts that. The owner, by form: "Yes, when all is green" | 2027-01-01 | P0.2 ([docs/adr/0072](adr/0072-what-may-go-out-before-the-release.md)) |
+| D318 | 0.0.1 is signed on 1 January 2027 and published on 2 January. The owner, by form: "Sign today, publish tomorrow" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D319 | The image for a stick is called `beonux-v0.0.1.raw.xz`. The owner, by form: "No file name MUST be beonux-v0.0.1.raw.xz" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D320 | No text of 0.0.1 promises that an update can be taken back; what was tried stays. The owner, by form: "No, take the sentences out" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D321 | The first password on the sign-in screen, the French line in the welcome window, the French start screen and four texts in System Settings, as written. The owner, by form: yes to each | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D322 | The fourth highlight says what was not tried and what is not supported. The owner, by form: "Yes, as written" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D323 | Adding a security key in System Settings is repaired in 0.0.1. The owner: "this repair must go in this release" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
+| D324 | With two screens there is one dock, on the main screen, and a person chooses that screen in System Settings. The owner: "the second plug screen extends the main screen by default" | 2027-01-01 | P0.2 ([docs/adr/0073](adr/0073-what-the-owner-decided-on-the-morning-of-the-release.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -3030,7 +3037,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 4 | 2026-12-30 | every finding checked again; F155 to F582, P0.24, P1.35 to P1.57 and D58 to D317; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
+| 4 | 2026-12-30 | every finding checked again; F155 to F582, P0.24, P1.35 to P1.57 and D58 to D324; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |
 | 1 | 2026-12-18 | first plan, from designs; no repository |

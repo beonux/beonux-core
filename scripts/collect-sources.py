@@ -31,24 +31,26 @@ from pathlib import Path
 
 from recipe_list import lines_of, list_of, sources_in, version_in
 from source_history import changes_taken, fetched, holds, run, sum_of
-from source_needs import at_its_point, beside, faults_of, has_no_point, uses_rust
+from source_needs import LIBRARIES, at_its_point, beside, faults_of, has_no_point, uses_rust
 
 ARCH = "https://gitlab.archlinux.org/archlinux/packaging/packages/"
 CACHYOS = "https://github.com/CachyOS/CachyOS-PKGBUILDS"
 CACHYOS_KERNEL = "https://github.com/CachyOS/linux-cachyos"
 # Where a source is when its own address no longer answers. A sum in the recipe, a commit or a tag says that it is
 # the same: volume_key has one sum at Fedora and in the recipe of Arch, and a commit has its number from its content.
+# A tag can be moved, so a repository that takes the place of a sum is named by its commit.
 ELSEWHERE = {
     "git+https://git.gnu.org.ua/gdbm.git": "git+https://git.savannah.gnu.org/git/gdbm.git",
     "git+https://git.0pointer.net/clone/libasyncns.git": "git+https://github.com/Cor0n4V1rus/libasyncns.git",
     "git+https://git.0pointer.net/clone/libcanberra.git": "git+https://github.com/sailfishos-mirror/libcanberra.git",
+    "hg+https://hg.mozilla.org/projects/nss#tag=NSS_3_135_RTM": "git+https://github.com/nss-dev/nss.git#commit=08b07f30e0c1263a68c4206a1d4a8480c77b6513",
     "hg+https://hg.mozilla.org/projects/nss": "git+https://github.com/nss-dev/nss.git",
     "git+https://git.savannah.gnu.org/git/gnulib.git": "git+https://github.com/coreutils/gnulib.git",
     "git+https://git.savannah.gnu.org/git/": "git+https://https.git.savannah.gnu.org/git/",
     "https://www.nano-editor.org/dist/v9/": "https://ftp.gnu.org/gnu/nano/",
-    "https://git.outfoxxed.me/quickshell/quickshell/archive/v0.3.2.tar.gz": "git+https://git.outfoxxed.me/quickshell/quickshell.git#tag=v0.3.2",
+    "https://git.outfoxxed.me/quickshell/quickshell/archive/v0.3.2.tar.gz": "git+https://git.outfoxxed.me/quickshell/quickshell.git#commit=4f508be500dea6e5732cc3d50382a0048b17e7b1",
     "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2":
-        "git+https://gitlab.freedesktop.org/xdg/shared-mime-info.git#tag=2.5.1",
+        "git+https://gitlab.freedesktop.org/xdg/shared-mime-info.git#commit=fd8ab89c20093f1bfba8fa9e302ba584fffd0fd7",
     "svn+http://svn.code.sf.net/": "svn+https://svn.code.sf.net/",
     "https://gmplib.org/download/gmp/": "https://ftp.gnu.org/gnu/gmp/",
     "https://releases.pagure.org/volume_key/volume_key-0.3.12.tar.xz":
@@ -76,7 +78,7 @@ A file NAME-VERSION.tar.gz holds all files of one version of a repository, in a 
 So its own sum is not the one in the recipe: that one was compared before the file was packed.
 A file NAME-COMMIT.patch is a change that the recipe takes out of the history of that repository, or takes back.
 A file that ends in .crate is a library in Rust that the program holds.
-libimagequant has no list of its libraries, so scripts/libraries/ in beonux-core has our reckoning, and says how it was made.
+libimagequant has no list of its libraries, so the .lock beside its recipe has our reckoning, and says how it was made.
 """
 # How often a package that is not whole is asked for again: a server may only be down for a moment.
 ROUNDS = 3
@@ -345,7 +347,7 @@ def here_or_elsewhere(source, folder, way, to):
     if said.startswith("missing") and old:
         other = replace(source, address=source.address.replace(old, ELSEWHERE[old], 1))
         if other.address.startswith("git+") and not old.startswith("git+"):
-            # The sum is that of an archive that Git makes in another way. Its tag says which version it is.
+            # The sum is that of an archive that Git makes in another way. Its commit says which version it is.
             other = replace(other, sum="")
         size, second = state(other, folder, way, to)
         if not second.startswith("missing"):
@@ -390,6 +392,8 @@ def more_of(package, folder, named, to, about):
         return [package.base, package.version, "yes" if package.asks else "no", name, str(size), said, address]
 
     ours, rust = (OURS / package.base).is_dir(), uses_rust(folder)
+    if (own := LIBRARIES / f"{package.place}.lock").is_file():
+        shutil.copy(own, folder)
     more = dict.fromkeys(beside(named, to, ours, rust, package.place))
     lines = [line("PKGBUILD", 0, f"missing: {fault}", "") for fault in (() if ours else faults_of(folder, rust, more))]
     lines += [line(*change) for change in changes_taken(folder, named, to)]
