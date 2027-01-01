@@ -49,8 +49,19 @@ class ScreenTests(unittest.TestCase):
 
     def test_a_missing_answer_is_told_with_the_text_of_the_window(self):
         """Whoever reads the failure sees what a person would have seen."""
-        with self.assertRaisesRegex(vm_machine.Failure, "“Beonux AI is off(.|\n)*No AI here"):
-            self.talk(**{"grep -cF 'Beonux AI is off": (1, ""), "capture-pane -p": (0, "No AI here")})
+        with self.assertRaisesRegex(vm_machine.Failure, "“Turn on Beonux AI(.|\n)*No AI here"):
+            self.talk(**{"grep -cF 'Turn on Beonux AI": (1, ""), "capture-pane -p": (0, "No AI here")})
+
+    def test_a_version_that_dot_ai_does_not_know_is_a_fault(self):
+        """The image of 1b63fd0 left out the file that holds it, and the first line said "vunknown"."""
+        with self.assertRaisesRegex(vm_machine.Failure, "does not know its version(.|\n)*vunknown"):
+            self.talk(**{"capture-pane -p": (0, "Version vunknown")})
+
+    def test_the_file_with_the_version_comes_with_the_short_commands(self):
+        """It lies beside the folders, and is easily forgotten."""
+        recipe = (vm_ai.__file__.rsplit("/", 2)[0]) + "/packages/beonux-dotfiles/PKGBUILD"
+        with open(recipe, encoding="utf-8") as file:
+            self.assertIn('"$srcdir/dotfiles/package.json"', file.read())
 
 
 class StandInTests(unittest.TestCase):

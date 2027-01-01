@@ -13,7 +13,7 @@ from vm_times import SESSION
 PLACE = "/home/beonux/ai-stand-in.py"
 WORD = "marmalade"
 FINE, KNOWN, BUSY = "All is well.", f"The word is {WORD}.", "Working on it"
-OFF = "Beonux AI is off. Turn it on with: beonux-assist setup"
+OFF = "Turn on Beonux AI:"
 # It knows a word only from the talk that came with the question. To "wait" it begins an answer and never ends it.
 STAND_IN = f"""
 import http.server, json, os, socketserver, time
@@ -95,6 +95,8 @@ def expect_dot_ai(machine, password):
     """Off it says how to turn it on. On, it remembers, stops, answers at once after a stop, and goes on after a restart."""
     open_window(machine, "dot ai")
     expect_shown(machine, OFF)
+    if "unknown" in (shown := machine.run(tmux("capture-pane -p"))):
+        raise Failure(f"dot ai does not know its version\n{shown}")
     close_window(machine)
     code = base64.b64encode(STAND_IN.encode()).decode()
     machine.run(f"echo {code} | base64 -d | runuser -u beonux -- tee {PLACE} >/dev/null")

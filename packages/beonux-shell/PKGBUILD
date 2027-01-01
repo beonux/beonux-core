@@ -10,7 +10,7 @@ license=('MIT' 'Apache-2.0' 'Apache-2.0 OR MIT' 'GPL-2.0-only' 'GPL-2.0-or-later
 depends=('dux-qt-runtime' 'quickshell')
 makedepends=('git' 'go' 'python' 'make')
 _shell=c4e4f078307b0dd401fdbb54c318cb70ca7149a3
-_icons=c01429f34f2146db568dd75cef36c0f1111df86b
+_icons=100f0c2673dfd204415c2f46961aae4d14f10444
 source=("shell::git+https://github.com/beonux/beonux-shell.git#commit=${_shell}"
         "icons::git+https://github.com/beonux/beonux-icons.git#commit=${_icons}")
 sha256sums=('SKIP' 'SKIP')

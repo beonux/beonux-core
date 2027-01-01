@@ -35,6 +35,8 @@ package() {
     for part in bin lib core plugins scripts share config registry schemas templates defaults; do
         cp -r --no-preserve=ownership "$srcdir/dotfiles/$part" "$home/$part"
     done
+    # "dot ai" reads its version there.
+    install -Dm644 -t "$home" "$srcdir/dotfiles/package.json"
     install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$srcdir"/dotfiles/LICENSE-{MIT,APACHE}
     local screen=dotfiles/defaults/dot_local/share/dot-ai
     install -Dm755 -t "$pkgdir/usr/bin" "$srcdir/target/release/dot-ai"
