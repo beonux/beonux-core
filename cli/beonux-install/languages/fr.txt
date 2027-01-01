@@ -13,6 +13,7 @@ These disks can take Beonux: = Beonux peut être installé sur ces disques :
   {}  {}  {} GB  {} =   {}  {}  {} Go  {}
   {}  {}  {} GB =   {}  {}  {} Go
 {} GB = {} Go
+“{}” = « {} »
 Which one? Type its number: = Lequel choisissez-vous ? Tapez son numéro :
 There is no disk of that number. = Aucun disque ne porte ce numéro.
 No disk was chosen. = Aucun disque n’a été choisi.

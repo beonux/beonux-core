@@ -13,8 +13,24 @@ pub fn of(locale: &str) -> Language {
 /// Some lines for the person, each in these words.
 #[must_use]
 pub fn said(words: &Language, text: &str) -> String {
-    let lines = text.split('\n').map(|line| words.say(line));
+    let lines = text.split('\n').map(|line| quoted(words, &words.say(line)));
     lines.collect::<Vec<_>>().join("\n")
+}
+
+/// The name of a disk stands in quotes, and each language has its own.
+fn quoted(words: &Language, line: &str) -> String {
+    let (mut done, mut rest) = (String::new(), line);
+    while let Some((before, name, after)) = between(rest) {
+        done = done + before + &words.say(&format!("“{name}”"));
+        rest = after;
+    }
+    done + rest
+}
+
+fn between(line: &str) -> Option<(&str, &str, &str)> {
+    let (before, name) = line.split_once('“')?;
+    let (name, after) = name.split_once('”')?;
+    Some((before, name, after))
 }
 
 /// A terminal cuts a long line in the middle of a word, so break it between
@@ -81,8 +97,13 @@ mod tests {
             ),
             (
                 "  1  /dev/sda  64 GB  Fast · USB · “Photos”",
-                "  1  /dev/sda  64\u{a0}Go  Fast · USB · “Photos”",
+                "  1  /dev/sda  64\u{a0}Go  Fast · USB · «\u{a0}Photos\u{a0}»",
             ),
+            (
+                "Everything on /dev/sda (Fast · “Été” · “My work”, 64 GB) will be erased.",
+                "Tout le contenu de /dev/sda (Fast · «\u{a0}Été\u{a0}» · «\u{a0}My work\u{a0}», 64\u{a0}Go) sera effacé.",
+            ),
+            ("  one “ alone", "  one “ alone"),
             (
                 "Everything on /dev/sda (Fast · SN 1, 64 GB) will be erased.",
                 "Tout le contenu de /dev/sda (Fast · SN 1, 64\u{a0}Go) sera effacé.",

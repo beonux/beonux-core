@@ -60,7 +60,7 @@ class InstallWordsTests(unittest.TestCase):
         # Rows of numbers, a sentence with one part or two, and two sentences that follow others.
         said -= {"{} {}."}
         said |= {"{} GB", "  {}  {}  {} GB", "  {}  {}  {} GB  {}", "{} is ready for {} ({}, {}).", "Everything on {} ({}, {}) will be erased."}
-        said |= {"Write the USB key again.", "Nothing was changed."}
+        said |= {"Write the USB key again.", "Nothing was changed.", "“{}”"}
         self.assertEqual(sorted(said ^ set(table())), [])
 
     def test_a_gap_stays_a_gap(self):
