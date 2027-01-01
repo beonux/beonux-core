@@ -210,7 +210,7 @@ When you connect to a compatible server, the SSH client prefers `mlkem768x25519-
 
 **Search and local answers.** The search tool uses a SQLite FTS5 index at `~/.local/share/beonux/search.db`. It reads no file of yours before you allow it in System Settings, on the page of Beonux AI. To leave files out, write their names or folders into a file named `.aiignore` in your home folder, one on each line. In Zsh, **Shift + Tab** suggests a command. Read it before pressing Enter. Suggestions and answers come from [beonux-ai](https://github.com/beonux/beonux-ai), which is off until you turn it on.
 
-Start with [mkosi.conf](mkosi.conf) for the package list, [profiles](mkosi.profiles/) for CPU selection and [partition recipes](mkosi.repart/) for storage. Read the [release checks](docs/RELEASE-CHECKS.md) before building. The installer, an update and the way back are each tried in a virtual machine for every image that CI builds; no release has reached a real computer yet.
+Start with [mkosi.conf](mkosi.conf) for the package list, [profiles](mkosi.profiles/) for CPU selection and [partition recipes](mkosi.repart/) for storage. Read the [release checks](docs/RELEASE-CHECKS.md) before building. The installer, an update and the way back are each tried in a virtual machine for every image that CI builds. Nobody has tried them on a real computer yet.
 
 ---
 

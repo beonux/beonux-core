@@ -45,4 +45,4 @@ The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect t
 
 ## Evaluate updates
 
-Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. No release has gone through this on a real computer yet, so keep a backup.
+Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. Nobody has done this on a real computer yet, so keep a backup.

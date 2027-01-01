@@ -38,7 +38,7 @@ line means "starts", a dotted line means "opens on request".
 signs a person in. Hash: a short number that changes when anything in a file
 changes.
 
-1. **The boot file** holds the kernel, the start system and the hash of `/usr` ([`mkosi.conf`](../mkosi.conf)). With Secure Boot the firmware checks its signature. Beonux has no release key yet, so today this is proved with a throwaway key in a test ([`vm_secure_boot.py`](../scripts/vm_secure_boot.py)).
+1. **The boot file** holds the kernel, the start system and the hash of `/usr` ([`mkosi.conf`](../mkosi.conf)). With Secure Boot the firmware checks its signature. Each image is tested for this with a key made for the test ([`vm_secure_boot.py`](../scripts/vm_secure_boot.py)). The key of Beonux signs releases only, and never lies on GitHub.
 2. **`/usr`** is an EROFS partition. dm-verity compares every block with the hash when it is read, so a changed byte is refused ([`mkosi.repart`](../mkosi.repart/)). The kernel is from CachyOS, the other packages from Arch Linux, CachyOS and our own [recipes](../packages/).
 3. **The root partition** is Btrfs and can be written. It holds `/etc`, `/var` and `/home`. The installer encrypts it with LUKS2, under a passphrase and a recovery key.
 4. **greetd** shows the sign-in screen as the user `greeter` and starts nothing without a password ([`mkosi.postinst`](../mkosi.postinst)).
@@ -81,7 +81,7 @@ A new version is on trial. The [health service](../mkosi.extra/usr/lib/systemd/s
 
 When the desktop itself stops, systemd starts it again. After five stops in two minutes it gives up, and a window offers to start it again, to go back to the version before, if there is one, or to restart the computer.
 
-[Release checks](RELEASE-CHECKS.md) lists what each image is tested for. No release is published yet.
+[Release checks](RELEASE-CHECKS.md) lists what each image is tested for.
 
 ## Where a file comes from
 
