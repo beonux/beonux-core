@@ -147,6 +147,14 @@ class NeedsTests(unittest.TestCase):
                          [(f"{'9' * 40}.patch", 0, "missing: no repository has this change", ""),
                           (f"qt-{second}.patch", (self.root / f"qt-{second}.patch").stat().st_size, "missing: a change that changes nothing", f"git+x#commit={first}")])
 
+    def test_a_commit_in_an_address_is_no_change(self):
+        """util-linux takes a licence from another project by the address of one version, and changes out of its own history by lists."""
+        licence = Source("LICENSE", f"https://raw.example/xx/{'f' * 40}/LICENSE")
+        recipe = self.root / "recipe"
+        recipe.mkdir()
+        (recipe / "PKGBUILD").write_text(f"source=(git+x#tag=v1 {licence.address})\ngit revert --mainline 1 ${{_c}}\n", encoding="utf-8")
+        self.assertEqual(list(history.changes_taken(recipe, [Source("a", "git+x#tag=v1"), licence], self.root)), [])
+
     def test_one_version_comes_without_the_others(self):
         """By its commit, its tag, its branch, or as it is today. A change brings the one before it."""
         first, second = self.repository("qt"), self.commit("qt", "two")

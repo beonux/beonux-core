@@ -89,7 +89,7 @@ def changes_taken(folder, named, to):
     recipe = folder / "PKGBUILD"
     said, commits = commits_taken(recipe.read_text(encoding="utf-8", errors="replace") if recipe.is_file() else "")
     sources = [one for one in named if one.address.startswith("git+")]
-    points = {point_of(one, to)[1] for one in sources}
-    for commit in (one for one in commits if one not in points):
+    addresses = " ".join(one.address for one in named)  # What an address names is fetched already.
+    for commit in (one for one in commits if one not in addresses):
         source = holder_of(commit, sources, to)
         yield patch_of(commit, said, source, to) if source else (f"{commit}.patch", 0, "missing: no repository has this change", "")

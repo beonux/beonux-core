@@ -21,7 +21,7 @@ input {
 layout {
     // Every size here is a step of the golden ratio; tokens.json lists them.
     gaps 13
-    center-focused-column "on-overflow"
+    center-focused-column "never"
     preset-column-widths {
         proportion 0.25
         proportion 0.5
