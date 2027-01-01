@@ -256,7 +256,7 @@ class DefaultAppsTests(unittest.TestCase):
             self.assertIn(f"{line}\n", entry, "the dock knows its window by this")
         self.assertIn("Terminal=false", entry)
         notepad = (SHARE / "applications/org.beonux.Notepad.desktop").read_text(encoding="utf-8")
-        self.assertIn("Exec=dms ipc call notepad editFile %f\n", notepad)
+        self.assertIn(r'Exec=sh -c "exec dms ipc call notepad editFile \\"\\$1\\"" notepad %f' "\n", notepad, "a program that gives no file opens the notes")
         for kind in re.search(r"^MimeType=(.+);$", notepad, re.MULTILINE)[1].split(";"):
             self.assertIn(f"\n{kind}=org.beonux.Notepad.desktop;", defaults)
 

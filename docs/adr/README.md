@@ -74,5 +74,6 @@ One page for each decision that somebody may question later: why it was made, wh
 | [What the last night before the release decides](0068-what-the-last-night-decides.md) | Accepted | 2026-12-31 |
 | [What the owner answered on the last evening](0069-what-the-owner-answered-on-the-last-evening.md) | Accepted | 2026-12-31 |
 | [Terminal is repaired before the release](0070-terminal-is-repaired-before-the-release.md) | Accepted | 2027-01-01 |
+| [Known faults are repaired before the release](0071-known-faults-are-repaired-before-the-release.md) | Accepted | 2027-01-01 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

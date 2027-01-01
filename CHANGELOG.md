@@ -151,6 +151,7 @@ All notable changes to this project will be documented in this file.
 - While an app keeps the screen awake, such as one that plays a film, the cup is in the bar by itself.
 - The window of Video Player takes the shape of the film, without black bars.
 - Each image is started five times, and a table says how long every part of a start and four apps take. It also measures a terminal that waits unseen.
+- The first window after the first sign-in takes no more memory than every later one: what the graphics chip needs is prepared in the background.
 - An image can be built again from the very same packages of Arch and CachyOS: this repository names each file with its sum.
 - System Settings keeps "Do not disturb" in step with the desktop, and the programs that it starts can open their own windows for files.
 - Terminal keeps its memory under a long load: eight busy tabs no longer grow with every minute.

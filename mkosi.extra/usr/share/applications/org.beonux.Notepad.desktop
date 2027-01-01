@@ -5,7 +5,8 @@ Name=Notepad
 Name[fr]=Bloc-notes
 Comment=Write and change text files
 Comment[fr]=Écrire et modifier des fichiers texte
-Exec=dms ipc call notepad editFile %f
+# Without a file the word after editFile is empty, and the notes open.
+Exec=sh -c "exec dms ipc call notepad editFile \\"\\$1\\"" notepad %f
 Icon=accessories-text-editor
 NoDisplay=true
 MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/json;application/toml;application/yaml;

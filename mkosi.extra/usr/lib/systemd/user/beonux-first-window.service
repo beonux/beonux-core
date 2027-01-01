@@ -1,0 +1,20 @@
+[Unit]
+Description=Prepare what the graphics chip needs to draw the first window
+# The first app of a new account would make it itself, and keep four times the memory until it is closed.
+# When all is there, as at every later sign-in, this ends within a fifth of a second.
+After=graphical-session.target dms.service
+PartOf=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+# A computer without a screen that works has other troubles, and the journal tells them.
+ExecStart=-/usr/bin/beonux-terminal --prepare-graphics
+TimeoutStartSec=30
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=graphical-session.target
