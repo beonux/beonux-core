@@ -2,6 +2,7 @@
 import base64
 
 from vm_install import PASS
+from vm_machine import silent_on
 
 # Unlocks the disk, reads a file and leaves one. The numbers are added up, so that the echo of the terminal is no answer.
 REPAIR = r"""
@@ -51,6 +52,9 @@ def repair(machine, key):
     machine.disk, machine.disks, machine.usb = machine.work / "disk.raw", [installed], True
     machine.start()
     machine.run("test -e /etc/only-on-the-key")
+    # Both hold the same version, so their partitions have the same numbers. The system once came from the disk (F238).
+    machine.run("lsblk -sno NAME /dev/mapper/usr | grep -q sda")
+    machine.run(silent_on("lsblk -sno NAME /dev/mapper/usr", "vda"))
     machine.run(f"echo {base64.b64encode(REPAIR.encode()).decode()} | base64 -d > /run/repair.py")
     for secret in (key, PASS):
         machine.run(f"python3 /run/repair.py '{secret}' beonux-recovery chroot --device $(blkid -t TYPE=crypto_LUKS -o device)", 120)
