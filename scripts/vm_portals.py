@@ -22,7 +22,7 @@ LOOK = (f"{SESSION} busctl --user call org.freedesktop.portal.Desktop /org/freed
 OUTPUTS = f"{SESSION} niri msg --json outputs"
 FOCUSED = f"{SESSION} niri msg --json focused-window"
 
-# GTK reports each button in coordinates relative to its own window, even on Wayland.
+# The GTK window includes its invisible client-side shadow. Its header bar and both buttons use the same origin.
 READ_BUTTONS = """import json, sys, time
 import gi
 gi.require_version('Atspi', '2.0')
@@ -31,21 +31,29 @@ from gi.repository import Atspi
 def children(item):
     return [child for n in range(item.get_child_count()) if (child := item.get_child_at_index(n))]
 
+def bounds(item):
+    rect = Atspi.Component.get_extents(item, Atspi.CoordType.WINDOW)
+    return [rect.x, rect.y, rect.width, rect.height]
+
 pid = int(sys.argv[1])
 deadline = time.monotonic() + 10
 buttons = {}
 while time.monotonic() < deadline:
-    queue = [app for app in children(Atspi.get_desktop(0)) if app.get_process_id() == pid]
+    queue = [(app, []) for app in children(Atspi.get_desktop(0)) if app.get_process_id() == pid]
+    ancestors = {}
     buttons = {}
     while queue:
-        item = queue.pop()
+        item, parents = queue.pop()
         label = item.get_name()
         if item.get_role() == Atspi.Role.PUSH_BUTTON and label in ('Cancel', 'Open'):
-            rect = Atspi.Component.get_extents(item, Atspi.CoordType.WINDOW)
-            buttons[label] = [rect.x, rect.y, rect.width, rect.height]
+            buttons[label] = bounds(item)
+            ancestors[label] = parents
         else:
-            queue.extend(children(item))
+            queue.extend((child, parents + [item]) for child in children(item))
     if len(buttons) == 2:
+        shared = [left for left, right in zip(ancestors['Open'], ancestors['Cancel']) if left == right]
+        if shared:
+            buttons['header'] = bounds(shared[-1])
         break
     time.sleep(0.25)
 print(json.dumps(buttons))
@@ -58,11 +66,15 @@ def check_chooser_buttons(machine, window):
     buttons = json.loads(machine.run(f"{SESSION} {command}", 20))
     wide, high = window["layout"]["window_size"]
     (machine.results / "portal-files-scale-2-buttons.json").write_text(json.dumps(buttons, indent=2) + "\n", encoding="utf-8")
+    header_x, header_y, header_width, header_height = buttons.get("header", [0, 0, 0, 0])
+    if not (0 < header_width <= wide and 0 < header_height <= high):
+        raise Failure(f"GTK reported a header of {header_width} by {header_height} for the {wide} by {high} chooser")
     for name in ("Cancel", "Open"):
         if name not in buttons:
             raise Failure(f"GTK did not report the {name} button on the file chooser")
         x, y, width, height = buttons[name]
-        if min(x, y) < 0 or min(width, height) <= 0 or x + width > wide or y + height > high:
+        x, y = x - header_x, y - header_y
+        if min(x, y) < 0 or min(width, height) <= 0 or x + width > header_width or y + height > header_height:
             raise Failure(f"The {name} button at {buttons[name]} lies outside the {wide} by {high} file chooser")
 
 
