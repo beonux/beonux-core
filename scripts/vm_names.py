@@ -17,6 +17,45 @@ TOOLS = {"mise-versions.jdx.dev", "nodejs.org", "static.rust-lang.org", "ziglang
 OWN = "listening.example.org"
 
 
+# Record only resolver destinations, transport numbers and ports while the guest asks one public DNS question.
+DNS_TABLE = "inet beonux_test_dns"
+DNS_OBSERVER = """nft -f - <<'NFT'
+create table inet beonux_test_dns
+table inet beonux_test_dns {
+    set v4 { type ipv4_addr . inet_proto . inet_service; flags dynamic; size 64; }
+    set v6 { type ipv6_addr . inet_proto . inet_service; flags dynamic; size 64; }
+    chain observe {
+        type filter hook output priority filter; policy accept;
+        oifname "lo" return
+        meta skuid != "systemd-resolve" return
+        meta l4proto { udp, tcp } th dport { 53, 853 } update @v4 { ip daddr . meta l4proto . th dport }
+        meta l4proto { udp, tcp } th dport { 53, 853 } update @v6 { ip6 daddr . meta l4proto . th dport }
+    }
+}
+NFT"""
+PRIVATE_SERVERS = {"1.1.1.1", "1.0.0.1", "2606:4700:4700::1111"}
+
+
+def check_lookup_route(machine, phase):
+    """Observe the address used for an uncached question. Its exit status distinguishes an answer from a connection attempt."""
+    config = json.loads(machine.run("resolvectl --json=short dns"))
+    network = {server["addressString"] for link in config if link.get("ifname") for server in link.get("servers") or []}
+    machine.run(DNS_OBSERVER)
+    try:
+        status, _ = machine.try_run("timeout 10s resolvectl --cache=no --type=A query cloudflare-dns.com.")
+        table = json.loads(machine.run(f"nft -j -n list table {DNS_TABLE}"))
+    finally:
+        machine.run(f"nft delete table {DNS_TABLE}")
+    seen = {tuple(item["concat"]) for row in table["nftables"] for item in row.get("set", {}).get("elem", [])}
+    expected = ({(ip, 6, 853) for ip in PRIVATE_SERVERS} if phase == "private" else
+                {(ip, transport, 53) for ip in network for transport in (6, 17)})
+    endpoints = [{"address": ip, "transport": {6: "tcp", 17: "udp"}[transport], "port": port} for ip, transport, port in sorted(seen)]
+    report = {"question": "cloudflare-dns.com.", "query_exit_status": status, "endpoints": endpoints, "network_servers": sorted(network)}
+    (machine.results / f"dns-{phase}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if status != 0 or not seen or seen - expected:
+        raise Failure(f"DNS destinations ({phase}): observed {sorted(seen)}, expected one or more of {sorted(expected)}; lookup exited {status}")
+
+
 def expect_closed_network(machine):
     """Only systemd-resolved, which answers this computer's own programs, may listen."""
     ports = machine.run("ss -Htulnp | grep -vE ' 127[.]0[.]0[.]5[34](%lo)?:53 ' || true")

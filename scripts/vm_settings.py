@@ -5,7 +5,7 @@ import time
 
 from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure, silent_on
-from vm_names import expect_private_weather, write_names
+from vm_names import check_lookup_route, expect_private_weather, write_names
 from vm_preview import changed, changed_above
 from vm_sun import expect_sun
 
@@ -324,11 +324,14 @@ def expect_names(machine):
     machine.run(silent_on("busctl list --activatable", "[Gg]eo[Cc]lue"))
     shipped = silent_on("resolvectl status", "1[.]1[.]1[.]1|1[.]0[.]0[.]1|9[.]9[.]9[.]9|Fallback")
     machine.run(shipped)
+    check_lookup_route(machine, "before")
     machine.run(f"{HELPER} names private")
     machine.run("resolvectl dns | grep '^Global:' | grep -q '1.1.1.1#cloudflare-dns.com'")
     machine.run("resolvectl domain | grep -q '^Global:.*~[.]' && resolvectl dnsovertls | grep -q '^Global: yes'")
+    check_lookup_route(machine, "private")
     machine.run(f"{HELPER} names network && test ! -e /etc/systemd/resolved.conf.d/20-beonux-private.conf")
     machine.run(shipped)
+    check_lookup_route(machine, "after")
     machine.run("pkaction --verbose --action-id org.beonux.settings.names | grep -q 'implicit active: *auth_admin_keep'")
 
 

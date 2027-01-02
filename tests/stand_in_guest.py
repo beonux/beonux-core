@@ -158,6 +158,8 @@ class Guest(vm_machine.Machine):
             (r"lock isLocked .*true$", lambda _: (0 if self.password else 1, "")),
             (r"lock isLocked .*false$", lambda _: (1 if self.password else 0, "")),
             (r"settings about Attributions", lambda _: setattr(self, "about", True)),
+            (r"^resolvectl --json=short dns$", json.dumps([{"ifname": "eth0", "servers": [{"addressString": "10.0.2.3"}]}])),
+            (r"^nft -j -n list table inet beonux_test_dns$", self.dns_destinations),
             (r"cat /run/beonux-names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
             (r"org.freedesktop.appearance color-scheme$", "v u 1"),
@@ -398,6 +400,12 @@ class Guest(vm_machine.Machine):
         rows = zlib.compress(b"".join(b"\0" + row for row in shown), 0)
         parts = (b"IHDR", bytes([0, 0, 0, 160, 0, 0, 0, 120, 8, 2, 0, 0, 0])), (b"IDAT", rows), (b"IEND", b"")
         return b"\x89PNG\r\n\x1a\n" + b"".join(len(part).to_bytes(4) + name + part + zlib.crc32(name + part).to_bytes(4) for name, part in parts)
+
+    def dns_destinations(self, _command):
+        """The private setting selects a TLS server until the network setting is restored."""
+        changes = [command for command in self.asked if "beonux-settings-helper names " in command]
+        target = ["1.1.1.1", 6, 853] if changes and changes[-1].endswith("names private") else ["10.0.2.3", 17, 53]
+        return json.dumps({"nftables": [{"set": {"elem": [{"concat": target}]}}]})
 
     def try_run(self, command, seconds=30):
         """A broken promise first, then the model, and otherwise it works."""

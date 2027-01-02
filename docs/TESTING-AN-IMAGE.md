@@ -56,6 +56,10 @@ ss -tulnp
 
 The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list only `127.0.0.53` and `127.0.0.54`: that is the service that looks up names, for this computer alone. The optional local AI answers on a private socket file, which is not on the network.
 
+## Check private DNS
+
+The `signin` trial asks for a fresh address for `cloudflare-dns.com` three times. It saves `dns-before.json`, `dns-private.json` and `dns-after.json` with the sign-in results. Each file gives the destinations used by the resolver, their ports and the exit status of the lookup. With private DNS on, the lookup must succeed over TCP port 853 to a configured Cloudflare address. Before and after, the resolver must use a server advertised by the virtual network on port 53. A connection attempt that times out fails the trial and leaves its destinations in the report.
+
 ## Evaluate updates
 
 Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. Nobody has done this on a real computer yet, so keep a backup.

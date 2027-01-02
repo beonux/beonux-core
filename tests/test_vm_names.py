@@ -1,6 +1,7 @@
 """The names that an image looks up are read from what its resolver tells."""
 
 import importlib.util
+import json
 import sys
 import tempfile
 import tomllib
@@ -32,6 +33,26 @@ class Machine:
         """Remember the command. Reading the files gives the answer."""
         self.asked.append(command)
         return self.told if "cat " in command else ""
+
+
+class Resolver(Machine):
+    """Answers from resolved and the kernel for one controlled lookup."""
+
+    def __init__(self, folder, endpoints, status=0):
+        super().__init__(folder, "")
+        self.endpoints, self.status = endpoints, status
+
+    def run(self, command, _seconds=30):
+        self.asked.append(command)
+        if command.startswith("resolvectl --json"):
+            return json.dumps([{"servers": None}, {"ifname": "eth0", "servers": [{"addressString": "10.0.2.3"}]}])
+        if command.startswith("nft -j"):
+            return json.dumps({"nftables": [{"set": {"elem": [{"concat": item} for item in self.endpoints]}}, {"set": {}}]})
+        return ""
+
+    def try_run(self, command, _seconds=30):
+        self.asked.append(command)
+        return self.status, ""
 
 
 class Names(unittest.TestCase):
@@ -85,6 +106,44 @@ class Names(unittest.TestCase):
         """The one exception is read from the file that the image has."""
         text = (ROOT / "mkosi.extra/etc/ntpd-rs/ntp.toml").read_text(encoding="utf-8")
         self.assertEqual({source["address"] for source in tomllib.loads(text)["source"]}, vm_names.TIME)
+
+    def test_private_dns_observes_the_resolver_sockets(self):
+        """A successful lookup alone would also pass with the switch off."""
+        with tempfile.TemporaryDirectory() as folder:
+            machine = Resolver(folder, [("2606:4700:4700::1111", 6, 853)])
+            vm_names.check_lookup_route(machine, "private")
+            saved = json.loads((Path(folder) / "dns-private.json").read_text())
+        self.assertEqual(saved["endpoints"], [{"address": "2606:4700:4700::1111", "transport": "tcp", "port": 853}])
+        self.assertEqual(saved["query_exit_status"], 0)
+        self.assertIn("delete table", machine.asked[-1])
+
+    def test_a_connection_attempt_does_not_count_as_an_answer(self):
+        """A network can discard encrypted queries even with the correct destination."""
+        with tempfile.TemporaryDirectory() as folder:
+            machine = Resolver(folder, [("1.1.1.1", 6, 853)], status=124)
+            with self.assertRaisesRegex(vm_names.Failure, "lookup exited 124"):
+                vm_names.check_lookup_route(machine, "private")
+            saved = json.loads((Path(folder) / "dns-private.json").read_text())
+        self.assertEqual(saved["query_exit_status"], 124)
+
+    def test_network_dns_uses_only_an_address_from_the_network(self):
+        """The JSON from resolved includes global and link-specific servers."""
+        for phase in ("before", "after"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as folder:
+                machine = Resolver(folder, [("10.0.2.3", 17, 53), ("10.0.2.3", 6, 53)])
+                vm_names.check_lookup_route(machine, phase)
+
+    def test_wrong_and_missing_destinations_leave_evidence(self):
+        """A second destination in the clear, the wrong provider and an empty recording all fail."""
+        for phase, endpoints in (("private", [("1.1.1.1", 6, 853), ("10.0.2.3", 17, 53)]),
+                                 ("private", []), ("private", [("1.1.1.1", 17, 853)]),
+                                 ("after", [("1.1.1.1", 6, 853)]), ("before", [("9.9.9.9", 17, 53)])):
+            with self.subTest(phase=phase, endpoints=endpoints), tempfile.TemporaryDirectory() as folder:
+                machine = Resolver(folder, endpoints)
+                with self.assertRaisesRegex(vm_names.Failure, "DNS destinations"):
+                    vm_names.check_lookup_route(machine, phase)
+                self.assertTrue((Path(folder) / f"dns-{phase}.json").exists())
+                self.assertIn("delete table", machine.asked[-1])
 
     def test_a_quiet_computer_asked_for_nothing(self):
         """No line is no name."""
