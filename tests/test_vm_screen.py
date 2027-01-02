@@ -1,4 +1,5 @@
 """The viewer of vm_screen.py against a made-up screen."""
+import socket
 import struct
 import tempfile
 import unittest
@@ -64,8 +65,11 @@ class TestScreen(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unknown VNC message: 9"):
             client.screendump(str(self.folder / "shot.png"))
         self.server.refused = 1
-        with self.assertRaisesRegex(RuntimeError, "VNC authentication failed"):
-            vm_screen.Viewer(str(self.folder / "vnc"))
+        with socket.socket(socket.AF_UNIX) as connection, mock.patch.object(vm_screen, "socket", wraps=socket) as sockets:
+            sockets.socket.return_value = connection
+            with self.assertRaisesRegex(RuntimeError, "VNC authentication failed"):
+                vm_screen.Viewer(str(self.folder / "vnc"))
+            self.assertEqual(connection.fileno(), -1)
 
     def test_a_screen_that_ends_is_told(self):
         """QEMU was closed."""

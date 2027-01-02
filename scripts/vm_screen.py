@@ -22,6 +22,14 @@ class Viewer:
     def __init__(self, path, timeout=15):
         """Shake hands, and ask for plain points and for news of the size."""
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            self.handshake(path, timeout)
+        except BaseException:
+            self.sock.close()
+            raise
+
+    def handshake(self, path, timeout):
+        """Connect and negotiate the raw picture encoding."""
         self.sock.settimeout(timeout)
         self.sock.connect(path)
         self.take(12)
