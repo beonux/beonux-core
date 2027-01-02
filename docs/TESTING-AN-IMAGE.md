@@ -108,4 +108,11 @@ The `update` trial also fills the disposable guest’s EFI partition before appl
 
 After the disconnected boot in `starts`, the guest creates two simulated Wi-Fi radios. One provides the access point. The signed-in user joins from the other, and the trial compares the station’s connected address with the access point and verifies that the access point authorised the station. The result is in `wifi-join.log`. The trial does not use a physical radio.
 
-The wake job uses the same disk image twice, each time on a fresh writable copy. It checks the accelerated virtio card first and then standard VGA. Both must resume the same session, draw the locked screen and accept its password. The VGA pictures and serial log are under `vga/` in the wake artifact. The sign-in job saves the signed-in user’s system checks in `desktop-doctor.json`.
+The wake job uses the same disk image twice, each time on a fresh writable copy. It checks the accelerated virtio card first and then standard VGA. Both must resume the same session, draw the locked screen and accept its password. If the resumed session is locked but its screen stays blank, the job records compositor and DRM output state, switches to an unused virtual terminal and returns to the original one. The additional picture and report help diagnose the original failure. The VGA pictures and serial log are under `vga/` in the wake artifact. The sign-in job saves the signed-in user’s system checks in `desktop-doctor.json`.
+
+
+The `starts` job also boots a separate fresh disk to the login screen. After a normal boot it stops the greeter and waits for its user, the desktop user and both desktop processes to exit. It saves three `free -m` samples and the process PSS list in `base/base-memory.log`. It compares the library cache from the install archive with the one on first boot in `base/library-cache.log`.
+
+In the disconnected `screens` job, the user leaves a stopped Distrobox and a running rootless container behind, then signs out. The trial waits for the user's processes to exit. After signing in again, the same two container IDs, the file inside the running container and the locally runnable image must survive. The two transcripts are `distrobox-create.log` and `distrobox-reopen.log`.
+
+On ARM the native tool check also runs the installed mise and asks the installed model server for its idle-sleep and Unix socket options. Those commands need no model or network.
