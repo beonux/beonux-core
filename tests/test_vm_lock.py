@@ -31,7 +31,7 @@ class LockTests(WithGuest):
             vm_lock.expect_lock(self.guest("never", **{vm_lock.LOCKED: (1, "")}), "batterystaple")
 
 
-    def sleeping_pc(self, *, supported=True, states=("running", "suspended"), boots=("same", "same")):
+    def sleeping_pc(self, *, supported=True, states=("running", "suspended", "running"), boots=("same", "same")):
         """Only the QEMU run state and guest boot ID change across suspend."""
         pc = mock.Mock(results=self.folder, more=())
         observed = itertools.chain(states, itertools.repeat(states[-1]))
@@ -62,7 +62,11 @@ class LockTests(WithGuest):
         self.assertEqual(pc.screenshot.call_args_list, [mock.call(f"wake-{n}") for n in (1, 3, 5)])
         self.assertEqual(pc.picture.call_args_list, [mock.call(n) for n in ("before-sleep", "wake-locked", "wake-unlocked")])
         pc.type.assert_called_once_with("correcthorse")
-        self.assertEqual([c.args[1] for c in pc.wait_for.call_args_list], [vm_lock.LOCKED, vm_lock.OPEN])
+        self.assertEqual([c.args[1] for c in pc.wait_for.call_args_list], [f"timeout 5 {vm_lock.LOCKED}", vm_lock.OPEN])
+        pc.reconnect_shell.assert_called_once_with()
+        pc.run.assert_any_call(vm_lock.POWER_TRACE)
+        pc.press.assert_called_once_with("shift")
+        self.assertIn("after wake request: running", (self.folder / "wake-states.log").read_text())
         self.assertIn("After wake: same", (self.folder / "wake.log").read_text())
 
     def test_missing_sleep_support_a_timeout_and_a_reboot_each_fail(self):

@@ -125,6 +125,16 @@ class TestMachine(WithMachine):
         self.assertEqual((self.folder / "disk.raw").stat().st_size, 5 + 4 * 1024**3)
         self.assertEqual((self.folder / "vars.fd").read_bytes(), b"vars")
 
+    def test_a_resumed_port_gets_a_new_host_connection(self):
+        """Reopening the same QEMU port lets the restarted guest shell see the host again."""
+        previous = self.machine.shell = mock.Mock()
+        self.machine.starts = 3
+        with mock.patch.object(vm_machine, "connect") as connect:
+            self.machine.reconnect_shell()
+        previous.close.assert_called_once_with()
+        connect.assert_called_once_with(self.folder / "shell-3", self.machine.process)
+        self.assertIs(self.machine.shell, connect.return_value)
+
     def test_it_starts_when_its_shell_answers(self):
         """Questions that came too early are lost, and are asked again."""
         self.answers["true"] = [None, None]

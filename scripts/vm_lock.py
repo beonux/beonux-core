@@ -27,6 +27,8 @@ def expect_lock(machine, password):
 
 BOOT_ID = "cat /proc/sys/kernel/random/boot_id"
 SLEEP_LOG = "journalctl -b -u systemd-suspend.service --no-pager -o short-monotonic"
+POWER_TRACE = ("systemd-run --quiet --collect --unit=beonux-test-power-journal /bin/sh -c "
+               "'exec journalctl -b -f -n 0 --no-pager -o short-monotonic >/dev/ttyS0'")
 SUSPEND = ("echo deep > /sys/power/mem_sleep && "
            "systemd-run --quiet --collect --on-active=2s --timer-property=AccuracySec=100ms "
            "--unit=beonux-test-suspend systemctl suspend")
@@ -39,18 +41,28 @@ def expect_wake(machine, password):
     machine.run(OPEN)
     before = machine.run(BOOT_ID)
     machine.picture("before-sleep")
+    trace = machine.results / "wake-states.log"
+    trace.write_text(f"Before sleep: {before}\n", encoding="utf-8")
+    machine.run(POWER_TRACE)
     machine.run(SUSPEND)
     deadline = time.monotonic() + 60 * PATIENCE
     while machine.ask("query-status")["status"] != "suspended":
         if time.monotonic() >= deadline:
             raise Failure("The guest did not enter ACPI S3")
         time.sleep(0.5)
-    machine.ask("system_wakeup")
+    with trace.open("a", encoding="utf-8") as report:
+        print("QEMU entered ACPI S3", file=report, flush=True)
+        machine.ask("system_wakeup")
+        print(f"QEMU after wake request: {machine.ask('query-status')['status']}", file=report)
     woke = time.monotonic()
     for second in (1, 3, 5):
         time.sleep(max(0, woke + second - time.monotonic()))
         machine.screenshot(f"wake-{second}")
-    machine.wait_for("the locked screen after waking", LOCKED, 30)
+    # A monitor may stay asleep until there is input. Shift types no password character.
+    machine.press("shift")
+    machine.reconnect_shell()
+    machine.run("true")
+    machine.wait_for("the locked screen after waking", f"timeout 5 {LOCKED}", 45)
     after = machine.run(BOOT_ID)
     transcript = machine.run(SLEEP_LOG)
     (machine.results / "wake.log").write_text(

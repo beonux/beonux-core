@@ -216,6 +216,11 @@ class Machine:
         self.monitor = connect(sockets["monitor"], self.process).makefile("rw")
         self.ask("qmp_capabilities")
 
+    def reconnect_shell(self):
+        """Notify the guest of a new connection after its virtio ports resume."""
+        self.shell.close()
+        self.shell = connect(self.work / f"shell-{self.starts}", self.process)
+
     def ask(self, name, **arguments):
         """Send QEMU one command and wait until it is done."""
         self.monitor.write(json.dumps({"execute": name, "arguments": arguments}) + "\n")
