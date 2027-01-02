@@ -131,6 +131,10 @@ class TestScreens(WithGuest):
         self.assertEqual(desk.apart, [True, False, True])
         self.assertFalse(desk.network, "the very first sign-in, without a network")
         self.assertTrue((desk.results / "distrobox-create.log").is_file())
+        self.assertTrue((desk.results / "distrobox-reopen.log").is_file())
+        steps = [i for i, command in enumerate(desk.asked) if "bash /home/beonux/beonux-test-distrobox.sh" in command]
+        self.assertEqual(len(steps), 2)
+        self.assertTrue(any("niri msg action quit" in command for command in desk.asked[steps[0]:steps[1]]))
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
 

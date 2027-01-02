@@ -20,15 +20,17 @@ def expect_no_card(machine):
         raise Failure(f"This start should have no network card, and has {card}")
 
 
-def expect_local_container(machine):
-    """Run the guest's rootless engine and create a Distrobox from a local test image."""
+def expect_local_container(machine, phase="create"):
+    """Check the rootless containers before signing out and after signing in again."""
     name = "beonux-test-distrobox.sh"
-    write(machine, name, Path(__file__).with_name("vm-distrobox.sh").read_bytes())
-    code, log = machine.try_run(f"{SESSION} bash /home/beonux/{name}", 120)
-    (machine.results / "distrobox-create.log").write_text(log + "\n", encoding="utf-8")
+    if phase == "create":
+        write(machine, name, Path(__file__).with_name("vm-distrobox.sh").read_bytes())
+    code, log = machine.try_run(f"{SESSION} bash /home/beonux/{name} {phase}", 120)
+    (machine.results / f"distrobox-{phase}.log").write_text(log + "\n", encoding="utf-8")
     if code:
         raise Failure(f"The offline Distrobox trial failed ({code}): {log}")
-    machine.run(f"{SESSION} rm /home/beonux/{name}")
+    if phase == "reopen":
+        machine.run(f"{SESSION} rm /home/beonux/{name}")
 
 
 def join_test_network(machine):

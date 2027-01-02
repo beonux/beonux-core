@@ -272,6 +272,8 @@ def case_screens(machine, _release):
     first_desktop(machine)
     expect_no_card(machine)
     expect_local_container(machine)
+    sign_in_again(machine, "correcthorse")
+    expect_local_container(machine, "reopen")
     expect_screens(machine)
     expect_keys(machine)
     # It restarts the computer. The list of crashes outlives that.
