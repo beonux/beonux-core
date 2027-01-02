@@ -9,4 +9,4 @@ Comment[fr]=Écrire et modifier des fichiers texte
 Exec=sh -c "exec dms ipc call notepad editFile \\"\\$1\\"" notepad %f
 Icon=accessories-text-editor
 NoDisplay=true
-MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/json;application/toml;application/yaml;
+MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/x-shellscript;text/css;application/json;application/toml;application/yaml;

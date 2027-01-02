@@ -1,6 +1,7 @@
 """The case "install" of test-vm.py: our installer, an encrypted disk, and a start screen that asks."""
 
 import errno
+import json
 import os
 import shutil
 import subprocess
@@ -238,6 +239,20 @@ class TestInstallation(unittest.TestCase):
         self.fails("is-active beonux-writing", self.guest(**{"systemctl is-active beonux-writing": (3, "inactive")}))
         self.fails("test ! -e /run/beonux-install", self.guest(**{"test ! -e /run/beonux-install": (1, "")}))
         self.fails("journalctl", self.guest(**{"journalctl -b": (1, vm_install.PASS)}))
+
+    def test_the_installer_owns_the_sleep_block_only_while_writing(self):
+        """A desktop inhibitor, a delay or a block only on sleep cannot protect a closed lid."""
+        original = ["sleep:handle-lid-switch", "Beonux", "Installing", "block", 0, 814]
+        for index, value in ((0, "sleep"), (1, "Desktop"), (3, "delay"), (4, 1000)):
+            row = original.copy()
+            row[index] = value
+            guest = self.guest(ListInhibitors=json.dumps({"data": [[row]]}))
+            with self.subTest(value=value), self.assertRaisesRegex(Failure, "no block on both"):
+                vm_install.check_install_inhibitor(guest, writing=True)
+        guest = self.guest(ListInhibitors=json.dumps({"data": [[original]]}))
+        with self.assertRaisesRegex(Failure, "still blocks sleep"):
+            vm_install.check_install_inhibitor(guest, writing=False)
+        self.assertEqual(json.loads((guest.results / "install-inhibitors.jsonl").read_text())["inhibitors"], [original])
 
     def test_a_disk_with_the_secrets_of_the_key_is_seen(self):
         """Every computer made from one key would have the same ones."""

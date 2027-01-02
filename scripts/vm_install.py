@@ -5,6 +5,7 @@ no question would go unnoticed.
 """
 import base64
 import errno
+import json
 import os
 import re
 import time
@@ -80,6 +81,24 @@ def answer_installer(machine, how):
     return machine.run(f"python3 /run/person.py '{PASS}' {how} beonux-install --keyboard de --disk /dev/vda", 900)
 
 
+def check_install_inhibitor(machine, writing):
+    """Read logind's actual block on sleep and lid handling while the installer's window is closed."""
+    command = ("busctl --json=short call org.freedesktop.login1 /org/freedesktop/login1 "
+               "org.freedesktop.login1.Manager ListInhibitors")
+    rows = json.loads(machine.run(command))["data"][0]
+    matches = [row for row in rows if row[1:3] == ["Beonux", "Installing"]]
+    with (machine.results / "install-inhibitors.jsonl").open("a", encoding="utf-8") as report:
+        print(json.dumps({"writing": writing, "inhibitors": matches}), file=report)
+    if writing:
+        required = {"sleep", "handle-lid-switch"}
+        holders = [pid for what, _, _, mode, uid, pid in matches if (mode, uid) == ("block", 0) and required <= set(what.split(":"))]
+        if len(holders) != 1:
+            raise Failure(f"The running installer has no block on both sleep and the lid switch: {matches}")
+        machine.run(f"grep -Fq '/beonux-writing.service' /proc/{int(holders[0])}/cgroup")
+    elif matches:
+        raise Failure(f"The finished installer still blocks sleep: {matches}")
+
+
 def install(machine, sector):
     """Start from a USB stick, run the installer on an empty disk, and leave the computer with only that disk.
 
@@ -102,8 +121,10 @@ def install(machine, sector):
     # Nothing that happens to the window may leave half a system on the disk.
     answer_installer(machine, "closes")
     machine.run("systemctl is-active beonux-writing")
+    check_install_inhibitor(machine, writing=True)
     machine.run("! beonux-install --dry-run --disk /dev/vda")
     machine.run("while systemctl is-active --quiet beonux-writing; do sleep 1; done; test -e /run/beonux-installed", 900)
+    check_install_inhibitor(machine, writing=False)
     key = answer_installer(machine, "stays")
     if not re.fullmatch(r"[a-z-]{40,}", key):
         raise Failure(f"The installer gave no recovery key:\n{key}")

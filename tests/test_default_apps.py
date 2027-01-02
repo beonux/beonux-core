@@ -260,6 +260,18 @@ class DefaultAppsTests(unittest.TestCase):
         for kind in re.search(r"^MimeType=(.+);$", notepad, re.MULTILINE)[1].split(";"):
             self.assertIn(f"\n{kind}=org.beonux.Notepad.desktop;", defaults)
 
+    def test_stylesheets_and_both_shell_types_offer_the_two_installed_editors(self):
+        """The desktop image and older MIME databases use different names for shell scripts."""
+        folder = SHARE / "applications"
+        defaults = (folder / "mimeapps.list").read_text().splitlines()
+        editors = ("org.beonux.Notepad.desktop", "org.neovim.nvim.desktop")
+        for kind in ("text/css", "text/x-shellscript", "application/x-shellscript"):
+            with self.subTest(kind=kind):
+                self.assertIn(f"{kind}={';'.join(editors)};", defaults)
+                for editor in editors:
+                    line = next(line for line in (folder / editor).read_text().splitlines() if line.startswith("MimeType="))
+                    self.assertIn(kind, line.removeprefix("MimeType=").split(";"))
+
     def test_pictures_and_text_open_in_an_app_that_is_there(self):
         """The first one that is named is in the image, or is Chrome, which the welcome installs."""
         defaults = (SHARE / "applications/mimeapps.list").read_text(encoding="utf-8")

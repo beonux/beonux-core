@@ -13,4 +13,4 @@ Icon=nvim
 Terminal=false
 Categories=Utility;TextEditor;
 Keywords=Text;editor;vim;
-MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/json;application/toml;application/yaml;
+MimeType=text/plain;text/markdown;text/x-csrc;text/x-python;text/x-shellscript;application/x-shellscript;text/css;application/json;application/toml;application/yaml;

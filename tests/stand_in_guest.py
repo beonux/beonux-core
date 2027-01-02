@@ -104,10 +104,17 @@ class Guest(vm_machine.Machine):
             (r"sysupdate1.Target Acquire", "Call failed: Access denied"),
         )
 
+    def install_inhibitors(self, _command):
+        """The writer releases its logind block once the disk is ready."""
+        finished = any("test -e /run/beonux-installed" in word for word in self.asked)
+        rows = [] if finished else [["handle-lid-switch:sleep", "Beonux", "Installing", "block", 0, 814]]
+        return json.dumps({"data": [rows]})
+
     def model(self):
         """What a command looks like, and what this system answers: a text, or a function of the command."""
         return (
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
+            (r"Manager ListInhibitors$", self.install_inhibitors),
             (r"^sysctl -n vm", "125"),
             (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
             (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/beonux-terminal") if self.crashes else ""),
@@ -183,6 +190,10 @@ class Guest(vm_machine.Machine):
         """What the settings app and GIO tell the signed-in person."""
         return (
             (r"^beonux-system-settings size", "1165 720"),
+            (r"file.query_default_handler", json.dumps({name: {"type": kind, "desktop": "org.beonux.Notepad.desktop"} for name, kind in
+                (("list.txt", "text/plain"), ("notes.md", "text/markdown"), ("sample.c", "text/x-csrc"), ("sample.py", "text/x-python"),
+                 ("sample.sh", "text/x-shellscript"), ("sample.json", "application/json"), ("sample.toml", "application/toml"),
+                 ("sample.yaml", "application/yaml"), ("style.css", "text/css"))})),
             (r"Gio.AppInfo.get_all_for_type", json.dumps(DEFAULT_APPS)),
             (r"Atspi.CoordType.WINDOW", json.dumps({"header": [0, 0, 610, 44], "Cancel": [8, 4, 76, 32], "Open": [520, 4, 76, 32]})),
             (r"Atspi.Role.COMBO_BOX", json.dumps(dict(zip(
