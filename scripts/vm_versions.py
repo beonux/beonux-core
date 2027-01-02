@@ -1,9 +1,27 @@
 """Test each way in which a person chooses the version that starts: in System Settings, in the start menu, and from the recovery."""
+from pathlib import Path
+
 import vm_times
 from vm_desktop import version
 from vm_machine import Failure
 
 SETTINGS = "/usr/libexec/beonux-settings-helper version"
+
+
+def expect_full_esp(machine, old):
+    """Fill only the disposable guest's start partition, then boot the preserved version."""
+    code, log = machine.try_run(Path(__file__).with_name("vm-full-esp.sh").read_text(), 600)
+    transcript = machine.results / "update-full-esp.log"
+    transcript.write_text(log + "\n", encoding="utf-8")
+    if code:
+        raise Failure(f"The full start partition trial failed ({code}): {log}")
+    vm_times.restart(machine, "a full start partition")
+    running = version(machine)
+    if running != old:
+        raise Failure(f"The full start partition lost the running version {old}, found {running}")
+    machine.run("grep -Fx keep /home/beonux/file")
+    with transcript.open("a", encoding="utf-8") as saved:
+        print(f"Booted {running} after the refused update, with the saved file intact.", file=saved)
 
 
 def expect_choices(machine, old, new):

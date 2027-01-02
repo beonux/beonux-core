@@ -304,17 +304,20 @@ class TestUpdates(WithGuest):
     def test_the_new_version_starts_and_stays_until_a_person_goes_back(self):
         """The one from a stranger is refused first."""
         guest = self.run_case("update")
-        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 7, b"trusted-at-last"))
+        self.assertEqual((guest.version, guest.starts, guest.key), ("0.0.1", 8, b"trusted-at-last"))
         for signer in ("a stranger", "a stranger the second time", "a stranger with an odd version"):
             self.assertIn(f"Refused an update signed by {signer}\n", self.said.getvalue())
         times = (guest.results / "times").read_text(encoding="utf-8")
-        for what in ("an update", "a plain restart", "going back", "a choice in the start menu", "keeping the version chosen by hand",
+        for what in ("a full start partition", "an update", "a plain restart", "going back", "a choice in the start menu", "keeping the version chosen by hand",
                      "the way back of the recovery"):
             self.assertRegex(times, rf" s  {what}, until the sign-in screen\n")
 
     def test_an_update_that_goes_wrong_is_seen(self):
         """Each step has its own reason."""
+        versions = iter(["0.0.1", "0.0.2"])
         for words, broken in (
+            ("full start partition trial failed", {"beonux-full-esp.": (1, "the upgrade unexpectedly succeeded")}),
+            ("The full start partition lost the running version", {"echo $IMAGE_VERSION": lambda _: next(versions)}),
             ("An update signed by a stranger was not refused", {"beonux-update --try-once": "installed"}),
             ("The second place for a system is not empty", {"PARTTYPE,PARTLABEL": "usr_0.0.1\nusr_0.0.2"}),
             ("signed by a stranger the second time was not refused", {"-out second-trusted": ""}),
@@ -338,7 +341,7 @@ class TestUpdates(WithGuest):
             ("started by hand could not be kept", [new, old, new, old]),
             ("The recovery said that it went back, and did not", [new, old, new, new, new]),
         ):
-            found = iter([old, new, new, *seen])
+            found = iter([old, old, new, new, *seen])
             self.fails("update", words, {"echo $IMAGE_VERSION": lambda _, found=found: next(found)})
 
     def test_a_broken_update_is_given_up(self):

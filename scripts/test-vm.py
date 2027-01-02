@@ -61,7 +61,7 @@ from vm_shells import expect_shells
 from vm_starts import five_starts
 from vm_sticks import expect_sticks
 from vm_store import store
-from vm_versions import expect_choices
+from vm_versions import expect_choices, expect_full_esp
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
 
@@ -307,6 +307,7 @@ def case_update(machine, release):
     if slots(machine) != ["_empty", f"usr_{old}"]:
         raise Failure(f"The second place for a system is not empty: {slots(machine)}")
     expect_two_signatures(machine, release, slots)
+    expect_full_esp(machine, old)
     # What the button of the update window starts, after the password.
     machine.run("/usr/libexec/beonux-settings-helper version try", 600)
     vm_times.restart(machine, "an update")
