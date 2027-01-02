@@ -59,7 +59,25 @@ Then go on with [Try it](LIVE-ISO.md#try-it). The part "Add the Beonux certifica
 
 ## What may not work
 
-- Sound: a sound profile for these Macs is missing, so the speakers may sound wrong.
+- Playback and microphone input still need a test on the Mac.
 - Touch ID does not work.
 - Bluetooth, on a Mac whose chip the script does not know.
-- Nobody has tried sleep, the camera or the microphone.
+- Sleep and the camera still need a test on the Mac.
+
+## Check the speakers and microphone
+
+In a signed-in Beonux session on the Mac, these commands show which sound devices the kernel exposes, which T2 modules are loaded and what PipeWire offers to the desktop.
+
+```sh
+cat /proc/asound/pcm
+lsmod | grep t2
+wpctl status
+```
+
+If the kernel lists no sound device, the boot log can show whether the T2 driver loaded.
+
+```sh
+journalctl -b -k -g t2bce
+```
+
+Record the image version with the output. A complete sound test also needs audible playback and a visible input level when you speak.

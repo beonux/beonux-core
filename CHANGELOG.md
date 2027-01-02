@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
 - **One file to download**: `beonux-v0.0.1.raw.xz` is the image for a USB stick, and [this guide](https://beonux.com/live-usb/) shows how to use it. The other files are for updates and for checking the download.
 - **An update beside the running system**: if a new version does not start, the computer starts the one before. We have tested this in virtual computers.
 - **Made as one**: the desktop, the window manager and the apps for everyday things are ours, in English and French, for mouse, keys and touch.
-- **An early version**: so far it was tried in virtual computers. NVIDIA cards and Macs with an M chip are not supported yet. Please do not rely on it as your only computer.
+- **An early version**: the image has been tested in virtual computers. A USB trial reached the desktop on one Intel MacBook Air with a T2 chip. NVIDIA cards and Macs with an M chip are not supported yet. Please do not rely on it as your only computer.
 
 ### Changes
 
