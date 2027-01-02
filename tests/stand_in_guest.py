@@ -115,6 +115,7 @@ class Guest(vm_machine.Machine):
         return (
             (r"echo \$IMAGE_VERSION", lambda _: self.version),
             (r"Manager ListInhibitors$", self.install_inhibitors),
+            (r"dms doctor --json$", json.dumps({"summary": {"errors": 0, "warnings": 0, "ok": 1}, "results": [{"status": "ok"}]})),
             (r"^sysctl -n vm", "125"),
             (r"^sysctl -qw .*python3", "2.5 40.0 12 300 1"),
             (r"^command -v coredumpctl", lambda _: (1, "SIGSEGV present /usr/bin/beonux-terminal") if self.crashes else ""),

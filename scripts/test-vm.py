@@ -35,7 +35,7 @@ from vm_desktop import (
     version,
 )
 from vm_disc import disc
-from vm_drivers import expect_drivers
+from vm_drivers import expect_doctor, expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_handles import expect_handles
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
@@ -49,7 +49,7 @@ from vm_names import expect_closed_network, expect_quiet_screen
 from vm_offline import expect_local_container, expect_no_card
 from vm_password import expect_fair_count
 from vm_pictures import SIZE, expect_pictures
-from vm_portals import expect_open_and_print
+from vm_portals import expect_open_and_print, expect_printing
 from vm_quantum import expect_quantum_safe
 from vm_refusals import expect_named_block, expect_stop_without_disk
 from vm_repair import leave_file, repair
@@ -129,20 +129,6 @@ class Release:
 def slots(machine):
     """Return the names of the two system partitions."""
     return sorted(machine.run(f"lsblk -rno PARTTYPE,PARTLABEL | sed -n 's/^{SLOT['usr']} //p'").split())
-
-
-def expect_printing(machine):
-    """An administrator can add a printer, nobody else can, and the network is listened to only while looking."""
-    machine.run("runuser -u beonux -- lpadmin -p Check -E -v ipp://127.0.0.1:9/ipp/print </dev/null")
-    machine.run("lpstat -v Check | grep -q ipp://127.0.0.1:9")
-    machine.run("! runuser -u nobody -- lpadmin -x Check </dev/null && runuser -u beonux -- lpadmin -x Check </dev/null")
-    rule = "nft list chain inet filter printers | grep -q accept"
-    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host systemctl --no-ask-password"
-    machine.run(f"! {rule} && {ask} start beonux-find-printers.service && {rule}")
-    machine.wait_for("the search for printers", "ss -Huln | grep -q :5353", 10)
-    machine.run(f"{ask} stop beonux-find-printers.service && ! {rule} && ! systemctl is-failed beonux-find-printers.service")
-    machine.run("! systemctl start avahi-daemon.service")
-    expect_closed_network(machine)
 
 
 def refuse(machine, answers, name):
@@ -233,6 +219,7 @@ def case_signin(machine, _release):
     machine.run("test -f /home/beonux/.local/share/applications/org.beonux.Install.desktop")
     expect_closed_network(machine)
     expect_drivers(machine)
+    expect_doctor(machine)
     expect_sticks(machine)
     expect_quantum_safe(machine)
     expect_fair_count(machine)

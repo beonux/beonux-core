@@ -3,7 +3,10 @@
 A virtual machine has none of these devices, so this shows only that the files
 are there. That a device works takes a real computer.
 """
+import json
+
 from vm_machine import Failure
+from vm_times import SESSION
 
 # For each part of a computer: the drivers it needs, and the files that the makers of the parts give for them.
 PARTS = {
@@ -36,7 +39,7 @@ echo second > "$source/$name"
 /usr/libexec/beonux-mac-files
 grep -qx first "$local_file"
 /usr/libexec/beonux-mac-files --refresh
-cmp "$source/$name" "$local_file"
+[[ $(sha256sum < "$source/$name") == "$(sha256sum < "$local_file")" ]]
 mv "${source:?}/$name" "${source:?}/unrecognised"
 if /usr/libexec/beonux-mac-files --refresh; then exit 1; fi
 grep -qx second "$local_file"
@@ -58,3 +61,18 @@ def expect_drivers(machine):
     if gaps:
         raise Failure("The image lacks parts that computers need:\n" + "\n".join(gaps))
     (machine.results / "mac-firmware-refresh.log").write_text(machine.run(MAC_REFRESH) + "\n", encoding="utf-8")
+
+
+def expect_doctor(machine):
+    """Keep the signed-in desktop's own report and require a clean result on the fresh image."""
+    status, report = machine.try_run(f"{SESSION} dms doctor --json", 60)
+    (machine.results / "desktop-doctor.json").write_text(report + "\n", encoding="utf-8")
+    if status:
+        raise Failure(f"The desktop checks failed ({status}): {report}")
+    try:
+        data = json.loads(report)
+        summary = data["summary"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise Failure(f"The desktop checks returned an unreadable report: {error}") from error
+    if summary["errors"] or summary["warnings"] or not summary["ok"] or not data["results"]:
+        raise Failure(f"The desktop checks found problems: {summary}")

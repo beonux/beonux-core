@@ -9,6 +9,7 @@ import time
 
 from vm_documents import expect_documents
 from vm_machine import PATIENCE, Failure
+from vm_names import expect_closed_network
 from vm_preview import RUNNING, SESSION, count, expect_preview, page, wait_for_windows, write
 from vm_settings import screen
 from vm_text import expect_text_file
@@ -125,3 +126,17 @@ def expect_open_and_print(machine):
     expect_documents(machine)
     expect_portals(machine)
     expect_text_file(machine)
+
+
+def expect_printing(machine):
+    """An administrator can add a printer, nobody else can, and the network is listened to only while looking."""
+    machine.run("runuser -u beonux -- lpadmin -p Check -E -v ipp://127.0.0.1:9/ipp/print </dev/null")
+    machine.run("lpstat -v Check | grep -q ipp://127.0.0.1:9")
+    machine.run("! runuser -u nobody -- lpadmin -x Check </dev/null && runuser -u beonux -- lpadmin -x Check </dev/null")
+    rule = "nft list chain inet filter printers | grep -q accept"
+    ask = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host systemctl --no-ask-password"
+    machine.run(f"! {rule} && {ask} start beonux-find-printers.service && {rule}")
+    machine.wait_for("the search for printers", "ss -Huln | grep -q :5353", 10)
+    machine.run(f"{ask} stop beonux-find-printers.service && ! {rule} && ! systemctl is-failed beonux-find-printers.service")
+    machine.run("! systemctl start avahi-daemon.service")
+    expect_closed_network(machine)
