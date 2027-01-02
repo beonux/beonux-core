@@ -9,7 +9,7 @@ To do its work, the system contacts a few services. Like any website you visit, 
 
 - Clock: Cloudflare, PTB in Germany and Netnod in Sweden. Before you sign in, Beonux asks only for the time.
 - Website names: your router looks up their addresses. With Private lookups on, Cloudflare does it, encrypted.
-- Updates: GitHub, soon after the start and then once a day. Nothing is installed until you say so. GitHub is also asked when you look for a newer list of parts.
+- Updates: the desktop checks GitHub for a Beonux release about two minutes after your first sign-in, then once a day. If a check fails, it tries again after five minutes. Nothing is installed until you say so. GitHub is also asked when you look for a newer list of parts.
 - Weather: off until you turn it on. Then it comes from Open-Meteo, for the city of your time zone or the place you choose. When you search for a place, Open-Meteo or OpenStreetMap looks it up. When you type coordinates without a name, OpenStreetMap is asked for one. If it doesn't answer, Photon is asked, then BigDataCloud.
 - Music: the names of your songs stay on your computer, unless you turn on lyrics or moving covers. Moving covers come from Apple Music and iTunes. Lyrics come from the services listed on the Media Player page of System Settings. For a YouTube video, the cover comes from YouTube.
 - List of apps: once Beonux is installed, it gets the list of apps from Flathub after your first sign-in, about 54 MB. The store then has it when you open it.

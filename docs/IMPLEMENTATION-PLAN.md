@@ -1523,7 +1523,7 @@ Owner of the package: Codex in beonux-core. Last pushed commit: `faa0442`. Plan:
 7. The page Apps: install and remove one app, in English and French.
 8. An AppImage by double click in Files and typed in Terminal. Distrobox without `--yes`.
 9. Private lookups switched on: where do the questions go? With the switch off nothing went to 1.1.1.1 or 1.0.0.1 (seen).
-10. Contact with github.com about two minutes after the first sign-in (seen on dev.307): find out what it is, then remove it or name it in the privacy text.
+10. The desktop checks GitHub for a Beonux release. On a new account the scheduler waits two minutes, then checks daily. Both privacy texts name it. Image [run 53215810747](https://github.com/beonux/beonux-core/actions/runs/53215810747) recorded github.com after sign-in and only the time servers before it. The recording lists names, without the calling process.
 11. The handle of a window by mouse and by finger with two windows; the print window; two screens with one dock; the icons of the dock right after sign-in; a picture series after waking.
 12. Beonux AI without a network card: three questions to the real model, one in French, recorded. Without this proof the texts say "The assistant whose model stays on your computer." Ask the owner before you download the model.
 13. The security key once more, its PIN typed by the owner only.
