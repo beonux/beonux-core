@@ -265,6 +265,8 @@ jobs:
           # Two builds of one commit are compared with these: what each file is, and what is in it.
           (cd "$RUNNER_TEMP/usr" && sudo find . -printf '%m %U:%G %T@ %y %p %l\n' | LC_ALL=C sort -k5) > build/files.txt
           (cd "$RUNNER_TEMP/usr" && sudo find . -type f -print0 | LC_ALL=C sort -z | sudo xargs -0 sha256sum) > build/sums.txt
+          sudo zstd -qdc "$RUNNER_TEMP/usr/share/beonux/install/files.tar.zst" \
+            | python3 scripts/compare-builds.py --installer-list > build/install-files.json
           sudo tar -C "$RUNNER_TEMP/usr" --zstd -cf build/seen.tar.zst \
             share/icons/beonux share/icons/beonux-dark share/applications share/beonux/theme share/beonux/attributions.tsv share/licenses lib/beonux-shell
           sudo rm -rf "${RUNNER_TEMP:?}/usr" "$RUNNER_TEMP/usr.raw"
@@ -278,6 +280,7 @@ jobs:
             build/seen.tar.zst
             build/files.txt
             build/sums.txt
+            build/install-files.json
           if-no-files-found: error
           retention-days: 14
 
