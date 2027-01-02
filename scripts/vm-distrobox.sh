@@ -4,6 +4,7 @@
 # Exercise rootless Podman and interactive Distrobox creation in the disconnected test guest.
 set -euo pipefail
 export LC_ALL=C
+trap 'printf "Container trial failed on line %s with status %s\n" "$LINENO" "$?" >&2' ERR
 [[ $EUID != 0 && $(podman info --format '{{.Host.Security.Rootless}}') == true ]]
 # Only the disposable VM calls this script. Keep its image and container IDs across a real logout.
 state="$HOME/.local/state/beonux-container-test"
@@ -21,7 +22,9 @@ if [[ ${1:-create} == reopen ]]; then
     podman cp "$active:/session-marker" "$work/after-login"
     grep -Fx keep "$work/after-login"
     printf 'Container IDs: %s %s\n' "$box" "$active"
-    podman inspect --format '{{.State.Status}}' "$box" "$active"
+    for container in "$box" "$active"; do
+        podman container inspect --format '{{.State.Status}}' "$container"
+    done
     message=$(podman run --rm --pull=never --network=none "$image" /bin/sh -ec '. /etc/os-release; printf "%s" "$ID"')
     [[ $message == beonux ]]
     printf 'The same two containers and their runnable image survived sign-out.\n'
@@ -55,7 +58,9 @@ fi
 
 # Import a small runnable shell from the installed system. No base image is fetched.
 install -Dm755 /usr/bin/bash "$work/root/bin/sh"
-libs=$(ldd /usr/bin/bash)
+# Distrobox probes the guest with /bin/true before creating its own container.
+install -Dm755 /usr/bin/true "$work/root/bin/true"
+libs=$(ldd /usr/bin/bash && ldd /usr/bin/true)
 while IFS= read -r library; do
     install -Dm755 "$library" "$work/root$library"
 done < <(awk '{ for (i=1; i<=NF; i++) if ($i ~ /^\//) print $i }' <<< "$libs")
@@ -64,6 +69,8 @@ tar -C "$work/root" -cf - . | podman import - "$image"
 message=$(podman run --rm --pull=never --network=none "$image" /bin/sh -ec '. /etc/os-release; printf "%s" "$ID"')
 [[ $message == beonux ]]
 printf 'The local container ran its shell and reported ID=%s\n' "$message"
+
+podman run --rm --pull=never --network=none "$image" /bin/true
 
 # The same normal create command now succeeds without --yes. Verify its actual image ID.
 script -qec "$create" /dev/null </dev/null
@@ -81,4 +88,6 @@ active=$(podman run --detach --interactive --pull=never --network=none --restart
 mkdir -p "${state%/*}"
 printf '%s\n' "$box" "$active" "$image" "$work" > "$state"
 printf 'Container IDs: %s %s\n' "$box" "$active"
-podman inspect --format '{{.State.Status}}' "$box" "$active"
+podman container inspect --format '{{.State.Status}}' "$box"
+podman container inspect --format '{{.State.Status}}' "$active"
+printf 'Both containers are ready for sign-out.\n'
