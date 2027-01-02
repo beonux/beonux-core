@@ -161,7 +161,15 @@ class Guest(vm_machine.Machine):
             (r"^resolvectl --json=short dns$", json.dumps([{"ifname": "eth0", "servers": [{"addressString": "10.0.2.3"}]}])),
             (r"^nft -j -n list table inet beonux_test_dns$", self.dns_destinations),
             (r"cat /run/beonux-names-asked", json.dumps({"question": [{"name": "listening.example.org"}]})),
+            *self.desktop(),
+        )
+
+    def desktop(self):
+        """What the compositor reports and which desktop windows are open."""
+        return (
             (r"overview-state", lambda _: json.dumps({"is_open": self.overview})),
+            (r"niri msg --json outputs$", json.dumps({"Virtual-1": {"logical": {"scale": 2, "width": 1280, "height": 800}}})),
+            (r"niri msg --json focused-window$", lambda _: json.dumps({**self.windows[-1], "pid": 37})),
             (r"org.freedesktop.appearance color-scheme$", "v u 1"),
             (r"gio open|GDK_DEBUG=portals", self.open_preview),
             (r"^for id in .*close-window", lambda _: self.windows.clear()),

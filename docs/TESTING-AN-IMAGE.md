@@ -56,6 +56,10 @@ ss -tulnp
 
 The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect the active device mapping and kernel command line to confirm verity on this boot. The last command should list only `127.0.0.53` and `127.0.0.54`: that is the service that looks up names, for this computer alone. The optional local AI answers on a private socket file, which is not on the network.
 
+## Inspect the file chooser at scale two
+
+The `signin` trial opens Preview's file chooser through the desktop portal. It saves `portal-files.png` at the desktop's usual scale and `portal-files-scale-2.png` at double scale. The matching JSON file records the compositor's display scale and focused window geometry. The trial checks that the focused process is the GTK 3 portal backend. Inspect the second picture at full size. The top and left edges should show the entire header and sidebar, and all four rounded corners should meet their neighbouring edges without a missing strip.
+
 ## Check private DNS
 
 The `signin` trial asks for a fresh address for `cloudflare-dns.com` three times. It saves `dns-before.json`, `dns-private.json` and `dns-after.json` with the sign-in results. Each file gives the destinations used by the resolver, their ports and the exit status of the lookup. With private DNS on, the lookup must succeed over TCP port 853 to a configured Cloudflare address. Before and after, the resolver must use a server advertised by the virtual network on port 53. A connection attempt that times out fails the trial and leaves its destinations in the report.

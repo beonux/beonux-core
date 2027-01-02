@@ -36,17 +36,27 @@ NFT"""
 PRIVATE_SERVERS = {"1.1.1.1", "1.0.0.1", "2606:4700:4700::1111"}
 
 
-def check_lookup_route(machine, phase):
-    """Observe the address used for an uncached question. Its exit status distinguishes an answer from a connection attempt."""
+def network_servers(machine):
+    """Only per-link DNS servers can answer in the network's default mode."""
     config = json.loads(machine.run("resolvectl --json=short dns"))
-    network = {server["addressString"] for link in config if link.get("ifname") for server in link.get("servers") or []}
+    return {server["addressString"] for link in config if link.get("ifname") for server in link.get("servers") or []}
+
+
+def observed_lookup(machine):
+    """Ask the question with the observer active and release it even if the guest command fails."""
     machine.run(DNS_OBSERVER)
     try:
         status, _ = machine.try_run("timeout 10s resolvectl --cache=no --type=A query cloudflare-dns.com.")
         table = json.loads(machine.run(f"nft -j -n list table {DNS_TABLE}"))
     finally:
         machine.run(f"nft delete table {DNS_TABLE}")
-    seen = {tuple(item["concat"]) for row in table["nftables"] for item in row.get("set", {}).get("elem", [])}
+    return status, {tuple(item["concat"]) for row in table["nftables"] for item in row.get("set", {}).get("elem", [])}
+
+
+def check_lookup_route(machine, phase):
+    """Record the destination and distinguish an answer from a connection attempt."""
+    network = network_servers(machine)
+    status, seen = observed_lookup(machine)
     expected = ({(ip, 6, 853) for ip in PRIVATE_SERVERS} if phase == "private" else
                 {(ip, transport, 53) for ip in network for transport in (6, 17)})
     endpoints = [{"address": ip, "transport": {6: "tcp", 17: "udp"}[transport], "port": port} for ip, transport, port in sorted(seen)]

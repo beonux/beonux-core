@@ -43,6 +43,7 @@ class Resolver(Machine):
         self.endpoints, self.status = endpoints, status
 
     def run(self, command, _seconds=30):
+        """Return the link configuration or the recorded packet destinations."""
         self.asked.append(command)
         if command.startswith("resolvectl --json"):
             return json.dumps([{"servers": None}, {"ifname": "eth0", "servers": [{"addressString": "10.0.2.3"}]}])
@@ -51,6 +52,7 @@ class Resolver(Machine):
         return ""
 
     def try_run(self, command, _seconds=30):
+        """Report whether the uncached lookup succeeded."""
         self.asked.append(command)
         return self.status, ""
 

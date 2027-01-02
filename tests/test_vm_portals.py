@@ -1,4 +1,5 @@
 """The windows that the desktop opens for an app without rights, on a stand-in and with faults."""
+import json
 import unittest
 from pathlib import Path
 
@@ -14,8 +15,27 @@ class PortalTests(WithGuest):
         """Each has its picture, and nothing stays."""
         guest = self.guest()
         vm_portals.expect_portals(guest)
-        self.assertEqual(list(dict.fromkeys(guest.shots)), ["portal-files", "portal-print"])
+        self.assertEqual(list(dict.fromkeys(guest.shots)), ["portal-files", "portal-files-scale-2", "portal-print"])
+        report = json.loads((guest.results / "portal-files-scale-2.json").read_text())
+        self.assertEqual(report["display"]["scale"], 2)
+        self.assertEqual(report["window"]["pid"], 37)
+        self.assertLess(guest.asked.index(vm_portals.OUTPUTS), guest.asked.index(f"{vm_portals.SESSION} niri msg output Virtual-1 scale auto"))
         self.assertNotIn("org.beonux.Preview", [window["app_id"] for window in guest.windows])
+
+    def test_a_scale_request_that_the_display_ignored_is_reported(self):
+        """A picture taken at another scale provides no evidence for this trial."""
+        display = {"Virtual-1": {"logical": {"scale": 1, "width": 1280, "height": 800}}}
+        guest = self.guest(**{vm_portals.OUTPUTS: json.dumps(display)})
+        with self.assertRaisesRegex(Failure, "scale 1"):
+            vm_portals.expect_portals(guest)
+        self.assertTrue((guest.results / "portal-files-scale-2.json").is_file())
+
+    def test_the_window_under_inspection_has_an_identifiable_process(self):
+        """A missing window or PID cannot attest to the running GTK backend."""
+        for number, window in enumerate((None, {"pid": None})):
+            guest = self.guest(f"missing-{number}", **{vm_portals.FOCUSED: json.dumps(window)})
+            with self.assertRaisesRegex(Failure, "identify the focused file chooser"):
+                vm_portals.expect_portals(guest)
 
     def test_each_step_of_an_app_without_rights_must_work(self):
         """A system on which one command fails is refused."""
