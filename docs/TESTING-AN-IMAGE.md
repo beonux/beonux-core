@@ -18,6 +18,10 @@ sha256sum -c SHA256SUMS
 
 Keep the full disk image and its matching manifest together. The three files with a partition UUID in their names contain the system, its verity hash tree and its verity signature. The full disk ends in `.raw.zst` immediately after the version. The GPT report lists the two system slots and the CycloneDX inventory lists installed packages for this build. A release signature and a trusted public key establish publisher identity independently of archive checksums.
 
+## Check the ARM build
+
+The ARM workflow mounts the finished disk read-only on an ARM Linux runner. It runs the installed control, upgrade, recovery, installer help and Settings commands with the disk’s own libraries. The artifact includes their output in `*.userspace.txt` and its checksum in `SHA256SUMS`. A boot trial on an M1 or M2 Mac also needs the Asahi kernel and the machine’s firmware.
+
 ## Start a disposable session
 
 From a Linux checkout, place the extracted files in `mkosi.output/` and run

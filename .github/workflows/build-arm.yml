@@ -71,7 +71,10 @@ jobs:
           sfdisk --json "$disk" > "$stem.gpt.json"
           python3 ../scripts/check-image-layout.py --disk "$disk" --processor arm64 "$stem.manifest" "$stem.gpt.json"
           python3 ../scripts/check-start-drivers.py --processor arm64 "$stem.efi"
-          sha256sum -- *.raw.zst *.efi *.manifest *.gpt.json *.inventory.json > SHA256SUMS
+          sudo unshare --mount --net --propagation private -- bash ../scripts/check-arm-userspace.sh \
+            "$disk" "0.0.1-dev.$GITHUB_RUN_NUMBER" | tee "$stem.userspace.txt"
+          sha256sum -- *.raw.zst *.efi *.manifest *.gpt.json *.inventory.json *.userspace.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -81,6 +84,7 @@ jobs:
             mkosi.output/*.efi
             mkosi.output/*.gpt.json
             mkosi.output/*.inventory.json
+            mkosi.output/*.userspace.txt
             mkosi.output/*.manifest
             mkosi.output/SHA256SUMS
           if-no-files-found: error
