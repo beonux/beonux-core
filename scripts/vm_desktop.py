@@ -48,12 +48,17 @@ def close_welcome(machine, ask):
     machine.wait_for("the empty desktop", f"test \"$({ask} niri msg --json windows)\" = '[]'", 20)
 
 
-def expect_first_pill(machine, ask):
-    """The first window of a person says by itself what can be done with it. That ends when they type."""
+def pill_command(ask):
+    """Read the action menu that the compositor reports when a client subscribes."""
     # What is so now is the start of the news.
     listen = ("import os,socket; way=socket.socket(socket.AF_UNIX); way.settimeout(5); way.connect(os.environ['NIRI_SOCKET']); "
               "way.sendall(b'\"EventStream\"\\n'); print(next(line for line in way.makefile() if 'BeonuxPillChanged' in line))")
-    pill = f"{ask} python3 -c {shlex.quote(listen)}"
+    return f"{ask} python3 -c {shlex.quote(listen)}"
+
+
+def expect_first_pill(machine, ask):
+    """The first window of a person says by itself what can be done with it. That ends when they type."""
+    pill = pill_command(ask)
     machine.wait_for("what can be done with the first window", f"{pill} | grep -q '\"window\":'", 10)
     machine.picture("first-pill")
     # Nothing is written, so this takes nothing away.

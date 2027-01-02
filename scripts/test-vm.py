@@ -37,6 +37,7 @@ from vm_desktop import (
 from vm_disc import disc
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
+from vm_handles import expect_handles
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_installed_update import check_installed_rollback
 from vm_keys import expect_keys
@@ -261,6 +262,13 @@ def first_desktop(machine):
     machine.start()
     vm_times.first_login(machine)
     close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
+
+
+def case_handles(machine, _release):
+    """Exercise both window handles, then connect a touchscreen and exercise them again."""
+    machine.more = (*machine.more, "-device", "pcie-root-port,id=glass-port,chassis=1")
+    first_desktop(machine)
+    expect_handles(machine)
 
 
 def case_wake(machine, _release):
