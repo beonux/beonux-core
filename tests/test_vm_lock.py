@@ -69,6 +69,14 @@ class LockTests(WithGuest):
         self.assertIn("after wake request: running", (self.folder / "wake-states.log").read_text())
         self.assertIn("After wake: same", (self.folder / "wake.log").read_text())
 
+    def test_standard_vga_runs_the_same_wake_and_unlock_checks(self):
+        """The independent control changes only the graphics device."""
+        pc = self.sleeping_pc()
+        with mock.patch.object(test_vm, "first_desktop"), mock.patch.object(test_vm, "expect_wake") as wake:
+            test_vm.CASES["wake-vga"](pc, None)
+        self.assertTrue(pc.standard_vga)
+        wake.assert_called_once_with(pc, "correcthorse")
+
     def test_missing_sleep_support_a_timeout_and_a_reboot_each_fail(self):
         """A passing trial requires observed S3 and the original boot."""
         for reason, pc in (("does not support", self.sleeping_pc(supported=False)),

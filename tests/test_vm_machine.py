@@ -328,6 +328,11 @@ class TestMachineWithGraphics(WithMachine):
         self.assertEqual(self.machine.graphics(), f"{plain},xres=3840,yres=2400")
         self.assertEqual(plain, "virtio-vga-gl,id=gpu,max_outputs=1")
 
+    def test_the_standard_card_uses_its_own_framebuffer(self):
+        """Use the same named VNC output when comparing sleep on standard VGA."""
+        self.machine.standard_vga = True
+        self.assertEqual(self.machine.graphics(), "VGA,id=gpu")
+
     def test_a_second_screen_is_plugged_in_by_a_viewer_with_a_size(self):
         """QEMU shows a screen as empty until somebody says how large it is."""
         screen = Screen(self.folder / "vnc1")

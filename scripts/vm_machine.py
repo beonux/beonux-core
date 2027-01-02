@@ -133,6 +133,7 @@ class Machine:
         self.usb = False  # whether the first disk is a USB stick, which a person then chooses in the start menu
         self.disc = False  # whether the computer starts the image from a disc drive, and has no first disk
         self.network = True  # whether there is a network card
+        self.standard_vga = False  # compare sleep on a Bochs framebuffer with the usual accelerated card
         self.screens = 1
         self.points = None  # the points of the first screen across and down, or what QEMU takes by itself
         self.guard = ()  # what a firmware with Secure Boot asks of QEMU
@@ -164,6 +165,8 @@ class Machine:
 
     def graphics(self):
         """The graphics card for QEMU, with the size of the screen when one is wanted."""
+        if self.standard_vga:
+            return "VGA,id=gpu"
         card = f"virtio-vga-gl,id=gpu,max_outputs={self.screens}" if RENDER else "virtio-vga"
         return card + (",xres={},yres={}".format(*self.points) if self.points else "")
 

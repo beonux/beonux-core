@@ -258,8 +258,9 @@ def case_handles(machine, _release):
     expect_handles(machine)
 
 
-def case_wake(machine, _release):
+def case_wake(machine, _release, standard_vga=False):
     """Put a signed-in PC to sleep and check the locked session when its firmware wakes it."""
+    machine.standard_vga = standard_vga
     machine.more = (*machine.more, "-global", "ICH9-LPC.disable_s3=0")
     first_desktop(machine)
     expect_wake(machine, "correcthorse")
@@ -453,6 +454,7 @@ def keep_traces(machine, results):
 
 
 CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store, "disc": disc}
+CASES["wake-vga"] = functools.partial(case_wake, standard_vga=True)
 CASES["install-512"] = functools.partial(case_install, sector=512)
 
 

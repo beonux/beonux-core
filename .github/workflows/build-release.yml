@@ -371,12 +371,17 @@ jobs:
         run: sha256sum --check --quiet SHA256SUMS
 
       - name: Test ${{ matrix.case }}
+        id: guest
         env:
           CASE: ${{ matrix.case }}
         run: |
           next=()
           [[ ! -d $RUNNER_TEMP/next ]] || next=(--next "$RUNNER_TEMP/next")
           TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py "$CASE" "$RUNNER_TEMP/disk.raw" build/test-vm "${next[@]}"
+
+      - name: Compare waking the same image on standard VGA
+        if: ${{ !cancelled() && matrix.case == 'wake' && (steps.guest.outcome == 'success' || steps.guest.outcome == 'failure') }}
+        run: TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py wake-vga "$RUNNER_TEMP/disk.raw" build/test-vm/vga
 
       - name: Upload the logs and screenshots
         if: always()
