@@ -1,6 +1,6 @@
 # Macs with M1 and M2 get an image of their own
 
-- Status: Accepted, not built yet
+- Status: Accepted
 - Date: 2026-12-30
 - Plan: D184, D185, D186
 
@@ -14,7 +14,7 @@ A second image for ARM is a part of 0.0.1. It is built from Arch Linux ARM and a
 
 ## Consequences
 
-- The first release waits for it.
+- The ARM disk now has a separate development build and test workflow. [Decision 0048](0048-first-release-for-pcs-with-our-own-key.md) schedules it after the first PC and Intel Mac release.
 - These Macs have no Secure Boot for Linux, so our protection begins later in the start than on a PC.
 - The kernel lacks lockdown (F397). We will build it ourselves with lockdown on, once the image starts.
 

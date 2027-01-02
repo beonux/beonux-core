@@ -22,6 +22,12 @@ Keep the full disk image and its matching manifest together. The three files wit
 
 The ARM workflow mounts the finished disk read-only on an ARM Linux runner. It runs the installed control, upgrade, recovery, installer help and Settings commands with the disk’s own libraries. The artifact includes their output in `*.userspace.txt` and its checksum in `SHA256SUMS`. A boot trial on an M1 or M2 Mac also needs the Asahi kernel and the machine’s firmware.
 
+The ARM artifact also contains the CycloneDX package inventory and the package descriptions used to build it. The EFI check reads the kernel’s initial filesystem and confirms that the early Apple storage and keyboard drivers are present as modules or built into the kernel.
+
+## Compare two PC builds
+
+Extract each build’s `seen` artifact into its own directory. Run `python3 scripts/compare-builds.py FIRST SECOND` with those directories. It reports file and metadata differences in `/usr`. When both artifacts contain `install-files.json`, it can also identify which files inside the installer archive differ.
+
 ## Start a disposable session
 
 From a Linux checkout, place the extracted files in `mkosi.output/` and run
@@ -46,6 +52,10 @@ Both tests use a new temporary target file. The first uses 4096-byte logical sec
 The install and Secure Boot tests save `installed-recovery.log`. It records the mounted EFI partition, the Recovery status, the rollback selection, the read-only filesystem check, the closure of both repair shells and the checksums of the restored boot menus. A fresh disk has one installed version. The test checks that automatic rollback explains this, then selects that version by name. The Secure Boot test also checks the firmware state on the recovery stick and after the repaired disk starts on its own.
 
 The hosted 4096-byte install test also takes the next build. To repeat it locally, pass `--next DIRECTORY` to the `install` command, with the extracted update artifact in that directory. The test starts and approves the updated encrypted disk. It then starts the USB stick, asks Recovery to select the previous version on the installed disk, removes the stick and opens the disk with the passphrase. `installed-rollback.log` records the two running versions, the chosen EFI entry and the final disk-only boot.
+
+## Test sleep and wake on the virtual PC
+
+Run `python3 scripts/test-vm.py wake "$IMAGE" build/wake` on the Linux host. The test signs in and asks the guest to suspend to RAM. Once QEMU reports ACPI S3, the host wakes the guest and captures the screen after one, three and five seconds. The guest must keep the same boot ID and require the password to unlock. The pictures and `wake.log` are saved in the results directory. The real Mac still needs its lid, screen and Wi-Fi tested after sleep.
 
 ## Check what started
 
@@ -79,5 +89,7 @@ The `signin` trial asks for a fresh address for `cloudflare-dns.com` three times
 The `screens` trial uses a guest without a network card. It runs the installed setup command once in its dedicated window and once from an open Terminal. A 20-byte local file exercises setup in a temporary data directory. The trial saves `ai-setup-window.png`, `ai-setup-terminal.png` and both setup transcripts. After each handoff, it selects and copies the launcher's input and checks for a question mark followed by a space. A trial with the real model is a separate hardware check.
 
 ## Evaluate updates
+
+The 4096-byte installation trial uses Try once, unlocks the disk, keeps the new version, and restarts the disk alone before returning to the previous version from the recovery USB. The reports include the output of both update actions and the versions that booted.
 
 Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. Nobody has done this on a real computer yet, so keep a backup.
