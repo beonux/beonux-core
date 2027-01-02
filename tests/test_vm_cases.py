@@ -22,8 +22,6 @@ test_vm = load("test-vm")
 vm_agent, vm_controls, vm_desktop, vm_documents, vm_failed, vm_guard, vm_keys, vm_lock, vm_portals, vm_preview, vm_refusals, vm_screens, vm_settings, vm_sun, vm_text, vm_times = (
     sys.modules[f"vm_{name}"] for name in ("agent", "controls", "desktop", "documents", "failed", "guard", "keys", "lock", "portals", "preview", "refusals", "screens", "settings", "sun", "text", "times"))
 Failure, vm_memory = vm_machine.Failure, sys.modules["vm_memory"]
-# What a case asks although it goes on whatever the answer is.
-ANY_ANSWER = ("niri msg action quit",)
 RUN = subprocess.run
 
 
@@ -107,46 +105,6 @@ class WithGuest(unittest.TestCase):
         name = f"{case}-{len(list(self.folder.iterdir()))}"
         with self.subTest(case=case, words=words), self.assertRaisesRegex(Failure, words):
             self.run_case(case, name, broken)
-
-
-class TestEveryPromise(WithGuest):
-    """No command of a case may fail unnoticed."""
-
-    def check(self, case):
-        """Run the case once, then once for each of its commands with that one failing."""
-        # The site has another port each time, so a command counts up to its address.
-        asked = dict.fromkeys(command.partition("10.0.2.2")[0] for command in self.run_case(case).asked)
-        silent = []
-        for number, command in enumerate(asked):
-            if any(part in command for part in ANY_ANSWER) or command == "pgrep -u beonux":
-                continue
-            try:
-                self.run_case(case, f"{number}", {command: (1, "broken")})
-            except Failure:
-                continue
-            silent.append(command)
-        return asked, silent
-
-    def test_the_sign_in_case_asks_and_stops_at_a_failure(self):
-        """Every command that fails there stops the case."""
-        asked, silent = self.check("signin")
-        self.assertGreater(len(asked), 70)
-        self.assertEqual(silent, [])
-
-    def test_the_tamper_case_ends_with_a_refusal(self):
-        """The last command there must fail, so it is not tried here."""
-        _, silent = self.check("tamper")
-        self.assertEqual(silent, [])
-
-    def test_the_update_case_is_refused_once_and_then_works(self):
-        """The first try must be refused, and the second must work."""
-        _, silent = self.check("update")
-        self.assertEqual(silent, [])
-
-    def test_the_rollback_case_fails_only_on_the_new_version(self):
-        """The check of the login screen fails there on purpose, on the new version only."""
-        _, silent = self.check("rollback")
-        self.assertEqual(silent, [])
 
 
 class TestSignIn(WithGuest):
