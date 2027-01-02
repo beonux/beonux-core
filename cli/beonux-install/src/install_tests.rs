@@ -13,7 +13,7 @@ const TABLE: &str = "label: gpt\n\n\
     /dev/sda1 : start= 1, size= 2, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=1\n\
     /dev/sda2 : start= 1, size= 2, type=77FF5F63-E7B6-4633-ACF4-1565B864C0E6, uuid=FEDCBA98-7654-3210-FEDC-BA9876543210\n\
     /dev/sda4 : start= 1, size= 2, type=8484680C-9521-48C6-9C11-B0720656F69E, uuid=01234567-89AB-CDEF-0123-456789ABCDEF\n\
-    /dev/sda8 : start= 1, size= 2, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2\n";
+    /dev/sda8 : start= 1, size= 2, type={root}, uuid=2\n";
 
 /// A computer with one disk and a person who answers.
 struct Fake {
@@ -87,7 +87,7 @@ impl System for Fake {
             "lsblk" if self.disks[0] == "gone" => return Err("lsblk failed".into()),
             "lsblk" if self.disks.len() > 1 => self.disks.pop_front().unwrap().into(),
             "lsblk" => self.disks[0].into(),
-            "sfdisk" => self.table.into(),
+            "sfdisk" => self.table.replace("{root}", disk::ROOT),
             "id" => self.user.into(),
             "systemctl" if !self.writing => return Err("systemctl: exit status: 3".into()),
             "bootctl" if line.ends_with("esp-path") => "/efi\n".into(),

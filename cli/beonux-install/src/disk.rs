@@ -5,8 +5,12 @@ use beonux_decisions::may_erase;
 /// The least a disk must hold: two copies of the system and room for a person.
 pub const LEAST: u64 = 30_000_000_000;
 
-/// The type that marks the partition a person writes to, on x86-64.
-pub const ROOT: &str = "4f68bce3-e8cd-4db1-96e7-fbcaf984b709";
+/// The discoverable root partition type written by repart on the native system.
+pub const ROOT: &str = if cfg!(target_arch = "aarch64") {
+    "b921b045-1df0-41c3-af44-4c6f280d3fae"
+} else {
+    "4f68bce3-e8cd-4db1-96e7-fbcaf984b709"
+};
 
 /// A disk, or a part of one, as `lsblk` tells it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -278,12 +282,27 @@ something else
     }
 
     #[test]
+    fn the_installer_selects_the_root_for_its_processor() {
+        let tables = [
+            ("x86_64", "4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709"),
+            ("aarch64", "B921B045-1DF0-41C3-AF44-4C6F280D3FAE"),
+        ];
+        for (processor, kind) in tables {
+            let table = format!("/dev/vda8 : start=2048, type={kind}, uuid=2");
+            assert_eq!(
+                root(&table, "/dev/vda").is_ok(),
+                processor == std::env::consts::ARCH
+            );
+        }
+    }
+
+    #[test]
     fn the_partition_for_a_person_is_found_once() {
         let table = |disk: &str| {
             format!(
                 "label: gpt\ndevice: {disk}\n\n\
                  {disk}1 : start=        2048, size=      131072, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=1\n\
-                 {disk}8 : start=      133120, size=      262144, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=2, name=\"root\"\n"
+                 {disk}8 : start=      133120, size=      262144, type={ROOT}, uuid=2, name=\"root\"\n"
             )
         };
         assert_eq!(root(&table("/dev/sda"), "/dev/sda"), Ok("/dev/sda8".into()));

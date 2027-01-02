@@ -22,6 +22,11 @@ build() {
         --manifest-path "$startdir/../../cli/beonux-install/Cargo.toml"
 }
 
+check() {
+    cargo test --release --locked --offline --lib --target-dir "$srcdir/target" \
+        --manifest-path "$startdir/../../cli/beonux-install/Cargo.toml"
+}
+
 package() {
     install -Dm755 "$srcdir/target/release/beonux-install" "$pkgdir/usr/bin/beonux-install"
     install -Dm644 "$startdir/../../man/beonux-install.8" -t "$pkgdir/usr/share/man/man8/"
