@@ -22,7 +22,7 @@ SUDO = """for _ in 1 2 3; do [ "$("$SUDO_ASKPASS")" = good ] && exit; echo "sudo
 echo "sudo: maximum 3 incorrect authentication attempts" >&2; exit 1"""
 # A sentence, a question or a part of one. Programs, paths and options look different.
 FOR_PEOPLE = re.compile(
-    r"(?:[A-Z][a-z]* .*|[A-Z][a-z]+)[.:?]|\{\} .*[a-z]{2}.*\.|(?:is|cannot) (?:not a|only|written|be|smaller|in) [a-z0-9 GB]+"
+    r"(?:[A-Z][a-z]* .*|[A-Z][a-z]+)[.:?]|\{\} .*[a-z]{2}.*\.|(?:is|cannot|has) (?:not a|only|written|be|smaller|in|the same) [a-z0-9 GB]+"
 )
 # Several sentences that are found one by one.
 JOINED = re.compile(r"(?<=\.) (?:Nothing was changed\.|Write the USB stick again\.)(?: \{\})?")
@@ -56,7 +56,7 @@ class InstallWordsTests(unittest.TestCase):
     def test_english_and_french_have_the_same_texts(self):
         """A new text without a French one fails here, and so does one that is gone."""
         said = {text for whole in texts() for text in sentences(whole) if FOR_PEOPLE.fullmatch(text)}
-        said = {f"{{}} {text}" if text.startswith(("is ", "cannot ")) else text for text in said}
+        said = {f"{{}} {text}" if text.startswith(("is ", "cannot ", "has ")) else text for text in said}
         # Rows of numbers, a sentence with one part or two, and two sentences that follow others.
         said -= {"{} {}."}
         said |= {"{} GB", "  {}  {}  {} GB", "  {}  {}  {} GB  {}", "{} is ready for {} ({}, {}).", "Everything on {} ({}, {}) will be erased."}

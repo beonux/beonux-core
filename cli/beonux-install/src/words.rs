@@ -117,6 +117,10 @@ mod tests {
                 "/dev/sda est en cours d’utilisation. Rien n’a été modifié.",
             ),
             (
+                "/dev/vda has the same disk identifier as a disk in use. Nothing was changed.",
+                "/dev/vda porte le même identifiant qu’un disque en cours d’utilisation. Rien n’a été modifié.",
+            ),
+            (
                 "tee: no room\nThe disk is not ready. Please start the installation again.",
                 "tee: no room\nLe disque n’est pas prêt. Veuillez recommencer l’installation.",
             ),

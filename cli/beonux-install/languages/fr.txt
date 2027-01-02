@@ -22,6 +22,7 @@ No disk was chosen. = Aucun disque n’a été choisi.
 {} cannot be written to = {} est protégé en écriture
 {} is smaller than 30 GB = {} fait moins de 30 Go
 {} is in use now = {} est en cours d’utilisation
+{} has the same disk identifier as a disk in use = {} porte le même identifiant qu’un disque en cours d’utilisation
 Nothing was changed. = Rien n’a été modifié.
 {} is ready for {} ({}, {}). = {} est prêt pour {} ({}, {*}).
 {} is ready for {} ({}). = {} est prêt pour {} ({*}).

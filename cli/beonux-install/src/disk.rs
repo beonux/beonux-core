@@ -33,6 +33,8 @@ pub struct Disk {
     pub serial: String,
     /// How it is connected, such as `usb` or `nvme`.
     pub way: String,
+    /// The partition table identifier. An exact copy carries the same one.
+    pub table_id: String,
     /// The name that somebody gave to what lies on it.
     pub label: String,
 }
@@ -58,7 +60,7 @@ pub const LIST: [&str; 5] = [
     "--bytes",
     "--paths",
     "--output",
-    "PATH,PKNAME,TYPE,SIZE,RO,MOUNTPOINTS,MODEL,SERIAL,WWN,TRAN,LABEL",
+    "PATH,PKNAME,TYPE,SIZE,RO,MOUNTPOINTS,MODEL,SERIAL,WWN,TRAN,LABEL,PTUUID",
 ];
 
 /// The value of `name` in a line such as `PATH="/dev/sda" SIZE="12"`.
@@ -90,6 +92,7 @@ pub fn parse(text: &str) -> Vec<Disk> {
             serial => serial.into(),
         },
         way: value(line, "TRAN").into(),
+        table_id: value(line, "PTUUID").to_ascii_lowercase(),
         label: value(line, "LABEL").trim().into(),
     };
     text.lines()
@@ -116,19 +119,32 @@ fn in_use(all: &[Disk], path: &str) -> bool {
         .any(|d| d.mounted && held.contains(&d.path.as_str()))
 }
 
+/// Whether another disk with this partition table identifier is in use.
+fn has_mounted_copy(all: &[Disk], disk: &Disk) -> bool {
+    !disk.table_id.is_empty()
+        && all.iter().any(|other| {
+            other.kind == "disk"
+                && other.path != disk.path
+                && other.table_id == disk.table_id
+                && in_use(all, &other.path)
+        })
+}
+
+/// Whether the writer may use this whole disk now.
+fn available(all: &[Disk], disk: &Disk) -> bool {
+    may_erase(
+        disk.kind == "disk",
+        disk.read_only,
+        in_use(all, &disk.path) || has_mounted_copy(all, disk),
+        disk.bytes,
+        LEAST,
+    )
+}
+
 /// The disks that may be erased, those inside the computer first.
 #[must_use]
 pub fn usable(all: &[Disk]) -> Vec<&Disk> {
-    let fits = |d: &&Disk| {
-        may_erase(
-            d.kind == "disk",
-            d.read_only,
-            in_use(all, &d.path),
-            d.bytes,
-            LEAST,
-        )
-    };
-    let mut usable: Vec<_> = all.iter().filter(fits).collect();
+    let mut usable: Vec<_> = all.iter().filter(|disk| available(all, disk)).collect();
     usable.sort_by_key(|disk| disk.is_outside());
     usable
 }
@@ -162,15 +178,23 @@ pub fn marks(all: &[Disk], disk: &Disk) -> String {
 ///
 /// Why it may not, in words for a person.
 pub fn choose<'a>(all: &'a [Disk], path: &str) -> Result<&'a Disk, String> {
-    if let Some(disk) = usable(all).into_iter().find(|d| d.path == path) {
+    let disk = all
+        .iter()
+        .find(|d| d.path == path)
+        .ok_or_else(|| refused(path, "is not a disk of this computer"))?;
+    if available(all, disk) {
         return Ok(disk);
     }
-    let why = match all.iter().find(|d| d.path == path) {
-        None => "is not a disk of this computer",
-        Some(d) if d.kind != "disk" => "is only a part of a disk",
-        Some(d) if d.read_only => "cannot be written to",
-        Some(d) if d.bytes < LEAST => "is smaller than 30 GB",
-        Some(_) => IN_USE,
+    let why = if disk.kind != "disk" {
+        "is only a part of a disk"
+    } else if disk.read_only {
+        "cannot be written to"
+    } else if disk.bytes < LEAST {
+        "is smaller than 30 GB"
+    } else if has_mounted_copy(all, disk) {
+        "has the same disk identifier as a disk in use"
+    } else {
+        IN_USE
     };
     Err(refused(path, why))
 }

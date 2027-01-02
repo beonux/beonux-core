@@ -98,3 +98,31 @@ fn a_person_reads_what_is_on_a_disk_before_it_is_erased() {
     let line = "Everything on /dev/sda (Fast · “Holidays” · “Work”, 64 GB) will be erased.";
     assert!(sys.said.iter().any(|said| said == line), "{:?}", sys.said);
 }
+
+const COPY: &str = r#"PATH="/dev/sda" TYPE="disk" SIZE="64000000000" RO="0" PTUUID="b5443334-ec10-422a-a197-7094cda22211"
+PATH="/dev/sda1" PKNAME="/dev/sda" TYPE="part" MOUNTPOINTS="/efi"
+PATH="/dev/vda" TYPE="disk" SIZE="64000000000" RO="0" PTUUID="b5443334-ec10-422a-a197-7094cda22211""#;
+
+#[test]
+fn a_copy_of_a_mounted_disk_is_never_offered_for_erasure() {
+    let disks = disk::parse(COPY);
+    assert!(disk::usable(&disks).is_empty());
+    let why = disk::choose(&disks, "/dev/vda").unwrap_err();
+    assert!(why.contains("same disk identifier"), "{why}");
+    let separate = COPY.replacen("b5443334", "c5443334", 1);
+    assert!(disk::choose(&disk::parse(&separate), "/dev/vda").is_ok());
+    let unmounted = COPY.replace("/efi", "");
+    assert_eq!(disk::usable(&disk::parse(&unmounted)).len(), 2);
+}
+
+#[test]
+fn a_copy_discovered_by_the_writer_is_left_intact() {
+    let empty = r#"PATH="/dev/vda" TYPE="disk" SIZE="64000000000" RO="0""#;
+    let mut sys = Fake::new(&["two words", "two words", "ERASE"]);
+    sys.disks = [empty, empty, COPY].into();
+    let why = install(&mut sys, &want(Some("/dev/vda"))).unwrap_err();
+    assert!(
+        why.contains("same disk identifier") && !sys.written(),
+        "{why}"
+    );
+}
