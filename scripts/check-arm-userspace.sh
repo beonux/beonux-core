@@ -44,3 +44,10 @@ pages=$(guest beonux-system-settings pages)
 for page in wifi displays printers; do grep -Fx "$page" <<< "$pages"; done
 catalogue=$(guest beonux-system-settings catalogue)
 python3 -c 'import json, sys; rows = json.load(sys.stdin); print(f"{len(rows)} Settings entries"); sys.exit(len(rows) < 100)' <<< "$catalogue"
+# These two native tools are built locally for ARM. Check their installed loaders and command-line options.
+tool_version=$(guest mise --version)
+[[ $tool_version =~ [0-9]+[.][0-9]+[.][0-9]+ ]] || { echo "Unexpected mise version: $tool_version" >&2; exit 1; }
+printf 'mise: %s\n' "$tool_version"
+server_help=$(guest llama-server --help)
+grep -F -- '--sleep-idle-seconds' <<< "$server_help"
+grep -F 'UNIX socket' <<< "$server_help"
