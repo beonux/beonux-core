@@ -2,7 +2,7 @@
 pkgname=beonux-ai
 pkgver=0.0.1
 pkgrel=1
-pkgdesc="The offline assistant of Beonux, off until you turn it on"
+pkgdesc="The assistant whose model stays on your computer"
 arch=('any')
 url="https://github.com/beonux/beonux-ai"
 license=('MIT OR Apache-2.0')
@@ -19,4 +19,10 @@ prepare() {
 # The plugin goes into the folder of the shell, /usr/lib/beonux-shell/PLUGINS.
 package() {
     make -C "$srcdir/ai" install DESTDIR="$pkgdir"
+    sed -i \
+        -e 's/^Comment=.*/Comment=The assistant whose model stays on your computer./' \
+        -e 's/^Comment\[fr\]=.*/Comment[fr]=L’assistant dont le modèle reste sur votre ordinateur./' \
+        -e '/^Keywords=/s/;offline;/;/' \
+        -e '/^Keywords\[fr\]=/s/;hors ligne;/;/' \
+        "$pkgdir/usr/share/applications/beonux-ai-setup.desktop"
 }

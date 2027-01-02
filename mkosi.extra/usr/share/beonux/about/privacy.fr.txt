@@ -15,8 +15,8 @@ Pour faire son travail, le système contacte quelques services. Comme tout site 
 - Liste des apps : une fois installé, Beonux prend la liste des apps sur Flathub à votre première session, environ 54 Mo. La boutique l’a donc déjà quand vous l’ouvrez.
 - Apps : Bazaar les prend sur Flathub, et contacte aussi usebazaar.org. Chaque app a ses propres connexions.
 
-L’assistant est éteint tant que vous ne l’activez pas.
-L’activer télécharge son modèle chez Hugging Face, 1,12 Go. Ensuite, il marche sans internet. Vos questions et ses réponses restent sur votre ordinateur. Le lanceur retient vos 50 dernières recherches. Vos questions à l’assistant n’en font pas partie. Vous pouvez couper cela dans Paramètres système, à la page du lanceur. Ce qu’il avait retenu est alors effacé.
+L’assistant dont le modèle reste sur votre ordinateur.
+L’assistant est désactivé par défaut. Quand vous l’activez, son modèle de 1,12 Go est téléchargé depuis Hugging Face. Vos questions et ses réponses restent sur votre ordinateur. Le lanceur retient vos 50 dernières recherches. Vos questions à l’assistant n’en font pas partie. Vous pouvez couper cela dans Paramètres système, à la page du lanceur. Ce qu’il avait retenu est alors effacé.
 
 Ces sociétés ont leurs propres règles de confidentialité.
 Nous ne contrôlons pas ce qu’elles gardent.

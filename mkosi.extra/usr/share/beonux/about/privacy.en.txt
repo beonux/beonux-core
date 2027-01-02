@@ -15,8 +15,8 @@ To do its work, the system contacts a few services. Like any website you visit, 
 - List of apps: once Beonux is installed, it gets the list of apps from Flathub after your first sign-in, about 54 MB. The store then has it when you open it.
 - Apps: Bazaar gets them from Flathub, and also contacts usebazaar.org. Each app makes its own connections.
 
-The assistant is off until you turn it on.
-Turning it on downloads its model from Hugging Face, 1.12 GB. After that it works without the internet. Your questions and its answers stay on your computer. The launcher remembers your last 50 searches. Questions to the assistant are not among them. You can switch this off in System Settings, on the Launcher page. That also erases what it remembered.
+The assistant whose model stays on your computer.
+The assistant is off by default. Turning it on downloads its model from Hugging Face, 1.12 GB. Your questions and its answers stay on your computer. The launcher remembers your last 50 searches. Questions to the assistant are not among them. You can switch this off in System Settings, on the Launcher page. That also erases what it remembered.
 
 These companies have their own privacy policies.
 We don't control what they keep.
