@@ -21,6 +21,7 @@ from pathlib import Path
 
 import vm_times
 from vm_ai import expect_dot_ai
+from vm_base import base
 from vm_desktop import (
     HELPER,
     close_welcome,
@@ -455,7 +456,7 @@ def keep_traces(machine, results):
         print(f"No picture of the failure: {blind}")
 
 
-CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"starts": five_starts, "secureboot": secure_boot, "store": store, "disc": disc}
+CASES = {name[5:]: case for name, case in list(globals().items()) if name.startswith("case_")} | {"base": base, "starts": five_starts, "secureboot": secure_boot, "store": store, "disc": disc}
 CASES["wake-vga"] = functools.partial(case_wake, standard_vga=True)
 CASES["install-512"] = functools.partial(case_install, sector=512)
 

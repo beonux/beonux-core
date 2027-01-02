@@ -379,6 +379,10 @@ jobs:
           [[ ! -d $RUNNER_TEMP/next ]] || next=(--next "$RUNNER_TEMP/next")
           TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py "$CASE" "$RUNNER_TEMP/disk.raw" build/test-vm "${next[@]}"
 
+      - name: Measure the base system on a fresh disk from the same build
+        if: ${{ !cancelled() && matrix.case == 'starts' && (steps.guest.outcome == 'success' || steps.guest.outcome == 'failure') }}
+        run: TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py base "$RUNNER_TEMP/disk.raw" build/test-vm/base
+
       - name: Compare waking the same image on standard VGA
         if: ${{ !cancelled() && matrix.case == 'wake' && (steps.guest.outcome == 'success' || steps.guest.outcome == 'failure') }}
         run: TMPDIR="$RUNNER_TEMP" python3 scripts/test-vm.py wake-vga "$RUNNER_TEMP/disk.raw" build/test-vm/vga
