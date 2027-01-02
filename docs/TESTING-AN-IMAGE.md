@@ -24,6 +24,8 @@ The ARM workflow mounts the finished disk read-only on an ARM Linux runner. It r
 
 The ARM artifact also contains the CycloneDX package inventory and the package descriptions used to build it. The EFI check reads the kernel’s initial filesystem and confirms that the early Apple storage and keyboard drivers are present as modules or built into the kernel.
 
+The dev.103 Asahi kernel also ran in a diskless virtual machine on an Apple silicon Mac. With 2 GiB of memory, the kernel and its unmodified initramfs reached an explicitly requested systemd poweroff target. The physical boot chain, internal storage, graphics and sign-in require separate trials.
+
 ## Compare two PC builds
 
 Extract each build’s `seen` artifact into its own directory. Run `python3 scripts/compare-builds.py FIRST SECOND` with those directories. It reports file and metadata differences in `/usr`. When both artifacts contain `install-files.json`, it can also identify which files inside the installer archive differ.
@@ -49,9 +51,15 @@ python3 scripts/test-vm.py install-512 "$IMAGE" build/install-512
 
 Both tests use a new temporary target file. The first uses 4096-byte logical sectors. The second uses 512-byte logical sectors and 4096-byte physical sectors. Each boots from the installed disk with the virtual USB stick removed, signs in and saves `installed-desktop.png`. The tests also try the recovery key and boot the repaired disk. Keep each results folder with the checksum of the image.
 
+Both installation trials record the login manager’s sleep and lid-switch inhibitors in `install-inhibitors.jsonl`. The writer must hold both blocks after the installer window closes. Both must be gone after writing finishes.
+
 The install and Secure Boot tests save `installed-recovery.log`. It records the mounted EFI partition, the Recovery status, the rollback selection, the read-only filesystem check, the closure of both repair shells and the checksums of the restored boot menus. A fresh disk has one installed version. The test checks that automatic rollback explains this, then selects that version by name. The Secure Boot test also checks the firmware state on the recovery stick and after the repaired disk starts on its own.
 
 The hosted 4096-byte install test also takes the next build. To repeat it locally, pass `--next DIRECTORY` to the `install` command, with the extracted update artifact in that directory. The test starts and approves the updated encrypted disk. It then starts the USB stick, asks Recovery to select the previous version on the installed disk, removes the stick and opens the disk with the passphrase. `installed-rollback.log` records the two running versions, the chosen EFI entry and the final disk-only boot.
+
+## Test window handles with a mouse and touchscreen
+
+Run `python3 scripts/test-vm.py handles "$IMAGE" build/handles` on the Linux host. The guest opens two Terminal windows side by side. QEMU clicks each handle with the mouse, then connects a direct touchscreen and taps each handle. The four pictures and `handles.json` identify which window received each action.
 
 ## Test sleep and wake on the virtual PC
 
@@ -79,6 +87,8 @@ The `signin` trial opens Preview's file chooser through the desktop portal. It s
 ## Check the default app choices
 
 The `signin` trial opens General in System Settings. It reads the selected name in each of the six GTK controls and compares it with the signed-in user's application registry. A browser or mail app can be installed later. The results include the registry in `settings-default-apps.json`, the displayed names in `settings-visible-apps.json` and a picture of the page in `settings-default-apps.png`.
+
+The same signed-in account opens a plain text file and saves an edit. The trial also records the handler that GIO selects for real text, Markdown, C, Python, shell, JSON, TOML, YAML and CSS files in `text-handlers.json`.
 
 ## Check private DNS
 
