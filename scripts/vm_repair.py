@@ -16,18 +16,35 @@ done
 
 # The VM attaches its disposable installed disk as /dev/vda, and the running stick as USB.
 # Select partitions by type on that disk. Their numbers differ between image profiles.
-CHECK_INSTALLED = r"""
-set -euo pipefail
-export LC_ALL=C.UTF-8
-esp=$(lsblk -lnpo PATH,PARTTYPE "$3" | awk 'tolower($2) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" {print $1}')
-root=$(lsblk -lnpo PATH,FSTYPE "$3" | awk '$2 == "crypto_LUKS" {print $1}')
-test -b "$esp" && test -b "$root" || exit 1
-stick=$(bootctl --print-esp-path)
+DISCOVER_INSTALLED = r"""
+for attempt in {1..30}; do
+    esp=$(lsblk -lnpo PATH,PARTTYPE "$3" | awk 'tolower($2) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" {print $1}') || esp=
+    root=$(lsblk -lnpo PATH,FSTYPE "$3" | awk '$2 == "crypto_LUKS" {print $1}') || root=
+    if test -b "$esp" && test -b "$root"; then break; fi
+    sleep 1
+done
+if ! test -b "$esp" || ! test -b "$root"; then
+    echo "Expected one EFI partition and one encrypted root on $3." >&2
+    lsblk -o PATH,SIZE,LOG-SEC,PARTTYPE,FSTYPE,MOUNTPOINTS "$3" >&2
+    exit 1
+fi
+printf 'Installed EFI partition %s and encrypted root %s on %s\n' "$esp" "$root" "$3"
+"""
+
+MOUNT_INSTALLED_ESP = "set -euo pipefail\nexport LC_ALL=C.UTF-8\n" + DISCOVER_INSTALLED + r"""
+if ! stick=$(bootctl --print-esp-path); then
+    echo "Could not locate the recovery stick's EFI partition." >&2
+    findmnt -t vfat,autofs >&2
+    exit 1
+fi
 start=$(mktemp -d /run/beonux-test-efi.XXXXXX)
 mount -t vfat "$esp" "$start"
 trap 'umount "$start" && rmdir "$start"' EXIT
-test ! "$start" -ef "$stick"
+if [[ "$start" -ef "$stick" ]]; then echo "The EFI partition belongs to the running stick." >&2; exit 1; fi
 findmnt -no SOURCE,FSTYPE --mountpoint "$start"
+"""
+
+CHECK_INSTALLED = MOUNT_INSTALLED_ESP + r"""
 beonux-recovery --efi "$start" status
 if answer=$(beonux-recovery --efi "$start" rollback 2>&1); then
     echo "A fresh installation offered an older version" >&2
