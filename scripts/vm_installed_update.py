@@ -24,7 +24,8 @@ def check_installed_rollback(machine, release, unlock):
     """Record both running versions and the start entry chosen from the recovery stick."""
     old = version(machine)
     offer_signed(machine, release)
-    machine.run("beonux-upgrade apply", 600)
+    trial = machine.run("beonux-update --try-once", 600)
+    (machine.results / "installed-update-trial.log").write_text(trial + "\n", encoding="utf-8")
     machine.power_off()
 
     def boot(name, expected):
@@ -39,6 +40,10 @@ def check_installed_rollback(machine, release, unlock):
     new = boot("updated", release.version)
     machine.run("systemctl start beonux-health.service", 180)
     machine.wait_for("approval of the installed update", "systemctl is-active -q systemd-bless-boot.service")
+    kept = machine.run("beonux-update --keep", 60)
+    (machine.results / "installed-update-kept.log").write_text(kept + "\n", encoding="utf-8")
+    machine.power_off()
+    boot("kept", new)
     command = shlex.join(["bash", "-c", MOUNT_INSTALLED_ESP + CHOOSE_PREVIOUS, "recovery", old, new, "/dev/vda"])
     transcript = use_recovery_stick(machine, lambda: machine.run(command, 60))
     back = boot("rolled-back", old)

@@ -19,7 +19,7 @@ class TestInstalledRollback(unittest.TestCase):
         self.machine = mock.Mock(results=Path(self.enterContext(tempfile.TemporaryDirectory())))
         self.release = mock.Mock(version="0.0.2")
         self.unlock = mock.Mock()
-        self.versions = self.enterContext(mock.patch.object(installed, "version", side_effect=["0.0.1", "0.0.2", "0.0.1"]))
+        self.versions = self.enterContext(mock.patch.object(installed, "version", side_effect=["0.0.1", "0.0.2", "0.0.2", "0.0.1"]))
         self.offer = self.enterContext(mock.patch.object(installed, "offer_signed"))
         self.stick = self.enterContext(mock.patch.object(installed, "use_recovery_stick", side_effect=lambda machine, action: action()))
         self.machine.start.side_effect = lambda answer: answer()
@@ -30,14 +30,17 @@ class TestInstalledRollback(unittest.TestCase):
         installed.check_installed_rollback(self.machine, self.release, self.unlock)
         self.offer.assert_called_once_with(self.machine, self.release)
         self.stick.assert_called_once()
-        self.assertEqual(self.unlock.call_args_list, [mock.call("updated"), mock.call("rolled-back")])
-        self.assertEqual(self.machine.start.call_count, 2)
+        self.assertEqual(self.unlock.call_args_list, [mock.call("updated"), mock.call("kept"), mock.call("rolled-back")])
+        self.assertEqual(self.machine.start.call_count, 3)
+        self.machine.run.assert_any_call("beonux-update --try-once", 600)
+        self.machine.run.assert_any_call("beonux-update --keep", 60)
         self.assertIn("two kept versions", (self.machine.results / "installed-rollback.log").read_text())
         self.machine.run.assert_any_call("test ! -e /etc/only-on-the-key && grep -Fx keep /home/beonux/file")
 
     def test_a_disk_that_keeps_the_wrong_version_fails(self):
         """Neither a missed update nor a missed rollback leaves a success transcript."""
-        for versions, wanted in ((["0.0.1", "0.0.1"], "0.0.2"), (["0.0.1", "0.0.2", "0.0.2"], "0.0.1")):
+        for versions, wanted in ((["0.0.1", "0.0.1"], "0.0.2"), (["0.0.1", "0.0.2", "0.0.1"], "0.0.2"),
+                                 (["0.0.1", "0.0.2", "0.0.2", "0.0.2"], "0.0.1")):
             with self.subTest(versions=versions):
                 self.versions.side_effect = versions
                 with self.assertRaisesRegex(installed.Failure, f"Expected {wanted}"):
