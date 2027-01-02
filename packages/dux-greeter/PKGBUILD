@@ -11,7 +11,7 @@ depends=('greetd' 'quickshell' 'niri' 'beonux-fonts' 'beonux-shell')
 makedepends=('git' 'go' 'patch')
 _commit=afa12bf298d96fce4d3111aa435167534d0220a1
 # The shell commit whose icon list and keyboard the login screen shares; its package installs the drawings.
-_shell=a82de80d5905c874105525a1dbec13688525efd6
+_shell=c4e4f078307b0dd401fdbb54c318cb70ca7149a3
 source=("${pkgname}::git+https://github.com/duxlabs-dev/dux-greeter.git#commit=${_commit}"
         "beonux-fonts.patch"
         "sign-in.patch"
@@ -32,10 +32,10 @@ sha256sums=('SKIP'
             'c02ab69f36e912125e5b7229da78714a6ab1eec00f71c688f0bffa21898518eb'
             '2709fd066a09d85051ae65c6492f2b99a4d70ff409d0c22a9869aa99e337615b'
             '77d8d948355018501d76ee12abef8b356f7e6fff8ae5aae78e4f0d899d31e19f'
-            '363adebe4d43e58508c42737e9cc3e2e5a4df49e7e179d6345354d1e0d7c1837'
+            '6c354928c12cbae8e8872b15147b25c718199e2b67243f887030327d9ce4d575'
             '185a958ef11890aefbf4f72531da42e5ba0cca304de1c2762ab55d32bef19a33'
             '26fc45b22553170e95da358662f4960e5a8c4ccd6230902277fb81506f5aebec'
-            '9263b57486e675fdab99983ff4447e5486a6b59b644a8bcdde80118aa5a63a0d')
+            '2ec62e62b3191dcef4b279476de1d6ead3e0514d46a312744718087da34c8415')
 
 prepare() {
     cd "${srcdir}/${pkgname}"
