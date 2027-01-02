@@ -5,7 +5,7 @@ import statistics
 import time
 
 from vm_machine import PATIENCE, Failure
-from vm_offline import start_without_a_network
+from vm_offline import join_test_network, start_without_a_network
 from vm_split import split
 from vm_times import SESSION, drawn, restart, sign_in, until
 
@@ -146,3 +146,4 @@ def five_starts(machine, _release):
     (machine.results / "starts.tsv").write_text(said + "\n", encoding="utf-8")
     split(machine)
     start_without_a_network(machine, PASSWORD)
+    join_test_network(machine)

@@ -31,6 +31,14 @@ def expect_local_container(machine):
     machine.run(f"{SESSION} rm /home/beonux/{name}")
 
 
+def join_test_network(machine):
+    """Let the signed-in user join and leave a network between two virtual radios."""
+    status, log = machine.try_run(Path(__file__).with_name("vm-wifi.sh").read_text(), 150)
+    (machine.results / "wifi-join.log").write_text(log + "\n", encoding="utf-8")
+    if status:
+        raise Failure(f"Joining the virtual Wi-Fi network failed ({status}): {log}")
+
+
 def start_without_a_network(machine, password):
     """Switch off, take the network card out and start again. Nothing may fail, and nobody waits for the internet."""
     machine.power_off()

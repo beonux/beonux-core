@@ -60,6 +60,13 @@ class StartTests(unittest.TestCase):
         self.assertEqual(named["Launcher, first: from Return to the window"], ["0.35"] * 6)
         self.assertIn("Launcher, first", self.said.getvalue())
 
+    def test_wifi_failure_keeps_the_radio_log(self):
+        """Keep the signed-in user's failure even when the access point started."""
+        guest = self.guest(**{"modprobe mac80211_hwsim": (1, "The station did not join the test network")})
+        with self.assertRaisesRegex(Failure, "did not join"):
+            vm_offline.join_test_network(guest)
+        self.assertIn("did not join", (guest.results / "wifi-join.log").read_text())
+
     def test_the_clock_is_a_program(self):
         """It runs as a text on the other computer, so nothing else reads it before."""
         compile(vm_starts.CLOCK, "clock.py", "exec")
