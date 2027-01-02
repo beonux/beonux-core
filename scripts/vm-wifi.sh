@@ -15,12 +15,27 @@ person=(systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.hos
 modprobe mac80211_hwsim radios=2
 trap 'modprobe -r mac80211_hwsim' EXIT
 udevadm settle
-mapfile -t radios < <(iw dev | awk '$1 == "Interface" {print $2}')
+systemctl start iwd
+# iwd may replace the kernel's original interfaces after udev has settled.
+# Use two managed devices that iwd can actually address, one on each radio.
+for ((attempt=0; attempt<15; attempt++)); do
+    radios=()
+    previous_phy=
+    while read -r phy interface; do
+        [[ $phy != "$previous_phy" ]] || continue
+        if iwctl device "$interface" show >/dev/null 2>&1; then
+            radios+=("$interface")
+            previous_phy=$phy
+        fi
+    done < <(iw dev | awk '/^phy#/ {phy=$1} $1 == "Interface" {name=$2} $1 == "type" && $2 == "managed" {print phy, name}')
+    if [[ ${#radios[@]} == 2 ]]; then break; fi
+    sleep 1
+done
+iw dev
+iwctl device list
 [[ ${#radios[@]} == 2 ]]
 ap=${radios[0]}
 station=${radios[1]}
-systemctl start iwd
-timeout 15 bash -c 'until iwctl device "$1" show && iwctl device "$2" show; do sleep 1; done' wifi "$ap" "$station"
 iwctl device "$ap" set-property Mode ap
 iwctl ap "$ap" start "$ssid" "$password"
 iwctl ap "$ap" show
