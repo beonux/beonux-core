@@ -77,6 +77,8 @@ fn the_installed_disk_has_only_its_own_boot_files() {
         "loader/random-seed",
         "loader/boot-secret-mixin",
         "beonux/mac-files/notes",
+        "beonux/mac-files.previous/brcm-from-last-copy.bin",
+        "beonux/mac-files.new/brcm-unfinished.bin",
         "beonux/mac-files/subfolder/brcmbt-test.bin",
         "readme.txt",
     ];
@@ -139,6 +141,13 @@ fn an_arm_disk_gets_its_own_menus_and_needs_one_running_image() {
     assert_eq!(
         selected(&system, "aarch64").unwrap(),
         [image, fallback, menu]
+    );
+    let backup = "beonux/mac-files.previous/brcmfmac4355c1-pcie.apple,hawaii.bin";
+    put(&root, backup, "last complete set");
+    put(&root, "beonux/mac-files.new/brcm-unfinished.bin", "partial");
+    assert_eq!(
+        selected(&system, "aarch64").unwrap(),
+        [image, fallback, menu, backup]
     );
     assert!(selected(&system, "x86_64").is_err());
     put(&root, "loader", "file instead of directory");

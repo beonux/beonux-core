@@ -106,6 +106,30 @@ class MacFilesTests(unittest.TestCase):
         (self.key / "beonux/mac-files").rename(self.key / "beonux/mac-files.new")
         self.assertIsNone(self.take())
 
+    def test_a_failed_replacement_keeps_the_previous_files(self):
+        """A write error after staging a replacement leaves the old complete set usable."""
+        self.assertEqual(self.sticks(disk4=("beonux", "")).returncode, 0)
+        files = self.home / "disk4/beonux/mac-files"
+        expected = {p.name: p.read_bytes() for p in files.iterdir()}
+        (self.mac / "wifi/C-4355__s-C1/hawaii.trx").write_text("replacement")
+        move = self.home / "programs/mv"
+        move.write_text('#!/bin/bash\ncase "$1" in *.new) exit 1;; esac\nexec /bin/mv "$@"\n')
+        move.chmod(0o755)
+        self.assertNotEqual(self.sticks(disk4=("beonux", "")).returncode, 0)
+        self.assertEqual({p.name: p.read_bytes() for p in files.iterdir()}, expected)
+        move.unlink()
+        self.assertEqual(self.sticks(disk4=("beonux", "")).returncode, 0)
+        self.assertEqual((files / "brcmfmac4355c1-pcie.apple,hawaii.bin").read_text(), "replacement")
+
+    def test_an_interrupted_refresh_uses_the_last_complete_set(self):
+        """A stick unplugged between renames has one complete set beside the new staging folder."""
+        expected = set(self.copy())
+        files = self.key / "beonux/mac-files"
+        files.rename(files.with_suffix(".previous"))
+        files.with_suffix(".new").mkdir()
+        (files.with_suffix(".new") / "brcmfmac4355c1-pcie.apple,partial.bin").write_text("new")
+        self.assertEqual(self.take(), expected)
+
     def test_a_stick_that_was_open_before_stays_open(self):
         """Somebody may be using it."""
         self.sticks(disk4=("beonux", ""), disk5=("other", "open"))

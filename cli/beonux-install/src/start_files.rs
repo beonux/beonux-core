@@ -58,20 +58,23 @@ fn system_image(root: &Path, name: &str) -> io::Result<String> {
 }
 
 fn mac_files(root: &Path, files: &mut Vec<String>) -> io::Result<()> {
-    let folder = "beonux/mac-files";
-    let entries = match fs::read_dir(root.join(folder)) {
-        Ok(entries) => entries,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()),
-        Err(e) => return Err(e),
-    };
-    regular_names(entries).map(|names| {
-        for file in names {
-            let name = file.to_string_lossy();
-            if name.is_ascii() && name.starts_with("brcm") {
-                files.push(format!("{folder}/{name}"));
+    // A Mac can lose power after saving the old complete set and before publishing the new one.
+    for folder in ["beonux/mac-files", "beonux/mac-files.previous"] {
+        let entries = match fs::read_dir(root.join(folder)) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            Err(e) => return Err(e),
+        };
+        return regular_names(entries).map(|names| {
+            for file in names {
+                let name = file.to_string_lossy();
+                if name.is_ascii() && name.starts_with("brcm") {
+                    files.push(format!("{folder}/{name}"));
+                }
             }
-        }
-    })
+        });
+    }
+    Ok(())
 }
 
 // An optional file may be absent, but a directory read error still stops the install.

@@ -70,7 +70,7 @@ bluetooth() {
 # Find the start partition of the one Beonux stick, only on a disk outside of the Mac. Close each other one that was
 # opened for the look. Sets $stick to its folder and $opened to its name, if this script opened it.
 find_stick() {
-  local disk part at ours message errors= closed=no
+  local disk part at ours message errors='' closed=no
   for disk in $(diskutil list external physical | sed -n 's/^\(\/dev\/disk[0-9]*\).*/\1/p'); do
     part="${disk#/dev/}s1"
     ours=
@@ -134,9 +134,18 @@ rm -rf "$to.new"
 mkdir -p "$to.new"
 cp "$work"/* "$to.new/"
 sync
-rm -rf "$to"
-mv "$to.new" "$to"
+# Keep the last complete set available if the stick is removed between renames.
+if [ -d "$to" ]; then
+  rm -rf "$to.previous"
+  mv "$to" "$to.previous"
+  sync
+fi
+if ! mv "$to.new" "$to"; then
+  if [ -d "$to.previous" ]; then mv "$to.previous" "$to"; sync; fi
+  stop "could not put the new Wi-Fi files in place"
+fi
 sync
+rm -rf "$to.previous"
 echo "$count files are on the stick."
 name=$opened opened=''
 if leave "${name:-$stick}"; then

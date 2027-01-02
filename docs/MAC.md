@@ -59,7 +59,7 @@ Then go on with [Try it](LIVE-ISO.md#try-it). The part "Add the Beonux certifica
 
 ## What may not work
 
-- Playback and microphone input still need a test on the Mac.
+- On dev.307 the 2020 MacBook Air showed “None found” for both speakers and microphone in Settings. The [sound checks](#check-the-speakers-and-microphone) below record what the kernel and PipeWire see.
 - Touch ID does not work.
 - Bluetooth, on a Mac whose chip the script does not know.
 - Sleep and the camera still need a test on the Mac.

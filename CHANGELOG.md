@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- On an Intel Mac with a T2 chip, refreshing the Wi-Fi and Bluetooth files on the USB stick keeps the previous complete set until the new files are in place. Beonux can start or install with that set after an interrupted copy.
 - Recovery and Upgrade use GPL-3.0-or-later. The image includes the licence text for each tool and keeps the separate notices for the library used by Upgrade.
 - Recovery recognises installed PC and ARM root partitions and can restore their firmware menus from a Beonux USB stick. The image also updates its Upgrade tools.
 - The sign-in screen uses the same on-screen keyboard code and symbol list as the desktop.

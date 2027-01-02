@@ -12,13 +12,15 @@ most=1000
 
 [[ "$(cat "$root/sys/class/dmi/id/sys_vendor" 2>/dev/null)" == "Apple Inc." && ! -e "$to" ]] || exit 0
 start=${BEONUX_START:-$(bootctl --print-esp-path)} || exit 0
-[[ -d "$start/beonux/mac-files" ]] || exit 0
+files="$start/beonux/mac-files"
+[[ -d "$files" ]] || files="$files.previous"
+[[ -d "$files" && ! -L "$files" ]] || exit 0
 
 name='^brcm(fmac43[0-9]{2}[a-z][0-9]-pcie\.|bt43[0-9]{2}[a-z][0-9]-)apple,[A-Za-z0-9.-]+\.(bin|txt|clm_blob|txcap_blob|sig|ptb)$'
 rm -rf "$to.new"
 mkdir -p "$to.new/brcm"
 count=0
-for file in "$start"/beonux/mac-files/*; do
+for file in "$files"/*; do
   [[ "${file##*/}" =~ $name && -f "$file" && ! -L "$file" && $(stat --format=%s "$file") -le $largest ]] || continue
   ((++count <= most)) || break
   install -m 0644 "$file" "$to.new/brcm/${file##*/}"

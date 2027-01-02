@@ -29,7 +29,7 @@ Four computers: a PC with Intel, a PC with AMD, a Mac with Intel without a T2 ch
 | 1. Start from USB, install, start from the disk | | | | dev.307 started from USB with edited boot options and reached the desktop after sign-in. Installation and disk boot await a trial. |
 | 2. Keyboard, trackpad, keys for brightness and sound | | | | |
 | 3. Wi-Fi and Bluetooth | | | | Wi-Fi worked with the Apple firmware on the USB stick. Bluetooth awaits a trial. |
-| 4. Sound, microphone, camera | | | | |
+| 4. Sound, microphone, camera | | | | On dev.307, Settings showed “None found” for both speakers and microphone. The camera still needs a trial. |
 | 5. Sleep, and waking with the lid and a key | | | | |
 | 6. One printed page | | | | |
 | 7. Going back after three failed starts, and by hand | | | | |
