@@ -86,6 +86,31 @@ class ImageInventoryTests(unittest.TestCase):
         self.assertIn("No archive was found for a 1-1", done.stderr)
         self.assertIsNone(bom)
 
+    def test_arm_and_pc_use_only_their_own_package_archive(self):
+        """A shared cache can hold the same name and version for two different machines."""
+        archives = {"tool-1-1-aarch64.pkg.tar.zst": "ARM", "tool-1-1-x86_64.pkg.tar.zst": "PC"}
+        for arch, text in (("aarch64", "ARM"), ("x86_64_v3", "PC")):
+            with self.subTest(arch=arch):
+                item = dict(package("tool"), architecture=arch)
+                done, bom = self.write([item], [about("tool")], archives)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(bom["components"][0]["hashes"], [{"alg": "SHA-256", "content": hashlib.sha256(text.encode()).hexdigest()}])
+        done, bom = self.write([dict(package("tool"), architecture="aarch64")], [about("tool")],
+                               {"tool-1-1-x86_64.pkg.tar.zst": "PC"})
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIsNone(bom)
+
+    def test_a_plain_pc_name_needs_an_unambiguous_feature_level(self):
+        """A plain manifest entry may use a cache from one PC level; competing files need an exact match."""
+        item = dict(package("tool"), architecture="x86_64")
+        archives = {"tool-1-1-x86_64_v3.pkg.tar.zst": "v3", "tool-1-1-x86_64_v4.pkg.tar.zst": "v4"}
+        done, bom = self.write([item], [about("tool")], archives)
+        self.assertIn("Several PC architectures", done.stderr)
+        self.assertIsNone(bom)
+        archives["tool-1-1-x86_64.pkg.tar.zst"] = "pc"
+        _, bom = self.write([item], [about("tool")], archives)
+        self.assertEqual(bom["components"][0]["hashes"][0]["content"], hashlib.sha256(b"pc").hexdigest())
+
     def test_two_different_files_of_one_name_stop_the_inventory(self):
         """Nobody could say which one is in the image."""
         done, _ = self.write([package("a")], [about("a")], {"a-1-1-any.pkg.tar.zst": "one", "a-1-1-any.pkg.tar.xz": "two"})

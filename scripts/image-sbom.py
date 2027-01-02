@@ -46,11 +46,7 @@ def component(package, about, archives):
     machine = {"name": "beonux:package:architecture", "value": package["architecture"]}
     part = {"type": "library", "name": package["name"], "version": package["version"],
             "licenses": licences(about), "properties": [machine, sort, size]}
-    # The manifest may name a feature level (x86_64_v3) where the file has the plain processor, and the other way round.
-    stem = f"{package['name']}-{package['version']}-"
-    if not (own := {digest for file, digest in archives.items() if file.startswith(stem) and "-" not in file[len(stem):]}):
-        raise ValueError(f"No archive was found for {package['name']} {package['version']}")
-    part["hashes"] = [{"alg": "SHA-256", "content": digest} for digest in sorted(own)]
+    part["hashes"] = [{"alg": "SHA-256", "content": package_digest(package, archives)}]
     if about["maker"]:
         name, version = quote(package["name"], safe=""), quote(package["version"], safe="")
         part["purl"] = f"pkg:alpm/{about['maker']}/{name}@{version}?arch={quote(package['architecture'], safe='')}"
@@ -58,6 +54,22 @@ def component(package, about, archives):
     if about["address"]:
         part["externalReferences"] = [{"type": "website", "url": about["address"]}]
     return part
+
+
+def package_digest(package, archives):
+    """Prefer the exact package architecture. A plain PC name can also stand for its feature level."""
+    stem = f"{package['name']}-{package['version']}-"
+    arch = package["architecture"]
+    if stem + arch in archives:
+        return archives[stem + arch]
+    levels = {"x86_64_v2", "x86_64_v3", "x86_64_v4"}
+    alternatives = levels if arch == "x86_64" else {"x86_64"} if arch in levels else set()
+    matches = {archives[stem + other] for other in alternatives if stem + other in archives}
+    if len(matches) > 1:
+        raise ValueError(f"Several PC architectures match {stem}{arch}")
+    if not matches:
+        raise ValueError(f"No archive was found for {package['name']} {package['version']} ({arch})")
+    return matches.pop()
 
 
 def image_bom(manifest, about, archives):
