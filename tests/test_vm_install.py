@@ -164,6 +164,10 @@ class TestInstallation(unittest.TestCase):
         """Every computer made from one key would have the same ones."""
         self.fails("with a secret of the USB stick", self.guest(**{"sha256sum": "1  random-seed"}))
 
+    def test_a_file_that_came_along_from_the_stick_is_named(self):
+        """The disk would start from it every time."""
+        self.fails("put on the USB stick:\n./EFI/BOOT/other.efi", self.guest(**{"-iname '*other*'": "./EFI/BOOT/other.efi"}))
+
     def test_a_disk_that_can_be_read_is_seen(self):
         """And so is a search that would find nothing on any disk."""
         guest = self.guest()

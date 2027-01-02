@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2027-01-01
-- Plan: D346, D347, D348, D349, D350
+- Plan: D346, D347, D348, D349, D350, D353
 
 ## Context
 
@@ -16,6 +16,8 @@ The owner used Beonux on a laptop for the first time. In System Settings no text
 - **Bazaar leaves the image**, and the store shows only the apps of the list. This changes [record 0025](0025-apps-from-flathub.md). The advice was to show the rest of Flathub too, marked as not tried.
 - **0.0.1 waits for both apps.** The advice for the store was 0.0.2. Asked again late on 1 January, the owner chose to wait for both, also when the day moves.
 - **The store is called "Apps".** In 0.0.1 its list is only inside the image, which is signed as a whole. So there is no list from the internet and no second key.
+- **Apps updates the installed apps once a day**, and asks when an update wants more rights. Nothing else would do it without Bazaar.
+- **RustDesk and Signal are not on the list.** RustDesk speaks only X11, which Beonux does not have. Signal warned that it keeps its keys unencrypted.
 
 ## Consequences
 

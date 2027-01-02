@@ -82,5 +82,6 @@ One page for each decision that somebody may question later: why it was made, wh
 | [No app asks the window manager, and a task brings no windows back in 0.0.1](0076-no-app-asks-the-window-manager.md) | Accepted | 2027-01-01 |
 | [0.0.1 waits for dotfiles 0.2.585, and the store fetches its list after the first sign-in](0077-what-the-owner-decided-for-the-night-to-2-january.md) | Accepted | 2027-01-01 |
 | [Beonux has a store and a text editor of its own, and apps are named by what people do](0078-a-store-and-a-text-editor-of-our-own.md) | Accepted | 2027-01-01 |
+| [The programs that a person opens have one licence, and say so](0079-one-licence-for-the-programs-a-person-opens.md) | Accepted | 2027-01-02 |
 
 To change a decision, write a new record that names the old one. Do not rewrite an accepted record, except to correct a fact.

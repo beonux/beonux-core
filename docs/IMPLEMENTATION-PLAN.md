@@ -529,6 +529,9 @@ The critical findings of plan version 2 (default root password, default user, au
 | D348 | Beonux gets a store of its own, `beonux/beonux-app-store`: a signed list of about 25 apps, mostly in Rust, each tried on Beonux; Flathub keeps building and hosting them. 0.0.1 waits for it. Bazaar leaves the image, and the store shows only the apps of the list. Replaces the store of D42 and ends D342 once Bazaar is gone. The owner, by form: "Our list, Flathub's files", "In 0.0.1", "Out, only our apps" | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
 | D349 | 0.0.1 waits for the Text Editor and the store, also when the day moves. No work on dotfiles 0.2.584 and 0.2.585 before Tuesday, 5 January. The owner, by form: "Wait for both", "No, wait until Tuesday" | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
 | D350 | The store is called "Apps". In 0.0.1 its list is only inside the image: no list from the internet, no key of its own. beonux-a9 builds it. Changes D348. The owner's answers to beonux-a9 | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
+| D351 | The apps, Terminal, System Settings, Recovery and Upgrade are under GPL-3.0-or-later. Their libraries without a window stay under MIT or Apache-2.0. The owner to beonux-a9 and, by form, to beonux-terminal: "All four programs" | 2027-01-02 | P0.2 ([docs/adr/0079](adr/0079-one-licence-for-the-programs-a-person-opens.md)) |
+| D352 | The b menu of every Beonux app ends with "About" and its name | 2027-01-02 | P0.2 ([docs/adr/0079](adr/0079-one-licence-for-the-programs-a-person-opens.md)) |
+| D353 | Apps updates the installed apps by itself once a day, and asks when an update wants more rights. Bazaar leaves only together with that. RustDesk and Signal are not on the list | 2027-01-02 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1627,7 +1630,7 @@ Best on the GEEKOM. Last pushed `6c435f0` on `feat/v0.0.1`. Everything green the
 
 ##### 5.8 Shell, Window Manager and Beonux AI: SHL, AI
 
-**SHL-1. The red check of beonux-shell `99aaba1`. 0.0.1: yes.** Seen: "REUSE.toml is not the record of these files". Do: `git add -A; python3 scripts/licences.py write; git add -A`, look at the difference, run the gate, push. Done when: the workflow "Shell" is green.
+**SHL-1. Done on 2 January; GitHub has to confirm it.** The red check of beonux-shell `99aaba1`. Seen: "REUSE.toml is not the record of these files". Do: `git add -A; python3 scripts/licences.py write; git add -A`, look at the difference, run the gate, push. Done when: the workflow "Shell" is green.
 
 **SHL-2. A second look at `34a4197`. 0.0.1: yes.** By an AI that did not write it. In the image, `command -v qrc` answers and the Wi-Fi window shows a code.
 
@@ -1654,6 +1657,10 @@ One push for each repository, by any AI. Heads: common `70116ba`, preview `84581
 | APP-9 | typography | take `1a41fd0` of `try/text-size` into the last commit | yes |
 | APP-10 | all apps | twelve French words that differ between the apps. The list is with the website's session; the owner chooses each word first | yes |
 | APP-11 | music | the Audio Player on a real Mac: needs the owner's Apple certificate | the owner decides |
+
+**APP-12. One licence. 0.0.1: yes, before the release.** GPL-3.0-or-later for Terminal, System Settings, Recovery and Upgrade (D351). Clock and both players have it already. These stay MIT or Apache-2.0: in Terminal `engine`, `session/` and `border/`; in Settings `src/core`, which our installer builds in. Done when: the SPDX lines, `LICENSES/`, `REUSE.toml`, `deny.toml`, `CITATION.cff`, README, packages and install checks agree, and the gate of each repository is green. Nobody has it yet.
+
+**APP-13. "About" and the name as the last line of the b menu. 0.0.1: yes.** Still open in System Settings, Terminal, Notepad and the Text Editor (D352). The window is in beonux-common `f81417d`, newest `fb6a4b6`. After APP-12, because it shows the licence.
 
 ##### 5.10 Dotfiles: DOT (sebastienrousseau/dotfiles, on the GEEKOM)
 
