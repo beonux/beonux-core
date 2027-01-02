@@ -42,6 +42,7 @@ from vm_keys import expect_keys
 from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
 from vm_memory import report as report_memory
+from vm_memory import wait_for_rest
 from vm_names import expect_closed_network, expect_quiet_screen
 from vm_offline import expect_no_card
 from vm_password import expect_fair_count
@@ -234,6 +235,7 @@ def case_signin(machine, _release):
     # GTK apps show our icons, and no X11 server runs.
     machine.run("test \"$(runuser -u beonux -- gsettings get org.gnome.desktop.interface icon-theme)\" = \"'beonux-dark'\"")
     machine.run("! pgrep -af '[x]wayland|[s]waybg|[a]rch-update'")
+    wait_for_rest(machine)
     report_memory(machine)
     # It reads the name of every file, and the kernel remembers them: 66 MB. So it comes after the measurement.
     expect_closed_files(machine)

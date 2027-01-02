@@ -4,7 +4,9 @@ PSS is the memory of a program and its share of what it uses together with
 others, so the numbers can be added up.
 """
 
-from vm_machine import Failure
+import time
+
+from vm_machine import PATIENCE, Failure
 
 # One line for each program: its PSS in KiB and its name. Then the parts that belong to no program.
 # A program may end while it is read. The shell complains about that itself, so the whole loop is kept quiet.
@@ -36,6 +38,12 @@ def by_program(said):
              f"{name} ×{len(sizes)}: {', '.join(f'{size / 1024:.1f}' for size in sorted(sizes, reverse=True))}")
             for name, sizes in totals.items()]
     return sorted(rows, reverse=True)
+
+
+def wait_for_rest(machine):
+    """Wait until 20 seconds after signing in, the moment that budgets.toml names. The session of the sign-in screen has ended by then."""
+    time.sleep(15 * PATIENCE)  # the desktop had five already
+    machine.wait_for("the end of the sign-in screen's session", "! systemctl is-active --quiet user@$(id -u greeter).service", 15)
 
 
 def report(machine):

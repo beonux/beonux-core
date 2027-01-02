@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 ### Changes
 
 - The store has its list of apps before you open it for the first time. Beonux gets the list from Flathub once, after the first sign-in.
+- Clock, Preview, Audio Player and Video Player say in their menu, under "About", which version they are and under which licence.
+- Clock, Audio Player and Video Player are under the GPL-3.0-or-later, as Calendar, Calculator and Preview are.
 - Every app has an icon of the same size, in the dock, the launcher, folders and messages. The symbols in Files have one line.
 - The handle of a window opens its pill above the window, and no longer over its title.
 - A start no longer waits for the network. Without one it took two minutes until everything ran.

@@ -120,7 +120,7 @@ pub fn compare(system: &Source, table: &str, disk: &str) -> Option<Call> {
 }
 
 /// Copy the start files of the key to the partition `start`, leave there only
-/// what this disk starts from (see [`only`]), and add the keyboard `layout` for the question
+/// what this disk starts from (see `only`), and add the keyboard `layout` for the question
 /// of the passphrase.
 #[must_use]
 pub fn start(start: &str, system: &Source, layout: &str) -> Vec<Call> {

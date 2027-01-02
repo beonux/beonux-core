@@ -5,12 +5,12 @@ pkgrel=1
 pkgdesc="Clock, with the times of the world, alarms, timers and a stopwatch"
 arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-clock"
-license=('MIT OR Apache-2.0')
+license=('GPL-3.0-or-later')
 depends=('gtk4' 'pipewire-audio' 'systemd' 'tzdata')
 makedepends=('cargo' 'git' 'make')
 # The program is stripped by Cargo, and a second package of symbols would only take room.
 options=('!debug' '!lto')
-_clock=075a2850f8b9ad7df80b3ef2d7dd821dd9319c56
+_clock=d6b3016a565ee4e98bd7e80ac50ec2012aee880b
 source=("clock::git+https://github.com/beonux/beonux-clock.git#commit=${_clock}")
 sha256sums=('SKIP')
 
