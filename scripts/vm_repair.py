@@ -10,7 +10,7 @@ CHECK_MENUS = r"""
 for file in "$menu" EFI/systemd/systemd-bootx64.efi; do
     wanted=$(cd "$stick" && sha256sum "$file")
     printf '%s\n' "$wanted"
-    (cd "$start" && sha256sum -c - <<< "$wanted")
+    (cd "$start" && printf '%s\n' "$wanted" | sha256sum -c -)
 done
 """
 

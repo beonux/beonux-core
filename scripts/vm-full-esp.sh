@@ -2,15 +2,22 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Run inside the disposable update guest, after the next version has been offered.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'printf "Full EFI trial stopped on line %d (%s)\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 export LC_ALL=C
 [[ $(systemd-detect-virt --vm) == qemu || $(systemd-detect-virt --vm) == kvm ]]
-[[ $(findmnt -n -o FSTYPE --mountpoint /efi) == vfat ]]
+# Looking up the boot directory activates the automount and selects the visible filesystem.
+disk=$(bootctl --print-esp-path)
+[[ $disk == /efi && -d $disk/EFI/Linux ]]
+mount=$(findmnt -rn -o TARGET,FSTYPE --target "$disk/EFI/Linux")
+printf 'Filesystem containing the boot files: %s\n' "$mount"
+[[ $mount == '/efi vfat' ]]
 before=$(sha256sum /efi/EFI/Linux/*.efi)
 space=$(mktemp /efi/.beonux-full-esp.XXXXXXXX)
 trap 'rm -f -- "$space"' EXIT
 read -r available < <(df -B1 --output=avail /efi | tail -1)
 # Bound every write to the size of the test image's 1 GiB start partition.
+printf 'Filling %d available bytes on the disposable start partition.\n' "$available"
 (( available > 0 && available <= 1024 * 1024 * 1024 ))
 # FAT can refuse a whole MiB write even while part of one still fits.
 head -c "$available" /dev/zero > "$space"
