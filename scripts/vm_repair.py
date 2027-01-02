@@ -5,6 +5,15 @@ import shlex
 from vm_install import EXTRA, PASS
 from vm_machine import Failure, silent_on
 
+# Compare the two EFI boot menus the recovery stick supplies.
+CHECK_MENUS = r"""
+for file in "$menu" EFI/systemd/systemd-bootx64.efi; do
+    wanted=$(cd "$stick" && sha256sum "$file")
+    printf '%s\n' "$wanted"
+    (cd "$start" && sha256sum -c - <<< "$wanted")
+done
+"""
+
 # The VM attaches its disposable installed disk as /dev/vda, and the running stick as USB.
 # Select partitions by type on that disk. Their numbers differ between image profiles.
 CHECK_INSTALLED = r"""
@@ -44,10 +53,7 @@ echo "Both repair shells have closed"
 menu=EFI/BOOT/BOOTX64.EFI
 mv "$start/$menu" "$start/$menu.saved"
 beonux-recovery --efi "$start" repair-boot
-for file in "$menu" EFI/systemd/systemd-bootx64.efi; do
-    cmp "$stick/$file" "$start/$file"
-    sha256sum "$start/$file"
-done
+""" + CHECK_MENUS + r"""
 for file in "${@:4}"; do test ! -e "$start/$file"; done
 rm "$start/$menu.saved"
 """

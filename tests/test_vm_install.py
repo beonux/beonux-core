@@ -1,6 +1,8 @@
 """The case "install" of test-vm.py: our installer, an encrypted disk, and a start screen that asks."""
 
 import errno
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -90,6 +92,36 @@ class TestInstallation(unittest.TestCase):
         found = Guest(None, work, work)
         found.broken = broken
         return found
+
+    def test_both_restored_menus_must_match_the_stick(self):
+        """Compare real files using only the checksum program available on the image."""
+        tools = self.folder / "bin"
+        tools.mkdir()
+        (tools / "sha256sum").symlink_to(shutil.which("sha256sum"))
+        stick, disk = (self.folder / name for name in ("stick", "disk"))
+        menus = ["EFI/BOOT/BOOTX64.EFI", "EFI/systemd/systemd-bootx64.efi"]
+        for name in menus:
+            for folder in (stick, disk):
+                (folder / name).parent.mkdir(parents=True)
+                (folder / name).write_bytes(name.encode())
+        env = dict(os.environ, PATH=str(tools), stick=str(stick), start=str(disk), menu=menus[0])
+
+        def check():
+            """Run precisely the comparison from the USB recovery trial."""
+            return subprocess.run(["/bin/bash", "-eu", "-o", "pipefail", "-c", vm_repair.CHECK_MENUS],
+                                  env=env, capture_output=True, text=True, check=False)
+
+        same = check()
+        self.assertEqual(same.returncode, 0, same.stderr)
+        for name in menus:
+            with self.subTest(name=name):
+                (disk / name).write_bytes(b"wrong")
+                self.assertNotEqual(check().returncode, 0)
+                (disk / name).unlink()
+                self.assertNotEqual(check().returncode, 0)
+                (disk / name).write_bytes(name.encode())
+        (stick / menus[0]).unlink()
+        self.assertNotEqual(check().returncode, 0)
 
     def test_no_key_before_the_start_screen_is_there(self):
         """A key that comes while the start program loads opens its menu, and that waits for ever."""
