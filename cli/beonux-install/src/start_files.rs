@@ -109,18 +109,11 @@ pub(crate) fn selected(system: &Source, arch: &str) -> io::Result<Vec<String>> {
     let root = Path::new(&system.start);
     let mut files = vec![system_image(root, &system.name)?];
     required_menus(root, [fallback, menu], &mut files)?;
-    optional_files(
-        root,
-        &["loader/loader.conf", "loader/entries.srel"],
-        &mut files,
-    )?;
+    let mut optional = vec!["loader/loader.conf", "loader/entries.srel"];
     if arch == "x86_64" {
-        optional_files(
-            root,
-            &["EFI/BOOT/BOOTIA32.EFI", "EFI/systemd/systemd-bootia32.efi"],
-            &mut files,
-        )?;
+        optional.extend(["EFI/BOOT/BOOTIA32.EFI", "EFI/systemd/systemd-bootia32.efi"]);
     }
+    optional_files(root, &optional, &mut files)?;
     mac_files(root, &mut files)?;
     Ok(files)
 }
