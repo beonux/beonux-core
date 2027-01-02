@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Recovery and Upgrade use GPL-3.0-or-later. The image includes the licence text for each tool and keeps the separate notices for the library used by Upgrade.
 - Recovery recognises installed PC and ARM root partitions and can restore their firmware menus from a Beonux USB stick. The image also updates its Upgrade tools.
 - The sign-in screen uses the same on-screen keyboard code and symbol list as the desktop.
 - The store has its list of apps before you open it for the first time. Beonux gets the list from Flathub once, after the first sign-in.

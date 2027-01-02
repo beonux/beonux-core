@@ -5,11 +5,11 @@ pkgrel=1
 pkgdesc="Beonux verified system updates and EFI recovery tools"
 arch=('x86_64' 'aarch64')
 url="https://github.com/beonux/beonux-upgrade"
-license=('MIT OR Apache-2.0')
+license=('GPL-3.0-or-later' 'MIT OR Apache-2.0')
 depends=('bash' 'systemd' 'python')
 makedepends=('git' 'cargo')
-_upgrade=5621eb8677c44ab6a2258238eef1fd086940d4d8
-_recovery=be9d17b7875caaa7e7041711b07e21d608b3647c
+_upgrade=cb932cd8587fe9dc90774dcacbf0106e549c215a
+_recovery=3b7482cfd3c53cc207d7adab9b55406e739938d2
 source=("upgrade::git+https://github.com/beonux/beonux-upgrade.git#commit=${_upgrade}"
         "recovery::git+https://github.com/beonux/beonux-recovery.git#commit=${_recovery}")
 sha256sums=('SKIP' 'SKIP')
@@ -45,7 +45,8 @@ package() {
     done
     for project in upgrade recovery; do
         install -Dm644 "$srcdir/$project/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/$project/LICENSE"
-        install -Dm644 "$srcdir/$project/LICENSES/"{Apache-2.0,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/$project/"
+        install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/$project" "$srcdir/$project/LICENSES/GPL-3.0-or-later.txt"
     done
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/upgrade" "$srcdir/upgrade/LICENSES/"{Apache-2.0,MIT}.txt
     python3 "$startdir/../../scripts/licences.py" rust "$srcdir/upgrade" "$pkgdir/usr/share/licenses/$pkgname"
 }
