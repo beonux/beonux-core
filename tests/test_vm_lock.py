@@ -77,6 +77,24 @@ class LockTests(WithGuest):
         self.assertTrue(pc.standard_vga)
         wake.assert_called_once_with(pc, "correcthorse")
 
+    def test_a_dark_locked_screen_keeps_its_original_failure(self):
+        """Collect the seat-reactivation result without approving a display that did not wake."""
+        pc = self.sleeping_pc()
+        pc.picture.side_effect = [None, Failure("The locked screen stayed dark")]
+        pc.try_run.return_value = (0, "seat reactivated")
+        with self.assertRaisesRegex(Failure, "locked screen stayed dark"):
+            vm_lock.expect_wake(pc, "correcthorse")
+        self.assertIn("seat reactivated", (self.folder / "wake-display.log").read_text())
+        pc.screenshot.assert_any_call("wake-after-seat")
+        pc.type.assert_not_called()
+
+    def test_a_deaf_display_diagnostic_writes_its_own_error(self):
+        """Failure of the optional observation leaves a trace without replacing the wake error."""
+        pc = self.sleeping_pc()
+        pc.try_run.side_effect = Failure("the guest stopped answering")
+        vm_lock.diagnose_wake_display(pc)
+        self.assertIn("guest stopped answering", (self.folder / "wake-display.log").read_text())
+
     def test_missing_sleep_support_a_timeout_and_a_reboot_each_fail(self):
         """A passing trial requires observed S3 and the original boot."""
         for reason, pc in (("does not support", self.sleeping_pc(supported=False)),

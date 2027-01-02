@@ -1,5 +1,6 @@
 """Lock the screen with the keyboard, and open it again with the password and with nothing else."""
 import time
+from pathlib import Path
 
 from vm_machine import PATIENCE, Failure
 from vm_names import DESKTOP
@@ -32,6 +33,18 @@ POWER_TRACE = ("systemd-run --quiet --collect --unit=beonux-test-power-journal /
 SUSPEND = ("echo deep > /sys/power/mem_sleep && "
            "systemd-run --quiet --collect --on-active=2s --timer-property=AccuracySec=100ms "
            "--unit=beonux-test-suspend systemctl suspend")
+
+
+def diagnose_wake_display(machine):
+    """Keep the original missing lock picture and compare the output after the seat is reactivated."""
+    path = machine.results / "wake-display.log"
+    try:
+        status, text = machine.try_run(Path(__file__).with_name("vm-wake-seat.sh").read_text(), 30)
+        path.write_text(f"Diagnostic exit: {status}\n{text}\n", encoding="utf-8")
+        machine.screenshot("wake-after-seat")
+    except (Failure, OSError) as error:
+        with path.open("a", encoding="utf-8") as log:
+            print(f"Display diagnostic: {error}", file=log)
 
 
 def expect_wake(machine, password):
@@ -69,7 +82,11 @@ def expect_wake(machine, password):
         f"Before sleep: {before}\nQEMU: suspended\nAfter wake: {after}\n{transcript}\n", encoding="utf-8")
     if not before or before != after:
         raise Failure("The guest started a new boot instead of resuming")
-    machine.picture("wake-locked")
+    try:
+        machine.picture("wake-locked")
+    except Failure:
+        diagnose_wake_display(machine)
+        raise
     machine.type(password)
     machine.wait_for("the resumed desktop", OPEN, 30)
     machine.picture("wake-unlocked")
