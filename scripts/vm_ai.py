@@ -7,7 +7,8 @@ import base64
 import time
 
 import vm_times
-from vm_machine import PATIENCE, Failure
+from vm_machine import PATIENCE, Failure, silent_on
+from vm_preview import WINDOWS, write
 from vm_times import SESSION
 
 PLACE = "/home/beonux/ai-stand-in.py"
@@ -91,6 +92,53 @@ def start_model(machine):
     machine.wait_for("the socket of the AI", "test -S /run/user/$(id -u beonux)/beonux-ai/model.sock", 15)
 
 
+# Exercise setup and the handoff to the desktop with a file supplied by this test.
+# The service only reads the default data directory. No model is installed or started.
+TRIAL = "/home/beonux/ai-launcher-trial"
+TERMINAL = "org.beonux.Terminal.SetupTrial"
+SETUP = """set -eu
+export PATH="/usr/bin:$PATH"
+trial=$(dirname "$0")
+export XDG_DATA_HOME="$trial/data"
+printf 'Beonux launcher test' > "$trial/sample"
+sum=$(sha256sum "$trial/sample")
+log="$trial/$1.log"
+shift
+beonux-assist setup --yes --url "file://$trial/sample" --sha256 "${sum%% *}" "$@" > "$log" 2>&1
+"""
+
+
+def expect_setup_launcher(machine):
+    """Open setup in its own window and from a shell, then read back the launcher's focused input."""
+    machine.run(f"{SESSION} mkdir {TRIAL}")
+    write(machine, "ai-launcher-trial/setup", SETUP.encode())
+    start = f"systemd-run --quiet --collect --user --machine=beonux@.host beonux-terminal --class {TERMINAL} -e"
+    for way in ("window", "terminal"):
+        machine.run(f"{SESSION} wl-copy --clear")
+        if way == "window":
+            machine.run(f"{start} sh {TRIAL}/setup window --window")
+        else:
+            machine.run(f"{start} bash --noprofile --norc")
+            machine.wait_for("the setup terminal", f"{WINDOWS} | grep -Fq {TERMINAL}", 30)
+            time.sleep(PATIENCE)
+            machine.type(f"sh {TRIAL}/setup terminal")
+        log = f"{TRIAL}/{way}.log"
+        machine.wait_for("setup to open the launcher", f"grep -Fq 'The launcher is open' {log}", 30)
+        name = f"ai-setup-{way}"
+        (machine.results / f"{name}.txt").write_text(machine.run(f"cat {log}") + "\n", encoding="utf-8")
+        time.sleep(2 * PATIENCE)
+        machine.picture(name)
+        machine.press("ctrl", "a")
+        machine.press("ctrl", "c")
+        machine.wait_for("the question prefix in the focused launcher", f"""test "$({SESSION} wl-paste --no-newline)" = '? '""", 10)
+        machine.press("esc")
+        if way == "terminal":
+            machine.type("exit")
+        machine.wait_for("the end of the setup terminal", silent_on(WINDOWS, TERMINAL.replace(".", "[.]")), 20)
+    machine.run(f"{SESSION} systemctl --user disable --now beonux-ai.service")
+    machine.run(f"{SESSION} rm -r {TRIAL}")
+
+
 def expect_dot_ai(machine, password):
     """Off it says how to turn it on. On, it remembers, stops, answers at once after a stop, and goes on after a restart."""
     open_window(machine, "dot ai")
@@ -98,6 +146,7 @@ def expect_dot_ai(machine, password):
     if "unknown" in (shown := machine.run(tmux("capture-pane -p"))):
         raise Failure(f"dot ai does not know its version\n{shown}")
     close_window(machine)
+    expect_setup_launcher(machine)
     code = base64.b64encode(STAND_IN.encode()).decode()
     machine.run(f"echo {code} | base64 -d | runuser -u beonux -- tee {PLACE} >/dev/null")
     start_model(machine)

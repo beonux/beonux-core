@@ -64,6 +64,10 @@ The `signin` trial opens Preview's file chooser through the desktop portal. It s
 
 The `signin` trial asks for a fresh address for `cloudflare-dns.com` three times. It saves `dns-before.json`, `dns-private.json` and `dns-after.json` with the sign-in results. Each file gives the destinations used by the resolver, their ports and the exit status of the lookup. With private DNS on, the lookup must succeed over TCP port 853 to a configured Cloudflare address. Before and after, the resolver must use a server advertised by the virtual network on port 53. A connection attempt that times out fails the trial and leaves its destinations in the report.
 
+## Check where AI setup leaves the keyboard
+
+The `screens` trial uses a guest without a network card. It runs the installed setup command once in its dedicated window and once from an open Terminal. A 20-byte local file exercises setup in a temporary data directory. The trial saves `ai-setup-window.png`, `ai-setup-terminal.png` and both setup transcripts. After each handoff, it selects and copies the launcher's input and checks for a question mark followed by a space. A trial with the real model is a separate hardware check.
+
 ## Evaluate updates
 
 Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. Nobody has done this on a real computer yet, so keep a backup.

@@ -41,6 +41,18 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(sorted(file.name for file in folder.glob("dot-ai-*.txt")), ["dot-ai-after.txt", "dot-ai-before.txt"])
         vm_ai.vm_times.sign_in.assert_called_once_with(mock.ANY, "secret")
 
+    def test_setup_hands_focus_and_the_question_prefix_to_the_real_launcher(self):
+        """Both the dedicated setup window and a command in an open terminal reach the same input."""
+        folder = self.talk()
+        for way in ("window", "terminal"):
+            self.assertTrue((folder / f"ai-setup-{way}.png").is_file())
+            self.assertTrue((folder / f"ai-setup-{way}.txt").is_file())
+
+    def test_setup_that_only_claims_the_launcher_is_open_fails(self):
+        """Its success message alone cannot prove that the focused field contains the prefix."""
+        with self.assertRaisesRegex(vm_machine.Failure, "question prefix"):
+            self.talk(**{"wl-paste --no-newline": (1, "")})
+
     def test_nobody_waits_for_the_end_of_the_window(self):
         """It stays open for an hour, so a command that waits for it never answers."""
         guest = mock.Mock()
