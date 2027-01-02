@@ -98,6 +98,13 @@ window-rule {
     default-column-width { fixed 377; }
 }
 
+// GTK 3 keeps the file chooser's actions at the right edge. Give portal
+// dialogs the available width on small and scaled displays.
+window-rule {
+    match app-id="^xdg-desktop-portal-gtk$"
+    default-column-width { proportion 1.0; }
+}
+
 window-rule {
     match app-id="^gcr-prompter$"
     open-floating true

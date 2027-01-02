@@ -184,7 +184,8 @@ class Guest(vm_machine.Machine):
         return (
             (r"^beonux-system-settings size", "1165 720"),
             (r"Gio.AppInfo.get_all_for_type", json.dumps(DEFAULT_APPS)),
-            (r"Atspi.get_desktop", json.dumps(dict(zip(
+            (r"Atspi.CoordType.WINDOW", json.dumps({"Cancel": [8, 4, 76, 32], "Open": [520, 4, 76, 32]})),
+            (r"Atspi.Role.COMBO_BOX", json.dumps(dict(zip(
                 ("Web browser", "Mail app", "Picture viewer", "Video player", "Music player", "Text editor"),
                 [app["name"] or "No app is installed" for app in DEFAULT_APPS.values()], strict=True)))),
             (r"^beonux-system-settings pages", "wifi\nsound"),

@@ -4,6 +4,7 @@ Such an app cannot see the files or the printers. GTK does the same for every
 app when it is told so, which saves the test from downloading one.
 """
 import json
+import shlex
 import time
 
 from vm_documents import expect_documents
@@ -21,6 +22,49 @@ LOOK = (f"{SESSION} busctl --user call org.freedesktop.portal.Desktop /org/freed
 OUTPUTS = f"{SESSION} niri msg --json outputs"
 FOCUSED = f"{SESSION} niri msg --json focused-window"
 
+# GTK reports each button in coordinates relative to its own window, even on Wayland.
+READ_BUTTONS = """import json, sys, time
+import gi
+gi.require_version('Atspi', '2.0')
+from gi.repository import Atspi
+
+def children(item):
+    return [child for n in range(item.get_child_count()) if (child := item.get_child_at_index(n))]
+
+pid = int(sys.argv[1])
+deadline = time.monotonic() + 10
+buttons = {}
+while time.monotonic() < deadline:
+    queue = [app for app in children(Atspi.get_desktop(0)) if app.get_process_id() == pid]
+    buttons = {}
+    while queue:
+        item = queue.pop()
+        label = item.get_name()
+        if item.get_role() == Atspi.Role.PUSH_BUTTON and label in ('Cancel', 'Open'):
+            rect = Atspi.Component.get_extents(item, Atspi.CoordType.WINDOW)
+            buttons[label] = [rect.x, rect.y, rect.width, rect.height]
+        else:
+            queue.extend(children(item))
+    if len(buttons) == 2:
+        break
+    time.sleep(0.25)
+print(json.dumps(buttons))
+"""
+
+
+def check_chooser_buttons(machine, window):
+    """GTK can lay out the Open button beyond the compositor's visible window."""
+    command = shlex.join(["python3", "-c", READ_BUTTONS, str(window["pid"])])
+    buttons = json.loads(machine.run(f"{SESSION} {command}", 20))
+    wide, high = window["layout"]["window_size"]
+    (machine.results / "portal-files-scale-2-buttons.json").write_text(json.dumps(buttons, indent=2) + "\n", encoding="utf-8")
+    for name in ("Cancel", "Open"):
+        if name not in buttons:
+            raise Failure(f"GTK did not report the {name} button on the file chooser")
+        x, y, width, height = buttons[name]
+        if min(x, y) < 0 or min(width, height) <= 0 or x + width > wide or y + height > high:
+            raise Failure(f"The {name} button at {buttons[name]} lies outside the {wide} by {high} file chooser")
+
 
 def chooser_at_scale_two(machine):
     """Keep the actual GTK 3 chooser and the compositor's measurements for inspection of its edges."""
@@ -37,6 +81,7 @@ def chooser_at_scale_two(machine):
     process = f"/proc/{window['pid']}"
     machine.run(f'test "$(basename "$(readlink {process}/exe)")" = xdg-desktop-portal-gtk && grep -Fq /libgtk-3.so. {process}/maps')
     machine.picture(shot)
+    check_chooser_buttons(machine, window)
     screen(machine, "scale auto", "mode auto")
 
 

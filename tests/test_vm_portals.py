@@ -30,6 +30,16 @@ class PortalTests(WithGuest):
             vm_portals.expect_portals(guest)
         self.assertTrue((guest.results / "portal-files-scale-2.json").is_file())
 
+    def test_both_actions_must_fit_the_visible_chooser(self):
+        """At scale two the old 375-point column clipped the Open button."""
+        window = {"pid": 37, "layout": {"window_size": [375, 280]}}
+        for number, buttons in enumerate(({"Cancel": [8, 4, 76, 32]}, {"Cancel": [8, 4, 76, 32], "Open": [520, 4, 76, 32]})):
+            guest = self.guest(f"button-{number}", **{"Atspi.CoordType.WINDOW": json.dumps(buttons)})
+            with self.assertRaisesRegex(Failure, "Open button"):
+                vm_portals.check_chooser_buttons(guest, window)
+            report = guest.results / "portal-files-scale-2-buttons.json"
+            self.assertEqual(json.loads(report.read_text()), buttons)
+
     def test_the_window_under_inspection_has_an_identifiable_process(self):
         """A missing window or PID cannot attest to the running GTK backend."""
         for number, window in enumerate((None, {"pid": None})):
