@@ -1,8 +1,71 @@
 """Open the repair shell on an installed, encrypted Beonux from a USB stick, as a person does when their computer no longer starts."""
 import base64
+import shlex
 
-from vm_install import PASS
-from vm_machine import silent_on
+from vm_install import EXTRA, PASS
+from vm_machine import Failure, silent_on
+
+# The VM attaches its disposable installed disk as /dev/vda, and the running stick as USB.
+# Select partitions by type on that disk. Their numbers differ between image profiles.
+CHECK_INSTALLED = r"""
+set -euo pipefail
+export LC_ALL=C.UTF-8
+esp=$(lsblk -lnpo PATH,PARTTYPE "$3" | awk 'tolower($2) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" {print $1}')
+root=$(lsblk -lnpo PATH,FSTYPE "$3" | awk '$2 == "crypto_LUKS" {print $1}')
+test -b "$esp" && test -b "$root" || exit 1
+stick=$(bootctl --print-esp-path)
+start=$(mktemp -d /run/beonux-test-efi.XXXXXX)
+mount -t vfat "$esp" "$start"
+trap 'umount "$start" && rmdir "$start"' EXIT
+test ! "$start" -ef "$stick"
+findmnt -no SOURCE,FSTYPE --mountpoint "$start"
+beonux-recovery --efi "$start" status
+if answer=$(beonux-recovery --efi "$start" rollback 2>&1); then
+    echo "A fresh installation offered an older version" >&2
+    exit 1
+fi
+printf '%s\n' "$answer"
+[[ "$answer" == *"one version only"* ]]
+chosen=$(beonux-recovery --efi "$start" slots | awk '$2 == "kept" {print $1}')
+test -f "$start/EFI/Linux/$chosen"
+beonux-recovery --efi "$start" rollback --slot "$chosen"
+grep -Fx "default $chosen" "$start/loader/loader.conf"
+printf '%s\n' "$1" | beonux-recovery --efi "$start" check-fs --device "$root"
+test ! -e /dev/mapper/beonux-recovery-root
+for secret in "$2" "$1"; do
+    python3 "$(dirname "$0")/repair.py" "$secret" beonux-recovery --efi "$start" chroot --device "$root"
+    test ! -e /dev/mapper/beonux-recovery-root
+    if findmnt -S /dev/mapper/beonux-recovery-root; then exit 1; fi
+done
+echo "Both repair shells have closed"
+
+# Restore a missing fallback menu. Compare both signed menu files against the stick
+# and leave the installed disk ready for the disk-only boot that follows this test.
+menu=EFI/BOOT/BOOTX64.EFI
+mv "$start/$menu" "$start/$menu.saved"
+beonux-recovery --efi "$start" repair-boot
+for file in "$menu" EFI/systemd/systemd-bootx64.efi; do
+    cmp "$stick/$file" "$start/$file"
+    sha256sum "$start/$file"
+done
+for file in "${@:4}"; do test ! -e "$start/$file"; done
+rm "$start/$menu.saved"
+"""
+
+
+def check_installed_recovery(machine, key):
+    """Check the installed root and repair its EFI files from the running stick. Keep the guest's evidence."""
+    machine.run(f"echo {base64.b64encode(REPAIR.encode()).decode()} | base64 -d > /run/repair.py")
+    script = base64.b64encode(CHECK_INSTALLED.encode()).decode()
+    machine.run(f"echo {script} | base64 -d > /run/check-installed-recovery")
+    args = shlex.join([PASS, key, "/dev/vda", *EXTRA])
+    try:
+        report = machine.run(f"bash /run/check-installed-recovery {args}", 420)
+    except Failure as why:
+        raise Failure(str(why).replace(key, "[recovery key]").replace(PASS, "[passphrase]")) from None
+    if key in report or PASS in report:
+        raise Failure("Recovery showed a secret in its output")
+    (machine.results / "installed-recovery.log").write_text(report + "\n", encoding="utf-8")
 
 # Unlocks the disk, reads a file and leaves one. The numbers are added up, so that the echo of the terminal is no answer.
 REPAIR = r"""
@@ -45,19 +108,24 @@ sys.exit(status)
 """
 
 
-def repair(machine, key):
+def leave_file(machine):
+    """Put a file in the first account's home, to look for later."""
+    machine.wait_for("the first account", "test -d /home/beonux && systemctl is-active -q beonux-create-account")
+    machine.run("echo keep > /home/beonux/file && sync")
+
+
+def repair(machine, key, verify_boot=None):
     """Start from the USB stick beside the installed disk. The shell opens with each secret, and locks the disk again."""
     installed = machine.disk
     machine.power_off()
     machine.disk, machine.disks, machine.usb = machine.work / "disk.raw", [installed], True
     machine.start()
+    if verify_boot:
+        verify_boot(machine)
     machine.run("test -e /etc/only-on-the-key")
     # Both hold the same version, so their partitions have the same numbers. The system once came from the disk (F238).
     machine.run("lsblk -sno NAME /dev/mapper/usr | grep -q sda")
     machine.run(silent_on("lsblk -sno NAME /dev/mapper/usr", "vda"))
-    machine.run(f"echo {base64.b64encode(REPAIR.encode()).decode()} | base64 -d > /run/repair.py")
-    for secret in (key, PASS):
-        machine.run(f"python3 /run/repair.py '{secret}' beonux-recovery chroot --device $(blkid -t TYPE=crypto_LUKS -o device)", 120)
-        machine.run("test ! -e /dev/mapper/beonux-recovery-root && ! findmnt -S /dev/mapper/beonux-recovery-root")
+    check_installed_recovery(machine, key)
     machine.power_off()
     machine.disk, machine.disks, machine.usb = installed, [], False

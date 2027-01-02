@@ -47,6 +47,7 @@ class SecureBootTests(unittest.TestCase):
     def test_a_signed_image_starts_and_a_changed_one_does_not(self):
         """Every program is signed, the keys wait for the start menu, and one bit differs at the end."""
         trial.secure_boot(self.guest, None)
+        self.assertTrue((self.guest.results / "installed-recovery.log").is_file())
         files = self.tools.files
         self.assertEqual(files["::/EFI/BOOT/BOOTX64.EFI"], b"menu signed")
         self.assertEqual({name: files[f"::/loader/keys/auto/{name}.auth"] for name in ("PK", "KEK", "db")},
@@ -93,6 +94,15 @@ class SecureBootTests(unittest.TestCase):
         with mock.patch.object(trial, "FIRMWARE", ("/nowhere",)), self.assertRaisesRegex(Failure, "Install OVMF"):
             (self.folder / "keys").rename(self.folder / "old-keys")
             trial.secure_boot(self.guest, None)
+
+    def test_the_repaired_disk_still_needs_secure_boot(self):
+        """A working signed stick and first disk boot cannot hide disabled firmware protection after repair."""
+        states = iter(["enabled (user)"] * 3 + ["disabled"])
+        self.guest.answers.insert(0, (trial.re.compile("bootctl status"), lambda _: next(states)))
+        with self.assertRaisesRegex(Failure, "should be on: disabled"):
+            trial.secure_boot(self.guest, None)
+        self.assertTrue((self.guest.results / "installed-recovery.log").is_file())
+        self.assertEqual((self.guest.disk.name, self.guest.usb), ("target.raw", False))
 
     def test_a_folder_that_the_image_has_is_not_made_again(self):
         """The image has the one for keys, and mmd fails for a folder that is there."""

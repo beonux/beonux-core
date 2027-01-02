@@ -39,6 +39,8 @@ python3 scripts/test-vm.py install-512 "$IMAGE" build/install-512
 
 Both tests use a new temporary target file. The first uses 4096-byte logical sectors. The second uses 512-byte logical sectors and 4096-byte physical sectors. Each boots from the installed disk with the virtual USB stick removed, signs in and saves `installed-desktop.png`. The tests also try the recovery key and boot the repaired disk. Keep each results folder with the checksum of the image.
 
+The install and Secure Boot tests save `installed-recovery.log`. It records the mounted EFI partition, the Recovery status, the rollback selection, the read-only filesystem check, the closure of both repair shells and the checksums of the restored boot menus. A fresh disk has one installed version. The test checks that automatic rollback explains this, then selects that version by name. The Secure Boot test also checks the firmware state on the recovery stick and after the repaired disk starts on its own.
+
 ## Check what started
 
 Run these commands in Beonux, in the virtual machine, and save the output with the image checksum.

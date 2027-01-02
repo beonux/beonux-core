@@ -50,7 +50,7 @@ from vm_pictures import SIZE, expect_pictures
 from vm_portals import expect_open_and_print
 from vm_quantum import expect_quantum_safe
 from vm_refusals import expect_named_block, expect_stop_without_disk
-from vm_repair import repair
+from vm_repair import leave_file, repair
 from vm_screens import expect_editor, expect_screens
 from vm_second import expect_only_our_updater, expect_owner_keys, expect_two_signatures, offer_signed
 from vm_secure_boot import secure_boot
@@ -62,12 +62,6 @@ from vm_store import store
 from vm_versions import expect_choices
 
 SLOT = {"usr": "8484680c-9521-48c6-9c11-b0720656f69e"}
-
-
-def leave_file(machine):
-    """Put a file in the first account's home, to look for later."""
-    machine.wait_for("the first account", "test -d /home/beonux && systemctl is-active -q beonux-create-account")
-    machine.run("echo keep > /home/beonux/file && sync")
 
 
 def expect_trial(machine, passes):

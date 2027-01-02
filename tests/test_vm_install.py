@@ -146,6 +146,25 @@ class TestInstallation(unittest.TestCase):
                 for name in ("passphrase-1", "passphrase-4", "installed-desktop", "recovery-1", "mended-1"):
                     self.assertIn(name, guest.shots)
                 self.assertFalse(guest.usb)
+                self.assertTrue((guest.results / "installed-recovery.log").is_file())
+
+    def test_a_failed_recovery_on_the_installed_disk_fails_the_trial(self):
+        """The recovery command must finish before the disk is tried again."""
+        guest = self.guest(**{"bash /run/check-installed-recovery": (1, "Recovery failed on the installed disk")})
+        with self.assertRaisesRegex(Failure, "Recovery failed on the installed disk"):
+            test_vm.case_install(guest, None)
+        self.assertFalse((guest.results / "installed-recovery.log").exists())
+
+    def test_recovery_keeps_secrets_out_of_its_report(self):
+        """Redact command failures and refuse to save a guest transcript that contains a secret."""
+        for result in ((1, RECOVERY), (0, vm_install.PASS)):
+            with self.subTest(status=result[0]):
+                guest = self.guest(**{"bash /run/check-installed-recovery": result})
+                with self.assertRaises(Failure) as failure:
+                    vm_repair.check_installed_recovery(guest, RECOVERY)
+                self.assertNotIn(RECOVERY, str(failure.exception))
+                self.assertNotIn(vm_install.PASS, str(failure.exception))
+                self.assertFalse((guest.results / "installed-recovery.log").exists())
 
     def test_unlocking_the_installed_disk_is_not_enough_to_pass(self):
         """The fresh account must reach the desktop on the first disk-only boot."""

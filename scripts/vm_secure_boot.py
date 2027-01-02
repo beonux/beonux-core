@@ -12,6 +12,7 @@ from pathlib import Path
 from sign_image import Refused, StartPartition, sign_all, tool
 from vm_install import DISK, GERMAN, PASS, answer_installer, wait_for_question
 from vm_machine import PATIENCE, Failure
+from vm_repair import leave_file, repair
 from vm_sign import expect_release_signing
 
 FIRMWARE = ("/usr/share/OVMF/OVMF_CODE_4M.secboot.fd", "/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd")
@@ -85,7 +86,8 @@ def install_and_start(machine):
     os.truncate(target, DISK)
     machine.disks, machine.usb = [target], True
     machine.start()
-    answer_installer(machine, "stays")
+    machine.run("touch /etc/only-on-the-key")
+    key = answer_installer(machine, "stays")
     machine.power_off()
     machine.disk, machine.disks, machine.usb, machine.serial = target, [], False, False
 
@@ -96,6 +98,12 @@ def install_and_start(machine):
 
     machine.start(answer=open_disk)
     expect_protection(machine)
+    leave_file(machine)
+    machine.run("systemctl start beonux-health.service", 180)
+    repair(machine, key, verify_boot=expect_protection)
+    machine.start(answer=open_disk)
+    expect_protection(machine)
+    machine.run("test $(grep -cx mended /home/beonux/mended) = 2")
     machine.power_off()
     machine.disk, machine.serial = image, True
 
