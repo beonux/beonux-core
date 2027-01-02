@@ -24,7 +24,7 @@ The ARM workflow mounts the finished disk read-only on an ARM Linux runner. It r
 
 The ARM artifact also contains the CycloneDX package inventory and the package descriptions used to build it. The EFI check reads the kernel’s initial filesystem and confirms that the early Apple storage and keyboard drivers are present as modules or built into the kernel.
 
-The dev.103 Asahi kernel also ran in a diskless virtual machine on an Apple silicon Mac. With 2 GiB of memory, the kernel and its unmodified initramfs reached an explicitly requested systemd poweroff target. The physical boot chain, internal storage, graphics and sign-in require separate trials.
+The dev.103 Asahi kernel also ran in a diskless virtual machine on an Apple silicon Mac. With 2 GiB of memory, the kernel and its unmodified initramfs reached an explicitly requested systemd poweroff target. With a read-only virtual disk attached on dev.104, the guest saw the generic PCI host in its device tree but enumerated no PCI or virtio devices. The stock kernel lacks the generic PCI host driver. The physical boot chain, internal storage, graphics and sign-in require separate trials.
 
 ## Compare two PC builds
 
@@ -103,3 +103,9 @@ The `screens` trial uses a guest without a network card. It runs the installed s
 The 4096-byte installation trial uses Try once, unlocks the disk, keeps the new version, and restarts the disk alone before returning to the previous version from the recovery USB. The reports include the output of both update actions and the versions that booted.
 
 Use a disposable guest with persistent test data for recovery trials. Record the active boot entry, installed image version and a digest of a test file before and after the trial. Preserve the serial log if the system fails to boot. CI does the same for each image: it installs an update, starts it, and lets a broken one return to the version before. Nobody has done this on a real computer yet, so keep a backup.
+
+The `update` trial also fills the disposable guest’s EFI partition before applying a valid update. It checks the updater’s full-disk exit status, compares the existing boot files and starts the old version again. It then retries the update with space available. The refusal and the version that booted are in `update-full-esp.log`.
+
+After the disconnected boot in `starts`, the guest creates two simulated Wi-Fi radios. One provides the access point. The signed-in user joins from the other, and the trial compares the station’s connected address with the access point and verifies that the access point authorised the station. The result is in `wifi-join.log`. The trial does not use a physical radio.
+
+The wake job uses the same disk image twice, each time on a fresh writable copy. It checks the accelerated virtio card first and then standard VGA. Both must resume the same session, draw the locked screen and accept its password. The VGA pictures and serial log are under `vga/` in the wake artifact. The sign-in job saves the signed-in user’s system checks in `desktop-doctor.json`.

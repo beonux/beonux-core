@@ -60,9 +60,9 @@
 
 ## Install
 
-**New to Beonux?** [See the workspace](https://github.com/beonux/beonux-shell/tree/main#see-it-in-action) or [read the USB guide](docs/LIVE-ISO.md). This repository builds the installed system. Every version that is out is on the [releases page](https://github.com/beonux/beonux-core/releases). 0.0.1 is an early one: please do not rely on it as your only computer.
+**New to Beonux?** [See the workspace](https://github.com/beonux/beonux-shell/tree/main#see-it-in-action). Version 0.0.1 is in development. When the first signed release is available, the [USB guide](docs/LIVE-ISO.md) takes you from the [releases page](https://github.com/beonux/beonux-core/releases) to your first sign-in.
 
-**Try the newest work in a VM.** Open a successful [v3 image build](https://github.com/beonux/beonux-core/actions/workflows/build-release.yml?query=branch%3Afeat%2Fv0.0.1) and download the `beonux-x86-64-v3` artefact. The [user manual](docs/USER-MANUAL.md) takes you from verifying the download to your first sign-in on a disposable disk.
+**Try a development image in a VM.** Open a [PC candidate run](https://github.com/beonux/beonux-core/actions/workflows/build-release.yml) and check its branch, commit and guest test results. Sign in to GitHub to download the `beonux-x86-64-v3` artefact from that run. [Test an image](docs/TESTING-AN-IMAGE.md) explains how to verify the checksums, choose the whole disk file and boot a disposable virtual machine.
 
 **Building your own image?** Start with a clean checkout.
 
