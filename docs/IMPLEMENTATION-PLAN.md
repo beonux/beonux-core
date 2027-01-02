@@ -1477,12 +1477,9 @@ The times are a proposal. The order is not: each step needs the one before.
 
 ##### 5.1 The Image: IMG (beonux-core)
 
-Owner of the package: Codex in beonux-core. Last pushed commit: `faa0442`. Plan: `docs/IMPLEMENTATION-PLAN.md`.
+Codex handles OS integration on `feat/nightly-v0.0.1`. The owner signs the release work on `feat/v0.0.1`.
 
-**IMG-0. Move to the newest branch first. 0.0.1: yes.**
-- Codex works in `/private/tmp/beonux-core-release-work`, on `feat/v0.0.1` at `8a0ed5e` (seen). That is 260 commits old.
-- Do: make a worktree of `night/2026-12-31`. Compare each of the 13 changed files with it. Most of it is there already: the test that starts without a network card (`scripts/vm_offline.py`), the rule that only `store` may fail, and no waiting for the network. Keep only what is new. That is probably the message in `scripts/mac-wifi.sh` that shows macOS's own words, with its test.
-- Done when: `git diff` against the night branch shows only things that are missing there, and the gate passes.
+**IMG-0. Move to the newest branch first. Done.** The comparison covered all 13 files. The nightly branch already had the offline startup and the macOS mount diagnostic. Commit `7bc22d9` carried the remaining startup checks forward. The integrated revision `9816a38` passed [OS CI](https://github.com/beonux/beonux-core/actions/runs/53226259528). Check the published branches again before each group of changes.
 
 **IMG-1. An installation on a disk with 4096-byte blocks. 0.0.1: yes. Nobody installs on a Mac before.**
 - On 2 January the GEEKOM session reported installing dev.318 (`79157a4`) in two virtual machines, one with 4096-byte sectors and one with 512. Both started from their installed disks with the stick removed. All nine foreign files stayed on the stick. The hosted 4096-byte trial passed on that same commit. [GitHub installation result](https://github.com/beonux/beonux-core/actions/runs/53216755197/job/164806001627)
@@ -1517,19 +1514,19 @@ Owner of the package: Codex in beonux-core. Last pushed commit: `faa0442`. Plan:
 3. The launcher opens with "? " after Beonux AI is set up, also when the setup was started in a Terminal window (built in beonux-ai `8e3a3cc`, never seen on a desktop).
 4. The file dialog of GTK 3 at scale 2 has whole edges and corners (repaired in beonux-makiniri `e73a994`).
 5. The battery: shown on a laptop, not shown on a desktop computer. Needs the new shell.
-6. System Settings, General: each row has a default app, above all "Text editor". The owner saw none on their Mac, and nobody knows why. Add a test for every row.
+6. On dev.320, the General page's application registry selected Preview for images, Video Player for films, Audio Player for audio and Notepad for text. The text choices also included Neovim. Browser and mail had empty lists because the image ships neither. The [sign-in trial](https://github.com/beonux/beonux-core/actions/runs/53226259592/job/164836760574) saves all six rows in `settings-default-apps.json`. Check the visible choices on the owner's Mac and again when Text Editor joins the image.
 7. The page Apps: install and remove one app, in English and French.
 8. An AppImage by double click in Files and typed in Terminal. Distrobox without `--yes`.
 9. Private lookups switched on: where do the questions go? With the switch off nothing went to 1.1.1.1 or 1.0.0.1 (seen).
 10. The desktop checks GitHub for a Beonux release. On a new account the scheduler waits two minutes, then checks daily. Both privacy texts name it. Image [run 53215810747](https://github.com/beonux/beonux-core/actions/runs/53215810747) recorded github.com after sign-in and only the time servers before it. The recording lists names, without the calling process.
-11. The handle of a window by mouse and by finger with two windows; the print window; two screens with one dock; the icons of the dock right after sign-in; a picture series after waking.
+11. On dev.320, the two [display pictures](https://github.com/beonux/beonux-core/actions/runs/53226259592/job/164836760566) show the dock on the main screen alone. The [print picture](https://github.com/beonux/beonux-core/actions/runs/53226259592/job/164836760574) shows Print to File, page range and copies. Check the window handle by mouse and finger, the dock icons immediately after sign-in and the screens after waking. Repeat on the final candidate.
 12. Beonux AI without a network card: three questions to the real model, one in French, recorded. Without this proof the texts say "The assistant whose model stays on your computer." Ask the owner before you download the model.
 13. The security key once more, its PIN typed by the owner only.
 
 **IMG-7. Smaller faults of core. 0.0.1: yes, if there is time.**
-- `scripts/compare-builds.py` stops at names with a backslash (KeyError, seen). Test with `system-systemd\x2dcryptsetup.slice`.
-- `share/beonux/install/files.tar.zst` differs between two builds of one commit, cause unknown. Until it is known, no text says that builds are equal.
-- `usr/share/beonux/about/privacy.fr.txt`, line 15, says "Applis" and "appli"; elsewhere we write "app".
+- Commit `3a9b576` fixed the checksum reader for paths with backslashes and added the regression with `system-systemd\x2dcryptsetup.slice`.
+- The same commit removed access and change times from the install archive. Compare the candidate and release trial's `seen` artifacts on the same commit to check whether anything else differs (F596).
+- On `9816a38`, the French privacy text uses “app” and “apps” in both paragraphs about the store.
 - System Settings did once not open (F585, cause unknown). If it happens, keep that machine and read its log.
 
 ##### 5.2 The Owner's MacBook Air: MAC
