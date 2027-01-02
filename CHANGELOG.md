@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Recovery recognises installed PC and ARM root partitions and can restore their firmware menus from a Beonux USB stick. The image also updates its Upgrade tools.
 - The sign-in screen uses the same on-screen keyboard code and symbol list as the desktop.
 - The store has its list of apps before you open it for the first time. Beonux gets the list from Flathub once, after the first sign-in.
+- Calendar keeps its view buttons visible when the bar changes size. Calculator updates its toolbar icons and key colours.
 - Clock, Preview, Audio Player and Video Player say in their menu, under "About", which version they are and under which licence.
 - Clock, Audio Player and Video Player are under the GPL-3.0-or-later, as Calendar, Calculator and Preview are.
 - Every app has an icon of the same size, in the dock, the launcher, folders and messages. The symbols in Files have one line.
