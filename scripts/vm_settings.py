@@ -29,12 +29,14 @@ for kind in sys.argv[1:]:
     }
 print(json.dumps(rows))
 """
-# Why no window came: whether the app runs, whether it has its name, and whether the portal answers. Every GTK app
-# waits for that answer before it shows a window.
-WHY = (f"pgrep -af {APP}; {SESSION} busctl --user list | grep -E 'Settings|portal'; {SESSION} timeout 5 busctl --user call "
-       "org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadAll "
-       "as 1 org.gnome.desktop.interface | head -c 200; echo; echo 'No answer above within 5 seconds: it is the portal.'; "
-       f"{SESSION} timeout 10 {APP} wallpaper 2>&1 | tail -n 20; echo 'Above: what the app says when it is started directly.'")
+# Record the original session before asking the portal a question or starting Settings again.
+SETTINGS_STATE = (
+    "ps -u beonux -o pid,ppid,stat,comm; "
+    "journalctl -b -q --no-pager -o short-monotonic -n 250 _UID=$(id -u beonux); "
+    f"{SESSION} niri msg --json windows; {SESSION} busctl --user list"
+)
+PORTAL_READ = (f"{SESSION} timeout 5 busctl --user call org.freedesktop.portal.Desktop "
+               "/org/freedesktop/portal/desktop org.freedesktop.portal.Settings ReadAll as 1 org.gnome.desktop.interface")
 HELPER = "/usr/libexec/beonux-settings-helper"
 SHELL_SETTINGS = "/home/beonux/.config/dms/settings.json"
 # Less than this part of the screen is a cursor that blinks, and nothing that a person was shown.
@@ -199,7 +201,19 @@ def open_page(machine, page):
     try:
         machine.wait_for("System Settings", f"{SESSION} niri msg --json windows | grep -q org.beonux.Settings", 30)
     except Failure as missing:
-        raise Failure(f"{missing}\nThe desktop answered: {told!r}\n{machine.try_run(WHY)[1]}") from None
+        report = machine.results / "settings-startup.log"
+        with report.open("w", encoding="utf-8") as out:
+            print(f"{missing}\nThe desktop answered: {told!r}", file=out, flush=True)
+            try:
+                machine.screenshot("settings-missing")
+                print(machine.try_run(SETTINGS_STATE)[1], file=out, flush=True)
+                status, answer = machine.try_run(PORTAL_READ)
+                print(f"Portal ReadAll exit {status}: {answer[:200]}", file=out, flush=True)
+                status, answer = machine.try_run(f"{SESSION} timeout 10 {APP} {shlex.quote(page)}")
+                print(f"Direct launch exit {status}: {answer}", file=out)
+            except (Failure, OSError, RuntimeError) as error:
+                print(f"Stopped collecting session evidence: {error}", file=out)
+        raise Failure(report.read_text(encoding="utf-8").rstrip()) from None
 
 
 def expect_defaults(machine):
