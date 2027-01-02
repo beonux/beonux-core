@@ -68,7 +68,7 @@ echo "$made" >> "$TRIAL/made"
 echo "$made"
 """
 # Nothing of the person who runs the test, such as how they sign their commits.
-QUIET = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
+QUIET = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "SSH_AUTH_SOCK": "/dev/null"}
 
 
 @unittest.skipUnless("ML-DSA-87" in KNOWN and shutil.which("jq"), "this OpenSSL is older than 3.5, or jq is missing")
