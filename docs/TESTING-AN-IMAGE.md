@@ -45,6 +45,8 @@ Both tests use a new temporary target file. The first uses 4096-byte logical sec
 
 The install and Secure Boot tests save `installed-recovery.log`. It records the mounted EFI partition, the Recovery status, the rollback selection, the read-only filesystem check, the closure of both repair shells and the checksums of the restored boot menus. A fresh disk has one installed version. The test checks that automatic rollback explains this, then selects that version by name. The Secure Boot test also checks the firmware state on the recovery stick and after the repaired disk starts on its own.
 
+The hosted 4096-byte install test also takes the next build. To repeat it locally, pass `--next DIRECTORY` to the `install` command, with the extracted update artifact in that directory. The test starts and approves the updated encrypted disk. It then starts the USB stick, asks Recovery to select the previous version on the installed disk, removes the stick and opens the disk with the passphrase. `installed-rollback.log` records the two running versions, the chosen EFI entry and the final disk-only boot.
+
 ## Check what started
 
 Run these commands in Beonux, in the virtual machine, and save the output with the image checksum.

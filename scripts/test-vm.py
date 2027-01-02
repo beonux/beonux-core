@@ -38,6 +38,7 @@ from vm_disc import disc
 from vm_drivers import expect_drivers
 from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_desktop
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
+from vm_installed_update import check_installed_rollback
 from vm_keys import expect_keys
 from vm_lock import expect_lock
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
@@ -385,7 +386,7 @@ def case_tamper(machine, _release):
     print(f"The changed block was refused: {output}")
 
 
-def case_install(machine, _release, sector=4096):
+def case_install(machine, release, sector=4096):
     """Our installer, started from a USB stick, puts Beonux on an empty disk. It opens with the passphrase or the recovery key only."""
     key, of_key = install(machine, sector)
 
@@ -421,6 +422,8 @@ def case_install(machine, _release, sector=4096):
     repair(machine, key)
     machine.start(answer=lambda: open_with("mended", PASS))
     machine.run("test $(grep -cx mended /home/beonux/mended) = 2")
+    if release:
+        check_installed_rollback(machine, release, lambda name: open_with(name, PASS))
 
 
 # The questions of the test write ten lines a second. Without them, 800 lines go back some minutes.
@@ -455,7 +458,7 @@ def main():
     parser.add_argument("case", choices=CASES)
     parser.add_argument("image", type=Path, help="the disk image, unpacked")
     parser.add_argument("results", type=Path, help="where to keep the logs and screenshots")
-    parser.add_argument("--next", type=Path, help="the folder that holds a newer build, for update and rollback")
+    parser.add_argument("--next", type=Path, help="the folder that holds a newer build, for update, rollback, or the two-version installation test")
     args = parser.parse_args()
     if args.case in ("update", "rollback", "trial") and not args.next:
         parser.error(f"{args.case} needs --next")

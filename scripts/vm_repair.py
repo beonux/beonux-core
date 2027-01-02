@@ -137,8 +137,8 @@ def leave_file(machine):
     machine.run("echo keep > /home/beonux/file && sync")
 
 
-def repair(machine, key, verify_boot=None):
-    """Start from the USB stick beside the installed disk. The shell opens with each secret, and locks the disk again."""
+def use_recovery_stick(machine, action, verify_boot=None):
+    """Start the stick with the installed disk attached, run the check, then leave only the installed disk."""
     installed = machine.disk
     machine.power_off()
     machine.disk, machine.disks, machine.usb = machine.work / "disk.raw", [installed], True
@@ -149,6 +149,12 @@ def repair(machine, key, verify_boot=None):
     # Both hold the same version, so their partitions have the same numbers. The system once came from the disk (F238).
     machine.run("lsblk -sno NAME /dev/mapper/usr | grep -q sda")
     machine.run(silent_on("lsblk -sno NAME /dev/mapper/usr", "vda"))
-    check_installed_recovery(machine, key)
+    result = action()
     machine.power_off()
     machine.disk, machine.disks, machine.usb = installed, [], False
+    return result
+
+
+def repair(machine, key, verify_boot=None):
+    """Open the shell with each secret and lock the disk after both sessions."""
+    use_recovery_stick(machine, lambda: check_installed_recovery(machine, key), verify_boot)

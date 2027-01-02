@@ -180,6 +180,22 @@ class TestInstallation(unittest.TestCase):
                 self.assertFalse(guest.usb)
                 self.assertTrue((guest.results / "installed-recovery.log").is_file())
 
+    def test_an_install_with_a_next_build_unlocks_the_disk_for_the_update_trial(self):
+        """The regular installation command passes its German-layout disk unlock to the two-version trial."""
+        guest = self.guest()
+        release = mock.Mock()
+        def run_trial(machine, build, unlock):
+            """Exercise the same disk and keyboard callback that the full trial uses."""
+            self.assertIs(machine, guest)
+            self.assertIs(build, release)
+            with mock.patch.object(test_vm, "wait_for_question") as question, mock.patch.object(machine, "type") as keyboard:
+                unlock("rolled-back")
+                question.assert_called_once_with(machine, "rolled-back-1")
+                keyboard.assert_called_once_with(vm_install.PASS.translate(vm_install.GERMAN))
+        with mock.patch.object(test_vm, "check_installed_rollback", side_effect=run_trial) as trial:
+            test_vm.case_install(guest, release)
+        trial.assert_called_once()
+
     def test_a_failed_recovery_on_the_installed_disk_fails_the_trial(self):
         """The recovery command must finish before the disk is tried again."""
         guest = self.guest(**{"bash /run/check-installed-recovery": (1, "Recovery failed on the installed disk")})

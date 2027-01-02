@@ -356,14 +356,14 @@ jobs:
           df -h "$RUNNER_TEMP"
 
       - name: Fetch the update image
-        if: contains(fromJSON('["update", "rollback", "trial"]'), matrix.case)
+        if: contains(fromJSON('["update", "rollback", "trial", "install"]'), matrix.case)
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: beonux-x86-64-v3-next
           path: ${{ runner.temp }}/next
 
       - name: Verify the update image
-        if: contains(fromJSON('["update", "rollback", "trial"]'), matrix.case)
+        if: contains(fromJSON('["update", "rollback", "trial", "install"]'), matrix.case)
         working-directory: ${{ runner.temp }}/next
         run: sha256sum --check --quiet SHA256SUMS
 
