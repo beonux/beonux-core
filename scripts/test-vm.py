@@ -40,12 +40,12 @@ from vm_failed import expect_failed_version, expect_no_crash, expect_stopped_des
 from vm_install import GERMAN, PASS, WRONG, expect_encrypted, expect_own_secrets, install, wait_for_question
 from vm_installed_update import check_installed_rollback
 from vm_keys import expect_keys
-from vm_lock import expect_lock
+from vm_lock import expect_lock, expect_wake
 from vm_machine import INTERFACE_LOG, PATIENCE, RENDER, Failure, Machine, silent_on
 from vm_memory import report as report_memory
 from vm_memory import wait_for_rest
 from vm_names import expect_closed_network, expect_quiet_screen
-from vm_offline import expect_no_card
+from vm_offline import expect_local_container, expect_no_card
 from vm_password import expect_fair_count
 from vm_pictures import SIZE, expect_pictures
 from vm_portals import expect_open_and_print
@@ -263,11 +263,19 @@ def first_desktop(machine):
     close_welcome(machine, "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.host")
 
 
+def case_wake(machine, _release):
+    """Put a signed-in PC to sleep and check the locked session when its firmware wakes it."""
+    machine.more = (*machine.more, "-global", "ICH9-LPC.disable_s3=0")
+    first_desktop(machine)
+    expect_wake(machine, "correcthorse")
+
+
 def case_screens(machine, _release):
     """A second screen: the keys go across, and windows find their place again. All of it without a network, from the first start."""
     machine.screens, machine.network = 2, False
     first_desktop(machine)
     expect_no_card(machine)
+    expect_local_container(machine)
     expect_screens(machine)
     expect_keys(machine)
     # It restarts the computer. The list of crashes outlives that.

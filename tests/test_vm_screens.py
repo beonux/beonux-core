@@ -130,8 +130,16 @@ class TestScreens(WithGuest):
         self.assertLessEqual({"greeter", "displays-one", "displays-two", "screen-1", "screen-2", "one-screen", "one-row", "one-row-beside", "left"}, set(desk.shots))
         self.assertEqual(desk.apart, [True, False, True])
         self.assertFalse(desk.network, "the very first sign-in, without a network")
+        self.assertTrue((desk.results / "distrobox-create.log").is_file())
         with mock.patch.object(test_vm, "RENDER", None), self.assertRaisesRegex(Failure, "needs a render node"):
             test_vm.case_screens(desk, None)
+
+    def test_a_failed_rootless_container_keeps_its_transcript(self):
+        """The disconnected trial must report the failing command even before the desktop checks run."""
+        desk = self.desk(**{"bash /home/beonux/beonux-test-distrobox.sh": (1, "could not create the container")})
+        with self.assertRaisesRegex(Failure, "could not create the container"):
+            vm_offline.expect_local_container(desk)
+        self.assertEqual((desk.results / "distrobox-create.log").read_text(), "could not create the container\n")
 
     def test_an_offer_over_the_window_is_a_fault(self):
         """The title lay under it, and the test was green."""

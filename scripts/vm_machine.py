@@ -225,7 +225,7 @@ class Machine:
             if "error" in answer:
                 raise Failure(f"QEMU refused {name}: {answer['error']}")
             if "return" in answer:
-                return
+                return answer["return"]
         raise Failure("QEMU closed its monitor. See qemu.log.")
 
     def plug_in(self, which, size=(1280, 800)):

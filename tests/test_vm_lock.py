@@ -1,7 +1,9 @@
 """The locked screen, on a stand-in and with faults."""
+import itertools
 import unittest
+from unittest import mock
 
-from test_vm_cases import Failure, WithGuest, vm_lock
+from test_vm_cases import Failure, WithGuest, test_vm, vm_lock
 
 
 class LockTests(WithGuest):
@@ -27,6 +29,50 @@ class LockTests(WithGuest):
             vm_lock.expect_lock(shut, "another")
         with self.assertRaisesRegex(Failure, "locked screen"):
             vm_lock.expect_lock(self.guest("never", **{vm_lock.LOCKED: (1, "")}), "batterystaple")
+
+
+    def sleeping_pc(self, *, supported=True, states=("running", "suspended"), boots=("same", "same")):
+        """Only the QEMU run state and guest boot ID change across suspend."""
+        pc = mock.Mock(results=self.folder, more=())
+        observed = itertools.chain(states, itertools.repeat(states[-1]))
+        ids = iter(boots)
+
+        def monitor(command):
+            """Answer QEMU capability and sleep-state queries and acknowledge the wake signal."""
+            if command == "query-current-machine":
+                return {"wakeup-suspend-support": supported}
+            if command == "query-status":
+                return {"status": next(observed)}
+            self.assertEqual(command, "system_wakeup")
+            return {}
+
+        pc.ask.side_effect = monitor
+        pc.run.side_effect = lambda command: next(ids) if command == vm_lock.BOOT_ID else "ok"
+        return pc
+
+    def test_the_pc_wakes_to_a_locked_session_on_the_same_boot(self):
+        """Pictures from the virtual display bracket the lock and password check."""
+        pc = self.sleeping_pc()
+        with mock.patch.object(test_vm, "first_desktop") as start:
+            test_vm.case_wake(pc, None)
+        start.assert_called_once_with(pc)
+        self.assertIn("ICH9-LPC.disable_s3=0", pc.more)
+        pc.run.assert_any_call(vm_lock.SUSPEND)
+        pc.ask.assert_any_call("system_wakeup")
+        self.assertEqual(pc.screenshot.call_args_list, [mock.call(f"wake-{n}") for n in (1, 3, 5)])
+        self.assertEqual(pc.picture.call_args_list, [mock.call(n) for n in ("before-sleep", "wake-locked", "wake-unlocked")])
+        pc.type.assert_called_once_with("correcthorse")
+        self.assertEqual([c.args[1] for c in pc.wait_for.call_args_list], [vm_lock.LOCKED, vm_lock.OPEN])
+        self.assertIn("After wake: same", (self.folder / "wake.log").read_text())
+
+    def test_missing_sleep_support_a_timeout_and_a_reboot_each_fail(self):
+        """A passing trial requires observed S3 and the original boot."""
+        for reason, pc in (("does not support", self.sleeping_pc(supported=False)),
+                           ("did not enter", self.sleeping_pc(states=("running",))),
+                           ("new boot", self.sleeping_pc(boots=("first", "second")))):
+            with self.subTest(reason=reason), self.assertRaisesRegex(Failure, reason):
+                vm_lock.expect_wake(pc, "correcthorse")
+            pc.type.assert_not_called()
 
 
 if __name__ == "__main__":

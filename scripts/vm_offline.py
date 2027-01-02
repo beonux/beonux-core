@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Boot a guest without a network card, sign in and open an app."""
 import time
+from pathlib import Path
 
 from vm_machine import PATIENCE, Failure
-from vm_times import drawn, open_app, sign_in, until
+from vm_preview import write
+from vm_times import SESSION, drawn, open_app, sign_in, until
 
 CARDS = ('test -d /sys/class/net/lo && for card in /sys/class/net/*/device; do '
          'if test -e "$card"; then printf "%s\\n" "$card"; fi; done')
@@ -16,6 +18,17 @@ def expect_no_card(machine):
     """A test without a network proves something only when there is no network card."""
     if card := machine.run(CARDS):
         raise Failure(f"This start should have no network card, and has {card}")
+
+
+def expect_local_container(machine):
+    """Run the guest's rootless engine and create a Distrobox from a local test image."""
+    name = "beonux-test-distrobox.sh"
+    write(machine, name, Path(__file__).with_name("vm-distrobox.sh").read_bytes())
+    code, log = machine.try_run(f"{SESSION} bash /home/beonux/{name}", 120)
+    (machine.results / "distrobox-create.log").write_text(log + "\n", encoding="utf-8")
+    if code:
+        raise Failure(f"The offline Distrobox trial failed ({code}): {log}")
+    machine.run(f"{SESSION} rm /home/beonux/{name}")
 
 
 def start_without_a_network(machine, password):

@@ -321,7 +321,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [signin, screens, starts, update, rollback, tamper, install, install-512, trial, secureboot, store, disc]
+        case: [signin, screens, wake, starts, update, rollback, tamper, install, install-512, trial, secureboot, store, disc]
     steps: &start-the-image
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -335,7 +335,7 @@ jobs:
           sudo chmod o+rw /dev/kvm
 
       - name: Make a graphics device for QEMU to draw with
-        if: contains(fromJSON('["signin", "screens", "starts", "store", "pictures", "install", "install-512"]'), matrix.case)
+        if: contains(fromJSON('["signin", "screens", "wake", "starts", "store", "pictures", "install", "install-512"]'), matrix.case)
         run: |
           sudo modprobe vgem
           sudo udevadm settle
