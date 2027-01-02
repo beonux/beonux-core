@@ -111,6 +111,7 @@ All notable changes to this project will be documented in this file.
 - On a sharp screen, the window in which an app asks for a file shows all of itself. A strip at its left and its top was missing.
 - Beonux starts on a Mac with a T2 chip. The screen stayed black before, because of a protection that this Mac does not bear.
 - macOS can open the start partition of a Beonux stick, so that the script for the Wi-Fi files of a Mac can put them there. If the partition cannot be mounted, the script shows the reason from macOS.
+- On an Intel Mac, a firmware refresh now checks the replacement before exchanging it with the installed files. Wi-Fi can keep using the current files until the next start.
 - The installer makes a fresh start partition for the target disk and copies the boot files for the running version of Beonux.
 - The image registers its text editor with the desktop so System Settings can show it under Default apps.
 - Beonux installs on a disk that is sold as 32 GB. The computer stays awake while it is written, also with its lid closed, and a disk that the system still holds is not erased.

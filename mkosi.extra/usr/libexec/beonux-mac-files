@@ -3,36 +3,62 @@
 #
 # The kernel looks for them in /var/lib/beonux/firmware (firmware_class.path in mkosi.conf). The start partition is
 # not signed, so only plain files with the names of these two drivers are taken, and only once: when the folder is
-# there, this never reads the partition again. To take in newer files, remove the folder and start again.
+# there, only an explicit --refresh reads the partition again. Keep the working set until the replacement is ready.
 set -euo pipefail
 root=${BEONUX_ROOT:-}
 to="$root/var/lib/beonux/firmware"
 largest=$((4 * 1024 * 1024))
 most=1000
 
-[[ "$(cat "$root/sys/class/dmi/id/sys_vendor" 2>/dev/null)" == "Apple Inc." && ! -e "$to" ]] || exit 0
-start=${BEONUX_START:-$(bootctl --print-esp-path)} || exit 0
+refresh=no
+case "$#:${1:-}" in
+  0:) ;;
+  1:--refresh) refresh=yes ;;
+  *) echo "Usage: beonux-mac-files [--refresh]" >&2; exit 2 ;;
+esac
+
+unavailable() {
+  [[ "$refresh" == no ]] && exit 0
+  echo "$1" >&2
+  exit 1
+}
+
+[[ "$(cat "$root/sys/class/dmi/id/sys_vendor" 2>/dev/null)" == "Apple Inc." ]] || unavailable "This computer is not an Intel Mac."
+[[ "$refresh" == yes || ! -e "$to" ]] || exit 0
+start=${BEONUX_START:-$(bootctl --print-esp-path)} || unavailable "The start partition could not be opened."
 files="$start/beonux/mac-files"
 [[ -d "$files" ]] || files="$files.previous"
-[[ -d "$files" && ! -L "$files" ]] || exit 0
+[[ -d "$files" && ! -L "$files" ]] || unavailable "The start partition contains no Mac firmware."
 
 name='^brcm(fmac43[0-9]{2}[a-z][0-9]-pcie\.|bt43[0-9]{2}[a-z][0-9]-)apple,[A-Za-z0-9.-]+\.(bin|txt|clm_blob|txcap_blob|sig|ptb)$'
-rm -rf "$to.new"
-mkdir -p "$to.new/brcm"
+mkdir -p "${to%/*}"
+staged=$(mktemp -d "$to.new.XXXXXXXX")
+trap 'rm -rf "$staged"' EXIT
+mkdir "$staged/brcm"
 count=0
 for file in "$files"/*; do
-  [[ "${file##*/}" =~ $name && -f "$file" && ! -L "$file" && $(stat --format=%s "$file") -le $largest ]] || continue
-  ((++count <= most)) || break
-  install -m 0644 "$file" "$to.new/brcm/${file##*/}"
+  [[ "${file##*/}" =~ $name && -f "$file" && ! -L "$file" && -s "$file" && $(stat --format=%s "$file") -le $largest ]] || continue
+  ((++count <= most)) || unavailable "There are too many firmware files. The current set was kept."
+  install -m 0644 "$file" "$staged/brcm/${file##*/}"
 done
-if ((count == 0)); then
-  rm -r "$to.new"
-  echo "None of the files on the start partition is one for the Wi-Fi of a Mac."
+compgen -G "$staged/brcm/brcmfmac*.bin" >/dev/null || unavailable "The start partition contains no main Wi-Fi firmware file."
+chmod 0755 "$staged"
+sync --file-system "$staged"
+if [[ "$refresh" == yes && -d "$to" ]]; then
+  for old in "$to"/brcm/*.bin; do
+    [[ ! -f "$old" || -f "$staged/brcm/${old##*/}" ]] || unavailable "The replacement lacks ${old##*/}. The current set was kept."
+  done
+  # util-linux exchanges both directory entries in one operation, including on the installed Btrfs root.
+  exch "$staged" "$to"
+else
+  mv -T "$staged" "$to"
+fi
+sync --file-system "$to"
+echo "Took in $count files for the Wi-Fi and Bluetooth of this Mac."
+if [[ "$refresh" == yes ]]; then
+  echo "Restart to use the new files."
   exit 0
 fi
-sync --file-system "$to.new"
-mv "$to.new" "$to"
-echo "Took in $count files for the Wi-Fi and Bluetooth of this Mac."
 [[ -z "$root" ]] || exit 0
 # Both drivers have looked for their files already, and look again when they start.
 for driver in brcmfmac_wcc brcmfmac hci_bcm4377; do modprobe --remove "$driver" 2>/dev/null || true; done

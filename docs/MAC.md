@@ -36,7 +36,7 @@ It knows the Wi-Fi chips 4355, 4364 and 4377 of Broadcom. For Bluetooth it knows
 3. Open Terminal and run `bash ~/Downloads/mac-wifi.sh`. Do not put `sudo` before it. macOS asks for your password, because the start partition of a stick is hidden and the script has to open it. If macOS asks whether Terminal may use your Downloads folder or files on a removable volume, choose **Allow**.
 4. The script says how many files it wrote, and when you can take the stick out. If it stops before that, run it again.
 
-Beonux takes the files in at its next start from the stick, and only once. **Install Beonux** brings them to the disk. If you put newer files on the stick later, open a terminal in Beonux, run `sudo rm -r /var/lib/beonux/firmware`, and start the computer again.
+Beonux takes the files in at its next start from the stick, and only once. **Install Beonux** brings them to the disk. If you put newer files on the stick later, start Beonux from that stick and run `sudo /usr/libexec/beonux-mac-files --refresh` in Terminal. Restart after the command confirms that it took in the files. A failed refresh keeps the previous firmware.
 
 Do this before you install Beonux: that erases macOS, and afterwards the files are gone from the Mac. Another Mac works as well, if it has the files for your Wi-Fi chip.
 

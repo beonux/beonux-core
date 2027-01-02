@@ -18,6 +18,30 @@ PARTS = {
     "disks": ("nvme ahci uas usb-storage thunderbolt", ""),
 }
 
+# Use the disk's importer, coreutils and util-linux on two temporary folders with synthetic firmware.
+MAC_REFRESH = """set -eu
+work=$(mktemp -d /var/tmp/beonux-firmware.XXXXXXXX)
+trap 'rm -rf "${work:?}"' EXIT
+export BEONUX_ROOT="$work/root" BEONUX_START="$work/start"
+vendor="$BEONUX_ROOT/sys/class/dmi/id"
+source="$BEONUX_START/beonux/mac-files"
+name=brcmfmac4355c1-pcie.apple,trial.bin
+local_file="$BEONUX_ROOT/var/lib/beonux/firmware/brcm/$name"
+mkdir -p "$vendor" "$source"
+echo 'Apple Inc.' > "$vendor/sys_vendor"
+echo first > "$source/$name"
+/usr/libexec/beonux-mac-files
+grep -qx first "$local_file"
+echo second > "$source/$name"
+/usr/libexec/beonux-mac-files
+grep -qx first "$local_file"
+/usr/libexec/beonux-mac-files --refresh
+cmp "$source/$name" "$local_file"
+mv "${source:?}/$name" "${source:?}/unrecognised"
+if /usr/libexec/beonux-mac-files --refresh; then exit 1; fi
+grep -qx second "$local_file"
+"""
+
 
 def missing(machine):
     """The parts with a driver or a firmware file that is not in the image, each with its name."""
@@ -33,3 +57,4 @@ def expect_drivers(machine):
     gaps = missing(machine)
     if gaps:
         raise Failure("The image lacks parts that computers need:\n" + "\n".join(gaps))
+    (machine.results / "mac-firmware-refresh.log").write_text(machine.run(MAC_REFRESH) + "\n", encoding="utf-8")

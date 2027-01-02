@@ -2,6 +2,7 @@
 
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -28,6 +29,18 @@ case "$1" in
 esac
 """
 SETTINGS = "# a word\n\n  boardtype = 0x7bf\nmacaddr=00:90:4c\nregs =a = b\n"
+
+EXCHANGE = """#!/usr/bin/env python3
+import ctypes, os, sys
+libc = ctypes.CDLL(None, use_errno=True)
+left, right = map(os.fsencode, sys.argv[1:])
+if sys.platform == "darwin":
+    result = libc.renamex_np(left, right, 2)
+else:
+    result = libc.renameat2(-100, left, -100, right, 2)
+if result:
+    raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+"""
 
 
 def asked(chip, board, module, vendor, version, antenna):
@@ -171,16 +184,64 @@ class MacFilesTests(unittest.TestCase):
         self.assertIn("lacks the main file for the Wi-Fi", done.stderr)
         self.assertEqual((done.returncode, self.on("disk4")), (1, (0, False)))
 
-    def take(self, vendor="Apple Inc."):
-        """Run the half for Beonux and give what is in its folder, or nothing."""
+    def run_import(self, vendor, *options):
+        """Run the Linux importer against the fixture root and start partition."""
         root = self.home / "root"
         (root / "sys/class/dmi/id").mkdir(parents=True, exist_ok=True)
         (root / "sys/class/dmi/id/sys_vendor").write_text(vendor + "\n")
-        done = subprocess.run(["bash", TAKE], env={**os.environ, "BEONUX_ROOT": str(root), "BEONUX_START": str(self.key)},
+        programs = self.home / "import-programs"
+        programs.mkdir(exist_ok=True)
+        return subprocess.run(["bash", TAKE, *options],
+                              env={**os.environ, "BEONUX_ROOT": str(root), "BEONUX_START": str(self.key),
+                                   "PATH": f"{programs}:{os.environ['PATH']}"},
                               capture_output=True, text=True, check=False)
+
+    def take(self, vendor="Apple Inc."):
+        """Return the set installed by an ordinary boot, if any."""
+        done = self.run_import(vendor)
         self.assertEqual(done.returncode, 0, done.stderr)
-        folder = root / "var/lib/beonux/firmware/brcm"
+        folder = self.home / "root/var/lib/beonux/firmware/brcm"
         return {path.name for path in folder.iterdir()} if folder.exists() else None
+
+    def test_a_refresh_keeps_working_firmware_if_the_replacement_is_incomplete(self):
+        """Both an incomplete stick and a failed exchange leave the original bytes available."""
+        self.copy()
+        self.take()
+        name = "brcmfmac4355c1-pcie.apple,hawaii.bin"
+        source = self.key / "beonux/mac-files" / name
+        local = self.home / "root/var/lib/beonux/firmware/brcm" / name
+        previous = local.read_bytes()
+        source.unlink()
+        refused = self.run_import("Apple Inc.", "--refresh")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn(name, refused.stderr)
+        self.assertEqual(local.read_bytes(), previous)
+        source.write_bytes(b"new firmware")
+        exchange = self.home / "import-programs/exch"
+        exchange.write_text("#!/bin/sh\nexit 1\n")
+        exchange.chmod(0o755)
+        self.assertNotEqual(self.run_import("Apple Inc.", "--refresh").returncode, 0)
+        self.assertEqual(local.read_bytes(), previous)
+        exchange.unlink()
+        if not shutil.which("exch"):
+            # The image ships util-linux exch. Use the host filesystem's atomic exchange in this fixture.
+            exchange.write_text(EXCHANGE)
+            exchange.chmod(0o755)
+        done = self.run_import("Apple Inc.", "--refresh")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(local.read_bytes(), b"new firmware")
+        self.assertEqual(list(local.parents[2].glob("firmware.new.*")), [])
+
+    def test_a_refresh_requires_an_intel_mac_and_a_main_firmware_file(self):
+        """Explicit refresh gives a failure the person can act on; an ordinary boot can continue."""
+        self.assertIn("Usage:", self.run_import("Apple Inc.", "--unknown").stderr)
+        self.assertIn("Intel Mac", self.run_import("Dell Inc.", "--refresh").stderr)
+        self.assertIn("no Mac firmware", self.run_import("Apple Inc.", "--refresh").stderr)
+        folder = self.key / "beonux/mac-files"
+        folder.mkdir(parents=True)
+        (folder / "brcmfmac4355c1-pcie.apple,hawaii.bin").touch()
+        self.assertIn("no main Wi-Fi", self.run_import("Apple Inc.", "--refresh").stderr)
+        self.assertIsNone(self.take())
 
     def test_linux_finds_each_file_under_a_name_it_asks_for(self):
         """The first name that is there must hold the right file."""
