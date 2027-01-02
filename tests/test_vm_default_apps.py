@@ -9,6 +9,7 @@ from unittest import mock
 
 from stand_in_guest import DEFAULT_APPS
 from stand_in_vm import load
+from vm_choices import expect_visible_choices
 
 vm_settings = load("vm_settings")
 
@@ -50,3 +51,19 @@ class DefaultAppRows(unittest.TestCase):
         for kind in ("image/png", "video/mp4", "audio/mpeg", "text/plain"):
             with self.subTest(kind=kind), self.assertRaisesRegex(vm_settings.Failure, kind):
                 self.check({**DEFAULT_APPS, kind: {"default": None, "choices": [], "selected": None}})
+
+    def test_a_registered_editor_must_appear_in_the_settings_window(self):
+        """An empty GTK control fails even when the registry lists the correct editor."""
+        correct = {"Text editor": "Notepad", "Web browser": "No app is installed"}
+        shown = {**correct, "Text editor": "No app is installed"}
+        self.guest.run.return_value = json.dumps(shown)
+        with self.assertRaisesRegex(vm_settings.Failure, "Text editor"):
+            expect_visible_choices(self.guest, 37, correct)
+        self.assertEqual(json.loads((self.directory / "settings-visible-apps.json").read_text()), shown)
+
+    def test_visible_choices_follow_the_users_selected_handler(self):
+        """The expected label follows the registered choice and may change with a new default."""
+        expected = {"Text editor": "Neovim", "Mail app": "No app is installed"}
+        self.guest.run.return_value = json.dumps(expected)
+        expect_visible_choices(self.guest, 37, expected)
+        self.guest.picture.assert_called_once_with("settings-default-apps")

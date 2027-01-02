@@ -27,10 +27,10 @@ DESKTOP = {"clockFormat": "auto", "appearance": "dark", "weatherPlace": "London"
 
 # These four handlers come with the desktop. Browser and mail choices depend on what the person installs.
 DEFAULT_APPS = {
-    kind: {"default": app, "choices": [app] if app else [], "selected": app}
-    for kind, app in (("x-scheme-handler/https", None), ("x-scheme-handler/mailto", None),
-                      ("image/png", "org.beonux.Preview.desktop"), ("video/mp4", "org.beonux.Video.desktop"),
-                      ("audio/mpeg", "org.beonux.Music.desktop"), ("text/plain", "org.beonux.Notepad.desktop"))
+    kind: {"default": app, "name": name, "choices": [app] if app else [], "selected": app}
+    for kind, app, name in (("x-scheme-handler/https", None, None), ("x-scheme-handler/mailto", None, None),
+                            ("image/png", "org.beonux.Preview.desktop", "Preview"), ("video/mp4", "org.beonux.Video.desktop", "Video Player"),
+                            ("audio/mpeg", "org.beonux.Music.desktop", "Audio Player"), ("text/plain", "org.beonux.Notepad.desktop", "Notepad"))
 }
 
 
@@ -89,7 +89,7 @@ class Guest(vm_machine.Machine):
     @staticmethod
     def window(number, app):
         """A window as niri describes it."""
-        return {"id": number, "app_id": app, "layout": {"window_size": [1165, 720]}}
+        return {"id": number, "pid": number + 100, "app_id": app, "layout": {"window_size": [1165, 720]}}
 
     def updates(self):
         """The same for what installs a version, for who may, and for what the system started from."""
@@ -184,6 +184,9 @@ class Guest(vm_machine.Machine):
         return (
             (r"^beonux-system-settings size", "1165 720"),
             (r"Gio.AppInfo.get_all_for_type", json.dumps(DEFAULT_APPS)),
+            (r"Atspi.get_desktop", json.dumps(dict(zip(
+                ("Web browser", "Mail app", "Picture viewer", "Video player", "Music player", "Text editor"),
+                [app["name"] or "No app is installed" for app in DEFAULT_APPS.values()], strict=True)))),
             (r"^beonux-system-settings pages", "wifi\nsound"),
             (r"^beonux-system-settings catalogue", json.dumps(["setting"] * 120)),
             (r"settings values", json.dumps(DESKTOP)),

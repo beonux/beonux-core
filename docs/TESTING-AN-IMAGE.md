@@ -60,6 +60,10 @@ The expected system filesystem is EROFS. The writable root uses Btrfs. Inspect t
 
 The `signin` trial opens Preview's file chooser through the desktop portal. It saves `portal-files.png` at the desktop's usual scale and `portal-files-scale-2.png` at double scale. The matching JSON file records the compositor's display scale and focused window geometry. The trial checks that the focused process is the GTK 3 portal backend. Inspect the second picture at full size. The top and left edges should show the entire header and sidebar, and all four rounded corners should meet their neighbouring edges without a missing strip.
 
+## Check the default app choices
+
+The `signin` trial opens General in System Settings. It reads the selected name in each of the six GTK controls and compares it with the signed-in user's application registry. A browser or mail app can be installed later. The results include the registry in `settings-default-apps.json`, the displayed names in `settings-visible-apps.json` and a picture of the page in `settings-default-apps.png`.
+
 ## Check private DNS
 
 The `signin` trial asks for a fresh address for `cloudflare-dns.com` three times. It saves `dns-before.json`, `dns-private.json` and `dns-after.json` with the sign-in results. Each file gives the destinations used by the resolver, their ports and the exit status of the lookup. With private DNS on, the lookup must succeed over TCP port 853 to a configured Cloudflare address. Before and after, the resolver must use a server advertised by the virtual network on port 53. A connection attempt that times out fails the trial and leaves its destinations in the report.

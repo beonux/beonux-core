@@ -3,6 +3,7 @@ import json
 import shlex
 import time
 
+from vm_choices import expect_visible_choices
 from vm_controls import expect_controls
 from vm_machine import PATIENCE, Failure, silent_on
 from vm_names import check_lookup_route, expect_private_weather, write_names
@@ -13,6 +14,7 @@ SESSION = "systemd-run --quiet --pipe --wait --collect --user --machine=beonux@.
 APP = "beonux-system-settings"
 # General asks GIO for the first MIME type in each row. The browser and mail app can be installed later.
 DEFAULT_KINDS = ("x-scheme-handler/https", "x-scheme-handler/mailto", "image/png", "video/mp4", "audio/mpeg", "text/plain")
+DEFAULT_TITLES = ("Web browser", "Mail app", "Picture viewer", "Video player", "Music player", "Text editor")
 GIO_DEFAULTS = """import json, sys
 from gi.repository import Gio
 rows = {}
@@ -21,6 +23,7 @@ for kind in sys.argv[1:]:
     default = Gio.AppInfo.get_default_for_type(kind, False)
     rows[kind] = {
         "default": default.get_id() if default else None,
+        "name": default.get_display_name() if default else None,
         "choices": [app.get_id() for app in apps],
         "selected": next((app.get_id() for app in apps if default and default.equal(app)), None),
     }
@@ -214,6 +217,7 @@ def expect_defaults(machine):
         missing.append(f"{kind}: default {row['default']}, choices {row['choices']}")
     if missing:
         raise Failure("Settings cannot select a default app for " + "; ".join(missing))
+    return {title: rows[kind]["name"] or "No app is installed" for title, kind in zip(DEFAULT_TITLES, DEFAULT_KINDS, strict=True)}
 
 
 def expect_app(machine):
@@ -269,6 +273,8 @@ def expect_app(machine):
     wide = machine.run(f"{APP} size").split()[0]
     if abs(own[0]["layout"]["window_size"][0] - int(wide)) > 1:
         raise Failure(f"System Settings should be {wide} wide on a wide screen: {own[0]['layout']}")
+    machine.run(f"{SESSION} {APP} general 'Text editor'")
+    expect_visible_choices(machine, own[0]["pid"], expect_defaults(machine))
     machine.run(f"{SESSION} niri msg action close-window --id {own[0]['id']}")
     screen(machine, "scale auto", "mode auto")
 
@@ -394,7 +400,6 @@ def expect_calm(machine):
 
 def expect_settings(machine):
     """Everything above, one after the other, and which names the system looks up while the desktop is used."""
-    expect_defaults(machine)
     expect_app(machine)
     expect_private_weather(machine)
     write_names(machine)
