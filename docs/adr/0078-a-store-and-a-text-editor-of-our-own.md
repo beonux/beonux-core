@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2027-01-01
-- Plan: D346, D347, D348
+- Plan: D346, D347, D348, D349, D350
 
 ## Context
 
@@ -14,7 +14,8 @@ The owner used Beonux on a laptop for the first time. In System Settings no text
 - **Apps are named by what a person does**, with the name of the app below: Documents, Spreadsheets, Presentations, Edit PDFs, Remote Desktop. Zed, Helix, Nushell, Zellij and Atuin leave the page. Apps are also offered in the launcher, when a file needs one, and on the first day.
 - **Beonux gets a store of its own**, in `beonux/beonux-app-store`. It shows a signed list of about 25 apps, mostly in Rust, each tried on Beonux. Flathub keeps building and hosting them.
 - **Bazaar leaves the image**, and the store shows only the apps of the list. This changes [record 0025](0025-apps-from-flathub.md). The advice was to show the rest of Flathub too, marked as not tried.
-- **0.0.1 waits for both apps.** The advice for the store was 0.0.2.
+- **0.0.1 waits for both apps.** The advice for the store was 0.0.2. Asked again late on 1 January, the owner chose to wait for both, also when the day moves.
+- **The store is called "Apps".** In 0.0.1 its list is only inside the image, which is signed as a whole. So there is no list from the internet and no second key.
 
 ## Consequences
 
@@ -26,4 +27,4 @@ The owner used Beonux on a laptop for the first time. In System Settings no text
 
 ## Evidence
 
-The owner's answers in three forms, 2027-01-01: "0.0.1, Codex starts now"; "By what you do", "Take out all five"; "Our list, Flathub's files", "In 0.0.1", "Out, only our apps", "Yes, create it". The owner's words on the store are in the message before the last form.
+The owner's answers in three forms, 2027-01-01: "0.0.1, Codex starts now"; "By what you do", "Take out all five"; "Our list, Flathub's files", "In 0.0.1", "Out, only our apps", "Yes, create it". Later: "Wait for both". The name and the list inside the image are the owner's answers to the session beonux-a9 at 23:05. The owner's words on the store are in the message before the last form.

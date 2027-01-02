@@ -48,7 +48,7 @@ Scored by Claude on 2026-12-30 for `beonux/beonux-core` on `night/2026-12-30-day
 
 ### Status on 2027-01-01
 
-At 22:00 the owner ordered one plan for every AI that goes on until Tuesday. It is in section 7 under "Work Until 5 January 2027", with work packages, proofs, rules and an order by day. Seven sessions gave their lists for it. New today: 0.0.1 also waits for a Text Editor and a store of our own (D346 to D348). Beonux started on the owner's MacBook Air with a T2 chip from a USB stick: sign-in, Wi-Fi, printing and wallpapers work, sound does not yet.
+At 22:00 the owner ordered one plan for every AI that goes on until Tuesday. It is in section 7 under "Work Until 5 January 2027", with work packages, proofs, rules and an order by day. Seven sessions gave their lists for it. New today: 0.0.1 also waits for a Text Editor and a store of our own (D346 to D350). Beonux started on the owner's MacBook Air with a T2 chip from a USB stick: sign-in, Wi-Fi, printing and wallpapers work, sound does not yet.
 
 At 16:15 nothing is signed, merged or released, and 0.0.1 has no date (D332). It waits for the first step of the new Calendar (D338), which is built and green, and whose words the owner still reads, for the desktop with `qrc` (D339), and for the last commit of Terminal. Two faults of the morning are repaired and were seen so on image `bea6863`: at some starts no login screen came (F583), and the layer in memory for a disc was laid over ordinary disks (F584). On that image sign-in, screens, disc, store, update, rollback, trial, tamper, install and Secure Boot passed. The first start without a network card stopped, and showed two more faults: each start waited for the network (F590), and a red test of the starts did not stop the run (F591). Both are repaired, and the start without a network card passed on image `1b63fd0`. On image `d7ed56e` the pill no longer covers a title while Super is held (F588). Its sign-in test was red only because it looked at the strip of the screen where the pill stood before.
 
@@ -527,6 +527,8 @@ The critical findings of plan version 2 (default root password, default user, au
 | D346 | Beonux gets a Text Editor of its own, in Rust: `beonux/beonux-text-editor`. 0.0.1 waits for it. The owner, by form: "0.0.1, Codex starts now" | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
 | D347 | The page Apps is sorted by what a person does. Zed, Helix, Nushell, Zellij and Atuin leave it. Apps are also offered in the launcher, when a file needs one, and on the first day. Changes D203 and D204. The owner, by form: "By what you do", "Take out all five" | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
 | D348 | Beonux gets a store of its own, `beonux/beonux-app-store`: a signed list of about 25 apps, mostly in Rust, each tried on Beonux; Flathub keeps building and hosting them. 0.0.1 waits for it. Bazaar leaves the image, and the store shows only the apps of the list. Replaces the store of D42 and ends D342 once Bazaar is gone. The owner, by form: "Our list, Flathub's files", "In 0.0.1", "Out, only our apps" | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
+| D349 | 0.0.1 waits for the Text Editor and the store, also when the day moves. No work on dotfiles 0.2.584 and 0.2.585 before Tuesday, 5 January. The owner, by form: "Wait for both", "No, wait until Tuesday" | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
+| D350 | The store is called "Apps". In 0.0.1 its list is only inside the image: no list from the internet, no key of its own. beonux-a9 builds it. Changes D348. The owner's answers to beonux-a9 | 2027-01-01 | P0.2 ([docs/adr/0078](adr/0078-a-store-and-a-text-editor-of-our-own.md)) |
 ## 3. Snapshot
 
 **What it does.** beonux-core builds a Linux workstation as one read-only disk image: Arch and CachyOS packages assembled by mkosi 27.1 into an EROFS `/usr` under dm-verity, booted as a unified kernel image, with two slots for updates. The desktop is our own window manager, beonux-makiniri, with beonux-shell (a fork of Dux Shell) and System Settings in Rust.
@@ -1437,7 +1439,7 @@ Work of others: nobody changes files in a folder where another AI is working. On
 #### Part 3. Where the Work Lies
 
 - **Repositories:** `https://github.com/beonux/<name>`. Work goes to the branch `night/2026-12-31` everywhere. Three exceptions: beonux-terminal pushes to its own `feat/v0.0.1`, beonux-qr to `feat/v0.0.10`, dotfiles to `feat/v0.2.584` and `feat/v0.2.585`.
-- **Commits** on the night branches are unsigned: `git commit --no-verify -s --no-gpg-sign`, with the line `Assisted-by: <agent>:<model>`. The sign-off names only the owner. The owner signs everything later.
+- **Commits** on the night branches are unsigned: `git commit -s --no-gpg-sign`, so that the hooks of the repository run, with the line `Assisted-by: <agent>:<model>`. The sign-off names only the owner. The owner signs everything later.
 - **Push, never forced:** `git push --no-follow-tags https://github.com/beonux/<name>.git HEAD:refs/heads/night/2026-12-31`
 - **Trap: the signed branch is old.** `feat/v0.0.1` of beonux-core is 260 commits behind the night branch. Whoever starts from it repairs things that are repaired already. Always start from `night/2026-12-31`.
 - **Trap: old clones.** Many folders in `~/Code/Beonux/Public` are far behind GitHub, and Git refuses to merge unsigned commits there. That stays so. Fetch, and work in a worktree: `git fetch https://github.com/beonux/<name>.git night/2026-12-31 && git worktree add --detach FOLDER FETCH_HEAD`.
@@ -1455,14 +1457,16 @@ The times are a proposal. The order is not: each step needs the one before.
 
 | When | What has to be finished | Packages |
 | --- | --- | --- |
-| Friday night | the installation test is green; the three red checks are repaired; the red check of dotfiles 0.2.584 | IMG-1, SHL-1, AI-1, DOT-1 |
-| Saturday | Recovery, Terminal, small faults; Calendar's pictures shown to the owner; drawing and name of the store shown to the owner; the owner releases dotfiles 0.2.584 and `qrc` 0.0.10 | REC, TRM, APP, CAL, STO-1, DOT-3, QR |
-| Sunday, until 18:00 | Text Editor and store work on a trial image; dotfiles 0.2.585 is out. **Last moment for a new head of any part** | EDT, STO, DOT-6, IMG-3 |
+| Friday night | the installation test is green; the two red checks of ours are repaired | IMG-1, SHL-1, AI-1 |
+| Saturday | Recovery, Terminal, small faults; Calendar's pictures shown to the owner; the drawing of the store shown to the owner; the owner releases `qrc` 0.0.10 | REC, TRM, APP, STO-1, QR |
+| Sunday, until 18:00 | Text Editor and store work on a trial image. **Last moment for a new head of any part** | EDT, STO, DOT-6, IMG-3 |
 | Sunday night | the last image is built, all its tests are green, the trial release reaches its last step | IMG-4, IMG-5 |
 | Monday | the image is tried by hand, installed on a virtual disk with 4096-byte blocks, and then on a stick by the owner; pictures, handbook, website, proofs | IMG-6, MAC, WEB |
-| Tuesday | the owner says "ready" and names the day; the release takes about nine hours | REL |
+| Tuesday | dotfiles 0.2.584, then 0.2.585 (DOT); a last image with them, tested again. Then the owner says "ready" and names the day; the release takes about nine hours | DOT, REL |
 
-**If a new app is not ready on Sunday at 18:00,** ask the owner one question: wait for it, or ship 0.0.1 without it and bring it in 0.0.2? Until the answer, prepare both. Bazaar stays in the image as long as the new store does not work.
+**If a new app is not ready on Sunday at 18:00,** the release moves to a later day. The owner decided on 1 January that 0.0.1 waits for both apps (D349). Bazaar stays in the image as long as the new store does not work.
+
+**Dotfiles wait until Tuesday.** The owner decided on 1 January: no work on 0.2.584 and 0.2.585 before then (D349). As 0.0.1 waits for 0.2.585 (D341), the release cannot be on Tuesday itself. Everything else is prepared as if it were.
 
 #### Part 5. The Work Packages
 
@@ -1478,9 +1482,9 @@ Owner of the package: Codex in beonux-core. Last pushed commit: `faa0442`. Plan:
 - Done when: `git diff` against the night branch shows only things that are missing there, and the gate passes.
 
 **IMG-1. An installation on a disk with 4096-byte blocks. 0.0.1: yes. Nobody installs on a Mac before.**
-- State (seen): the installer makes a new start partition since `f14ffde`. The test failed twice only because its pretend disk ended with half a block. Repaired in `9a92fd5`. Run 53200963306 was still testing at 21:55.
-- Do: read the job `test-images (install)` of that run. If it is red, load its log and `journal.log`, find the cause, repair it.
-- Check as well that only the right files are copied: `EFI/BOOT`, `EFI/systemd`, the one start file, `loader.conf`, `beonux/mac-files`. These must stay behind: `loader/credentials`, `loader/addons`, `loader/entries`, `EFI/systemd/drivers`, `*.extra.d`, `random-seed`, other versions. Files: `cli/beonux-install/src/plan.rs`, `install.rs`, `mkosi.extra/usr/share/beonux/install/00-esp.conf`.
+- State: on 1 January beonux-a9 installed the image of `faa0442` in a virtual computer on a disk with 4096-byte blocks and on one with 512, and started each from that disk alone. Sign-in and the recovery key worked (told by beonux-a9). No real Mac has done it. GitHub's own tests of that image never ran: its request limit was used up.
+- Since then the installer lets only files go along that it knows by name: `only()` in `cli/beonux-install/src/plan.rs`. The image test puts nine foreign files on the stick and expects none of them on the disk.
+- Do: read the job `test-images (install)` of the newest image run. If it is red, load its log and `journal.log`, find the cause, repair it.
 - Done when: the test is green on GitHub with 4096 bytes, and on the GEEKOM once with 4096 and once with 512 bytes, each time started afterwards from that disk alone (IMG-6, point 1).
 
 **IMG-2. Check the cause that the plan gives for the repair of disks with 4096-byte sectors. 0.0.1: yes, small.** The private note has the details.
@@ -1492,7 +1496,7 @@ Owner of the package: Codex in beonux-core. Last pushed commit: `faa0442`. Plan:
 | beonux-shell | `c4e4f07` | `99aaba1` | SHL-1, and `qrc` 0.0.10 must be public (QR-3). Package for it: `~/.local/share/beonux-night/qr-part` |
 | beonux-terminal | `1a58603` | `6c435f0` | TRM-1 to TRM-4, then the new head |
 | beonux-recovery, beonux-upgrade | older heads; Upgrade has `526613e` | `75f9f06`, `5621eb8` | REC-1, then the new head |
-| beonux-calendar | `0e4e04d` | agy's redesign, not pushed | CAL-1 |
+| beonux-calendar, -music, -video, -preview | taken in on 1 January | `599c319`, `32b99f1`, `71b7bbf`, `88d91ef` | nothing |
 | dotfiles | 0.2.583 | 0.2.585 | DOT-6 |
 | beonux-text-editor, beonux-app-store | not there | not ready | EDT, STO |
 
@@ -1563,11 +1567,11 @@ Limits: no new crate. Approved are `gtk4`, beonux-common, beonux-look and beonux
 
 ##### 5.4 App Store: STO (beonux-app-store)
 
-Owner of the package: Codex on this Mac, after the Text Editor or when it pauses. Full order, with a list of candidates: `~/.local/share/beonux-handover/beonux-app-store.md`. Decided by the owner (D348): our own signed list of about 25 apps, mostly in Rust, each tried on Beonux; Flathub hosts the files; nothing else is shown; Bazaar leaves.
+Owner of the package: **beonux-a9 on the GEEKOM**, by the owner's word of 1 January, about 23:00. Nobody else starts it. Three newer decisions come before the text here (D350): the app is called "Apps"; in 0.0.1 the list is only inside the image, so there is no list from the internet and no new key; the window begins with what a person wants to do. Full order, with a list of candidates: `~/.local/share/beonux-handover/beonux-app-store.md`. Decided by the owner (D348): our own signed list of about 25 apps, mostly in Rust, each tried on Beonux; Flathub hosts the files; nothing else is shown; Bazaar leaves.
 
 | ID | Task | Done when |
 | --- | --- | --- |
-| STO-1 | One page on dangers first: who signs the list, what is checked before anything is installed, which rights the app has, what happens without a network, what an old or changed list does. Then a drawing, light and dark, and the name ("App Store" is Apple's) | the owner has said yes to drawing and name, by form |
+| STO-1 | One page on dangers first: who signs the list, what is checked before anything is installed, which rights the app has, what happens without a network, what an old or changed list does. Then a drawing, light and dark, and the name ("App Store" is Apple's) | the owner has said yes to the drawing, by form |
 | STO-2 | Core: read the list, check its signature, order by task, the state of each app, install, stop, remove. Move the code from beonux-settings `src/core/src/more.rs`, do not write it twice | a changed, unsigned, older or damaged list is refused, each with a test; the reader is fuzzed |
 | STO-3 | The window: tasks as titles, one sentence, one picture, size, one button (Install, then Open), Remove | pictures in all sizes, light and dark, both languages; touch and keyboard alone |
 | STO-4 | The 25 apps: try each on an image: install, open, touch, large letters, light and dark, remove | a table with one row for each app, with picture, version and date. An app without a row is not on the list |
@@ -1577,11 +1581,13 @@ Owner of the package: Codex on this Mac, after the Text Editor or when it pauses
 | STO-8 | Take Bazaar out, after STO-2 to STO-7 work on an image. The places are in the order, and for website and handbook in `beonux-github-io-left.md`, section C | a search for "bazaar" finds only history |
 | STO-9 | Icon, README, manual, packages, release workflow, the eight categories of part 8 | as EDT-7 and EDT-9 |
 
-The key that signs the list is the owner's. Prepare the step and try it with a throwaway key; never ask for the real one. Never write cryptography: use a program that the image has.
+The list is a part of the image, so the signature of the image covers it. A key of its own comes only with a list from the internet, after 0.0.1.
 
 ##### 5.5 Calendar: CAL (beonux-calendar)
 
-Owner of the package: agy on the GEEKOM, tmux `beonux-calendar`. Nobody else edits there. 25 changed files are not committed (seen at 21:50).
+Done on 1 January, 23:10 (told by beonux-a9): commit `599c319`, every check and the trial green, design and words approved by the owner. The list below stays as the record.
+
+Owner of the package: agy on the GEEKOM.
 
 **CAL-1. The redesign that the owner asked for. 0.0.1: yes.** Built (seen): the full date in the bar, Day, Week, Month and Year, a year view, +, a shorter form, colours. Left:
 1. Three Clippy errors (`collapsible_if`, near the press in the year or month grid).
@@ -1637,9 +1643,9 @@ One push for each repository, by any AI. Heads: common `70116ba`, preview `84581
 
 | ID | Repository | Task | 0.0.1 |
 | --- | --- | --- | --- |
-| APP-1 | preview | `docs/USER-MANUAL.md` lines 21 and 62, `README.md` line 195: say "100%"; the size is a label, the button is "As wide as the window" | yes |
-| APP-2 | video, music | `README.md` line 78: "Linux 6.2 or later" | yes |
-| APP-3 | music | tests for WAV and AIFF in `decoder/tests/process/plays.rs`, or fewer kinds in the manual, line 9. Changelog: the desktop fetches lyrics and moving covers | yes |
+| APP-1 | preview | Done, `88d91ef`. `docs/USER-MANUAL.md` lines 21 and 62, `README.md` line 195: say "100%"; the size is a label, the button is "As wide as the window" | yes |
+| APP-2 | video, music | Done, `71b7bbf` and `32b99f1`. `README.md` line 78: "Linux 6.2 or later" | yes |
+| APP-3 | music | Done, `32b99f1`. tests for WAV and AIFF in `decoder/tests/process/plays.rs`, or fewer kinds in the manual, line 9. Changelog: the desktop fetches lyrics and moving covers | yes |
 | APP-4 | calculator | `README.md` line 197: add Ctrl+Q if the app has it | yes |
 | APP-5 | clock | French in `app/src/fr.txt`: Le plus rapide, Le plus lent, Remettre à zéro (the owner's yes first). A test for sunrise between 72° north and south | yes |
 | APP-6 | clock | `app/src/card.rs`, `Card::add`: a press meant for a missed alarm can close a timer that has just begun to ring (read, not tried) | can wait |
@@ -1651,7 +1657,7 @@ One push for each repository, by any AI. Heads: common `70116ba`, preview `84581
 
 ##### 5.10 Dotfiles: DOT (sebastienrousseau/dotfiles, on the GEEKOM)
 
-0.0.1 waits for 0.2.585 (D341). Notes: `~/.local/share/beonux-handover/dotfiles.md` and `~/.local/share/dotfiles-0.2.585/NEXT.md` on the GEEKOM.
+**On hold until Tuesday by the owner's decision of 1 January (D349). Nobody starts before.** 0.0.1 waits for 0.2.585 (D341). Notes: `~/.local/share/beonux-handover/dotfiles.md` and `~/.local/share/dotfiles-0.2.585/NEXT.md` on the GEEKOM.
 
 1. **DOT-1. Repair the one red check of 0.2.584.** ShellCheck on GitHub's Macs reports SC2337 for `tools/release/try-part.sh`, line 25. Change, not tried yet: `grep -qvx "plugins/$2" <<<"$(grep -oE 'plugins/[a-z]+' "$1/$file")" || printf '%s\n' "$file"`. Do not silence the rule. Run `tests/unit/release/test_pack_part.sh`, `tests/regression/test_compliance_guard_hard_fail.sh` and the gates, push once. Commits there are signed, so the owner has to be near. Done when: `gh pr checks 1592 -R sebastienrousseau/dotfiles` shows no failure and nothing waiting. The same change goes to `feat/v0.2.585`.
 2. **DOT-2. Put the new commit into the release script:** `DOT_BASE=` in `/tmp/dotfiles/release-0.2.584.sh`. Done when: the script with `--check` ends with "Everything is ready. Nothing was changed on GitHub."
@@ -1715,10 +1721,10 @@ Not before the owner says "ready" and names the day. The whole order with times 
 | 2 | Answer the open question in both Codex windows | tmux `beonux-core-codex`, `beonux-text-editor-codex` |
 | 3 | Let the stick start by itself, then start the Mac without typing | on the GEEKOM: `sudo bash ~/.local/share/beonux-handover/stick-start-alone.sh` |
 | 4 | A photo for the sound | on the Mac: `cat /proc/asound/pcm`, `lsmod \| grep t2`, `wpctl status` |
-| 5 | Release dotfiles 0.2.584, after DOT-2 | on the GEEKOM: `zsh /tmp/dotfiles/release-0.2.584.sh` |
+| 5 | On Tuesday: release dotfiles 0.2.584, after DOT-2 | on the GEEKOM: `zsh /tmp/dotfiles/release-0.2.584.sh` |
 | 6 | Merge beonux-qr #106 and release `qrc` 0.0.10, after QR-2 | the script of QR-3 |
-| 7 | Look at the Calendar's pictures and words | agy shows them |
-| 8 | Choose the store's drawing and name | Codex shows them |
+| 7 | Done: the Calendar's pictures and words | approved on 1 January |
+| 8 | Choose the store's drawing | beonux-a9 shows it |
 | 9 | Yes or no to words: Calendar's page, two introductions of the handbook, Clock's French, the twelve French words, the store's privacy text | by form |
 | 10 | Decide: dot-policy in the image (advice: yes); the start word for all computers or only Macs (advice: only Macs); the protection of `main` for the two new repositories | by form |
 | 11 | Make sure that mail to contact@, press@ and security@beonux.com arrives | a test letter |
@@ -1757,7 +1763,7 @@ Not before the owner says "ready" and names the day. The whole order with times 
 
 #### Part 8. When Is a Repository Done?
 
-The owner's condition for 0.0.1: 8 of 10 or more in each category, judged by an AI that did not build it, with a commit and evidence for each number. Releases (4) and supply chain (7) stand at 7 nearly everywhere and can rise only after the merge to `main` and the first release. Nobody writes an 8 there earlier. The owner accepted a 7 in packaging (5) for beonux-common and beonux-shell. beonux-mac is not a part of 0.0.1.
+The owner's condition for 0.0.1: 8 of 10 or more in each category, judged by an AI that did not build it, with a commit and evidence for each number. **Nobody is named for this judgement yet; nor are REC-1 and TRM-1 to TRM-4 taken.** Who begins one writes their name into the notes of the package first. Releases (4) and supply chain (7) stand at 7 nearly everywhere and can rise only after the merge to `main` and the first release. Nobody writes an 8 there earlier. The owner accepted a 7 in packaging (5) for beonux-common and beonux-shell. beonux-mac is not a part of 0.0.1.
 
 1. **README:** our template and order; install and uninstall; a true picture; limits; every command is run by a check.
 2. **Documentation:** manual, `docs/ARCHITECTURE.md`, a record for each decision, links checked.
@@ -3510,7 +3516,7 @@ Carried from version 2, not reopened:
 
 | Plan Version | Date | Change |
 | --- | --- | --- |
-| 5 | 2027-01-01 | the work until 5 January in section 7, for every AI; D346 to D348, the Text Editor and the store |
+| 5 | 2027-01-01 | the work until 5 January in section 7, for every AI; D346 to D350, the Text Editor and the store |
 | 4 | 2026-12-30 | every finding checked again; F155 to F598, P0.24, P1.35 to P1.57 and D58 to D345; both scorecards scored twice, morning and day; 25 repositories; measured memory, starts and sizes |
 | 3 | 2026-12-26 | lead moves to `beonux/beonux-core`; 16 repositories, 13 of them audited; Rust, Lean, ClusterFuzzLite, image contents, family pins and five outside projects reviewed; F64 to F154, P0.19 to P0.24, P1.17 to P1.34, P2.6 to P2.8, D23 to D57; the owner made D23, D24, D28, D29 and D33 to D37, which put encryption, rollback, the Rust core and Anneal into 0.0.1 |
 | 2 | 2026-12-19 | first audit of code across four repositories; F16 to F63, P0.13 to P0.18, P1.12 to P1.16, D12 to D22 |

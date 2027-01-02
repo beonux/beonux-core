@@ -16,7 +16,9 @@ GERMAN = str.maketrans("yz-", "zy/")
 # From these the start files make what only this computer knows, so a disk may not keep those of the key.
 OWN = 'cd "$(bootctl --print-esp-path)/loader" && sha256sum random-seed boot-secret-mixin'
 # What somebody could put beside the system of the key. The disk would give it to its own system at every start.
-EXTRA = ("loader/credentials", "loader/entries")
+EXTRA = ("loader/credentials/other.cred", "loader/entries/other.conf", "loader/addons/other.addon.efi",
+         "EFI/systemd/drivers/otherx64.efi", "EFI/BOOT/other.efi", "EFI/Linux/other.efi", "EFI/other/other.efi",
+         "EFI/Linux/other.efi.extra.d/other.addon.efi", "other.txt")
 # The smallest disk that the installer takes, so what the website promises is what is tried.
 DISK = 7_324_219 * 4096  # 30 GB, and whole blocks for every size of them: half a block at the end cannot be read
 PART = 8 << 20
@@ -92,8 +94,8 @@ def install(machine):
     machine.run("touch /etc/only-on-the-key")
     # The start partition comes with the first question for it, and its other name a little later than the first shell.
     machine.wait_for("the start partition", "ls \"$(bootctl --print-esp-path)/EFI\"")
-    machine.run(f"cd \"$(bootctl --print-esp-path)\" && mount -o remount,rw . && mkdir -p {EXTRA[0]} {EXTRA[1]} && "
-                f"touch {EXTRA[0]}/other.cred {EXTRA[1]}/other.conf")
+    machine.run(f"cd \"$(bootctl --print-esp-path)\" && mount -o remount,rw . && "
+                f"for file in {' '.join(EXTRA)}; do mkdir -p $(dirname $file) && touch $file || exit 1; done")
     # Only the language does. This shell keeps the one it started with.
     machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
     # Nothing that happens to the window may leave half a system on the disk.
@@ -116,7 +118,9 @@ def expect_own_secrets(machine, of_key):
     """The disk made its own at its first start."""
     if set(machine.run(OWN).splitlines()) & set(of_key.splitlines()):
         raise Failure("The disk starts with a secret of the USB stick")
-    machine.run(f"cd $(bootctl --print-esp-path) && test ! -e {EXTRA[0]}/other.cred && test ! -e {EXTRA[1]}/other.conf")
+    left = machine.run("cd $(bootctl --print-esp-path) && find . -iname '*other*' ! -type d")
+    if left.strip():
+        raise Failure(f"The disk took what somebody had put on the USB stick:\n{left}")
 
 
 def wait_for_question(machine, name, seconds=90):

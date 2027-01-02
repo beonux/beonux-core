@@ -33,7 +33,7 @@ All notable changes to this project will be documented in this file.
 - The code of conduct names an address for a private report.
 - The pages say what a person can do and how, and name no program that does not exist.
 - The installer tells two disks of the same kind apart by their number, says what is on a disk and that it is outside,
-  and looks once more right before it writes. Nothing that somebody put beside the system on a USB stick goes along.
+  and looks once more right before it writes. Only the start files that Beonux knows by name go along from the USB stick.
 - Only `beonux-upgrade` installs an update, and only the owner can sign one. The image tests look at both.
 - A release is signed only when the owner signed its tag, and when every check of that commit on `main` is green. An upload that breaks off goes on.
 - A computer with Secure Boot on starts after an installation and after an update: both leave the signed start menu of the USB stick as it is.

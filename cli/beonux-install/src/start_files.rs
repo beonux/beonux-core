@@ -74,6 +74,26 @@ fn mac_files(root: &Path, files: &mut Vec<String>) -> io::Result<()> {
     })
 }
 
+// An optional file may be absent, but a directory read error still stops the install.
+fn optional_files(root: &Path, paths: &[&str], files: &mut Vec<String>) -> io::Result<()> {
+    for &path in paths {
+        if regular(&root.join(path))? {
+            files.push(path.to_owned());
+        }
+    }
+    Ok(())
+}
+
+fn required_menus(root: &Path, menus: [&str; 2], files: &mut Vec<String>) -> io::Result<()> {
+    for path in menus {
+        if !regular(&root.join(path))? {
+            return Err(io::Error::new(ErrorKind::NotFound, path));
+        }
+        files.push(path.into());
+    }
+    Ok(())
+}
+
 /// Find the signed menus for the firmware architecture and the running image.
 /// The boot counter in the file name may have changed since firmware started it.
 ///
@@ -88,14 +108,18 @@ pub(crate) fn selected(system: &Source, arch: &str) -> io::Result<Vec<String>> {
     };
     let root = Path::new(&system.start);
     let mut files = vec![system_image(root, &system.name)?];
-    for path in [fallback, menu] {
-        if !regular(&root.join(path))? {
-            return Err(io::Error::new(ErrorKind::NotFound, path));
-        }
-        files.push(path.into());
-    }
-    if regular(&root.join("loader/loader.conf"))? {
-        files.push("loader/loader.conf".into());
+    required_menus(root, [fallback, menu], &mut files)?;
+    optional_files(
+        root,
+        &["loader/loader.conf", "loader/entries.srel"],
+        &mut files,
+    )?;
+    if arch == "x86_64" {
+        optional_files(
+            root,
+            &["EFI/BOOT/BOOTIA32.EFI", "EFI/systemd/systemd-bootia32.efi"],
+            &mut files,
+        )?;
     }
     mac_files(root, &mut files)?;
     Ok(files)
