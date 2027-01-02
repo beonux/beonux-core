@@ -64,6 +64,7 @@ class LockTests(WithGuest):
         pc.type.assert_called_once_with("correcthorse")
         self.assertEqual([c.args[1] for c in pc.wait_for.call_args_list], [f"timeout 5 {vm_lock.LOCKED}", vm_lock.OPEN])
         pc.reconnect_shell.assert_called_once_with()
+        pc.wait_for_shell.assert_called_once_with(30)
         pc.run.assert_any_call(vm_lock.POWER_TRACE)
         pc.press.assert_called_once_with("shift")
         self.assertIn("after wake request: running", (self.folder / "wake-states.log").read_text())

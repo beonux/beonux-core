@@ -74,7 +74,7 @@ def expect_wake(machine, password):
     # A monitor may stay asleep until there is input. Shift types no password character.
     machine.press("shift")
     machine.reconnect_shell()
-    machine.run("true")
+    machine.wait_for_shell(30)
     machine.wait_for("the locked screen after waking", f"timeout 5 {LOCKED}", 45)
     after = machine.run(BOOT_ID)
     transcript = machine.run(SLEEP_LOG)

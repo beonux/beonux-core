@@ -149,6 +149,12 @@ class Machine:
         self.power_on()
         if answer:
             answer()
+        self.wait_for_shell(seconds)
+        # Of parts that wait for each other systemd leaves one out, another one each time: once it was the first account.
+        self.run(silent_on("journalctl -b -q --no-pager -o cat _PID=1", "ordering cycle"))
+
+    def wait_for_shell(self, seconds):
+        """Repeat a small probe while the guest opens its command port after boot or wake."""
         end = time.monotonic() + seconds * PATIENCE
         while True:
             # Whatever is sent before the shell is ready can be lost, so keep asking.
@@ -160,8 +166,6 @@ class Machine:
                     raise Failure("The system did not start") from None
         # The answers to earlier questions come first, and end here.
         self.run("true")
-        # Of parts that wait for each other systemd leaves one out, another one each time: once it was the first account.
-        self.run(silent_on("journalctl -b -q --no-pager -o cat _PID=1", "ordering cycle"))
 
     def graphics(self):
         """The graphics card for QEMU, with the size of the screen when one is wanted."""
