@@ -8,6 +8,7 @@ of them needs: a driver without them is there and does not work.
 """
 import argparse
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -22,6 +23,48 @@ NEEDED = {
     "a disc": ("sr_mod", "loop", "overlay"),
 }
 
+APPLE = {
+    "Apple internal storage": ("apple-dart", "nvme-apple"),
+    "Apple SPI keyboard": ("spi-apple", "spi-hid-apple", "spi-hid-apple-of", "hid-apple"),
+}
+
+
+def efi_table(start, processor):
+    """Locate the section table in a 64-bit EFI application for the requested processor."""
+    pe = int.from_bytes(start[60:64], "little")
+    if start[:2] != b"MZ" or start[pe:pe + 4] != b"PE\0\0" or pe + 24 > len(start):
+        sys.exit("The start file has no PE header")
+    machine, count = struct.unpack_from("<HH", start, pe + 4)
+    expected = {"x86-64": 0x8664, "arm64": 0xaa64}[processor]
+    if machine != expected:
+        sys.exit(f"Expected {processor} EFI machine {expected:#06x}, found {machine:#06x}")
+    optional = pe + 24
+    size = int.from_bytes(start[pe + 20:pe + 22], "little")
+    table = optional + size
+    if size < 70 or table + count * 40 > len(start):
+        sys.exit("The EFI section table is incomplete")
+    if start[optional:optional + 2] != b"\x0b\x02" or start[optional + 68:optional + 70] != b"\x0a\x00":
+        sys.exit("Expected a 64-bit EFI application")
+    return table, count
+
+
+def initrd(start, processor):
+    """Read the initial filesystem from the unified kernel, excluding the other sections and padding."""
+    table, count = efi_table(start, processor)
+    required = {b".linux", b".initrd", b".osrel"}
+    found = {}
+    for index in range(count):
+        name, used, _, stored, at = struct.unpack_from("<8sIIII", start, table + index * 40)
+        name = name.rstrip(b"\0")
+        if name in required:
+            if name in found or not 0 < used <= stored or at < table + count * 40 or at + stored > len(start):
+                sys.exit(f"Invalid EFI section {name.decode()}")
+            found[name] = (at, at + used)
+    if found.keys() != required:
+        sys.exit("Missing EFI sections: " + ", ".join(sorted(name.decode() for name in required - found.keys())))
+    begin, end = found[b".initrd"]
+    return start[begin:end]
+
 
 def files(start):
     """The files in the cpio archives of the start file: the name of each, and where its content begins and ends."""
@@ -35,10 +78,21 @@ def files(start):
     return found
 
 
-def missing(there):
-    """What the start file cannot do, one line for each driver."""
+def available(start, there, processor):
+    """Read module files and the Apple kernel's list of built-in drivers."""
     names = {name.rsplit(b"/", 1)[-1].split(b".ko")[0].decode(errors="replace") for name in there if b".ko" in name}
-    return [f"{part}: {name}" for part, wanted in NEEDED.items() for name in wanted if name not in names]
+    if processor == "arm64":
+        for name, (begin, end) in there.items():
+            if name.endswith(b"/modules.builtin"):
+                names.update(Path(line.decode()).stem for line in start[begin:end].splitlines())
+    return names
+
+
+def missing(start, there, processor):
+    """Name each missing early storage or input driver for the chosen computer."""
+    names = available(start, there, processor)
+    required = APPLE if processor == "arm64" else NEEDED
+    return [f"{part}: {name}" for part, wanted in required.items() for name in wanted if name not in names]
 
 
 def needs(start, there):
@@ -66,10 +120,9 @@ def main():
     parser.add_argument("start", type=Path, help="the .efi file of the image")
     parser.add_argument("--processor", choices=("x86-64", "arm64"), default="x86-64", help="which computers it is for")
     args = parser.parse_args()
-    start = args.start.read_bytes()
+    start = initrd(args.start.read_bytes(), args.processor)
     there = files(start)
-    # The names above are those of PCs and of Macs with a processor from Intel.
-    gaps = (missing(there) if args.processor == "x86-64" else []) + lonely(start, there)
+    gaps = missing(start, there, args.processor) + lonely(start, there)
     if gaps:
         sys.exit("The start system lacks drivers:\n" + "\n".join(gaps))
 
