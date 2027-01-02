@@ -14,12 +14,14 @@ mkdir "$work/home" "$work/root"
 
 # First decline a registry pull at a terminal. No card is attached to this guest.
 create="distrobox create --name $name --home $work/home --image $image --no-entry --unshare-all --additional-flags '--network=none'"
-if refusal=$(script -qec "$create" /dev/null <<< n); then
-    echo "Distrobox accepted a missing image after the pull was declined." >&2
-    exit 1
-fi
+# Distrobox 2.0 treats the person's cancellation as a successful conversation.
+# The prompt, cancellation message and absence of both objects distinguish it from a successful creation.
+status=0
+refusal=$(script -qec "$create" /dev/null <<< n) || status=$?
 printf '%s\n' "$refusal"
-grep -Fiq 'image pull operation aborted by user' <<< "$refusal"
+[[ $status == 0 ]]
+grep -Fiq 'Do you want to pull the image now?' <<< "$refusal"
+grep -Fiq 'next time, pull the image first' <<< "$refusal"
 if podman container exists "$name" || podman image exists "$image"; then
     echo "Declining the pull left an image or a container." >&2
     exit 1
