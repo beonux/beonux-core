@@ -92,4 +92,4 @@ If you forget the passphrase, type the recovery key in its place, in small lette
 
 ## Do not copy the stick by hand
 
-A disk that is an exact copy of the stick has the same numbers everywhere, and the computer cannot tell the two apart. Use the installer: it gives each disk numbers of its own.
+Two exact copies of a stick share a disk identifier. If both are connected, the firmware and the operating system can choose different copies. Disconnect the extra copy before starting Beonux. The installer refuses to erase a disk with the same identifier as a disk in use. A normal installation gives the new disk its own identifier.

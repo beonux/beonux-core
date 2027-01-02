@@ -9,6 +9,7 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 
 from vm_machine import PATIENCE, Failure, silent_on
 
@@ -116,6 +117,8 @@ def install(machine, sector):
     machine.wait_for("the start partition", "ls \"$(bootctl --print-esp-path)/EFI\"")
     machine.run(f"cd \"$(bootctl --print-esp-path)\" && mount -o remount,rw . && "
                 f"for file in {' '.join(EXTRA)}; do mkdir -p $(dirname $file) && touch $file || exit 1; done")
+    report = machine.run(Path(__file__).with_name("vm-copied-disk.sh").read_text(encoding="utf-8"), 180)
+    (machine.results / "copied-disk-id.log").write_text(report + "\n", encoding="utf-8")
     # Only the language does. This shell keeps the one it started with.
     machine.run("echo LANG=fr_FR.UTF-8 > /etc/locale.conf")
     # Nothing that happens to the window may leave half a system on the disk.

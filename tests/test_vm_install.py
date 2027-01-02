@@ -180,6 +180,7 @@ class TestInstallation(unittest.TestCase):
                     self.assertIn(name, guest.shots)
                 self.assertFalse(guest.usb)
                 self.assertTrue((guest.results / "installed-recovery.log").is_file())
+                self.assertTrue((guest.results / "copied-disk-id.log").is_file())
 
     def test_an_install_with_a_next_build_unlocks_the_disk_for_the_update_trial(self):
         """The regular installation command passes its German-layout disk unlock to the two-version trial."""
