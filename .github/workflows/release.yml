@@ -64,20 +64,25 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: write # to make the draft
-      actions: read # to fetch what this run built
       id-token: write # to say who built it
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Fetch the tested files
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Fetch the tested image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: beonux-x86-64-v3
+          path: files
+      - name: Fetch the source collected for this image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: source
+          path: source
+      - name: Verify the tested files and prepare the downloads
         run: |
           set -o pipefail
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name beonux-x86-64-v3 --dir files
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name source --dir source
           cd files
           sha256sum --check --quiet SHA256SUMS
           image=$(echo *.manifest)

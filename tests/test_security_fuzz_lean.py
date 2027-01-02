@@ -84,6 +84,19 @@ class TestSecurityFuzzAndLean(unittest.TestCase):
                     continue
                 self.assertRegex(match.group(1), sha_re, f"unpinned action in {wf}")
 
+    def test_a_release_collects_its_own_artifacts_without_the_shared_api_quota(self):
+        """Both the release bundle and its source list come from the run that built them."""
+        workflows = Path(ROOT, ".github/workflows")
+        draft = (workflows / "release.yml").read_text(encoding="utf-8").split("\n  draft:\n", 1)[1]
+        names = re.findall(r"uses: actions/download-artifact@[^\n]+\n        with:\n          name: (\S+)\n          path: (\S+)", draft)
+        self.assertEqual(names, [("beonux-x86-64-v3", "files"), ("source", "source")])
+        self.assertNotIn("gh run download", draft)
+        self.assertIn("sha256sum --check --quiet SHA256SUMS", draft)
+        source = (workflows / "sources.yml").read_text(encoding="utf-8")
+        self.assertRegex(source, r"if: inputs\.run == github\.run_id\n        uses: actions/download-artifact@[^\n]+\n"
+                                 r"        with:\n          name: packages-x86-64-v3\n          path: packages")
+        self.assertIn("if: inputs.run != github.run_id", source)
+
 
 if __name__ == "__main__":
     unittest.main()
